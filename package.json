@@ -1,0 +1,26 @@
+{
+  "name": "agi-race",
+  "version": "1.0.0",
+  "description": "奇點競賽 —— 零相依的繁體中文 CLI 文字遊戲",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node agi-race.mjs",
+    "test": "node --test test/unit/*.test.mjs test/contract/*.test.mjs test/regression/*.test.mjs",
+    "test:unit": "node --test test/unit/*.test.mjs",
+    "test:contract": "node --test test/contract/*.test.mjs",
+    "test:regression": "node --test test/regression/*.test.mjs",
+    "test:watch": "node --test --watch test/unit/*.test.mjs test/contract/*.test.mjs test/regression/*.test.mjs",
+    "audit": "node agi-race.mjs --audit",
+    "sim": "node agi-race.mjs --sim 400",
+    "lint": "eslint .",
+    "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "eslint": "10.15.0"
+  }
+}

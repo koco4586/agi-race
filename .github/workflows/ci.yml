@@ -1,0 +1,37 @@
+name: CI
+
+# 只跑一鍵檢查：npm run check（tools/check.mjs），跟本機跑的是同一支。
+# 每一項擋什麼寫在那一支的檔頭與 MAINTENANCE.md『會擋你的東西』；要加一道把關，加在那一支裡，不加在這裡。
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+# 同一個分支上只留最新一次，舊的直接取消
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 一鍵檢查（Node ${{ matrix.node }} / ${{ matrix.os }}）
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # package.json engines 的下限
+          - { os: ubuntu-latest, node: '24' }
+          # 比下限新的那一條長期支援線
+          - { os: ubuntu-latest, node: '26' }
+          # 玩家有一半用 .cmd 開，換行與終端寬度的問題只會在 Windows 上出現
+          - { os: windows-latest, node: '24' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # 玩遊戲零相依；npm ci 裝的是維護用的 ESLint
+      - run: npm ci
+      - run: npm run check

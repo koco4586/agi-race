@@ -1,0 +1,244 @@
+import { ACTIONS } from './actions.mjs';
+import { LEVELS, levelOf } from './core/levels.mjs';
+import { C, displayWidth, fit, pad, padL, rule, screenW, strip, syncW, titleRule, wrap } from './core/util.mjs';
+import { GAIN_DECAY_KNEE, TEMPO_PTS } from './derive.mjs';
+import { MARK_FLOOR } from './memory.mjs';
+import { MILESTONES } from './milestones.mjs';
+import { TAKEOFF } from './storylines/takeoff.mjs';
+
+/* ═══════════ 能力軸的對照表（`node agi-race.mjs --levels`）═══════════
+ *
+ * cap 這根軸被七個系統各切了一次，切法全不一樣，而且**沒有任何一個檔案
+ * import 另一個的切點**。要回答「L7 到底代表什麼」，得同時打開八個檔案 ——
+ * 而在那八個檔案裡，它各自都說得通。坑就活在那個縫裡。
+ *
+ * **這個檔案不搬任何資料。** 那七份切點各自都待在正確的地方（里程碑就該住在
+ * milestones.mjs，跟它的兩頁內容放在一起），搬過去只會讓每一個單獨的問題變貴。
+ * 缺的從來不是結構，是視圖 —— 所以這裡只做一件事：把七份切點讀回來，
+ * 排在同一根軸上。
+ *
+ * 讀回來，不是抄一份。說明梯子的層是從 ACTIONS 自己記著的 tag.tiers 撈的，
+ * 節奏曲線就是 TEMPO_PTS 本身，起飛就是 TAKEOFF。抄一份的話這張表會在
+ * 第一次有人改門檻的時候變成謊話，而那正是它要解決的病。
+ *
+ * 產表的邏輯與輸出格式是分開的：capMarks() / capLevels() / capIssues() 是資料，
+ * capAxisLines() 只是它的一種輸出格式，test/contract/cap-axis.test.mjs 是另一種。
+ */
+
+/** 七套切法。`col` 是它在表上佔哪一欄（最後三套共用「其他」）。 */
+export const CAP_SYSTEMS = [
+  { key: 'level',   name: '能力等級',     col: 'level' },
+  { key: 'says',    name: '說明梯子',     col: 'says' },
+  { key: 'tempo',   name: '節奏曲線',     col: 'tempo' },
+  { key: 'ms',      name: '能力里程碑',   col: 'ms' },
+  { key: 'takeoff', name: '起飛門檻',     col: 'other' },
+  { key: 'dim',     name: '成本曲線轉折', col: 'other' },
+  { key: 'mark',    name: '側寫地板',     col: 'other' },
+];
+const SYS = Object.fromEntries(CAP_SYSTEMS.map((s) => [s.key, s]));
+
+/**
+ * 能力軸上所有的切點，照 cap 排好。
+ * 每一筆是 { at, key, name, col, from, text }，`from` 是它住的那個檔案 ——
+ * 那一欄就是「追蹤成本」這個問題的答案。
+ */
+export function capMarks() {
+  const rows = [];
+  const add = (at, key, from, text) =>
+    rows.push({ at, key, name: SYS[key].name, col: SYS[key].col, from, text, seq: rows.length });
+
+  LEVELS.forEach((L, i) => add(i * 10, 'level', 'core/levels.mjs', L.n));
+
+  /* 說明梯子：不抄一份門檻，直接讀行動自己記著的那一份。says() 會在函式上留下
+     axis 與 tiers；算力那一條的 tiers 是手掛的（四條旗標子梯子的聯集），
+     saysOn() 掛的是別條進度條（不算）。 */
+  const rungs = new Set();
+  for (const a of ACTIONS) {
+    if (typeof a.tag === 'function' && a.tag.axis === 'cap' && a.tag.tiers) {
+      for (const t of a.tag.tiers) rungs.add(t);
+    }
+  }
+  [...rungs].sort((x, y) => x - y)
+    .forEach((at, i) => add(at, 'says', 'memory.mjs', '第 ' + (i + 1) + ' 層'));
+
+  for (const [at, v] of TEMPO_PTS) add(at, 'tempo', 'derive.mjs', v.toFixed(2));
+
+  for (const m of MILESTONES) add(m.at, 'ms', 'milestones.mjs', m.key);
+
+  add(TAKEOFF, 'takeoff', 'takeoff.mjs', '起飛：安全債開始累，能力增益還幾乎是 0');
+  add(GAIN_DECAY_KNEE, 'dim', 'derive.mjs', '成本曲線轉折：每 40 點減半 → 每 26 點');
+  add(MARK_FLOOR, 'mark', 'memory.mjs', '側寫從這裡開始蓋得掉說明梯子');
+
+  return rows.sort((a, b) => a.at - b.at || a.seq - b.seq);
+}
+
+/** 同一個 cap 上的切點併成一列。 */
+function capRows() {
+  const rows = [];
+  for (const m of capMarks()) {
+    const last = rows[rows.length - 1];
+    if (last && last.at === m.at) last.marks.push(m);
+    else rows.push({ at: m.at, lv: levelOf(m.at), marks: [m] });
+  }
+  return rows;
+}
+
+/** 照等級分組。回歸測試問「這一級上有什麼」的時候讀這一份。 */
+export function capLevels() {
+  const marks = capMarks();
+  return LEVELS.map((L, i) => ({
+    lv: i,
+    lo: i * 10,
+    hi: i === LEVELS.length - 1 ? 100 : i * 10 + 9,
+    name: L.n,
+    desc: L.d,
+    marks: marks.filter((m) => levelOf(m.at) === i),
+  }));
+}
+
+/*
+ * 七種切法之間的對帳。
+ *
+ * 這裡**只報告，不修**。七份資料各自都說得通，所以「衝突」不是任何一份寫錯了，
+ * 是它們湊在一起之後玩家會經歷到的東西 —— 那是下一階段的材料。
+ */
+export function capIssues() {
+  const issues = [];
+  const levels = capLevels();
+  const marks = capMarks();
+  const has = (L, k) => L.marks.some((m) => m.key === k);
+
+  /* 1. 跨過去的時候什麼都沒發生的等級 */
+  const noMs = levels.filter((L) => !has(L, 'ms'));
+  const noSays = levels.filter((L) => !has(L, 'says'));
+  if (noMs.length) {
+    issues.push({ kind: 'empty',
+      text: '沒有任何里程碑：' + noMs.map((L) => 'L' + L.lv).join(' ') });
+  }
+  if (noSays.length) {
+    issues.push({ kind: 'empty',
+      text: '沒有自己那一層說明：' + noSays.map((L) => 'L' + L.lv).join(' ') });
+  }
+
+  /* 2. 好幾套系統釘在同一個 cap。那多半是刻意的，但它是隱性的合約 ——
+        沒有任何一個檔案 import 另一個的切點，所以只動一邊不會有人抗議。 */
+  for (const r of capRows()) {
+    const keys = [...new Set(r.marks.map((m) => m.key))];
+    if (keys.length < 2) continue;
+    issues.push({ kind: 'pinned',
+      text: padL(String(r.at), 4) + '　' + keys.map((k) => SYS[k].name).join('·') });
+  }
+
+  /* 3. 差一點點就對齊的切點：玩家在同一季連吃兩頁，而兩邊都不知道對方存在 */
+  for (const m of marks) {
+    if (m.key === 'level' || m.at > 100) continue;
+    const lv = Math.round(m.at / 10);
+    const d = m.at - lv * 10;
+    if (d === 0 || Math.abs(d) > 1) continue;
+    issues.push({ kind: 'adjacent', text: padL(String(m.at), 4) + '　' + m.name +
+      '（' + m.text + '）差 ' + Math.abs(d) + ' 點就是 L' + lv });
+  }
+
+  /* 4. 節奏曲線的急轉彎，以及它落在哪一級 */
+  for (let i = 1; i < TEMPO_PTS.length; i++) {
+    const [a0, a1] = TEMPO_PTS[i - 1], [b0, b1] = TEMPO_PTS[i];
+    const span = b0 - a0;
+    if (!span || Math.abs(b1 - a1) / span < 0.05) continue;
+    issues.push({ kind: 'tempo', text: padL(a0 + '→' + b0, 8) + '　' + a1.toFixed(2) +
+      ' 變成 ' + b1.toFixed(2) + '（L' + levelOf(a0) + ' → L' + levelOf(b0) + '）' });
+  }
+
+  return issues;
+}
+
+/** 對帳的四種發現，各自一句話解釋為什麼它值得看。 */
+export const CAP_ISSUE_KINDS = [
+  ['empty', '跨進去什麼都不會發生的等級 —— 升級那一頁之外沒有任何內容，' +
+            '而行動選單上講的還是上一級那兩句'],
+  ['pinned', '釘在同一個 cap 上的切點 —— 這是隱性合約：' +
+             '沒有任何一個檔案 import 另一個的切點，所以只動一邊不會有人抗議'],
+  ['adjacent', '差一點點就對齊的切點 —— 玩家會在同一季連吃兩頁，而兩邊都不知道對方存在'],
+  ['tempo', '節奏曲線的急轉彎 —— 它決定「每一級停留多久」，轉彎落在哪一級要對得上'],
+];
+
+/* ── 輸出格式之一：印成一張表 ─────────────────────────────── */
+
+const COLW = { says: 5, tempo: 6, ms: 12 };
+
+/**
+ * 一個 cap 值的那一列。
+ *
+ * 只有等級邊界本身的列不畫 —— 那件事等級的標題行已經說過了，
+ * 留著會變成一排空欄，把真正有東西的那幾列淹掉。
+ */
+function rowLine(r) {
+  const of = (k) => r.marks.filter((m) => m.col === k);
+  const cells = [
+    [C.Cyn, of('says').map((m) => '梯' + m.text.replace(/[^0-9]/g, '')).join(''), COLW.says],
+    [C.gray, of('tempo').map((m) => m.text).join(''), COLW.tempo],
+    [C.Grn, of('ms').map((m) => m.text).join(' '), COLW.ms],
+    [C.Yel, of('other').map((m) => m.text).join('；'), 0],
+  ];
+  if (cells.every(([, t]) => !t)) return null;
+  let last = cells.length - 1;
+  while (!cells[last][1]) last--;
+  let line = padL(String(r.at), 4) + ' ';
+  let used = 5;
+  for (let i = 0; i <= last; i++) {
+    const [col, txt, w] = cells[i];
+    const room = w || Math.max(8, screenW - used);
+    line += col + (i === last ? fit(txt, room) : pad(fit(txt, room), room)) + C.reset;
+    used += room;
+  }
+  return line;
+}
+
+/** 整張對照表，一行一個字串（不含色碼就是純文字）。 */
+export function capAxisLines() {
+  syncW();
+  const L = [];
+  const rows = capRows();
+  L.push('');
+  L.push(titleRule('能力軸對照表　cap 0 ~ 100 上所有的門檻'));
+  L.push('');
+  for (const l of wrap('七個系統各自在這根軸上切過一刀，切法都不一樣，而且沒有任何一個檔案 ' +
+    'import 另一個的切點。這張表是它們唯一的對照 —— 資料沒有搬家，只是被排到了一起。',
+  screenW - 6)) L.push('   ' + C.gray + l + C.reset);
+  L.push('');
+  for (const l of wrap(CAP_SYSTEMS.map((s) => s.name).join(' · '), screenW - 6)) {
+    L.push('   ' + C.gray + l + C.reset);
+  }
+  L.push('');
+  L.push('  ' + padL('cap', 4) + ' ' + pad('梯子', COLW.says) +
+    pad('節奏', COLW.tempo) + pad('里程碑', COLW.ms) + '其他');
+  for (const lv of capLevels()) {
+    L.push(rule('─'));
+    L.push(' ' + C.bold + C.Wht + lv.name + C.reset + C.gray + '　cap ' + lv.lo + '~' + lv.hi + C.reset);
+    for (const l of wrap(lv.desc, screenW - 8)) L.push('    ' + C.gray + l + C.reset);
+    const mine = rows.filter((r) => levelOf(r.at) === lv.lv).map(rowLine).filter(Boolean);
+    if (!mine.length) L.push('  ' + C.gray + '     這一級上沒有任何門檻' + C.reset);
+    for (const r of mine) L.push('  ' + r);
+  }
+  L.push(rule('─'));
+  L.push('');
+  L.push(' ' + C.bold + '七種切法之間的對帳' + C.reset);
+  for (const l of wrap('這裡只報告，不修。七份資料各自都說得通 —— ' +
+    '衝突是它們湊在一起之後玩家會經歷到的東西。', screenW - 6)) L.push('   ' + C.gray + l + C.reset);
+  const issues = capIssues();
+  for (const [kind, why] of CAP_ISSUE_KINDS) {
+    const mine = issues.filter((i) => i.kind === kind);
+    if (!mine.length) continue;
+    L.push('');
+    for (const l of wrap(why, screenW - 6)) L.push('  ' + C.Yel + l + C.reset);
+    for (const i of mine) L.push('     ' + i.text);
+  }
+  L.push('');
+  return L;
+}
+
+/** `--levels` 的進入點。 */
+export function runLevels() {
+  for (const l of capAxisLines()) console.log(l);
+  const bad = capAxisLines().filter((l) => displayWidth(strip(l)) > screenW);
+  if (bad.length) console.log('  ✗ 有 ' + bad.length + ' 行超出版面寬度 ' + screenW);
+}

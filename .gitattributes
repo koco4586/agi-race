@@ -1,0 +1,14 @@
+# 換行一律 LF —— 包括在 Windows 上工作的時候。
+#
+# 這個專案的原始碼曾經混成 48 個 CRLF、4 個 LF，原因是產生檔案的工具不同
+# （Python 在 Windows 上預設把 \n 寫成 \r\n）。這份設定就是為了不再發生第二次：
+# 不管誰、用什麼工具寫，進到倉庫和回到工作區的都是 LF。
+* text=auto eol=lf
+
+# 例外：Windows 批次檔用 CRLF，那是 cmd.exe 的慣例。
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# shell 腳本反過來：換行符裡混進一個 CR，shebang 就會變成「/bin/sh 加一個看不見的字元」，
+# 整支腳本當場不能執行。上面的 * text=auto eol=lf 已經涵蓋，這一行是寫給人看的。
+*.sh text eol=lf

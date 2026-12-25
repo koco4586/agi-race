@@ -1,0 +1,534 @@
+#!/usr/bin/env node
+/*
+ * 一鍵檢查： node tools/check.mjs [--fast] [--write]
+ *   npm run check 跑的就是它；快的那一組是 npm run check -- --fast，寫回文件裡的區塊加 --write。
+ *
+ * 改完跑這一支，就知道每一道把關過沒過；.github/workflows/ci.yml 跑的也是這一支，本機與設定檔是同一套。
+ * 每一項各判各的、全部跑完才結束：有一項沒過，結束碼是 1，沒過的那一項把輸出印在它底下，
+ * 最後一行列出是哪幾項。不帶旗標是完整的那一次；--fast 只跑快的那一組，改到一半先看一眼。
+ * --write 是同一套流程把「比」換成「寫」：兩個區塊的項照樹把文件裡的區塊整段換掉，其餘各項照跑照判；
+ * 可以跟 --fast 一起帶（那時候只換快的區塊）。
+ *
+ *   組  項                  擋什麼
+ *   快  模組完整性          tools/check-modules.mjs 的四項：重複宣告、幽靈 import、忘了 import、到不了的模組
+ *   快  換行                .cmd 與 .bat 每一行是 CRLF，其餘的檔一個 CR 都沒有（.gitattributes 的規矩）；
+ *                           有 .git 的樹掃哪些檔問 git，沒有 .git 的照 .gitignore 判
+ *   快  快的區塊與衝突記號  tools/doc-blocks.mjs：文件裡產的快的區塊跟樹一致、記號成對、沒有合併衝突的記號
+ *   快  畫面                agi-race.mjs --audit --cols 98 印的判定：超寬的行 0、各項 ✓、沒有 AUDIT ERROR
+ *   快  ESLint              eslint .，跟 npm run lint 同一個指令
+ *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數與 style.test.mjs 印的棘輪實測
+ *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
+ *                           說明梯子的登場 cap（tools/debut.mjs）
+ *   慢  傳奇可達            tools/check-legends.mjs 每種玩法 200 場、定種子：一位傳奇三種玩法都出不來
+ *   慢  啟動器              dash 照 POSIX sh 真的跑一次 play.sh --levels；有 .git 的樹上 play.sh 在索引裡是可執行的；
+ *                           play.sh 找不到 node 時印的兩道安裝指令跟 README.md 那兩行逐字相同
+ *
+ * 子行程自己判得出過沒過的，看它的結束碼；--audit 的結束碼永遠是 0，那一項讀它印的每一列來判。
+ * 過了也要讓人知道的事（換行那一項沒套用的 .gitignore 規則），一行一件印在那一項的摘要底下。
+ * 兩個區塊的項不另開行程：tools/doc-blocks.mjs 只讀檔案系統，在這裡直接叫；慢的區塊要的數在這裡量好交給它。
+ * 零相依：ESLint 那一項用的是 npm ci 裝進 node_modules/ 的那一份，沒裝就那一項不過、訊息叫人跑 npm ci。
+ */
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { docBlocks } from './doc-blocks.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const LF = String.fromCharCode(10);
+const CR = String.fromCharCode(13);
+const NUL = String.fromCharCode(0);
+const ESC = String.fromCharCode(27);
+const BS = String.fromCharCode(92);
+const SHOWN = 40;          // 沒過的那一項，底下最多印幾行
+const LEGEND_GAMES = 200;  // 最難出現的那一位在它最常出現的玩法裡也只有幾個百分點：場數少了，掛零的是取樣
+const BALANCE_SEEDS = [1, 301, 601];  // 平衡三段，跟 test/regression/balance.test.mjs 的 SEEDS 同一批場次
+
+/* 子行程不帶這幾個環境變數。GOOD、REG、SAFE、TGT、TRACE 是模擬玩家的開關（改它怎麼選，或逐季多印一行）：
+   殼層裡留著一個，測試、傳奇與平衡三段跑的就不是同一批遊戲。AGI_MUTATING 是 tools/mutate.mjs 帶的，
+   帶著它跑測試會跳過 ESLint 那兩條 */
+const DROP = ['GOOD', 'REG', 'SAFE', 'TGT', 'TRACE', 'AGI_MUTATING'];
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !DROP.includes(key.toUpperCase())));
+
+/* 跑一個子行程到結束；out 是 stdout 接 stderr（起不來的話再接錯誤訊息） */
+function run(cmd, args, opts = {}) {
+  const r = spawnSync(cmd, args, { cwd: ROOT, env: ENV, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, ...opts });
+  const stdout = String(r.stdout || '');
+  const out = stdout + String(r.stderr || '') + (r.error ? String(r.error.message) : '');
+  return { status: r.status, stdout, out };
+}
+const node = (args, opts) => run(process.execPath, args, opts);
+const linesOf = (text) => text.split(LF).map((line) => line.replace(/\s+$/, '')).filter(Boolean);
+/* 去掉色碼與清畫面的控制碼，只留字 */
+const plain = (text) => text.split(CR).join('').replace(new RegExp(ESC + '\\[[0-9;?]*[A-Za-z]', 'g'), '');
+
+/* ── 快的一組 ── */
+
+/* 模組完整性：check-modules 自己判、自己給結束碼 */
+function modules() {
+  const r = node([path.join('tools', 'check-modules.mjs')]);
+  const lines = linesOf(r.out);
+  return { ok: r.status === 0, note: lines[0] || '', detail: r.status === 0 ? [] : lines };
+}
+
+/* 沒有 .git 的樹（git archive 解開的副本、下載的壓縮檔）沒有 git 可問，換行那一項自己讀 .gitignore。
+   每一條換成正則：* 不跨 /；結尾是 / 的只比資料夾；中間有 / 的比相對路徑，其餘比名字。
+   ! 開頭的反向規則、**、?、[…] 與反斜線這裡不認：照字面走會掃錯檔，所以那一條不套用、記進 unread，
+   換行那一項照判，摘要底下一條一行講是第幾行的哪一條 —— .gitignore 怎麼寫，都不讓這一項紅。
+   這種樹的檔多半是 git archive 照版控放的，被忽略的檔本來就不在裡面 */
+const IGNORE_UNREAD = [
+  [(line) => line.startsWith('!'), ' ! 開頭的反向規則'],
+  [(line) => line.includes('**'), '帶 ** 的規則'],
+  [(line) => line.includes('?'), '帶 ? 的規則'],
+  [(line) => line.includes('['), '帶 […] 的規則'],
+  [(line) => line.includes(BS), '帶反斜線的規則'],
+];
+function ignoreRules() {
+  const file = path.join(ROOT, '.gitignore');
+  if (!fs.existsSync(file)) return { rules: [], unread: [] };
+  const literal = (part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+  const glob = (pat) => new RegExp('^' + pat.split('*').map(literal).join('[^/]*') + '$');
+  const rules = [];
+  const unread = [];
+  fs.readFileSync(file, 'utf8').split(LF).forEach((raw, i) => {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) return;
+    const hit = IGNORE_UNREAD.find(([test]) => test(line));
+    if (hit) {
+      unread.push('.gitignore 第 ' + (i + 1) + ' 行「' + line + '」沒套用：這一棵沒有 .git，這一項自己讀 .gitignore，不認' + hit[1]);
+      return;
+    }
+    const dir = line.endsWith('/');
+    const body = (dir ? line.slice(0, -1) : line).replace(/^\//, '');
+    rules.push({ dir, anchored: body.includes('/'), re: glob(body) });
+  });
+  return { rules, unread };
+}
+
+/* 換行要掃的檔：樹根起的相對路徑、正斜線、照名字排。
+   有 .git 的樹問 git：追蹤的，加上沒追蹤也沒被忽略的；哪些算忽略照 git 判（.gitignore、.git/info/exclude、
+   使用者自己的全域設定都算）。git 不經過殼層叫；-z 讓每一個路徑原樣、用 NUL 隔開，帶空白與中文的檔名不跳脫、不切開。
+   問不到（叫不起 git、結束碼不是 0、這一棵不是 git 倉庫的根）就回 why，這一項不過：自己讀 .gitignore 判出來的
+   是另一批檔，東西壞了以失敗結束，不安靜地換一條路。
+   沒有 .git 的樹走檔案系統，不走 .git 與 .gitignore 忽略的檔與資料夾（node_modules/ 等） */
+function scanList() {
+  const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  if (fs.existsSync(path.join(ROOT, '.git'))) {
+    const ask = (args) => {
+      const r = run('git', args);
+      if (r.status === 0) return { stdout: r.stdout };
+      return { why: ['這一棵有 .git，問 git 哪些檔該掃沒問到：git ' + args.join(' ') + ' '
+        + (r.status === null ? '叫不起來，裝好 git、讓它在 PATH 上' : '的結束碼是 ' + r.status + '，照底下 git 印的修好')
+        + '。要在沒有 git 的地方查換行，用 git archive 解開的副本（沒有 .git，照 .gitignore 判）',
+      ...linesOf(r.out).slice(0, 5)] };
+    };
+    const top = ask(['rev-parse', '--show-toplevel']);
+    if (top.why) return top;
+    if (path.relative(ROOT, path.resolve(top.stdout.trim())) !== '') {
+      return { why: ['這一棵有 .git，卻不是 git 倉庫的根（git 說根在 ' + top.stdout.trim() + '）：掃哪些檔問不到這一棵的'] };
+    }
+    const r = ask(['ls-files', '-z', '--cached', '--others', '--exclude-standard']);
+    if (r.why) return r;
+    return { files: [...new Set(r.stdout.split(NUL).filter(Boolean))].sort(byName), how: '問 git：追蹤的與沒追蹤也沒被忽略的', unread: [] };
+  }
+  const { rules, unread } = ignoreRules();
+  const ignored = (rel, name, isDir) => rules.some((rule) => (!rule.dir || isDir)
+    && rule.re.test(rule.anchored ? rel : name));
+  const files = [];
+  const walk = (dir) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      const rel = path.relative(ROOT, full).split(path.sep).join('/');
+      if (ent.name === '.git' || ignored(rel, ent.name, ent.isDirectory())) continue;
+      if (ent.isDirectory()) walk(full);
+      else if (ent.isFile()) files.push(rel);
+    }
+  };
+  walk(ROOT);
+  const how = '這一棵沒有 .git：照 .gitignore 判' + (unread.length ? '，' + unread.length + ' 條沒套用' : '');
+  return { files: files.sort(byName), how, unread };
+}
+
+/* 換行：讀工作區裡的那一份，因為壞掉的是它（CR 混進 play.sh，shebang 就多一個看不見的字元）。
+   索引裡有、工作區已經刪掉的與不是一般檔的（符號連結、子模組）不判；前 8000 個位元組有 NUL 的是二進位、不判，
+   跟 git 判二進位的辦法一樣 */
+function newlines() {
+  const list = scanList();
+  if (list.why) return { ok: false, note: '這一棵有 .git，問不到 git', detail: list.why };
+  const bad = [];
+  let files = 0;
+  for (const rel of list.files) {
+    const full = path.join(ROOT, rel);
+    if (!fs.existsSync(full) || !fs.lstatSync(full).isFile()) continue;
+    const buf = fs.readFileSync(full);
+    if (buf.subarray(0, 8000).includes(0)) continue;
+    files++;
+    const text = buf.toString('latin1');
+    const crlf = text.split(CR + LF).length - 1;
+    const lone = text.split(LF).length - 1 - crlf;
+    const cr = text.split(CR).length - 1;
+    if (/\.(cmd|bat)$/i.test(rel)) {
+      if (!crlf || lone || cr !== crlf) {
+        bad.push(rel + '：每一行都要是 CRLF，現在 CRLF ' + crlf + ' 個、只有 LF 的 ' + lone + ' 個');
+      }
+    } else if (cr) {
+      const at = text.slice(0, text.indexOf(CR)).split(LF).length;
+      bad.push(rel + '：要 LF，裡面有 ' + cr + ' 個 CR（第一個在第 ' + at + ' 行）');
+    }
+  }
+  return { ok: !bad.length, note: files + ' 個檔（' + list.how + '）', detail: bad, info: list.unread };
+}
+
+/* 快的區塊與衝突記號：文件裡由 tools/doc-blocks.mjs 產的快的區塊跟樹上數的一致、記號成對、沒有衝突記號。
+   同一支程式在這裡跑（不另開行程）；--write 時照樹寫回 */
+const blocks = () => docBlocks({ write });
+
+/* 畫面：--audit 把判定印給人看、結束碼永遠是 0，所以這裡讀它印的每一列。
+   每一組都要讀到至少一列：讀不到表示輸出的形狀變了，照樣算沒過 */
+function audit() {
+  const r = node(['agi-race.mjs', '--audit', '--cols', '98']);
+  const lines = plain(r.out).split(LF);
+  const bad = [];
+  if (r.status !== 0) bad.push('--audit 的結束碼是 ' + r.status + '，該是 0');
+  const crash = lines.findIndex((line) => line.includes('AUDIT ERROR'));
+  if (crash >= 0) bad.push(...lines.slice(crash, crash + 12));
+  const wide = lines.map((line) => /超寬的行：(\d+)/.exec(line)).find(Boolean);
+  if (!wide) bad.push('找不到「超寬的行：N」那一行');
+  else if (wide[1] !== '0') bad.push('超寬的行：' + wide[1] + '，該是 0（是哪幾行：--audit --cols 98 印在最後）');
+  for (const head of ['時間線分頁：', '結算頁段落：']) {
+    const line = lines.find((one) => one.startsWith(head));
+    if (!line) bad.push('找不到「' + head + '」那一行');
+    else if (!line.includes('✓')) bad.push(line.trim());
+  }
+  const groups = [
+    ['各終端高度的核心狀態', /^\s+\d+ 列：儀表板/, '✓ 核心狀態完整'],
+    ['選單在各終端高度放不放得下', /@\d+列\s*\d+ 行/, '✓ 放得下'],
+  ];
+  const seen = [];
+  for (const [name, re, good] of groups) {
+    const rows = lines.filter((line) => re.test(line));
+    if (!rows.length) bad.push('找不到「' + name + '」那幾列');
+    for (const row of rows) if (!row.includes(good)) bad.push(row.trim());
+    seen.push(rows.length);
+  }
+  const note = wide ? '超寬的行 ' + wide[1] + '；核心狀態 ' + seen[0] + ' 列、選單高度 ' + seen[1] + ' 列' : '';
+  return { ok: !bad.length, note, detail: bad };
+}
+
+/* ESLint：跟 npm run lint 同一個指令 */
+function eslint() {
+  const bin = path.join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js');
+  if (!fs.existsSync(bin)) {
+    const why = '找不到裝好的 ESLint（node_modules/eslint）：在倉庫根目錄跑一次 npm ci 再跑。玩遊戲不必裝，維護才要';
+    return { ok: false, note: '沒裝', detail: [why] };
+  }
+  const r = node([bin, '.']);
+  if (r.status === 0) return { ok: true, note: '結束碼 0', detail: [] };
+  const meaning = {
+    1: '1 是有違規，或某個檔某條規則比 eslint-suppressions.json 記的多',
+    2: '2 是記數檔記的比實際多（照底下那一句跑 npm run lint -- --prune-suppressions），或設定檔本身寫壞了',
+  }[r.status];
+  return { ok: false, note: '結束碼 ' + r.status, detail: [meaning, ...linesOf(r.out)].filter(Boolean) };
+}
+
+/* ── 慢的一組 ── */
+
+/* tap 裡每一條沒過的測試：名字、檔:行、訊息的第一行。describe 只因為底下有一條沒過而跟著 not ok 的不列 */
+function failuresOf(tap) {
+  const lines = tap.split(LF);
+  const root = ROOT.split(path.sep).join('/').toLowerCase() + '/';
+  const unquote = (text) => text.replace(/^'|'$/g, '');
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const head = /^(\s*)not ok \d+ - (.*)$/.exec(lines[i]);
+    if (!head) continue;
+    const pad = head[1] + '  ';
+    let where = '';
+    let why = '';
+    let type = '';
+    for (let j = i + 1; j < lines.length && lines[j].startsWith(pad); j++) {
+      const one = lines[j].slice(pad.length);
+      if (one === '...') break;
+      if (one.startsWith('location: ')) where = unquote(one.slice(10)).split('\\\\').join('/').split('\\').join('/');
+      else if (one.startsWith('failureType: ')) type = unquote(one.slice(13));
+      else if (one.startsWith('error: ')) {
+        why = one.slice(7) === '|-' ? String(lines[j + 1] || '').trim() : unquote(one.slice(7));
+      }
+    }
+    if (type === 'subtestsFailed') continue;
+    if (where.toLowerCase().startsWith(root)) where = where.slice(root.length);
+    out.push(head[2] + (where ? '（' + where + '）' : '') + (why ? '：' + why : ''));
+  }
+  return out;
+}
+
+/* 測試那一項順便收的數，給慢的區塊那一項：三層各幾條、測試用 t.diagnostic 印的棘輪
+   （「棘輪「超過 120 欄的程式碼行」上限 43 實測 43」這種一行，tap 裡是 # 開頭的一行）。鍵是引號裡的名字，
+   講的就是它數什麼；慢的區塊照名字取它要的那幾個。測試沒過就不收：沒過的那一次數的不算數 */
+const measured = { tests: null, ratchets: null, why: {} };
+const RATCHET = /^\s*# 棘輪「([^「」]+)」上限 (-?[0-9]+) 實測 ([0-9]+)\s*$/gm;
+
+/* 測試：三層各跑一次。檔案清單在這裡列，不靠殼層展開 *（Windows 的 cmd 不展開） */
+function tests() {
+  const bad = [];
+  const parts = [];
+  const counts = {};
+  const seen = Object.create(null);
+  let total = 0;
+  for (const layer of ['unit', 'contract', 'regression']) {
+    const dir = path.join(ROOT, 'test', layer);
+    const files = fs.readdirSync(dir).filter((name) => name.endsWith('.test.mjs')).sort()
+      .map((name) => path.join('test', layer, name));
+    const t0 = Date.now();
+    const r = node(['--test', '--test-reporter=tap', ...files]);
+    const sec = ((Date.now() - t0) / 1000).toFixed(1);
+    const num = (key) => {
+      const m = new RegExp('^# ' + key + ' (\\d+)$', 'm').exec(r.stdout);
+      return m ? +m[1] : null;
+    };
+    const [pass, fail, cancelled] = [num('pass'), num('fail'), num('cancelled')];
+    total += pass || 0;
+    counts[layer] = pass;
+    for (const m of r.stdout.matchAll(RATCHET)) seen[m[1]] = { base: +m[2], now: +m[3] };
+    parts.push(layer + ' ' + pass + ' 條 ' + sec + ' 秒');
+    if (r.status !== 0 || fail !== 0 || cancelled !== 0 || !pass) {
+      bad.push(layer + '：結束碼 ' + r.status + '，# pass ' + pass + '、# fail ' + fail + '、# cancelled ' + cancelled);
+      bad.push(...failuresOf(r.stdout).map((line) => '  ' + line));
+      if (pass === null) bad.push(...linesOf(r.out).slice(0, 10));
+    }
+  }
+  if (bad.length) {
+    measured.why.tests = measured.why.ratchets = '測試那一項沒過：條數與棘輪實測不收';
+  } else {
+    measured.tests = counts;
+    measured.ratchets = seen;
+  }
+  return { ok: !bad.length, note: '共 ' + total + ' 條（' + parts.join('、') + '）', detail: bad };
+}
+
+/* 慢的區塊：平衡三段（tools/balance.mjs --json，子行程不帶那五個模擬玩家的開關）、說明梯子的登場 cap（tools/debut.mjs --json）
+   與 44 欄的 --audit 在這裡量，條數與棘輪用測試那一項收的；量好交給 tools/doc-blocks.mjs 比或寫回。
+   量不到的那一塊不比、不寫，這一項就不過 */
+function slowBlocks() {
+  const bad = [];
+  const segs = [];
+  for (const seed of BALANCE_SEEDS) {
+    const r = node([path.join('tools', 'balance.mjs'), '--json', '--n', '300', '--seed', String(seed)]);
+    let json = null;
+    try { json = JSON.parse(r.stdout); } catch { /* 讀不懂：下面把它印的照印出來 */ }
+    if (r.status !== 0 || !json) {
+      bad.push('tools/balance.mjs --json --n 300 --seed ' + seed + ' 的結束碼是 ' + r.status + '、印的不是 JSON：');
+      bad.push(...linesOf(r.out).slice(0, 10));
+    } else segs.push(json);
+  }
+  if (bad.length) measured.why.balance = 'tools/balance.mjs 沒跑完三段';
+  const d = node([path.join('tools', 'debut.mjs'), '--json']);
+  let debut = null;
+  try { debut = JSON.parse(d.stdout); } catch { /* 讀不懂：下面把它印的照印出來 */ }
+  if (d.status !== 0 || !debut) {
+    bad.push('tools/debut.mjs --json 沒量完（結束碼 ' + d.status + '）：');
+    bad.push(...linesOf(d.out).slice(0, 10));
+    measured.why.debut = 'tools/debut.mjs 沒量完';
+    debut = null;
+  }
+  const a = node(['agi-race.mjs', '--audit', '--cols', '46']);
+  const wide = plain(a.out).split(LF).map((line) => /超寬的行：(\d+)/.exec(line)).find(Boolean);
+  if (a.status !== 0 || !wide) measured.why.audit46 = '--audit --cols 46 的結束碼是 ' + a.status + (wide ? '' : '、找不到「超寬的行：N」');
+  const res = docBlocks({ write, slow: {
+    tests: measured.tests,
+    ratchets: measured.ratchets,
+    audit46: a.status === 0 && wide ? +wide[1] : null,
+    balance: segs.length === BALANCE_SEEDS.length ? segs : null,
+    debut,
+    why: measured.why,
+  } });
+  return { ok: res.ok && !bad.length, note: res.note, detail: [...bad, ...res.detail] };
+}
+
+/* 傳奇可達：每一位傳奇是一整頁手寫的內容，三種玩法都出不來就沒有人讀得到，測試層不擋。
+   定種子，同一棵樹每次跑的是同一批場次 */
+function legends() {
+  const r = node([path.join('tools', 'check-legends.mjs'), String(LEGEND_GAMES), '--seed', '1']);
+  const verdict = linesOf(r.out).filter((line) => /^\s+[✓✗] 三種玩法/.test(line))
+    .map((line) => line.trim().replace(/^[✓✗] /, ''));
+  return { ok: r.status === 0, note: verdict.join('；'), detail: r.status === 0 ? [] : linesOf(r.out) };
+}
+
+/* PATH 的鍵：Windows 上可能叫 Path */
+const pathKey = () => Object.keys(ENV).find((key) => key.toUpperCase() === 'PATH') || 'PATH';
+
+/* 找 dash：先找 PATH。Windows 上 PowerShell 與 cmd 的 PATH 通常沒有 Git for Windows 的 usr/bin，
+   就照 git --exec-path（…/mingw64/libexec/git-core）往上三層找那裡的 dash.exe */
+function findDash() {
+  const exe = process.platform === 'win32' ? 'dash.exe' : 'dash';
+  const dirs = String(ENV[pathKey()] || '').split(path.delimiter).filter(Boolean);
+  if (process.platform === 'win32') {
+    const exec = run('git', ['--exec-path']);
+    if (exec.status === 0) dirs.push(path.resolve(exec.stdout.trim(), '..', '..', '..', 'usr', 'bin'));
+  }
+  return dirs.map((dir) => path.join(dir, exe)).find((file) => fs.existsSync(file)) || null;
+}
+
+/* 找不到 node 時 play.sh 印的兩道安裝指令，要跟 README.md 安裝那一節「Linux：」「macOS：」底下那兩行逐字相同：
+   兩邊各寫一次，改了一邊另一邊不會跟著動。比的是字、不跑 play.sh，每一個作業系統上結果都一樣。
+   play.sh 那一段是 command -v node 之後的 here-document，結束記號沒加引號就照 sh 的規則展開：反斜線接 $、`、反斜線
+   拿掉那個反斜線，$NEED_MAJOR 換成 play.sh 裡寫的值；別的展開這裡不認，認不得就不過。回傳對不上的每一行 */
+const INSTALL = [['Linux / WSL2', 'Linux：'], ['macOS', 'macOS：']];
+function installGaps() {
+  const sh = fs.readFileSync(path.join(ROOT, 'play.sh'), 'utf8').split(LF);
+  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').split(LF);
+  const need = sh.map((line) => /^NEED_MAJOR=([0-9]+)(\s|$)/.exec(line)).find(Boolean);
+  if (!need) return ['play.sh 裡找不到「NEED_MAJOR=數字」那一行：印出來的版本號讀不到'];
+  const from = sh.findIndex((line) => line.includes('command -v node'));
+  const at = from < 0 ? -1 : sh.findIndex((line, i) => i > from && /<<-?\s*(['"]?)[A-Za-z_]+\1\s*$/.test(line));
+  if (at < 0) return ['play.sh 裡找不到 command -v node 之後的 here-document（找不到 node 時印的那一段）'];
+  const [, tabs, quote, word] = /<<(-?)\s*(['"]?)([A-Za-z_]+)\2\s*$/.exec(sh[at]);
+  const body = (i) => (tabs ? sh[i].replace(/^\t+/, '') : sh[i]);
+  let end = at + 1;
+  while (end < sh.length && body(end) !== word) end++;
+  if (end >= sh.length) return ['play.sh 第 ' + (at + 1) + ' 行開的 here-document 到檔尾都沒有結尾的 ' + word];
+  /* 不加引號的 here-document 印出來的樣子；認不得的展開回 null */
+  const expand = (text) => {
+    let out = '';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === BS && ['$', '`', BS].includes(text[i + 1])) out += text[++i];
+      else if (ch === '`') return null;
+      else if (ch === '$') {
+        const name = /^(?:NEED_MAJOR(?![A-Za-z0-9_])|\{NEED_MAJOR\})/.exec(text.slice(i + 1));
+        if (name) {
+          out += need[1];
+          i += name[0].length;
+        } else if (/^[A-Za-z_{(0-9@*#?$!-]/.test(text.slice(i + 1))) return null;
+        else out += ch;
+      } else out += ch;
+    }
+    return out;
+  };
+  const bad = [];
+  for (const [label, title] of INSTALL) {
+    const k = sh.findIndex((line, i) => i > at && i < end && body(i).trim() === label);
+    let j = k + 1;
+    while (k >= 0 && j < end && !body(j).trim()) j++;
+    if (k < 0 || j >= end) {
+      bad.push('play.sh 找不到 node 時印的那一段裡沒有「' + label + '」那一道（標題自己一行、指令在下一行）');
+      continue;
+    }
+    const printed = quote ? body(j) : expand(body(j));
+    if (printed === null) {
+      bad.push('play.sh 第 ' + (j + 1) + ' 行（「' + label + '」那一道）有這裡認不得的展開：只認 $NEED_MAJOR 與反斜線跳脫');
+      continue;
+    }
+    const r = readme.findIndex((line) => line.trim() === title);
+    const fence = r < 0 ? -1 : readme.findIndex((line, i) => i > r && line.startsWith('```'));
+    if (fence < 0 || fence + 1 >= readme.length || readme[fence + 1].startsWith('```')) {
+      bad.push('README.md 找不到「' + title + '」底下的那一道指令（標題之後第一個程式碼區塊的第一行）');
+      continue;
+    }
+    const said = printed.replace(/^\s+/, '');
+    const want = readme[fence + 1];
+    if (said === want) continue;
+    let col = 0;
+    while (col < said.length && said[col] === want[col]) col++;
+    bad.push('play.sh 找不到 node 時印的「' + label + '」那一道，跟 README.md「' + title + '」底下那一行不一樣'
+      + '（從第 ' + (col + 1) + ' 個字起）：');
+    bad.push('  play.sh 第 ' + (j + 1) + ' 行印的：' + said);
+    bad.push('  README.md 第 ' + (fence + 2) + ' 行寫的：' + want);
+  }
+  return bad;
+}
+
+/* 啟動器。play.sh 要是純 POSIX sh：有人 sh play.sh，Debian／Ubuntu 的 sh 就是 dash；而 dash -n 只看語法，
+   ${BASH_SOURCE[0]} 這種 bash 寫法它照過，所以真的跑一次。不在倉庫裡跑（它要自己找到自己在哪），
+   PATH 前面放 dash 那一層（dirname、readlink 在那裡），印的要跟直接跑 node agi-race.mjs --levels 一樣。
+   可執行位元只記在 git 索引裡（Windows 的檔案系統沒有這個位元），所以讀 git ls-files -s 的 mode。
+   樹上沒有 .git（git archive 解開的副本、下載的壓縮檔）就沒有索引可讀：那一小項不判、摘要寫明沒讀，
+   整項過不過看 dash 那一半 */
+function launcher() {
+  const bad = [];
+  let bit = '';
+  if (!fs.existsSync(path.join(ROOT, '.git'))) {
+    bit = '這一棵沒有 .git：可執行位元沒讀';
+  } else {
+    const top = run('git', ['rev-parse', '--show-toplevel']);
+    if (top.status !== 0 || path.relative(ROOT, path.resolve(top.stdout.trim())) !== '') {
+      bad.push('這一棵有 .git，卻不是 git 倉庫的根：play.sh 的可執行位元只記在 git 索引裡，讀不到');
+    } else {
+      const mode = run('git', ['ls-files', '-s', '--', 'play.sh']).stdout.trim().split(' ')[0];
+      if (mode === '100755') bit = 'play.sh 是 100755';
+      else {
+        bad.push('play.sh 在 git 索引裡的 mode 是 ' + (mode || '（不在索引裡）')
+          + '，該是 100755（git update-index --chmod=+x play.sh）');
+      }
+    }
+  }
+  const dash = findDash();
+  if (!dash) {
+    bad.push('找不到 dash：這一項用 dash 照 POSIX sh 跑 play.sh。'
+      + 'Debian／Ubuntu 內建；Windows 上在 Git for Windows 的 usr/bin');
+  } else {
+    const env = { ...ENV, [pathKey()]: path.dirname(dash) + path.delimiter + (ENV[pathKey()] || '') };
+    const viaSh = run(dash, [path.join(ROOT, 'play.sh'), '--levels'], { cwd: os.tmpdir(), env });
+    const direct = node(['agi-race.mjs', '--levels']);
+    if (viaSh.status !== 0) {
+      bad.push('dash 跑 play.sh --levels 的結束碼是 ' + viaSh.status + '，該是 0：');
+      bad.push(...linesOf(viaSh.out).slice(0, 10));
+    } else if (viaSh.stdout !== direct.stdout || !direct.stdout) {
+      bad.push('dash 跑 play.sh --levels 印的跟直接跑 node agi-race.mjs --levels 不一樣');
+    }
+  }
+  bad.push(...installGaps());
+  const note = bad.length ? bit : [bit, 'dash 跑 --levels 跟直接跑一樣', '找不到 node 時印的兩道安裝指令跟 README 一樣']
+    .filter(Boolean).join('；');
+  return { ok: !bad.length, note, detail: bad };
+}
+
+/* 順序就是印的順序，快的在前；名字是最後一行「沒過：…」列的那個。慢的區塊要排在測試後面：它用測試那一項收的數 */
+const ITEMS = [
+  { name: '模組完整性', fast: true, run: modules },
+  { name: '換行', fast: true, run: newlines },
+  { name: '快的區塊與衝突記號', fast: true, run: blocks },
+  { name: '畫面（--audit 98 欄）', fast: true, run: audit },
+  { name: 'ESLint', fast: true, run: eslint },
+  { name: '測試', fast: false, run: tests },
+  { name: '慢的區塊', fast: false, run: slowBlocks },
+  { name: '傳奇可達', fast: false, run: legends },
+  { name: '啟動器', fast: false, run: launcher },
+];
+
+const args = process.argv.slice(2);
+if (args.some((arg) => arg !== '--fast' && arg !== '--write')) {
+  console.log('用法：node tools/check.mjs [--fast] [--write]（npm run check 的旗標接在 -- 後面）');
+  process.exit(2);
+}
+const fast = args.includes('--fast');
+const write = args.includes('--write');
+const todo = ITEMS.filter((item) => item.fast || !fast);
+console.log('一鍵檢查' + (fast ? ' --fast' : '') + (write ? ' --write' : '') + '：' + (fast ? '快的 ' : '') + todo.length + ' 項'
+  + (write ? '，區塊照樹寫回' : ''));
+const failed = [];
+const t0 = Date.now();
+for (const item of todo) {
+  console.log('▸ ' + item.name);
+  const s0 = Date.now();
+  let res;
+  try {
+    res = item.run();
+  } catch (err) {
+    res = { ok: false, note: '檢查本身丟了例外', detail: linesOf(String(err && err.stack ? err.stack : err)) };
+  }
+  const sec = ((Date.now() - s0) / 1000).toFixed(1);
+  console.log('  ' + (res.ok ? '✓' : '✗') + ' ' + sec + ' 秒' + (res.note ? '　' + res.note : ''));
+  for (const line of res.info || []) console.log('    ' + line);
+  if (!res.ok) {
+    failed.push(item.name);
+    for (const line of res.detail.slice(0, SHOWN)) console.log('    ' + line);
+    if (res.detail.length > SHOWN) console.log('    …共 ' + res.detail.length + ' 行');
+  }
+}
+const total = ((Date.now() - t0) / 1000).toFixed(1);
+const skipped = fast ? '；--fast 沒跑：' + ITEMS.filter((item) => !item.fast).map((item) => item.name).join('、') : '';
+if (failed.length) console.log('✗ 沒過 ' + failed.length + ' 項：' + failed.join('、') + '（共 ' + total + ' 秒）');
+else console.log('✓ ' + todo.length + ' 項都過了（共 ' + total + ' 秒）' + skipped);
+process.exitCode = failed.length ? 1 : 0;

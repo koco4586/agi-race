@@ -1,0 +1,17 @@
+# 編輯器設定，跟現有的程式碼風格一致：兩格空白、LF、UTF-8、沒有行尾空白。
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.md]
+# Markdown 裡行尾的兩個空白是「換行」語法，不能砍
+trim_trailing_whitespace = false
+
+[*.{cmd,bat}]
+end_of_line = crlf

@@ -1,0 +1,268 @@
+/* ═══════════ 基礎工具 ═══════════
+ * 全專案的地基：色碼表 C、夾值與亂數、全形寬度 displayWidth 與折行 wrap、
+ * 金額 usd／usdUp／usdDown、版面寬度 screenW 與 syncW()。被四十幾個模組 import。
+ *
+ * 兩條硬規則：這個檔案的 import 數必須維持 0；
+ * screenW 是 export let 的 live binding，只能讀 U.screenW，不可以解構。
+ * ARGV / AUTO / SIM_N / SIM_DIFF / SIM_SEED 是載入那一刻就凍結的常數。
+ */
+export const ESC = String.fromCharCode(27);   // 所有 ANSI escape 的開頭
+export const ARGV = process.argv.slice(2);
+export const AUTO = ARGV.includes('--sim');
+export const SIM_N = AUTO ? Math.max(1, parseInt(ARGV[ARGV.indexOf('--sim') + 1] || '1', 10)) : 0;
+/* --sim 要跑哪一個難度的原始字串。'all' 是四個都跑，不給就是標準。
+   這裡只讀字串不查表 —— DIFFS 住在 state.mjs，而這個檔案的 import 數要維持 0。
+   跟 AUTO / SIM_N 一樣，是載入那一刻就凍結的常數。 */
+export const SIM_DIFF = (() => { const i = ARGV.indexOf('--diff'); return i >= 0 ? String(ARGV[i + 1] || '') : ''; })();
+/* --sim 的起始種子。第 i 場跑的是 SIM_SEED + i，所以不給 --seed 的時候，
+   `--sim 300` 跑的就是 playBatch(300, 1) 那一批 —— 平衡回歸測試與 --sim
+   量的是同一批場次，不是兩批長得很像的場次。
+   跟 AUTO / SIM_N 一樣，是載入那一刻就凍結的常數。 */
+export const SIM_SEED = (() => {
+  const i = ARGV.indexOf('--seed');
+  const v = i >= 0 ? parseInt(ARGV[i + 1], 10) : NaN;
+  return Number.isFinite(v) ? v : 1;
+})();
+
+export const C = {
+  reset: '\x1b[0m', bold: '\x1b[1m',
+  red: '\x1b[31m', grn: '\x1b[32m', yel: '\x1b[33m', blu: '\x1b[34m',
+  mag: '\x1b[35m', cyn: '\x1b[36m', gray: '\x1b[90m',
+  Red: '\x1b[91m', Grn: '\x1b[92m', Yel: '\x1b[93m', Blu: '\x1b[94m',
+  Mag: '\x1b[95m', Cyn: '\x1b[96m', Wht: '\x1b[97m',
+};
+
+C.gold = String.fromCharCode(27) + '[38;5;220m';
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ── 親和度用的兩個小工具（傳奇人物的 want 在用）──
+ * ramp(x, lo, hi, w)：x 從 lo 走到 hi，貢獻從 0 線性走到 w。x 在範圍外就夾住。
+ * aff(...)：把幾份貢獻加起來，夾在 0 ~ 1.6。
+ *   上限給到 1.6 是因為「你做的事剛好就是他一輩子在做的事」應該比「符合」更強；
+ *   下限夾在 0 是為了讓負分（例如掩蓋）可以抵銷，但不會變成負權重。
+ */
+export const ramp = (x, lo, hi, w) => clamp((x - lo) / (hi - lo || 1), 0, 1) * w;
+export const aff = (...parts) => clamp(parts.reduce((a, b) => a + b, 0), 0, 1.6);
+/*
+ * ═══ 亂數：全遊戲唯一的出口 ═══
+ *
+ * 平常就是 Math.random。留這一層插座是為了測試 ——
+ * 平衡是這個專案唯一沒辦法用單元測試守住的東西（它是一整場遊戲的湧現結果），
+ * 而要把它變成可以斷言的回歸測試，前提是同一顆種子跑出同一場遊戲。
+ *
+ * sfc32：四個 32 位元狀態字，週期夠長、分布夠好，十行寫得完，維持零相依。
+ * 用 rand() 這個間接層而不是直接匯出函式本身，是因為這個專案有
+ * 循環 import —— 間接呼叫在 live binding 下永遠拿到最新的那個。
+ */
+let _rand = Math.random;
+export const rand = () => _rand();
+export function seedRng(seed) {
+  let a = 0x9e3779b9, b = seed >>> 0, c = 0x6d2b79f5, d = 1;
+  _rand = () => {
+    a |= 0; b |= 0; c |= 0; d |= 0;
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0;
+    a = b ^ (b >>> 9);
+    b = (c + (c << 3)) | 0;
+    c = (c << 21) | (c >>> 11);
+    c = (c + t) | 0;
+    return (t >>> 0) / 4294967296;
+  };
+  for (let i = 0; i < 12; i++) _rand();   // 暖機：讓種子的低位也擴散開
+}
+export const unseedRng = () => { _rand = Math.random; };
+
+export const randFloat = (a, b) => a + rand() * (b - a);
+export const randInt = (a, b) => Math.floor(randFloat(a, b + 1));
+export const pick = (a) => a[Math.floor(rand() * a.length)];
+export const chance = (p) => rand() < p;
+export const round0 = (v) => Math.round(v);
+export const round1 = (v) => Math.round(v * 10) / 10;
+/*
+ * 金額顯示。內部一律以「百萬美元」為單位，只在輸出的時候換算 ——
+ * 因為前沿實驗室的帳從幾千萬一路跑到幾千億，同一個單位讀不下去。
+ *   740      → $740M
+ *   2800     → $2.8B
+ *   145000   → $145B
+ *   1200000  → $1.20T
+ */
+export const usd = (v) => {
+  const sgn = v < 0 ? '-' : '';
+  const a = Math.abs(v);
+  /* 換單位的邊界照四捨五入之後判：999.5 印 $1.0B 不是 $1000M，999,500 印 $1.00T 不是 $1000B */
+  if (a >= 999500) return sgn + '$' + (a / 1e6).toFixed(a >= 1e7 ? 0 : 2) + 'T';
+  if (a >= 999.5) return sgn + '$' + (a / 1000).toFixed(a >= 1e4 ? 0 : 1) + 'B';
+  return sgn + '$' + Math.round(a) + 'M';
+};
+/* usd() 顯示的最後一位，以百萬計：$NM 是 1、$N.NB 是 100、$NB 是 1000、$N.NNT 是 1e4、$NT 是 1e6 */
+const usdStep = (size) => (size < 1000 ? 1 : size < 1e4 ? 100 : size < 1e6 ? 1000 : size < 1e7 ? 1e4 : 1e6);
+/* 需要額的金額：在 usd() 顯示的那一位無條件進位（182.84 → $183M、1234 → $1.3B），印出來的不會比要的少 */
+export const usdUp = (need) => usd(Math.ceil(need / usdStep(need)) * usdStep(need));
+/* 玩家手上的錢：在 usd() 顯示的那一位無條件捨去（182.84 → $182M），負數是 '-' 接 usdUp；付不起時一定跟 usdUp(需要額) 不同 */
+export const usdDown = (have) => (have < 0 ? '-' + usdUp(-have)
+  : usd(Math.floor(have / usdStep(have)) * usdStep(have)));
+
+/* 全形字寬計算，讓框線對得齊 */
+/*
+ * 去掉控制序列，只留看得見的字。量寬度全靠它。
+ *   \x1b[...m         顏色（SGR）
+ *   \x1b]8;;URL\x07   超連結（OSC 8）—— 不吃掉的話 displayWidth() 會把整條網址算進寬度，
+ *                     --audit 會報一堆假的超寬行。
+ */
+export const strip = (s) => String(s)
+  .replace(/\x1b\]8;;[^\x07\x1b]*(?:\x07|\x1b\\)/g, '')
+  .replace(/\x1b\[[0-9;]*m/g, '');
+export function displayWidth(s) {
+  let n = 0;
+  for (const ch of strip(s)) {
+    const c = ch.codePointAt(0);
+    const wide =
+      (c >= 0x1100 && c <= 0x115f) || c === 0x2329 || c === 0x232a ||
+      (c >= 0x2e80 && c <= 0xa4cf && c !== 0x303f) ||
+      (c >= 0xac00 && c <= 0xd7a3) || (c >= 0xf900 && c <= 0xfaff) ||
+      (c >= 0xfe10 && c <= 0xfe19) || (c >= 0xfe30 && c <= 0xfe6f) ||
+      (c >= 0xff00 && c <= 0xff60) || (c >= 0xffe0 && c <= 0xffe6) ||
+      (c >= 0x1f300 && c <= 0x1faff);
+    n += wide ? 2 : 1;
+  }
+  return n;
+}
+export const pad = (s, n) => s + ' '.repeat(Math.max(0, n - displayWidth(s)));
+/* 依顯示寬度截斷，超出時補上省略號。會完整跳過 ANSI 色碼序列 */
+export function fit(str, n) {
+  const t = String(str ?? '');
+  if (displayWidth(t) <= n) return t;
+  let o = '', w = 0, i = 0;
+  while (i < t.length) {
+    if (t[i] === ESC) {
+      let j = i + 1;
+      while (j < t.length && !/[A-Za-z]/.test(t[j])) j++;
+      o += t.slice(i, j + 1); i = j + 1; continue;
+    }
+    const cp = t.codePointAt(i);
+    const ch = String.fromCodePoint(cp);
+    const cw = displayWidth(ch);
+    if (w + cw > n - 1) break;
+    o += ch; w += cw; i += ch.length;
+  }
+  return o + '…' + C.reset;
+}
+export const LABEL_W = () => Math.max(12, Math.min(24, screenW - 38));
+export const padL = (s, n) => ' '.repeat(Math.max(0, n - displayWidth(s))) + s;
+
+const colsArg = (() => { const i = ARGV.indexOf('--cols'); return i >= 0 ? +ARGV[i + 1] : 0; })();
+const termCols = () => (colsArg || +process.env.COLS || process.stdout.columns || 80);
+export let screenW = 74;
+/* 每次組畫面前重算，終端縮放後也跟著調整；寫死寬度就是句子被截斷的原因 */
+export const BARW = () => (screenW >= 72 ? 22 : screenW >= 62 ? 16 : 11);   // 長條圖也要跟著終端縮
+export const BARW2 = () => (screenW >= 72 ? 12 : screenW >= 62 ? 9 : 6);
+export function syncW() {
+  const c = termCols() - 2;
+  screenW = c < 44 ? 44 : c > 96 ? 96 : c;
+}
+const rowsArg = (() => { const i = ARGV.indexOf('--rows'); return i >= 0 ? +ARGV[i + 1] : 0; })();
+export const termRows = () => (rowsArg || +process.env.ROWS || process.stdout.rows || 30);
+export const TIGHT = () => termRows() < 42;
+export function bar(v, max, len, color) {
+  const f = clamp(Math.round((v / max) * len), 0, len);
+  return color + '█'.repeat(f) + C.gray + '░'.repeat(len - f) + C.reset;
+}
+export function rule(ch = '─', color = C.gray) { return color + ch.repeat(screenW) + C.reset; }
+export function titleRule(text, color = C.gray) {
+  const t = ' ' + text + ' ';
+  const left = 2;
+  const right = Math.max(0, screenW - left - displayWidth(t));
+  return color + '─'.repeat(left) + C.reset + C.bold + t + C.reset + color + '─'.repeat(right) + C.reset;
+}
+
+/* 中日文逐字斷行，但不把英文單字或數字從中間切開 */
+/*
+ * 中日文逐字斷行，但：
+ *   1. 不把英文單字或數字從中間切開
+ *   2. 不讓收尾標點（」』）。，等）掉到下一行開頭 —— 中日文的禁則處理：往前多斷一個字；
+ *      退到的那個字也是收尾標點（「）、」「」。」連著兩個）就一直退到不是為止；
+ *      最後退到的字是英數的話，連它所在的那一整段英數一起退到下一行（「最好的 AI。」不折成「A｜I。」）
+ *   3. 只清掉半形空白，保留全形空白（那是刻意的縮排）
+ * 1 與 2 退整段英數都有同一個上限：那一段寬過 0.45 行寬就不退，照舊在行尾切開。
+ */
+export const NO_LINE_START = '」』）〉》］｝、。，．・：；？！ー—…';
+function wrapPlain(text, width) {
+  const chars = Array.from(String(text));
+  const lines = [];
+  let cur = '';
+  for (let k = 0; k < chars.length; k++) {
+    const ch = chars[k];
+    if (displayWidth(cur + ch) > width) {
+      let br = cur.length;
+      if (/[A-Za-z0-9]/.test(ch)) {
+        const m = cur.match(/[A-Za-z0-9._:/-]+$/);
+        if (m && displayWidth(m[0]) < width * 0.45) br = cur.length - m[0].length;
+      } else if (NO_LINE_START.indexOf(ch) >= 0) {
+        br = Math.max(1, cur.length - 1);   // 標點不落在行首：往前多斷一個字
+        /* 退到的字自己也是收尾標點，例「）、」連著，就再往前退 */
+        while (br > 1 && NO_LINE_START.indexOf(cur[br]) >= 0) br--;
+        /* 退的那個字在英數裡：整段一起退 */
+        const tail = cur.slice(0, br + 1).match(/[A-Za-z0-9._:/-]+$/);
+        if (tail && displayWidth(tail[0]) < width * 0.45 && br + 1 > tail[0].length) br = br + 1 - tail[0].length;
+      }
+      lines.push(cur.slice(0, br).replace(/ +$/, ''));
+      cur = cur.slice(br).replace(/^ +/, '');
+    }
+    if (cur !== '' || ch !== ' ') cur += ch;
+  }
+  if (cur.trim()) lines.push(cur);
+  return lines.length ? lines : [''];
+}
+
+/*
+ * 自帶色碼的內容也走這裡。
+ *
+ * 上面那個迴圈是 displayWidth(cur + ch) 逐字量寬度的，而 displayWidth() 只認得**完整的** SGR
+ * 序列：斷點落在色碼中間的時候，那半截 ESC[9 會被當成四欄可見寬度，序列就被
+ * 切成兩行（行尾留半截控制碼，下一行的開頭被終端當成參數吃掉，或是把 0m 當文字
+ * 印出來）。就算沒切中，還沒關掉的顏色也不會帶到下一行。
+ *
+ * 所以先把色碼抽出來、對純文字斷行（禁則處理與不切英文單字本來就該對著看得見的
+ * 字算），再按位置插回去，每一行行首補上「上一行還生效的」那些碼。
+ *
+ * 純文字（全遊戲的敘事段落都是，顏色一律加在行前綴上）連第一個 indexOf 都過不了，
+ * 直接走 wrapPlain。
+ */
+const SGR = /\x1b\[[0-9;]*m/g;
+
+export function wrap(text, width) {
+  const src = String(text);
+  if (src.indexOf(ESC) < 0) return wrapPlain(src, width);
+
+  const codes = [];                 // { at: 純文字裡的第幾個字, seq: 色碼 }
+  let plain = '', last = 0;
+  for (const m of src.matchAll(SGR)) {
+    plain += src.slice(last, m.index);
+    codes.push({ at: Array.from(plain).length, seq: m[0] });
+    last = m.index + m[0].length;
+  }
+  plain += src.slice(last);
+  if (!codes.length) return wrapPlain(plain, width);
+
+  const chars = Array.from(plain);
+  const lines = [];
+  let p = 0, active = '';
+  for (const line of wrapPlain(plain, width)) {
+    let row = active;
+    const tint = () => {
+      for (const c of codes) {
+        if (c.at !== p) continue;
+        active = c.seq === C.reset ? '' : active + c.seq;
+        row += c.seq;
+      }
+    };
+    for (const ch of Array.from(line)) {
+      /* wrapPlain 會丟掉斷行處的半形空白 —— 跳過去，不然色碼的位置會整串錯開 */
+      while (p < chars.length && chars[p] === ' ' && ch !== ' ') { tint(); p++; }
+      tint();
+      row += ch; p++;
+    }
+    lines.push(row + C.reset);
+  }
+  return lines;
+}

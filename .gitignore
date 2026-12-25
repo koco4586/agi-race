@@ -1,0 +1,22 @@
+# 玩遊戲零相依、沒有建置產物。node_modules 是維護時 npm ci 裝的 ESLint，不進版控；
+# 其餘要忽略的是作業系統與編輯器留下來的雜物，以及只留在本機的 AI 協作工具設定。
+
+# 維護用的套件（npm ci 裝）
+node_modules/
+
+# Windows
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+
+# 編輯器
+.vscode/
+.idea/
+*.swp
+*~
+
+# AI 協作工具的本機設定
+.claude/settings.local.json

@@ -18,10 +18,19 @@
  *
  * 十個數字現在是多少、每一項離區間的界多遠、結局那四項各是幾把尺，在 MAINTENANCE.md 的『數值規則』
  * 平衡基準那一小節：那一塊是一鍵檢查（npm run check）完整那一次跑 tools/balance.mjs 三段量的，
- * 區間欄讀的就是這一支的 band(。這裡不抄一份：抄的那一份動到模擬就鏽，而且沒有東西會紅。
+ * 區間欄讀的是下面說的 balance-bands.json。這裡不抄一份：抄的那一份動到模擬就鏽，而且沒有東西會紅。
+ *
+ * 區間的界只准收緊：數字撞到界的時候，把區間開寬測試就綠了，那條界也就沒有守住任何東西。
+ *   BB1  這一次判的界，跟旁邊 balance-bands.json 記下來的比：放寬了一個、少判了一項，都紅
+ * 要改的只有 band( 那一行：收緊一個界、多判一項，改完跑 npm run check -- --write，記下來的那一份照這一次判的重寫；
+ * 只有改一項的名字要另外手改，那一份裡同一行的名字也換掉。放寬的 BB1 不過，那一份就不寫。
+ * 不走 band( 直接斷言的（每一場的季數上下限、至少六種結局、不超過一半這一類），把數放寬 BB1 看不到。
+ *
+ * 規矩「守平衡的區間只准收緊」：這一支是家，這一支守 BB1。
  */
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { enableAuto, load, playBatch } from '../helpers.mjs';
 
 enableAuto();                       // 必須早於任何 src 的 import
@@ -48,9 +57,12 @@ const avg = (f) => mean((seg) => seg.avg(f));
 /* 合併的 900 場裡，pred 成立的場次佔幾成（0~1）。 */
 const share = (pred) => games.filter(pred).length / games.length;
 
-const band = (name, value, lo, hi) =>
+const judged = [];                  // 這一次判過的每一項與它的界，BB1 拿來對記下來的
+const band = (name, value, lo, hi) => {
+  judged.push({ name, lo, hi });
   assert.ok(value >= lo && value <= hi,
     `${name} 是 ${typeof value === 'number' ? value.toFixed(1) : value}，設計區間是 ${lo} ~ ${hi}`);
+};
 
 describe('一場遊戲的長度', () => {
   test('平均 44 ~ 52 季 —— 太短沒有故事，太長會累', () => {
@@ -243,4 +255,29 @@ describe('魯莽玩家的旗標', () => {
     const n = games.filter((g) => g.s.reckless === true).length;
     assert.ok(n / games.length <= 0.01, `終局魯莽 ${n} 場（共 ${games.length} 場）`);
   });
+});
+
+/* 放在最後：前面每一條都跑過，judged 才是齊的。訊息接成一行，一鍵檢查只印第一行。
+   過了才印這一次判的界，一鍵檢查從那一行收去重寫 balance-bands.json */
+test('BB1 守平衡的區間只准收緊：沒有一個界比記下來的寬，一項也沒少', (t) => {
+  const file = new URL('balance-bands.json', import.meta.url);
+  assert.ok(fs.existsSync(file), '記下來的界那一份不見了：test/regression/balance-bands.json，沒有它就比不出哪一個界放寬了。'
+    + '從 main 拿回來（git checkout main -- test/regression/balance-bands.json）；'
+    + 'npm run check -- --write 不會補，也不要照現在寫的界自己重做一份');
+  const kept = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const bad = [];
+  for (const [name, [low, high]] of Object.entries(kept)) {
+    const now = judged.filter((one) => one.name === name);
+    if (!now.length) {
+      bad.push(`「${name}」記著 ${low} ~ ${high}，這一次沒有判，要放回來`
+        + '（只是改了名字的，把 test/regression/balance-bands.json 那一行的名字也換掉）');
+    }
+    for (const { lo, hi } of now) {
+      if (!(lo >= low)) bad.push(`「${name}」的下界放寬了：記下來的是 ${low}，現在寫 ${lo}，要改回去`);
+      if (!(hi <= high)) bad.push(`「${name}」的上界放寬了：記下來的是 ${high}，現在寫 ${hi}，要改回去`);
+    }
+  }
+  assert.equal(bad.length, 0, bad.join('；') + '。守平衡的區間只准收緊；數字撞到了界，先確定那一項會動是你有意的改動，'
+    + '不是別的改動帶出來的副作用，是有意的也不把區間開寬');
+  t.diagnostic('守平衡的區間 ' + JSON.stringify(Object.fromEntries(judged.map(({ name, lo, hi }) => [name, [lo, hi]]))));
 });

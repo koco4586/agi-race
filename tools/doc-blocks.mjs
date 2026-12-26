@@ -22,8 +22,9 @@
  *         量的是一鍵檢查：測試那一項跑三層時順便收條數與棘輪，慢的區塊那一項跑 balance 三段、tools/debut.mjs 與
  *         --audit --cols 46，量到的交給 docBlocks({ slow })。這一支自己不跑模擬、不跑測試
  *
- * 整份產的檔在 FILES：那一幀第一季的畫面的圖（docs/first-quarter.svg）不能夾記號，整份由這一支產。
- * 跟快的區塊一起比、一起寫回：比的時候跟產出來的差一個位元組就不過，印第一個不一樣的是第幾行；寫回整份換掉。
+ * 整份產的檔在 FILES：不能夾記號、整份由這一支產的。那一幀第一季的畫面的圖（docs/first-quarter.svg）是快的；守平衡的區間
+ * 記下來的界（test/regression/balance-bands.json）帶 slow，是慢的。跟快的、慢的區塊一起比、一起寫回：比的時候跟產出來的差一個
+ * 位元組就不過，印第一個不一樣的是第幾行；寫回整份換掉。
  *
  * 核數的句子在 SENTENCES：文件裡手寫、講著樹上看得到的數的那幾句（README 圖底下那一句）。字是人寫的，這一支不產、
  * 不寫回，只核那一句講的數與引的字跟樹上的對不對得上：跟快的區塊一起核，對不上就不過，印那一句寫的與現在是多少，
@@ -780,31 +781,24 @@ const TEN = ['季數', '緊繃%', '付不出訓練%', '終局能力', '終局對
 const SEEDS = [1, 301, 601];
 const ENDINGS = ['UNITED', 'RIVAL_DOOM', 'ALIGNED', 'BANKRUPT'];
 const GAP = '能力與對齊的落差';
-/* 每一項的區間讀 test/regression/balance.test.mjs 的 band('標籤', 值, 下界, 上界)：區間是那一支定的，這裡不抄 */
+/* 每一項的區間讀記下來的界（下面的 BAND_FILE），名字是 test/regression/balance.test.mjs 裡 band( 的第一個引數 */
 const BAND_OF = {
   季數: '平均季數', '緊繃%': '緊繃季度佔比', '付不出訓練%': '付不出訓練的季度', 終局能力: '終局能力', 終局對齊: '終局對齊',
   傳奇: '每場傳奇人數', UNITED: 'UNITED', RIVAL_DOOM: 'RIVAL_DOOM', ALIGNED: 'ALIGNED', BANKRUPT: '破產率', [GAP]: GAP,
 };
-const BALANCE_TEST = 'test/regression/balance.test.mjs';
-
-/* band( 的界：只認程式碼裡的那一行（classify 標 c 的位置），一個標籤恰好一處 */
+/* 守平衡的區間記下來的界：一項一行 [下界, 上界]。照這一次跑測試時真的判的產，那一份 balance.test.mjs 的 BB1 對過、沒有放寬才印；
+   照名字排，測試搬位置這一份不跟著變 */
+const BAND_FILE = 'test/regression/balance-bands.json';
+const bandFile = (judged) => '{' + LF + Object.keys(judged).sort()
+  .map((name) => '  ' + JSON.stringify(name) + ': [' + judged[name].join(', ') + ']').join(',' + LF) + LF + '}' + LF;
 function bands() {
-  const src = fs.readFileSync(path.join(ROOT, BALANCE_TEST), 'utf8');
-  const { kind } = classify(src);
-  const re = /band\('([^']+)',.*,\s*(-?[0-9]+(?:\.[0-9]+)?),\s*(-?[0-9]+(?:\.[0-9]+)?)\);/g;
-  const found = Object.create(null);
-  for (const m of src.matchAll(re)) {
-    if (kind[m.index] !== 'c') continue;
-    (found[m[1]] = found[m[1]] || []).push({ lo: m[2], hi: m[3] });
-  }
+  const kept = JSON.parse(fs.readFileSync(path.join(ROOT, BAND_FILE), 'utf8'));
   const out = Object.create(null);
-  const bad = [];
   for (const [name, label] of Object.entries(BAND_OF)) {
-    const hits = found[label] || [];
-    if (hits.length !== 1) bad.push("band('" + label + "', …) 該恰好一處，找到 " + hits.length + ' 處');
-    else out[name] = { lo: Number(hits[0].lo), hi: Number(hits[0].hi), text: hits[0].lo + '~' + hits[0].hi };
+    if (!Object.hasOwn(kept, label)) throw new Error(BAND_FILE + ' 沒有「' + label + '」：那一項改了名字，tools/doc-blocks.mjs 的 BAND_OF 跟著改');
+    const [lo, hi] = kept[label];
+    out[name] = { lo, hi, text: lo + '~' + hi };
   }
-  if (bad.length) throw new Error(BALANCE_TEST + ' 的區間讀不到：' + bad.join('；'));
   return out;
 }
 
@@ -925,9 +919,10 @@ const BLOCKS = {
   debut: { doc: 'ADDING-CONTENT.md', slow: 'debut', what: '說明梯子的登場 cap，tools/debut.mjs 量的', make: debutTable },
 };
 
-/* 整份產的檔：路徑（樹根起、正斜線）→ 產什麼。都是快的：跟快的區塊一起比、一起寫回 */
+/* 整份產的檔：路徑（樹根起、正斜線）→ 產什麼；slow、against 跟 BLOCKS 的同一個意思 */
 const FILES = {
-  [SVG_FILE]: { what: '玩法那一幀第一季的畫面的圖，tools/first-quarter.mjs 畫的', make: (ctx) => ctx.frame().svg },
+  [SVG_FILE]: { what: '玩法那一幀第一季的畫面的圖，tools/first-quarter.mjs 畫的', against: '遊戲畫的', make: (ctx) => ctx.frame().svg },
+  [BAND_FILE]: { slow: 'bands', what: '守平衡的區間記下來的界', make: bandFile },
 };
 const LONG = 160;   // 整份產的檔不一樣的時候，那一行最多印幾個字
 
@@ -968,8 +963,9 @@ function parse(doc, text) {
 
 /*
  * 比對或寫回：回傳 { ok, note, detail }，跟一鍵檢查每一項同一個形狀。
- * 不帶 slow：只管快的區塊、整份產的檔與核數的句子（慢的照樣核記號，內容不比）；內容的個數與那一幀第一季的畫面在這時候各開一個子行程。
- * 帶 slow（{ tests, ratchets, audit46, balance, debut }，量不到的那一份是 null）：只管慢的區塊；量不到的那一塊不比、不寫，ok 為假。
+ * 不帶 slow：只管快的區塊、快的整份產的檔與核數的句子（慢的照樣核記號，內容不比）；內容的個數與那一幀第一季的畫面在這時候各開一個子行程。
+ * 帶 slow（{ tests, ratchets, audit46, balance, debut, bands, why }，量不到的那一份是 null，why 講為什麼）：只管慢的區塊與慢的整份產的檔；
+ * 量不到的那一塊不比、不寫，ok 為假。
  * write 為真：記號都對、名字都認得，就把不一樣的區塊整段換掉、寫回那一份文件
  */
 export function docBlocks({ write = false, slow = null } = {}) {
@@ -1011,6 +1007,39 @@ export function docBlocks({ write = false, slow = null } = {}) {
   const unmeasured = [];
   let changed = 0;
   let compared = 0;
+  /* 整份產的檔先做：平衡那一塊的區間讀 BAND_FILE，收緊了一個界的那一次寫回，要讀到寫回之後的 */
+  let files = 0;
+  for (const [name, def] of Object.entries(FILES)) {
+    if (!mine(def)) continue;
+    const where = name + '（整份產的檔）';
+    let made = null;
+    try {
+      if (def.slow && !slow[def.slow]) throw new Error('這一次量不到（' + slow.why[def.slow] + '）');
+      made = def.make(def.slow ? slow[def.slow] : ctx);
+    } catch (err) {
+      unmeasured.push(where + ' 沒比' + (write ? '、沒寫' : '') + '：' + String(err && err.message ? err.message : err));
+      continue;
+    }
+    files++;
+    const file = path.join(ROOT, name);
+    const was = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    if (was === made) continue;
+    changed++;
+    if (write) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, made);
+    }
+    if (was === null) {
+      diff.push(where + ' 還沒有這個檔（' + def.what + '）');
+      continue;
+    }
+    diff.push(where + ' 跟' + (def.against || '這一次量的') + '不一樣（' + def.what + '）');
+    const [now, want] = [was.split(LF), made.split(LF)];
+    const k = now.findIndex((line, i) => line !== want[i]);
+    const row = k < 0 ? now.length : k;
+    diff.push('  第 ' + (row + 1) + ' 行寫的：' + around(now[row], want[row]));
+    diff.push('  該是：' + around(want[row], now[row]));
+  }
   for (const one of docs) {
     const out = [];
     let from = 0;
@@ -1046,36 +1075,6 @@ export function docBlocks({ write = false, slow = null } = {}) {
     }
     out.push(...one.lines.slice(from));
     if (write && out.join(LF) !== one.lines.join(LF)) fs.writeFileSync(one.file, out.join(LF));
-  }
-  let files = 0;
-  for (const [name, def] of Object.entries(slow ? {} : FILES)) {
-    const where = name + '（整份產的檔）';
-    let made = null;
-    try {
-      made = def.make(ctx);
-    } catch (err) {
-      unmeasured.push(where + ' 沒比' + (write ? '、沒寫' : '') + '：' + String(err && err.message ? err.message : err));
-      continue;
-    }
-    files++;
-    const file = path.join(ROOT, name);
-    const was = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-    if (was === made) continue;
-    changed++;
-    if (write) {
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, made);
-    }
-    if (was === null) {
-      diff.push(where + ' 還沒有這個檔（' + def.what + '）');
-      continue;
-    }
-    diff.push(where + ' 跟遊戲畫的不一樣（' + def.what + '）');
-    const [now, want] = [was.split(LF), made.split(LF)];
-    const k = now.findIndex((line, i) => line !== want[i]);
-    const row = k < 0 ? now.length : k;
-    diff.push('  第 ' + (row + 1) + ' 行寫的：' + around(now[row], want[row]));
-    diff.push('  該是：' + around(want[row], now[row]));
   }
   /* 核數的句子：手寫的，不寫回；對不上的每一處一行，寫回的那一次也照樣報、照樣不過 */
   let said = 0;
@@ -1113,7 +1112,7 @@ export function docBlocks({ write = false, slow = null } = {}) {
   }
   if (changed) {
     diff.push('照樹重產：npm run check -- ' + (slow ? '--write（完整的一次）' : '--fast --write')
-      + '（區塊以外的字不動' + (slow ? '' : '，整份產的檔整份重寫') + '）');
+      + '（區塊以外的字不動，整份產的檔整份重寫）');
   }
   return { ok: !changed && !unmeasured.length && !wrong.length,
     note: total + (changed ? '，' + changed + unit + '跟樹不一致' : '，都跟樹一致') + skipped + off,

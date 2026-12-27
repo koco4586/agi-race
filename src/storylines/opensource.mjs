@@ -2,7 +2,7 @@ import { stageName, stageOpened } from '../core/tables.mjs';
 import { paged, select } from '../core/term.mjs';
 import { C, chance, clamp, padL, pick, round1, screenW, strip, termRows, usd, wrap } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
-import { BARRED_WHY, acct, clampAll, debtDropText, gainDecay, price, repriceRun, say } from '../derive.mjs';
+import { BARRED_WHY, acct, alignDecay, clampAll, debtDropText, price, repriceRun, say } from '../derive.mjs';
 import { debtQuietTail } from '../derive.mjs';
 import { osBeatNews, osReplyNews } from '../economy.mjs';
 import { EC, effect, measuredLedger } from '../events.mjs';
@@ -279,7 +279,7 @@ export async function openSourceEvent(state) {
   if (v === 'full') {
     const prior = { mood: state.mood, trust: state.trust, reg: state.reg };
     state.mood += 14; state.trust += 12; state.reg = clamp(state.reg - 6, 0, 100);
-    const ag = 5 * gainDecay(state.align);
+    const ag = 5 * alignDecay(state);
     state.align += ag;
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 12);
@@ -305,7 +305,7 @@ export async function openSourceEvent(state) {
     state.money -= gated; acct(state, '事件', -gated);
     const prior = { mood: state.mood, trust: state.trust };
     state.mood += 7; state.trust += 6;
-    const ag = 3 * gainDecay(state.align);
+    const ag = 3 * alignDecay(state);
     state.align += ag;
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 7);
@@ -413,7 +413,6 @@ export async function osBeatEvent(state) {
  *   COMMUNITY_MOOD   民意要到多少（季度結算頁之前那一刻的 state.mood）
  *   COMMUNITY_MAX    一場最多幾次（也不超過那一格的頁數）
  *   COMMUNITY_CD     演完之後幾季不演（下一次最早在 COMMUNITY_CD + 1 季之後）
- *   COMMUNITY_P      沒有一處讀它（communityEvent 不抽亂數，條件成立的那一季一定演）；1 記的是確定性
  *   COMMUNITY_GAIN   第一次給的三樣：能力與對齊照 effect() 的 gainDecay 遞減，安全債是定值
  *   COMMUNITY_STEP   第二次起每一次再乘一次的倍數（1 是不遞減）
  * 第一次開源提案演過之後才開始，這一點是設計定的（state.osCount ≥ 1；開源提案排在季度結算頁之後，最早是下一季）；
@@ -422,7 +421,6 @@ export async function osBeatEvent(state) {
 const COMMUNITY_MOOD = 84;
 const COMMUNITY_MAX = 3;
 const COMMUNITY_CD = 4;
-const COMMUNITY_P = 1;
 const COMMUNITY_GAIN = { cap: 3, debt: 8, align: 3 };
 const COMMUNITY_STEP = 1;
 

@@ -8,9 +8,9 @@ import { SRC_DIR, enableAuto, fixTerm, load, makeState, srcFiles } from '../help
 /*
  * 對齊效率：答應長明的交易是派人、給做法過去，扣的是對齊效率，不是對齊的面額。
  *
- *   AE1 掃描  src/ 的程式碼骨架（tools/classify.mjs 挖掉字串與註解）：gainDecay(state.align) 只剩 DECAY_KEPT 那三處；
- *             直接寫 state.align 的每一處，右邊含 alignDecay(（或右邊是一個名字、它最近一次 const 宣告含 alignDecay(），
- *             否則就在 FIXED 上（面額寫死的禮物、clampAll 的夾、DECAY_KEPT 那一檔的兩筆）。新寫一筆會遞減的對齊加法，
+ *   AE1 掃描  src/ 的程式碼骨架（tools/classify.mjs 挖掉字串與註解）：gainDecay(state.align) 只准在 alignDecay 自己那一處
+ *             （DECAY_KEPT）；直接寫 state.align 的每一處，右邊含 alignDecay(（或右邊是一個名字、它最近一次 const 宣告含
+ *             alignDecay(），否則就在 FIXED 上（面額寫死的禮物、clampAll 的夾）。新寫一筆會遞減的對齊加法，
  *             寫成 alignDecay(state) 就過；寫成定值要加進 FIXED
  *   AE2 乘數  alignEff 是 1 減掉 state.alignCut、到 ALIGN_EFF_FLOOR 為止；對齊研究與 effect() 往上加、照遞減的那一種
  *             乘它，往下扣、decay: false、能力不乘
@@ -42,7 +42,6 @@ const pctOf = (x) => Math.round(x * 100);
 /* gainDecay(state.align) 還留著的地方：檔 → 次數 */
 const DECAY_KEPT = Object.assign(Object.create(null), {
   'derive.mjs': 1,                  // alignDecay 自己
-  'storylines/opensource.mjs': 2,   // 完整開源、學術機構那兩筆：杭州 B 段在改那一檔，這一張不碰；效率不乘
 });
 /* 直接寫 state.align、右邊不是 alignDecay 算的：檔 → 處數 */
 const FIXED = Object.assign(Object.create(null), {
@@ -51,7 +50,6 @@ const FIXED = Object.assign(Object.create(null), {
   'legends/legends-extra.mjs': 4,   // 面額 7～11、6～10、6～10、9～14
   'legends/legends.mjs': 1,         // 面額 10～15
   'legends/real-people.mjs': 2,     // 面額 8～13、6～10
-  'storylines/opensource.mjs': 2,   // DECAY_KEPT 那兩筆
   'storylines/reid.mjs': 1,         // 面額 16～24
   'storylines/secret.mjs': 5,       // 面額 +5、+2、+3、+6、+4
 });

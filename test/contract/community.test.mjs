@@ -16,7 +16,7 @@ import { SRC_DIR, enableAuto, load, makeState } from '../helpers.mjs';
  * 改了那裡就要改這一行，不讀 src/ 的常數 —— 讀的話常數被改掉這一檔照樣綠。
  * 無人值守（enableAuto）：只看機制，不收畫面；頁的內容直接看 communityPage 組出來的物件。
  */
-const RULED = { MOOD: 84, READY: 0, MAX: 3, TIED: 0, CD: 4, P: 1, CAP: 3, DEBT: 8, ALIGN: 3, STEP: 1 };
+const RULED = { MOOD: 84, READY: 0, MAX: 3, TIED: 0, CD: 4, CAP: 3, DEBT: 8, ALIGN: 3, STEP: 1 };
 
 enableAuto();
 await load('registry.mjs');
@@ -49,17 +49,12 @@ async function quiet(state, busy, why) {
   assert.equal(JSON.stringify(state), before, why + '：動到了 state');
 }
 
-/** 該演的那一種：確定性的一次就演；機率的換種子演到為止（每一次都只抽一個亂數） */
+/** 該演的那一種：叫一次，演了回傳 true */
 async function fire(state, busy = false) {
-  for (let seed = 1; seed <= 400; seed++) {
-    const was = state.commCount;
-    const copy = JSON.parse(JSON.stringify(state));
-    seedRng(seed);
-    try { await communityEvent(copy, busy); } finally { unseedRng(); }
-    if (copy.commCount > was) { Object.assign(state, copy); return seed; }
-    if (RULED.P === 1) return 0;
-  }
-  return 0;
+  const was = state.commCount;
+  seedRng(1);
+  try { await communityEvent(state, busy); } finally { unseedRng(); }
+  return state.commCount > was;
 }
 
 describe('開源那一格的社群回饋', () => {
@@ -75,20 +70,12 @@ describe('開源那一格的社群回饋', () => {
       await quiet(low, false, '就緒差一點到門檻');
     }
     const ok = await mid(HZ, { mood: RULED.MOOD });
-    assert.ok(await fire(ok) > 0 || ok.commCount === 1, '民意正好到門檻、第一次開源提案之後沒有演');
+    assert.ok(await fire(ok), '民意正好到門檻、第一次開源提案之後沒有演');
     assert.equal(ok.commCount, 1);
     assert.equal(ok.commCd, RULED.CD);
-    if (RULED.P === 1) {
-      const again = await mid(HZ, { mood: RULED.MOOD });
-      assert.equal(await drewRandom(() => communityEvent(again, false)), false, '確定性的那一版抽了亂數');
-      assert.equal(again.commCount, 1);
-    } else {
-      const again = await mid(HZ, { mood: RULED.MOOD });
-      seedRng(5);
-      const before = rand();
-      seedRng(5);
-      try { await communityEvent(again, false); assert.equal(rand() !== before, true, '機率的那一版沒有抽亂數'); } finally { unseedRng(); }
-    }
+    const again = await mid(HZ, { mood: RULED.MOOD });
+    assert.equal(await drewRandom(() => communityEvent(again, false)), false, '演的那一季抽了亂數');
+    assert.equal(again.commCount, 1);
   });
 
   test('CM2 一場最多 RULED.MAX 次、演完 RULED.CD 季不演；第 n 次演第 n 頁、時間線記標題、業界動態推新聞版', async () => {
@@ -98,14 +85,13 @@ describe('開源那一格的社群回饋', () => {
     for (let season = 0; season < 60; season++) {
       if (RULED.TIED) state.osCount = Math.min(3, 1 + Math.floor(season / 8));
       const was = state.commCount;
-      if (RULED.P === 1) await communityEvent(state, false);
-      else { seedRng(1000 + season); try { await communityEvent(state, false); } finally { unseedRng(); } }
+      await communityEvent(state, false);
       if (state.commCount > was) at.push(season);
     }
     assert.equal(at.length, RULED.MAX, '一場演了 ' + at.length + ' 次');
     for (let i = 1; i < at.length; i++) {
       const gap = at[i] - at[i - 1];
-      if (RULED.P === 1 && !RULED.TIED) assert.equal(gap, RULED.CD + 1, '第 ' + i + ' 次與第 ' + (i + 1) + ' 次隔 ' + gap + ' 季');
+      if (!RULED.TIED) assert.equal(gap, RULED.CD + 1, '第 ' + i + ' 次與第 ' + (i + 1) + ' 次隔 ' + gap + ' 季');
       else assert.ok(gap >= RULED.CD + 1, '第 ' + i + ' 次與第 ' + (i + 1) + ' 次只隔 ' + gap + ' 季');
     }
     const titles = state.timeline.map((one) => one.text);

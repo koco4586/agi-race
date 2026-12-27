@@ -16,6 +16,10 @@ import { fixTerm, load, makeState, report, srcFiles, SRC_DIR } from '../helpers.
  *        讀的東西遊戲裡真的有人寫（WRITES 那一行在那一檔的程式碼裡，OPTS 那一則的那一項真的在）；查不到的鍵丟錯。
  *   AR2b 四家結算段落的函式格：沒做過與做過兩種局那一格回的不是同一支，結算頁上印的就是那一局那一格回的那一支；
  *        渲染前後 state 深度相等、下一個亂數不變。哪一支是成立的那一支不核（要把字抄進來才核得到）。
+ *   AR2c 資金緊繃的季數，真的在玩的局也記：沒有掛模擬的記帳（state.acct），在行動選單上翻一次查看資訊、按一次離開又取消，
+ *        再按一個行動；那一季的錢不到 1.6 次訓練，ranTight 是真、qTight 是 1（翻資訊與取消離開都不多算一季），錢夠的是假。
+ *        每一步先核畫面真的到了那一頁：按鍵沒有作用的話，不多算一季就沒有核到。模擬一律掛著記帳，
+ *        平衡的數與回歸測試看不到這一件。這一條也靠不呼叫 enableAuto()：無人值守下選單自己選，不等按鍵。
  *   AR3  離職頁引的那一句照那個人為什麼走（roster.mjs 的 resignLine 讀 derive.mjs 的 strainParts）：
  *        五種局（每一種只有一項 strain 不是 0；風險那一項單獨 1.5、到不了離職的門檻 1.6，那一局帶 0.2 的爭議決策，
  *        風險仍是最大的那一項）離職頁印那一項對的那一句（RESIGN）；loyal 的研究員掩蓋兩次走的那一頁印掩蓋那一句
@@ -420,7 +424,8 @@ U.syncW();
 const T = await load('term.mjs');
 await load('registry.mjs');
 const { ROSTER, checkDefection } = await load('roster.mjs');
-const { strainOf, strainParts } = await load('derive.mjs');
+const { strainOf, strainParts, trainCost } = await load('derive.mjs');
+const { actionItems, gameLoop } = await load('loop.mjs');
 
 T.setNoPause(true);
 
@@ -482,6 +487,59 @@ function after(seed, n) {
 
 /* 頁上引了哪幾句 */
 const quoted = (lines) => RESIGN_QUOTES.filter((line) => lines.some((row) => row.includes('「' + line + '」')));
+
+/* ── AR2c 的局：真的在玩的一季，按鍵從外面補 ── */
+
+/* 畫出來的那一頁上，label 那一項的數字鍵 */
+const numberKey = (label) => (text) => text.match(new RegExp('([0-9]+)[.] ' + label))?.[1];
+const listening = () => process.stdin.listenerCount('keypress') > 0;
+
+/*
+ * 帳上 money 的中局跑 gameLoop 一季：開查看資訊、返回，按離開、按「繼續玩」，回到行動選單按 action 那一項；
+ * 之後下一次停下來等按鍵就收掉。每一步按鍵之前先核畫面上有那一頁才有的字，沒有就不往下按。
+ * 回傳收掉那一刻的 state 與 lost（哪一步停的不是該停的那一頁；每一步都對，lost 是空字串）。
+ * select() 掛 keypress 監聽的那一刻就是它畫完、在等按鍵。
+ */
+async function playQuarter(money, action) {
+  const state = await makeState({ money });
+  const { hotkey } = actionItems(state).find((item) => item.value === action);
+  const menu = '這一季，你要做什麼？';
+  const steps = [[menu, () => 'h'], ['規則與能力等級表', numberKey('返回')],
+    [menu, () => 'q'], ['確定要離開嗎？', numberKey('繼續玩')], [menu, () => hotkey]];
+  let step = 0;
+  let lost = '';
+  seedRng(7);
+  T.capBegin();
+  try {
+    let done = false;
+    const run = gameLoop(state).finally(() => { done = true; });
+    for (let turn = 0; turn < 600 && !done; turn++) {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      if (!listening()) continue;
+      if (step === steps.length) break;
+      const [page, keyOf] = steps[step++];
+      const text = T.capEnd(null).map(strip).join(LF);
+      T.capBegin();
+      if (!text.includes(page)) {
+        lost = `第 ${step} 步停的不是有「${page}」的那一頁`;
+        break;
+      }
+      const key = keyOf(text);
+      process.stdin.emit('keypress', key, { name: key });
+      /* 這一鍵把選單按掉了：select() 按掉之前會再畫一次自己，那一次不是下一頁 */
+      if (!listening()) {
+        T.capEnd(null);
+        T.capBegin();
+      }
+    }
+    if (done) await run;
+  } finally {
+    T.capEnd(null);
+    process.stdin.removeAllListeners('keypress');
+    unseedRng();
+  }
+  return { state, lost };
+}
 
 describe('寫玩家做過什麼的句子要讀得到那件事', () => {
   test('AR1 命中詞彙表的每一句：在讀 state 的分支裡或在白名單；白名單沒有死的', () => {
@@ -645,6 +703,21 @@ describe('寫玩家做過什麼的句子要讀得到那件事', () => {
       }
     }
     assert.ok(cells >= 5, '前提：四家的結算段落有函式格（' + cells + ' 格）');
+  });
+
+  test('AR2c 真的在玩的局也記資金緊繃：錢不夠的一季選了行動，記一季，ranTight 就是真', async () => {
+    const { did } = await load('memory.mjs');
+    const cost = trainCost(await makeState());
+    const [tight, ample] = [await playQuarter(cost * 1.5, 'deploy'), await playQuarter(cost * 3, 'deploy')];
+    for (const [name, { state, lost }] of [['錢只夠 1.5 次訓練的局', tight], ['錢夠 3 次訓練的局', ample]]) {
+      assert.equal(lost, '', '前提沒成立：' + name + lost);
+      assert.equal(state.lastAction, 'deploy', '前提沒成立：' + name + '沒有走到按下行動那一步');
+      assert.equal(state.acct, undefined, '前提沒成立：' + name + '掛了模擬的記帳');
+    }
+    assert.equal(did(tight.state, 'ranTight'), true, '錢只夠 1.5 次訓練的那一季按了行動，ranTight 該是真，實際是假');
+    assert.equal(tight.state.qTight, 1, '選行動之前翻了一次查看資訊、按了一次離開又取消，資金緊繃該記 1 季，實際 '
+      + tight.state.qTight + ' 季');
+    assert.equal(did(ample.state, 'ranTight'), false, '錢夠 3 次訓練的那一季按了行動，ranTight 該是假，實際是真');
   });
 });
 

@@ -31,4 +31,4 @@
 ## 建議
 
 - 純文案改寫跟改機制、加內容分開提交。純文案的那一筆，平衡的數應該一位不差（`node tools/balance.mjs`，跑法在 MAINTENANCE『數值規則』）；混在同一筆裡，數動了分不出是哪一半動的。
-- 提交訊息照 Google 的〈Writing good CL descriptions〉寫（<https://google.github.io/eng-practices/review/developer/cl-descriptions.html>）：第一行一句話講做了什麼，空一行，內文講為什麼改、改了什麼。
+- 提交訊息照 Google 的〈Writing good CL descriptions〉寫（<https://google.github.io/eng-practices/review/developer/cl-descriptions.html>）：第一行一句話講做了什麼，空一行，內文講為什麼改、改了什麼。標題寫成 `類型: 標題`，冒號後空一格，PR 的標題也一樣；類型用 `feat`、`fix`、`refactor`、`test`、`docs`、`style`、`perf`、`build`、`ci`、`chore` 其中一個。

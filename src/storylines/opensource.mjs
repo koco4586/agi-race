@@ -413,7 +413,6 @@ export async function osBeatEvent(state) {
  *   COMMUNITY_MOOD   民意要到多少（季度結算頁之前那一刻的 state.mood）
  *   COMMUNITY_MAX    一場最多幾次（也不超過那一格的頁數）
  *   COMMUNITY_CD     演完之後幾季不演（下一次最早在 COMMUNITY_CD + 1 季之後）
- *   COMMUNITY_P      沒有一處讀它（communityEvent 不抽亂數，條件成立的那一季一定演）；1 記的是確定性
  *   COMMUNITY_GAIN   第一次給的三樣：能力與對齊照 effect() 的 gainDecay 遞減，安全債是定值
  *   COMMUNITY_STEP   第二次起每一次再乘一次的倍數（1 是不遞減）
  * 第一次開源提案演過之後才開始，這一點是設計定的（state.osCount ≥ 1；開源提案排在季度結算頁之後，最早是下一季）；
@@ -422,7 +421,6 @@ export async function osBeatEvent(state) {
 const COMMUNITY_MOOD = 84;
 const COMMUNITY_MAX = 3;
 const COMMUNITY_CD = 4;
-const COMMUNITY_P = 1;
 const COMMUNITY_GAIN = { cap: 3, debt: 8, align: 3 };
 const COMMUNITY_STEP = 1;
 

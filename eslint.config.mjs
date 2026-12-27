@@ -8,7 +8,7 @@
  *   二、只掃 src/：風格規則裡 ESLint 守得了的那幾條，範圍跟留在 style.test.mjs 的手寫規則一樣。
  * R 開頭的是風格規則的編號；哪一條在這裡、哪一條留在手寫，對照在 MAINTENANCE.md。
  *
- * 帶上限的（id-length、no-restricted-syntax、complexity）與現在就有的違規，記在 eslint-suppressions.json：
+ * 帶上限的（id-length、no-restricted-syntax、complexity）記在 eslint-suppressions.json：
  * 每個檔、每條規則一個數。任何一個檔多一處，結束碼 1；清掉了而記數檔沒跟著改，結束碼 2，
  * 照 ESLint 印的那一句跑 npm run lint -- --prune-suppressions。規則一律是 error：記數檔只記 error。
  * 只用 ESLint 內建的規則，不裝外掛。

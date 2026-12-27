@@ -201,9 +201,6 @@
   "src/storylines/opensource.mjs": {
     "id-length": {
       "count": 22
-    },
-    "no-unused-vars": {
-      "count": 1
     }
   },
   "src/storylines/oracle.mjs": {

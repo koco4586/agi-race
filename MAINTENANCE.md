@@ -314,7 +314,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | 棘輪 | 程式碼行不超過 120 顯示欄：數「超過 120 欄的程式碼行」 | `style.test.mjs` | 底下產的表 |
 | R18 | import 的模組路徑照字母排 · 大括號內的名字照 ASCII 排 | `style.test.mjs` · ESLint `sort-imports` | 鎖 0 · 一處都不准有 |
 | R19 | 縮排兩格、不用 tab | `style.test.mjs` | 鎖 0 |
-| R20 | 匯出要有別的檔案在用 · 宣告了、import 了卻沒有人讀的名字 · 常數條件 | `style.test.mjs` · ESLint `no-unused-vars`、`no-constant-condition`（這兩條四區都掃） | 鎖 0 · 記數檔 · 一處都不准有 |
+| R20 | 匯出要有別的檔案在用 · 宣告了、import 了卻沒有人讀的名字 · 常數條件 | `style.test.mjs` · ESLint `no-unused-vars`、`no-constant-condition`（這兩條四區都掃） | 鎖 0 · 一處都不准有 · 一處都不准有 |
 | R21 | 用 `===` / `!==`，不用 `var` | ESLint `eqeqeq`、`no-var` | 一處都不准有 |
 
 棘輪的上限與實測（一鍵檢查完整那一次跑 `style.test.mjs` 時收的）：

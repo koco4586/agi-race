@@ -38,7 +38,7 @@ const B = new URL('../src/', import.meta.url).href;
 await import(B + 'registry.mjs');
 const { setNoPause } = await import(B + 'core/term.mjs');
 const { gameLoop } = await import(B + 'loop.mjs');
-const { newGame, COMPANIES, DIFFS } = await import(B + 'state.mjs');
+const { newGame, COMPANIES, COMPANY_BY_KEY, DIFFS } = await import(B + 'state.mjs');
 const { MINOR, CHAINS } = await import(B + 'events/event-pack-1.mjs');
 setNoPause(true);
 
@@ -90,6 +90,13 @@ const unsure = Object.keys(hit).filter((k) => expect(k) < MIN_EXP && !hit[k]);
 const pct = Math.round(anyGames / N * 100);
 const per = total / N;
 
+/* 印 id 的地方旁邊都印標題，從事件自己的 t 讀。t 是函式的（標題照這一局換字）拿車庫剛開局的那一份狀態畫 */
+const fresh = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
+const TITLE = Object.fromEntries([...MINOR, ...CHAINS]
+  .map((e) => [e.id, typeof e.t === 'function' ? e.t(fresh, {}) : e.t]));
+const named = (id) => id + '（' + (TITLE[id] || '小事件與連鎖裡查不到這一則') + '）';
+const chain = (k) => k.split(' → ').map(named).join(' → ');
+
 console.log(`回聲鏈 ${PAIRS.length} 條（從 ${new Set(PAIRS.map((p) => p[1])).size} 個事件的 after 推出來），模擬 ${N} 場`);
 console.log(`  ${pct >= 70 ? '✓' : '✗'} 至少觸發一條的場次：${anyGames} / ${N}  (${pct}%)　　基準 ≥ 70%`);
 console.log(`  ${per >= 2 ? '✓' : '✗'} 平均每場觸發：${per.toFixed(2)} 條　　基準 ≥ 2.0`);
@@ -98,7 +105,8 @@ const list = (title, arr, note) => {
   if (!arr.length) return;
   console.log('\n  ' + title + note);
   for (const k of arr) {
-    console.log(`    ${String(opp[k]).padStart(3)} 場有機會、預期 ${expect(k).toFixed(1)} 次、實際 ${hit[k]} 次   ${k}`);
+    console.log(`    ${String(opp[k]).padStart(3)} 場有機會、預期 ${expect(k).toFixed(1)} 次、` +
+      `實際 ${hit[k]} 次   ${chain(k)}`);
   }
 };
 list('遠低於期望值', bad, '（幾乎一定是方向寫反了：讓晚出場的那個去讀早出場的那個）：');
@@ -111,18 +119,18 @@ if (process.argv.includes('--order')) {
   console.log('\n  實際出場順序（第一次出現在第幾季的中位數，由早到晚）：');
   for (const id of ids) {
     console.log('  第 ' + String(med(firstQ[id])).padStart(2) + ' 季　' +
-      String(Math.round(fired[id] / N * 100)).padStart(3) + '% 的場次　' + id);
+      String(Math.round(fired[id] / N * 100)).padStart(3) + '% 的場次　' + named(id));
   }
   for (const id of [...new Set(PAIRS.flat())].filter((x) => !firstQ[x])) {
-    console.log('  　 —　　  0% 的場次　' + id);
+    console.log('  　 —　　  0% 的場次　' + named(id));
   }
 }
 if (process.argv.includes('--all')) {
   console.log('\n  條件觸發率（來源發生過的場次裡，目標跟上的比例）：');
   for (const [k, v] of rows) {
     const o = opp[k];
-    console.log('  ' + String(o ? Math.round(v / o * 100) : 0).padStart(3) + '%  ' +
-      String(v).padStart(4) + '/' + String(o).padStart(4) + '   ' + k);
+    console.log('  ' + String(o ? Math.round(v / o * 100) : 0).padStart(3) + '%　來源發生過 ' +
+      String(o).padStart(3) + ' 場、目標跟上 ' + String(v).padStart(3) + ' 場　' + chain(k));
   }
 }
 process.exit(pct >= 70 && per >= 2 && !bad.length ? 0 : 1);

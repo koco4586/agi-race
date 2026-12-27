@@ -132,6 +132,12 @@ function safeChoice(state, av, tc) {
 /* 就緒度的目標：低於它，錢夠的那一段先做對齊研究（TGT 蓋得掉，量尺用） */
 const readyTarget = (state) => (process.env.TGT ? +process.env.TGT : 0.62 + Math.min(0.22, state.cap / 380));
 
+/**
+ * 資金緊繃的那條線：選行動之前，帳上的錢不到訓練一次價錢（trainCost）的這個倍數。
+ * tightTrain、gameLoop 記 qTight 與 sim.mjs 印的那一行讀同一個。
+ */
+export const TIGHT_LINE = 1.6;
+
 /*
  * 錢不到訓練原價（trainCost）2.2 倍那一段照樣訓練的條件（L3 起與錢夠 1.6 倍這兩個門檻是作者定的數）：L3 起、就緒度達標、安全債不過 30、錢還在原價 1.6 倍
  * （資金緊繃的那條線：gameLoop 記 qTight 用的同一條）以上。種子期照舊先去賺錢，地位階梯的早段不動。訓練這一季按不了就回 null，往下走去賺錢。
@@ -139,7 +145,7 @@ const readyTarget = (state) => (process.env.TGT ? +process.env.TGT : 0.62 + Math
  */
 function tightTrain(state, av, tc) {
   if (levelOf(state.cap) < 3 || readiness(state) < readyTarget(state)) return null;
-  if (state.debt > 30 || state.money < tc * 1.6) return null;
+  if (state.debt > 30 || state.money < tc * TIGHT_LINE) return null;
   return av.find((o) => o.it.value === 'train') || null;
 }
 
@@ -255,7 +261,7 @@ export async function gameLoop(state) {
     recomputeRisk(state);
 
     const tc = trainCost(state);
-    const tight = state.money < tc * 1.6;   // 資金緊繃：選行動之前判，選了行動才記進 qTight
+    const tight = state.money < tc * TIGHT_LINE;   // 資金緊繃：選行動之前判，選了行動才記進 qTight
     if (state.acct) {
       state.qTotal = (state.qTotal || 0) + 1;
       if (state.money < tc) state.qBroke = (state.qBroke || 0) + 1;
@@ -300,10 +306,10 @@ export async function gameLoop(state) {
     accordTick(state);
     recomputeRisk(state);
     if (AUTO && process.env.TRACE) console.log('T' + String(state.turn).padStart(2) +
-      ' cap ' + round1(state.cap).toString().padStart(5) + ' L' + levelOf(state.cap) +
+      ' 能力 ' + round1(state.cap).toString().padStart(5) + ' L' + levelOf(state.cap) +
       ' Δ' + round1(state.deltaQ ? state.deltaQ.cap : 0).toString().padStart(5) +
       ' $' + round0(state.money).toString().padStart(4) + ' 算力' + round0(state.compute) +
-      ' 行動:' + (state.lastAction || '?'));
+      ' 行動:' + act.id + '（' + act.label + '）');
 
     const doom = await rollPlayerIncident(state);
     await rollLeak(state);

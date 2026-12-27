@@ -1237,7 +1237,7 @@ export async function runAudit() {
   const check = (lines, where) => {
     lines.forEach((l, i) => {
       const w = displayWidth(strip(l));
-      if (w > screenW) bad.push([where + ' #' + (i + 1), w, strip(l)]);
+      if (w > screenW) bad.push([where + ' 第 ' + (i + 1) + ' 行', w, strip(l)]);
     });
   };
   const cap = async (where, fn) => { capBegin(); await fn(); check(capEnd(null), where); };
@@ -1564,9 +1564,9 @@ export async function runAudit() {
     delete process.env.ROWS;
   }
   console.log('');
-  console.log('極窄終端下保留的儀表板內容（budget=5 / 8 / 12）：');
+  console.log('極窄終端下保留的儀表板內容（只給它 5、8、12 行時各留哪幾行；核心那幾行一定留，放不下也印）：');
   for (const b of [5, 8, 12]) {
-    console.log('  budget=' + b + ':');
+    console.log('  給 ' + b + ' 行：');
     header(d, b).forEach((l) => console.log('    ' + strip(l)));
   }
   console.log('');
@@ -1644,6 +1644,7 @@ export async function runAudit() {
                    : (PAGED.includes(k) ? '  （自動分頁，不受限）' : '');
     console.log('  ' + pad(k, 18) + String(v).padStart(3) + ' 行' + note);
   }
+  if (bad.length) console.log('超寬的那幾行（實際幾欄、哪一份的第幾行、那一行的字；@ 後面是版面寬度）：');
   const seen = new Set();
   for (const [w0, w1, t] of bad) {
     const k = w0.replace(/\[\d+\]/, '');

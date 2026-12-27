@@ -48,6 +48,7 @@ const NUMBERS = [
 ];
 
 const ENDINGS = ['UNITED', 'RIVAL_DOOM', 'ALIGNED', 'BANKRUPT'];
+const { ENDINGS: ENDING_PAGES } = await H.load('endings.mjs');   // 印給人看的那一份在鍵旁邊印標題；--json 只有鍵
 
 /* 中文標籤一個字佔兩欄，.padEnd() 數的是字數，排不齊。 */
 const pad = (s, w) => s + ' '.repeat(Math.max(0, w - displayWidth(s)));
@@ -64,13 +65,13 @@ if (JSON_OUT) {
     console.log('  ' + pad(label, 14) + fn().toFixed(2).padStart(8));
   }
   console.log('');
-  for (const key of ENDINGS) {
-    console.log('  ' + pad(key, 14) + batch.pct(key).toFixed(2).padStart(8) + '%');
-  }
+  const row = (key) => '  ' + pad(key, 14) + batch.pct(key).toFixed(2).padStart(8) + '%   ' + ENDING_PAGES[key].title;
+  for (const key of ENDINGS) console.log(row(key));
   /* 沒列在上面的結局也印出來 —— 新的結局加進來時不該安靜消失。 */
   const others = Object.keys(batch.tally).filter((k) => !ENDINGS.includes(k)).sort();
   if (others.length) {
     console.log('');
-    console.log('  其餘 ' + others.map((k) => k + ' ' + batch.pct(k).toFixed(2) + '%').join(' · '));
+    console.log('  其餘：');
+    for (const key of others) console.log(row(key));
   }
 }

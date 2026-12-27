@@ -54,9 +54,9 @@
 | 測試 | 條數（tap 的 `# pass`） |
 |---|---:|
 | `test/unit/` | 267 |
-| `test/contract/` | 1079 |
+| `test/contract/` | 1080 |
 | `test/regression/` | 57 |
-| 合計（`npm test`） | 1403 |
+| 合計（`npm test`） | 1404 |
 <!-- /gen:tests -->
 
 兩張都是 `tools/doc-blocks.mjs` 產的：上面那張數 `.mjs`，加了或刪了檔就跑 `npm run check -- --fast --write`；這一張是一鍵檢查完整那一次跑三層時收的，加了或刪了測試就跑 `npm run check -- --write`。行數不寫：每一筆都會變，要看就跑 `find src -name '*.mjs' | xargs wc -l`。
@@ -1068,7 +1068,7 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 | 換字 | 同一處的字照這一局的開局換成那一個開局的版本，查不到就讀原字；表是一個模組一張的 `*_ORIGIN_WORDS`（開局 → 短鍵 → 字），事件選項另有 `labelBy`、`tagBy` | 『目錄』的開局的內容放哪裡那一小節（以開局為鍵的表那一列與底下那張產的表） |
 | 地域字 | 只有照美國寫的那一版才說得通的字（國會、聯邦這一類）：開源版與台北版畫出來的字裡不准有 | 『目錄』的開局的內容放哪裡那一小節，以開局為鍵的表那一列：清單在「守它的」那一欄點名的測試裡 |
 | 陣營字 | 把政治分成兩邊的說法（兩黨、朝野這一類）：開源版與台北版的新字裡不准有 | 同上 |
-| 緊繃 | 一季選行動之前，帳上的錢不到訓練一次價錢的 1.6 倍（只在模擬裡數）；「資金緊繃度」與「緊繃%」是這種季佔全部季的比例，「各級緊繃比例」照那一季的能力等級分開算 | `src/loop.mjs` 數 `qTight` 的那幾行；`--sim` 與 `tools/balance.mjs` 印的；『數值規則』的平衡基準那一小節 |
+| 緊繃 | 一季選行動之前，帳上的錢不到訓練一次價錢的 1.6 倍；每一局都數，選了行動才算一季（遊戲的字讀的是有沒有過，`src/memory.mjs` 的 `ranTight`）。「資金緊繃度」與「緊繃%」是模擬裡這種季佔全部季的比例，「各級緊繃比例」照那一季的能力等級分開算 | `src/loop.mjs` 數 `qTight` 的那幾行；`--sim` 與 `tools/balance.mjs` 印的；『數值規則』的平衡基準那一小節 |
 | 選了無償 | 兒童癌症那一則選了不收錢的那一項（`state.cancerGift` 是 2）；`--sim` 那一行數的是這種場次 | `src/sim.mjs` 印的那一行；`src/storylines/cancer.mjs` 的 `CANCER_EVENT` |
 | T | `TRACE=1` 帶 `--sim` 跑時，每一季印一行，開頭的 T 接 `state.turn`：開局那一季是 0，每過一季加 1 | `src/loop.mjs` 印那一行的地方 |
 | Δ | 同一行的 Δ：上一季整季的能力變化（`state.deltaQ.cap`）。那一行印在這一季寫 `deltaQ` 之前，讀到的還是上一季的 | 同上 |

@@ -254,16 +254,16 @@ export async function gameLoop(state) {
     if (state.deanSiphon) state.deanQuip = pickDeanQuip(state);
     recomputeRisk(state);
 
+    const tc = trainCost(state);
+    const tight = state.money < tc * 1.6;   // 資金緊繃：選行動之前判，選了行動才記進 qTight
     if (state.acct) {
-      const tc = trainCost(state);
       state.qTotal = (state.qTotal || 0) + 1;
-      if (state.money < tc * 1.6) state.qTight = (state.qTight || 0) + 1;
       if (state.money < tc) state.qBroke = (state.qBroke || 0) + 1;
       // 緊繃是發生在哪一級？—— 幣值改成指數之後，這個分佈才是重點
       const _lv = levelOf(state.cap);
       state.lvQ = state.lvQ || {}; state.lvT = state.lvT || {};
       state.lvQ[_lv] = (state.lvQ[_lv] || 0) + 1;
-      if (state.money < tc * 1.6) state.lvT[_lv] = (state.lvT[_lv] || 0) + 1;
+      if (tight) state.lvT[_lv] = (state.lvT[_lv] || 0) + 1;
     }
     state.boardAtMenu = state.board;   // 這一季董事會掉多少從這一刻算（economy.mjs 的 boardLine；模擬不讀）
     state.strainMenu = strainOf(state);   // 離職的骰子要這一刻與季尾都有警告才擲（roster.mjs 的 checkDefection）
@@ -283,6 +283,9 @@ export async function gameLoop(state) {
     const act = ACTIONS.find((x) => x.id === a);
     state.lastAction = a;
     rememberAction(state, a);          // 一場約 47 次，比所有事件選擇加起來還多
+    /* 每一局都記，不看 state.acct：遊戲的字也讀它（memory.mjs 的 ranTight）。
+       查看資訊與取消離開會回到迴圈開頭，選了行動才記，一季才只算一次 */
+    if (tight) state.qTight = (state.qTight || 0) + 1;
     if (state.acct) { const lv = levelOf(state.cap);
       state.lvAct = state.lvAct || {};
       (state.lvAct[lv] = state.lvAct[lv] || {})[a] = (state.lvAct[lv][a] || 0) + 1; }

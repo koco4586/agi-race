@@ -41,8 +41,8 @@ export const simSeed = (i) => SIM_SEED + i;
  * 迴圈的話，「--sim 量到的」與「回歸測試量到的」會慢慢漂成兩批不同的遊戲，
  * 而漂開的那一天不會有任何測試變紅。
  *
- * state.acct 一定要掛上 —— loop.mjs 的資金緊繃計數器（qTotal / qTight / qBroke）
- * 用 `if (state.acct)` 當開關，不掛就整場量不到東西。
+ * state.acct 一定要掛上 —— loop.mjs 只給模擬量的計數器（qTotal / qBroke / lvQ / lvT / lvAct）
+ * 用 `if (state.acct)` 當開關，不掛就整場量不到東西。資金緊繃的季數 qTight 遊戲的字也讀，每一局都記。
  *
  * 回傳的欄位叫 `s`（不是 `state`）—— 那是這個結果物件的欄位名，平衡回歸與
  * 決定性測試都照 `g.s` 讀它，跟遊戲狀態物件本身的名字是兩回事。

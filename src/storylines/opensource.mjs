@@ -2,7 +2,7 @@ import { stageName, stageOpened } from '../core/tables.mjs';
 import { paged, select } from '../core/term.mjs';
 import { C, chance, clamp, padL, pick, round1, screenW, strip, termRows, usd, wrap } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
-import { BARRED_WHY, acct, clampAll, debtDropText, gainDecay, price, repriceRun, say } from '../derive.mjs';
+import { BARRED_WHY, acct, alignDecay, clampAll, debtDropText, price, repriceRun, say } from '../derive.mjs';
 import { debtQuietTail } from '../derive.mjs';
 import { osBeatNews, osReplyNews } from '../economy.mjs';
 import { EC, effect, measuredLedger } from '../events.mjs';
@@ -279,7 +279,7 @@ export async function openSourceEvent(state) {
   if (v === 'full') {
     const prior = { mood: state.mood, trust: state.trust, reg: state.reg };
     state.mood += 14; state.trust += 12; state.reg = clamp(state.reg - 6, 0, 100);
-    const ag = 5 * gainDecay(state.align);
+    const ag = 5 * alignDecay(state);
     state.align += ag;
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 12);
@@ -305,7 +305,7 @@ export async function openSourceEvent(state) {
     state.money -= gated; acct(state, '事件', -gated);
     const prior = { mood: state.mood, trust: state.trust };
     state.mood += 7; state.trust += 6;
-    const ag = 3 * gainDecay(state.align);
+    const ag = 3 * alignDecay(state);
     state.align += ag;
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 7);

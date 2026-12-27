@@ -1,7 +1,9 @@
-import { SIM_DIFF, SIM_N, SIM_SEED, pad, pick, round0, seedRng, usd } from './core/util.mjs';
+import { ACTIONS } from './actions.mjs';
+import { SIM_DIFF, SIM_N, SIM_SEED, displayWidth, pad, padL, pick, round0, seedRng, usd } from './core/util.mjs';
 import { valuation } from './derive.mjs';
+import { ENDINGS } from './endings.mjs';
 import { HISTORICS } from './historics/historics-1.mjs';
-import { gameLoop } from './loop.mjs';
+import { TIGHT_LINE, gameLoop } from './loop.mjs';
 import { TRAIT_N } from './memory.mjs';
 import { COMPANIES, DIFFS, newGame } from './state.mjs';
 import { ACCORD_STAGES, PACT_EVENTS } from './storylines/accord.mjs';
@@ -229,6 +231,18 @@ export async function simGames(dkey, n) {
   return diag;
 }
 
+/* 報表印鍵的地方都查得到名字，名字在印的時候從資料讀：結局的標題接在鍵後面，例 UNITED（二級文明） */
+const endingName = (key) => key + '（' + ENDINGS[key].title + '）';
+
+/* 結局分布：鍵、標題、幾場。DOOM_SELF 的鍵後面接 doomPath（怎麼走到的），欄寬照這一批最長的那一個 */
+function tallyLines(tally, games) {
+  const rows = Object.keys(tally).sort((a, b) => tally[b] - tally[a])
+    .map((key) => ({ key, title: ENDINGS[key.split('/')[0]].title, hits: tally[key] }));
+  const wide = (col) => Math.max(...rows.map((row) => displayWidth(row[col])));
+  return rows.map((row) => '  ' + pad(row.key, wide('key')) + '  ' + pad(row.title, wide('title')) +
+    padL(String(row.hits), 6) + ' 場  (' + (row.hits / games * 100).toFixed(0) + '%)');
+}
+
 async function simOne(dkey) {
   const diag = await simGames(dkey, SIM_N);
   const tally = {}; let turns = 0;
@@ -288,6 +302,11 @@ async function simOne(dkey) {
     for (const k of Object.keys(d.lvAct[lv])) {
       (LA[lv] = LA[lv] || {})[k] = (LA[lv][k] || 0) + d.lvAct[lv][k];
     }
+  /* 每一級一行，只印 id；這一批按過的行動各叫什麼，在這一段開頭印一次 */
+  console.log('    行動分佈的 id 是哪一個行動（這一批按過的）：');
+  for (const one of ACTIONS.filter((act) => Object.values(LA).some((hits) => hits[act.id]))) {
+    console.log('      ' + pad(one.id, 11) + one.label);
+  }
   for (const lv of Object.keys(LA).sort((a, b) => a - b)) {
     const t = Object.values(LA[lv]).reduce((a, b) => a + b, 0);
     const top = Object.keys(LA[lv]).sort((a, b) => LA[lv][b] - LA[lv][a]).slice(0, 5)
@@ -301,26 +320,29 @@ async function simOne(dkey) {
   console.log('    各級緊繃比例：' + Object.keys(LQ).sort((a, b) => a - b)
     .map((k) => 'L' + k + ' ' + round0((LT[k] || 0) / LQ[k] * 100) + '%').join('  '));
   console.log('  資金緊繃度： 有 ' + round0(diag.reduce((a, d) => a + d.qTight, 0) / tq * 100) +
-    '% 的季度帳上不到兩次訓練的錢，' + round0(diag.reduce((a, d) => a + d.qBroke, 0) / tq * 100) +
+    '% 的季度帳上的錢不到一次訓練的 ' + TIGHT_LINE + ' 倍，' +
+    round0(diag.reduce((a, d) => a + d.qBroke, 0) / tq * 100) +
     '% 的季度連一次訓練都付不出來');
   console.log('  現金流（每場平均）： ' + Object.keys(AC).sort((a, b) => Math.abs(AC[b]) - Math.abs(AC[a]))
     .map((k) => k + ' ' + (AC[k] >= 0 ? '+' : '') + usd(AC[k] / diag.length)).join('　'));
   console.log('  歷史級金框（新）： 每場平均 ' +
-    (diag.reduce((a, d) => a + d.hist, 0) / diag.length).toFixed(2) + ' 個／' + HISTORICS.length + '　不透明方案 ' +
-    diag.filter((d) => d.opaque).length + ' 場　曙光接觸 ' +
+    (diag.reduce((a, d) => a + d.hist, 0) / diag.length).toFixed(2) +
+    ' 個（全部 ' + HISTORICS.length + ' 個）　不透明方案 ' + diag.filter((d) => d.opaque).length + ' 場　曙光接觸 ' +
     diag.filter((d) => d.dawn).length + ' 場（共 ' + diag.length + ' 場）');
   const SG = diag.filter((d) => d.united || d.broke);
   console.log('  全球共管： 簽成 ' + SG.length + ' / ' + diag.length + ' 場，平均第 ' +
     (SG.length ? (SG.reduce((a, d) => a + d.uTurn, 0) / SG.length).toFixed(1) : '-') +
     ' 季簽署、之後還有 ' +
     (SG.length ? (SG.reduce((a, d) => a + (d.endTurn - d.uTurn), 0) / SG.length).toFixed(1) : '-') +
-    ' 季　　簽成後拿到 UNITED ' +
+    ' 季　　簽成後拿到 ' + endingName('UNITED') +
     SG.filter((d) => d.endKey === 'UNITED').length + ' 場　公約失效 ' +
     diag.filter((d) => d.broke).length + ' 場　不簽 ' + diag.filter((d) => d.refused).length +
-    ' 場（其中 RIVAL_DOOM ' + diag.filter((d) => d.refused && d.endKey === 'RIVAL_DOOM').length + '）');
-  console.log('  共管內容量： 談判階段戲 ' + (diag.reduce((a, d) => a + d.astg, 0) / diag.length).toFixed(2) +
-    ' /3　簽後事件 ' + (SG.length ? (SG.reduce((a, d) => a + d.pev, 0) / SG.length).toFixed(2) : '-') +
-    ' /' + PACT_EVENTS.length + '　第 41 條啟動 ' + diag.reduce((a, d) => a + d.halts, 0) +
+    ' 場，其中 ' + endingName('RIVAL_DOOM') +
+    diag.filter((d) => d.refused && d.endKey === 'RIVAL_DOOM').length + ' 場');
+  console.log('  共管內容量： 談判階段戲每場平均 ' + (diag.reduce((a, d) => a + d.astg, 0) / diag.length).toFixed(2) +
+    ' 段（全部 ' + ACCORD_STAGES.length + ' 段）　簽成的場次每場平均演簽後事件 ' +
+    (SG.length ? (SG.reduce((a, d) => a + d.pev, 0) / SG.length).toFixed(2) : '-') +
+    ' 則（全部 ' + PACT_EVENTS.length + ' 則）　第 41 條啟動 ' + diag.reduce((a, d) => a + d.halts, 0) +
     ' 次（' + diag.filter((d) => d.halts > 0).length + ' 場）　終局履約度 ' +
     (diag.filter((d) => d.united).length
       ? round0(diag.filter((d) => d.united).reduce((a, d) => a + d.pact, 0) / diag.filter((d) => d.united).length)
@@ -338,8 +360,6 @@ async function simOne(dkey) {
   console.log('  每場決定： ' + (picks + actN).toFixed(1) + ' 個（事件 ' + picks.toFixed(1) +
     ' / 行動 ' + actN.toFixed(1) + '）');
   console.log('  選擇側寫： ' + traitShare(diag).map((t) => t.n + ' ' + round0(t.pct) + '%').join('　'));
-  for (const k of Object.keys(tally).sort((a, b) => tally[b] - tally[a])) {
-    console.log('  ' + k.padEnd(12) + tally[k] + '  (' + ((tally[k] / diag.length) * 100).toFixed(0) + '%)');
-  }
+  for (const line of tallyLines(tally, diag.length)) console.log(line);
   return diag;
 }

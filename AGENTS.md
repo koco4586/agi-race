@@ -21,6 +21,7 @@
 
 - **無人值守跑遊戲的測試或腳本，先呼叫 `test/helpers.mjs` 的 `enableAuto()`，再用 `await import()` 載入 `src/`。** `src/core/util.mjs` 的 `AUTO` 在它載入的那一刻就定了，頂層的 `import` 又比任何一行程式先跑；順序反了，遊戲會整個畫出來、停在選單上等鍵盤。
 - **改一則內容的觸發條件，或改一個欄位一次加減多少之前，先搜這個欄位還有誰在讀。** 別的內容可能靠它開門，改了之後那些內容出現的次數會翻好幾倍，測試照樣綠。
+- **改一個數，把引用到它的註解與文件的句子一起改；句子裡的數自己重新量，不抄舊的。** 工具產的區塊由一鍵檢查比對；手寫的句子多半沒有東西核，漏了一句不會紅，那一句就一直寫著舊的數。
 - **既有測試因為你有意改的行為而紅：照新行為改那一條的預期，不刪測試、不放寬斷言。** 守平衡區間的測試例外：區間只准收緊，開寬了 `balance.test.mjs` BB1 會紅；數字撞到了界，先確定那一項會動是你有意的改動，不是別的改動帶出來的副作用。
 - **寫回顧玩家做過什麼的字（「你說了」「你做了」那一類），只寫選單上預告過的。** 選單沒說過的話，不替玩家說。
 - **寫到真實世界還會變的事，帶時點（「至 2026-11 止」這一型）。** 正本放 `src/refs.mjs` 的 `FACTS`、用 `fact('題目')` 讀，那一題加進 `test/contract/refs-facts.test.mjs` 的 `CHANGING`：沒加進去的，沒有東西核它帶了時點。
@@ -30,4 +31,4 @@
 ## 建議
 
 - 純文案改寫跟改機制、加內容分開提交。純文案的那一筆，平衡的數應該一位不差（`node tools/balance.mjs`，跑法在 MAINTENANCE『數值規則』）；混在同一筆裡，數動了分不出是哪一半動的。
-- 提交訊息照 Google 的〈Writing good CL descriptions〉寫（<https://google.github.io/eng-practices/review/developer/cl-descriptions.html>）：第一行一句話講做了什麼，空一行，內文講為什麼改、改了什麼。
+- 提交訊息照 Google 的〈Writing good CL descriptions〉寫（<https://google.github.io/eng-practices/review/developer/cl-descriptions.html>）：第一行一句話講做了什麼，空一行，內文講為什麼改、改了什麼。標題寫成 `類型: 標題`，冒號後空一格，PR 的標題也一樣；類型用 `feat`、`fix`、`refactor`、`test`、`docs`、`style`、`perf`、`build`、`ci`、`chore` 其中一個。

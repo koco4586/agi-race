@@ -19,8 +19,8 @@
  *         在另開的子行程裡數（下面「內容的個數」那一段）；
  *         README「玩法」那一節的一幀第一季的畫面，tools/first-quarter.mjs 在它自己另開的子行程裡畫
  *   慢的  要跑過三層測試或模擬才量得到（三層條數、棘輪的實測、44 欄超寬的行、平衡三段、說明梯子的登場 cap）：只在完整那一次比。
- *         量的是一鍵檢查：測試那一項跑三層時順便收條數與棘輪，慢的區塊那一項跑 balance 三段、tools/debut.mjs 與
- *         --audit --cols 46，量到的交給 docBlocks({ slow })。這一支自己不跑模擬、不跑測試
+ *         量的是一鍵檢查：測試那一項跑三層時順便收條數、棘輪與平衡三段（balance.test.mjs 跑的那三段），慢的區塊那一項跑
+ *         tools/debut.mjs 與 --audit --cols 46，量到的交給 docBlocks({ slow })。這一支自己不跑模擬、不跑測試
  *
  * 整份產的檔在 FILES：不能夾記號、整份由這一支產的。那一幀第一季的畫面的圖（docs/first-quarter.svg）是快的；守平衡的區間
  * 記下來的界（test/regression/balance-bands.json）帶 slow，是慢的。跟快的、慢的區塊一起比、一起寫回：比的時候跟產出來的差一個
@@ -776,7 +776,8 @@ function audit46(wide) {
   return ['44 欄（`node agi-race.mjs --audit --cols 46`）第一行：超寬的行 ' + wide];
 }
 
-/* 平衡三段：tools/balance.mjs --json 的十個數字（名字就是 JSON 的鍵），三段照 SEEDS 排 */
+/* 平衡三段：balance.test.mjs 跑完三段印的十個數字（test/helpers.mjs 的 tenNumbers 算，跟 tools/balance.mjs --json 印的一樣；
+   名字就是 JSON 的鍵），三段照 SEEDS 排 */
 const TEN = ['季數', '緊繃%', '付不出訓練%', '終局能力', '終局對齊', '傳奇', 'UNITED', 'RIVAL_DOOM', 'ALIGNED', 'BANKRUPT'];
 const SEEDS = [1, 301, 601];
 const ENDINGS = ['UNITED', 'RIVAL_DOOM', 'ALIGNED', 'BANKRUPT'];
@@ -915,7 +916,7 @@ const BLOCKS = {
   tests:{ doc: 'MAINTENANCE.md', slow: 'tests', what: '三層各幾條', make: testCounts },
   ratchets: { doc: 'MAINTENANCE.md', slow: 'ratchets', what: 'style.test.mjs 棘輪的上限與實測', make: ratchets },
   audit46: { doc: 'MAINTENANCE.md', slow: 'audit46', what: '44 欄 --audit 第一行的超寬行數', make: audit46 },
-  balance: { doc: 'MAINTENANCE.md', slow: 'balance', what: 'tools/balance.mjs 三段、合併與離界', make: balance },
+  balance: { doc: 'MAINTENANCE.md', slow: 'balance', what: '平衡三段的十個數字、合併與離界', make: balance },
   debut: { doc: 'ADDING-CONTENT.md', slow: 'debut', what: '說明梯子的登場 cap，tools/debut.mjs 量的', make: debutTable },
 };
 

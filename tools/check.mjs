@@ -17,9 +17,10 @@
  *   快  畫面                agi-race.mjs --audit --cols 98 印的判定：超寬的行 0、各項 ✓、沒有 AUDIT ERROR
  *   快  ESLint              eslint .，跟 npm run lint 同一個指令
  *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
- *                           balance.test.mjs 印的這一次判的界
+ *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
  *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
- *                           說明梯子的登場 cap（tools/debut.mjs）；守平衡的區間記下來的界（balance-bands.json）跟這一次判的一致
+ *                           說明梯子的登場 cap（tools/debut.mjs）；守平衡的區間記下來的界（balance-bands.json）跟這一次判的一致。
+ *                           條數、棘輪、平衡三段與界用的是測試那一項收的，這一項不再跑一次模擬
  *   慢  傳奇可達            tools/check-legends.mjs 每種玩法 200 場、定種子：一位傳奇三種玩法都出不來
  *   慢  啟動器              dash 照 POSIX sh 真的跑一次 play.sh --levels；有 .git 的樹上 play.sh 在索引裡是可執行的；
  *                           play.sh 找不到 node 時印的兩道安裝指令跟 README.md 那兩行逐字相同
@@ -44,10 +45,9 @@ const ESC = String.fromCharCode(27);
 const BS = String.fromCharCode(92);
 const SHOWN = 40;          // 沒過的那一項，底下最多印幾行
 const LEGEND_GAMES = 200;  // 最難出現的那一位在它最常出現的玩法裡也只有幾個百分點：場數少了，掛零的是取樣
-const BALANCE_SEEDS = [1, 301, 601];  // 平衡三段，跟 test/regression/balance.test.mjs 的 SEEDS 同一批場次
 
 /* 子行程不帶這幾個環境變數。GOOD、REG、SAFE、TGT、TRACE 是模擬玩家的開關（改它怎麼選，或逐季多印一行）：
-   殼層裡留著一個，測試、傳奇與平衡三段跑的就不是同一批遊戲。AGI_MUTATING 是 tools/mutate.mjs 帶的，
+   殼層裡留著一個，測試（平衡三段在裡面）與傳奇跑的就不是同一批遊戲。AGI_MUTATING 是 tools/mutate.mjs 帶的，
    帶著它跑測試會跳過 ESLint 那兩條 */
 const DROP = ['GOOD', 'REG', 'SAFE', 'TGT', 'TRACE', 'AGI_MUTATING'];
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !DROP.includes(key.toUpperCase())));
@@ -264,13 +264,16 @@ function failuresOf(tap) {
   return out;
 }
 
-/* 測試那一項順便收的數，給慢的區塊那一項：三層各幾條、測試用 t.diagnostic 印的棘輪
+/* 測試那一項順便收的數，給慢的區塊那一項：三層各幾條、平衡三段、測試用 t.diagnostic 印的棘輪
    （「棘輪「超過 120 欄的程式碼行」上限 43 實測 43」這種一行，tap 裡是 # 開頭的一行）。鍵是引號裡的名字，
    講的就是它數什麼；慢的區塊照名字取它要的那幾個。測試沒過就不收：沒過的那一次數的不算數 */
-const measured = { tests: null, ratchets: null, bands: null, why: {} };
+const measured = { tests: null, ratchets: null, bands: null, balance: null, why: {} };
 const RATCHET = /^\s*# 棘輪「([^「」]+)」上限 (-?[0-9]+) 實測 ([0-9]+)\s*$/gm;
-/* balance.test.mjs 的 BB1 過了才印的那一行：守平衡的區間這一次判的界（名字 → [下界, 上界] 的 JSON） */
+/* balance.test.mjs 的 BB1 過了才印的兩行：守平衡的區間這一次判的界（名字 → [下界, 上界] 的 JSON）；
+   三段各自的十個數字（種子 1、301、601 各 300 場，跟 tools/balance.mjs --json 印的同一個形狀，三份排成一個陣列）。
+   三段九百場測試本來就要跑，這裡收它算的，一次一鍵檢查只跑這一次 */
 const BANDS = /^\s*# 守平衡的區間 (\{.*\})\s*$/m;
+const SEGMENTS = /^\s*# 平衡三段 (\[.*\])\s*$/m;
 
 /* 測試：三層各跑一次。檔案清單在這裡列，不靠殼層展開 *（Windows 的 cmd 不展開） */
 function tests() {
@@ -279,6 +282,7 @@ function tests() {
   const counts = {};
   const seen = Object.create(null);
   let judged = null;
+  let played = null;
   let total = 0;
   for (const layer of ['unit', 'contract', 'regression']) {
     const dir = path.join(ROOT, 'test', layer);
@@ -296,6 +300,7 @@ function tests() {
     counts[layer] = pass;
     for (const m of r.stdout.matchAll(RATCHET)) seen[m[1]] = { base: +m[2], now: +m[3] };
     judged = judged || BANDS.exec(r.stdout);
+    played = played || SEGMENTS.exec(r.stdout);
     parts.push(layer + ' ' + pass + ' 條 ' + sec + ' 秒');
     if (r.status !== 0 || fail !== 0 || cancelled !== 0 || !pass) {
       bad.push(layer + '：結束碼 ' + r.status + '，# pass ' + pass + '、# fail ' + fail + '、# cancelled ' + cancelled);
@@ -304,32 +309,24 @@ function tests() {
     }
   }
   if (bad.length) {
-    measured.why.tests = measured.why.ratchets = measured.why.bands = '測試那一項沒過：條數、棘輪實測與這一次判的界不收';
+    for (const key of ['tests', 'ratchets', 'bands', 'balance']) {
+      measured.why[key] = '測試那一項沒過：條數、棘輪實測、平衡三段與這一次判的界不收';
+    }
   } else {
     measured.tests = counts;
     measured.ratchets = seen;
     if (judged) measured.bands = JSON.parse(judged[1]);
     else measured.why.bands = 'balance.test.mjs 的 BB1 沒印「守平衡的區間」那一行';
+    if (played) measured.balance = JSON.parse(played[1]);
+    else measured.why.balance = 'balance.test.mjs 的 BB1 沒印「平衡三段」那一行';
   }
   return { ok: !bad.length, note: '共 ' + total + ' 條（' + parts.join('、') + '）', detail: bad };
 }
 
-/* 慢的區塊：平衡三段（tools/balance.mjs --json，子行程不帶那五個模擬玩家的開關）、說明梯子的登場 cap（tools/debut.mjs --json）
-   與 44 欄的 --audit 在這裡量，條數、棘輪與這一次判的界用測試那一項收的；量好交給 tools/doc-blocks.mjs 比或寫回。
-   量不到的那一塊不比、不寫，這一項就不過 */
+/* 慢的區塊：說明梯子的登場 cap（tools/debut.mjs --json）與 44 欄的 --audit 在這裡量，條數、棘輪、平衡三段與這一次判的界
+   用測試那一項收的；量好交給 tools/doc-blocks.mjs 比或寫回。量不到的那一塊不比、不寫，這一項就不過 */
 function slowBlocks() {
   const bad = [];
-  const segs = [];
-  for (const seed of BALANCE_SEEDS) {
-    const r = node([path.join('tools', 'balance.mjs'), '--json', '--n', '300', '--seed', String(seed)]);
-    let json = null;
-    try { json = JSON.parse(r.stdout); } catch { /* 讀不懂：下面把它印的照印出來 */ }
-    if (r.status !== 0 || !json) {
-      bad.push('tools/balance.mjs --json --n 300 --seed ' + seed + ' 的結束碼是 ' + r.status + '、印的不是 JSON：');
-      bad.push(...linesOf(r.out).slice(0, 10));
-    } else segs.push(json);
-  }
-  if (bad.length) measured.why.balance = 'tools/balance.mjs 沒跑完三段';
   const d = node([path.join('tools', 'debut.mjs'), '--json']);
   let debut = null;
   try { debut = JSON.parse(d.stdout); } catch { /* 讀不懂：下面把它印的照印出來 */ }
@@ -346,7 +343,7 @@ function slowBlocks() {
     tests: measured.tests,
     ratchets: measured.ratchets,
     audit46: a.status === 0 && wide ? +wide[1] : null,
-    balance: segs.length === BALANCE_SEEDS.length ? segs : null,
+    balance: measured.balance,
     bands: measured.bands,
     debut,
     why: measured.why,

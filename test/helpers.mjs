@@ -154,6 +154,25 @@ export async function playBatch(n, from = 1) {
   };
 }
 
+/**
+ * 平衡基準的十個數字：六項統計與四個結局的佔比，各取兩位。batch 是 playBatch(n, from) 回傳的那一批。
+ * tools/balance.mjs 印的、balance.test.mjs 交給一鍵檢查寫進 MAINTENANCE.md 平衡基準那一塊的，都是這一支算的。
+ * 傳奇的數量：state.legends 是一個物件，隱藏的那一位另外算。
+ */
+export function tenNumbers(batch, from) {
+  const values = {
+    季數: batch.avg((state) => state.qTotal || 0),
+    '緊繃%': batch.tightPct,
+    '付不出訓練%': batch.brokePct,
+    終局能力: batch.avg((state) => state.cap),
+    終局對齊: batch.avg((state) => state.align),
+    傳奇: batch.avg((state) => Object.keys(state.legends || {}).length + (state.reid ? 1 : 0)),
+  };
+  for (const key of ['UNITED', 'RIVAL_DOOM', 'ALIGNED', 'BANKRUPT']) values[key] = batch.pct(key);
+  const rounded = Object.entries(values).map(([name, value]) => [name, Number(value.toFixed(2))]);
+  return { n: batch.n, seed: from, ...Object.fromEntries(rounded) };
+}
+
 /* 台北那一格的四個世界（storylines/taipei.mjs 的兩期）：[探針名字的開頭, 蓋在中局狀態上的欄位] */
 const TAIPEI_PROBES = [['taipei', {}], ['taipei-p1', { taipeiPhase: 1 }], ['taipei-p2', { taipeiPhase: 2 }],
   ['taipei-declined', { taipeiDeclined: 1 }]];

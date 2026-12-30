@@ -9,12 +9,14 @@
  *
  * 跟 test/regression/balance.test.mjs 的差別：那條測試守的是「落在設計區間內」，
  * 區間有寬度，所以它擋得住「壞掉」但擋不住「悄悄漂了 0.3%」。這支給的是精確值。
+ * 十個數字由 test/helpers.mjs 的 tenNumbers 算；一鍵檢查不跑這一支，它收的是 balance.test.mjs
+ * 跑完同樣三段（種子 1、301、601 各 300 場）之後用同一支函式算的。
  *
  *   node tools/balance.mjs                  300 場，種子 1 起
  *   node tools/balance.mjs --n 300 --seed 1 同上，寫明
  *   node tools/balance.mjs --json           機器可讀，拿去 diff
  *
- * 一段 300 場約 7 秒。
+ * 一段 300 場約 10 秒。
  */
 const HELPERS = new URL('../test/helpers.mjs', import.meta.url).href;
 
@@ -34,18 +36,7 @@ const H = await import(HELPERS);
 H.enableAuto();
 const { displayWidth } = await H.load('core/util.mjs');
 const batch = await H.playBatch(N, FROM);
-
-/* 傳奇的數量：state.legends 是一個物件，而那位隱藏人物另外算。 */
-const legendCount = (state) => Object.keys(state.legends || {}).length + (state.reid ? 1 : 0);
-
-const NUMBERS = [
-  ['季數', () => batch.avg((state) => state.qTotal || 0)],
-  ['緊繃%', () => batch.tightPct],
-  ['付不出訓練%', () => batch.brokePct],
-  ['終局能力', () => batch.avg((state) => state.cap)],
-  ['終局對齊', () => batch.avg((state) => state.align)],
-  ['傳奇', () => batch.avg(legendCount)],
-];
+const ten = H.tenNumbers(batch, FROM);
 
 const ENDINGS = ['UNITED', 'RIVAL_DOOM', 'ALIGNED', 'BANKRUPT'];
 const { ENDINGS: ENDING_PAGES } = await H.load('endings.mjs');   // 印給人看的那一份在鍵旁邊印標題；--json 只有鍵
@@ -54,15 +45,13 @@ const { ENDINGS: ENDING_PAGES } = await H.load('endings.mjs');   // 印給人看
 const pad = (s, w) => s + ' '.repeat(Math.max(0, w - displayWidth(s)));
 
 if (JSON_OUT) {
-  const out = { n: batch.n, seed: FROM };
-  for (const [label, fn] of NUMBERS) out[label] = Number(fn().toFixed(2));
-  for (const key of ENDINGS) out[key] = Number(batch.pct(key).toFixed(2));
-  console.log(JSON.stringify(out, null, 2));
+  console.log(JSON.stringify(ten, null, 2));
 } else {
   console.log('固定種子 ' + FROM + ' ~ ' + (FROM + N - 1) + '，' + batch.n + ' 場');
   console.log('─'.repeat(58));
-  for (const [label, fn] of NUMBERS) {
-    console.log('  ' + pad(label, 14) + fn().toFixed(2).padStart(8));
+  for (const [label, value] of Object.entries(ten)) {
+    if (label === 'n' || label === 'seed' || ENDINGS.includes(label)) continue;
+    console.log('  ' + pad(label, 14) + value.toFixed(2).padStart(8));
   }
   console.log('');
   const row = (key) => '  ' + pad(key, 14) + batch.pct(key).toFixed(2).padStart(8) + '%   ' + ENDING_PAGES[key].title;

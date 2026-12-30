@@ -17,8 +17,9 @@
  * 900 場的二項標準誤 sqrt(p(1−p)/900)，p 取三段的平均。
  *
  * 十個數字現在是多少、每一項離區間的界多遠、結局那四項各是幾把尺，在 MAINTENANCE.md 的『數值規則』
- * 平衡基準那一小節：那一塊是一鍵檢查（npm run check）完整那一次跑 tools/balance.mjs 三段量的，
- * 區間欄讀的是下面說的 balance-bands.json。這裡不抄一份：抄的那一份動到模擬就鏽，而且沒有東西會紅。
+ * 平衡基準那一小節：那一塊是一鍵檢查（npm run check）完整那一次產的，數就是這一支跑完三段之後印的
+ * （test/helpers.mjs 的 tenNumbers 算，跟 tools/balance.mjs 印的是同一支）；區間欄讀的是下面說的 balance-bands.json。
+ * 這裡不抄一份：抄的那一份動到模擬就鏽，而且沒有東西會紅。
  *
  * 區間的界只准收緊：數字撞到界的時候，把區間開寬測試就綠了，那條界也就沒有守住任何東西。
  *   BB1  這一次判的界，跟旁邊 balance-bands.json 記下來的比：放寬了一個、少判了一項，都紅
@@ -31,7 +32,7 @@
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { enableAuto, load, playBatch } from '../helpers.mjs';
+import { enableAuto, load, playBatch, tenNumbers } from '../helpers.mjs';
 
 enableAuto();                       // 必須早於任何 src 的 import
 
@@ -258,7 +259,8 @@ describe('魯莽玩家的旗標', () => {
 });
 
 /* 放在最後：前面每一條都跑過，judged 才是齊的。訊息接成一行，一鍵檢查只印第一行。
-   過了才印這一次判的界，一鍵檢查從那一行收去重寫 balance-bands.json */
+   過了才印兩行，一鍵檢查從 tap 收：這一次判的界（重寫 balance-bands.json 用）、三段各自的十個數字
+   （跟 MAINTENANCE.md 平衡基準那一塊比，或寫回那一塊） */
 test('BB1 守平衡的區間只准收緊：沒有一個界比記下來的寬，一項也沒少', (t) => {
   const file = new URL('balance-bands.json', import.meta.url);
   assert.ok(fs.existsSync(file), '記下來的界那一份不見了：test/regression/balance-bands.json，沒有它就比不出哪一個界放寬了。'
@@ -280,4 +282,5 @@ test('BB1 守平衡的區間只准收緊：沒有一個界比記下來的寬，�
   assert.equal(bad.length, 0, bad.join('；') + '。守平衡的區間只准收緊；數字撞到了界，先確定那一項會動是你有意的改動，'
     + '不是別的改動帶出來的副作用，是有意的也不把區間開寬');
   t.diagnostic('守平衡的區間 ' + JSON.stringify(Object.fromEntries(judged.map(({ name, lo, hi }) => [name, [lo, hi]]))));
+  t.diagnostic('平衡三段 ' + JSON.stringify(segs.map((seg, i) => tenNumbers(seg, SEEDS[i]))));
 });

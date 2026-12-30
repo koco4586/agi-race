@@ -38,7 +38,7 @@
 | 入口 | `agi-race.mjs`（33 行，只解析 `ARGV`，分派到 `main` / `runAudit` / `runLevels` / `runPreview`） |
 | 真正的程式 | `src/` 底下的模組：幾個、怎麼分看底下那一張，`node tools/check-modules.mjs` 第一行印的是同一個數。分層表在『目錄』，模組檔頭不帶章節編號 |
 | 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:fs`、`node:path`、`node:url`、`node:child_process`、`node:util`、`node:crypto`。維護才要的只有 `devDependencies` 的 `eslint` 一個（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控）。**永遠不要加 `dependencies`，`devDependencies` 不要加第二個**（`test/contract/modules.test.mjs`「零相依」兩條擋著：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 只有 `eslint`） |
-| 檢查 | 改完跑 `npm run check`：一鍵檢查，約 200 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 6 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint 那一項與合約層的兩條要用）。最慢的一項是測試，約 125 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
+| 檢查 | 改完跑 `npm run check`：一鍵檢查，約 170 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 6 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint 那一項與合約層的兩條要用）。最慢的一項是測試，約 125 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
 | 版本控制 | git。動之前確認工作區乾淨。 |
 | 換行 | 一律 **LF**（`.cmd` 例外用 CRLF），`.gitattributes` 鎖住。寫檔案的工具很容易破壞它，見『已知的粗糙處』 |
 
@@ -55,8 +55,8 @@
 |---|---:|
 | `test/unit/` | 267 |
 | `test/contract/` | 1080 |
-| `test/regression/` | 57 |
-| 合計（`npm test`） | 1404 |
+| `test/regression/` | 58 |
+| 合計（`npm test`） | 1405 |
 <!-- /gen:tests -->
 
 兩張都是 `tools/doc-blocks.mjs` 產的：上面那張數 `.mjs`，加了或刪了檔就跑 `npm run check -- --fast --write`；這一張是一鍵檢查完整那一次跑三層時收的，加了或刪了測試就跑 `npm run check -- --write`。行數不寫：每一筆都會變，要看就跑 `find src -name '*.mjs' | xargs wc -l`。
@@ -69,7 +69,7 @@
 
 ```bash
 npm ci                           # clone 之後一次：照 package-lock.json 裝維護用的 ESLint 到 node_modules/（玩遊戲不必）
-npm run check                    # 完整的一次，約 200 秒（就是 node tools/check.mjs）
+npm run check                    # 完整的一次，約 170 秒（就是 node tools/check.mjs）
 npm run check -- --fast          # 只跑快的那一組，約 6 秒：改到一半先看一眼
 npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是完整的一次照跑、慢的區塊也照寫（加了測試、動到模擬就跑這個）
 ```
@@ -85,8 +85,8 @@ npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是�
 | 快 | 快的區塊與衝突記號 | `tools/doc-blocks.mjs`：文件裡產的快的區塊跟樹上數的一樣，檔數、內容的個數與測試檔頭抽的誰在守都是（底下那一張）；`README.md` 那一幀第一季的畫面，圖那一行（連替代文字）、收起來的文字版那一塊與整份的圖 `docs/first-quarter.svg`，跟遊戲現在畫的逐字一樣；圖底下那一句手寫的數與效果跟同一幀對得上（核數的句子：對不上就不過，`--write` 不改它）。`src/` 有一個模組載不起來，內容的個數那幾塊都不比、這一項不過；測試檔頭的「規矩」那一行寫壞了，誰在守那一塊不比、這一項不過。記號不成對、名字它不認得、區塊外面有合併衝突的記號，也不過，而且 `--write` 一個檔都不寫 | 1.4 |
 | 快 | 畫面 | `node agi-race.mjs --audit --cols 98` 印的判定：超寬的行 0、時間線分頁與結算頁段落 `✓`、六個終端高度都 `✓ 核心狀態完整`、選單高度每一列 `✓ 放得下`、沒有 `AUDIT ERROR`；每一組都要讀得到。`--audit` 自己的結束碼永遠是 0，這一項讀它的輸出判 | 1.5 |
 | 快 | ESLint | `eslint .`，跟 `npm run lint` 同一個指令（規則與記數檔在下面的風格規則那一段）。沒裝就不過，訊息叫你跑 `npm ci` | 2.6 |
-| 慢 | 測試 | 三層各跑一次，條數讀 tap 的 `# pass`；沒過的每一條印名字、檔:行與訊息的第一行。順便收三層各幾條、`style.test.mjs` 印的棘輪實測與 `balance.test.mjs` 印的這一次判的界，給下一項 | 127 |
-| 慢 | 慢的區塊 | 文件裡產的慢的區塊跟這一次量的一樣：三層條數與棘輪實測（上一項收的）、`node agi-race.mjs --audit --cols 46` 第一行的超寬行數、`tools/balance.mjs --json --n 300` 種子 1、301、601 三段與合併、`tools/debut.mjs --json` 量的說明梯子登場 cap（ADDING-CONTENT『行動與說明梯子』那一張）；整份產的 `test/regression/balance-bands.json` 跟這一次判的界一樣。測試那一項沒過，條數與棘輪那兩塊、`balance-bands.json` 都不比，這一項也不過；`debut` 量不到，那一塊不比、這一項也不過 | 48 |
+| 慢 | 測試 | 三層各跑一次，條數讀 tap 的 `# pass`；沒過的每一條印名字、檔:行與訊息的第一行。順便收三層各幾條、`style.test.mjs` 印的棘輪實測與 `balance.test.mjs` 印的兩行（三段各自的十個數字、這一次判的界），給下一項 | 127 |
+| 慢 | 慢的區塊 | 文件裡產的慢的區塊跟這一次量的一樣：三層條數、棘輪實測與平衡三段（種子 1、301、601 各 300 場，都是上一項收的，這一項不再跑一次）、`node agi-race.mjs --audit --cols 46` 第一行的超寬行數、`tools/debut.mjs --json` 量的說明梯子登場 cap（ADDING-CONTENT『行動與說明梯子』那一張）；整份產的 `test/regression/balance-bands.json` 跟這一次判的界一樣。測試那一項沒過，條數、棘輪與平衡那三塊、`balance-bands.json` 都不比，這一項也不過；`debut` 量不到，那一塊不比、這一項也不過 | 15 |
 | 慢 | 傳奇可達 | `node tools/check-legends.mjs 200 --seed 1`：一位傳奇三種玩法都出不來，或三種玩法的平均人數出了 2.5 ~ 4.2。測試層不擋 | 19 |
 | 慢 | 啟動器 | 用 `dash` 在倉庫外面真的跑一次 `play.sh --levels`，印的要跟直接跑 `node agi-race.mjs --levels` 一樣（擋的是 bash 才有的寫法混進 `play.sh`，例如 `${BASH_SOURCE[0]}`：語法上沒有錯，跑到那一行才吐 Bad substitution）；有 `.git` 的樹上，`play.sh` 在 git 索引裡的 mode 是 `100755`；找不到 node 時 `play.sh` 印的兩道安裝指令（「Linux / WSL2」「macOS」），跟 `README.md` 安裝那一節「Linux：」「macOS：」底下那兩行逐字相同（兩邊各寫一次，改一邊另一邊不會跟著動）。這一半比字、不跑 `play.sh`，每一個作業系統上結果一樣：照 sh 展開不加引號的 here-document 那樣，拿掉反斜線跳脫、`$NEED_MAJOR` 換成 `play.sh` 寫的值。對不上就印兩邊各第幾行、從第幾個字起不一樣 | 3 |
 
@@ -105,7 +105,7 @@ npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是�
 |---|---|
 | 可執行位元讀 git 索引 | 可執行位元只記在 git 索引裡（Windows 的檔案系統沒有這個位元），啟動器那一項讀 `git ls-files -s`，不是 `100755` 就不過。樹上沒有 `.git`（`git archive` 解開的副本、下載的壓縮檔）就沒有索引：那一小項不判，摘要寫「這一棵沒有 .git：可執行位元沒讀」，`dash` 那一半照跑、整項過不過看它。這種樹上直接跑完整的一次就好 |
 | 要有 `dash` | Debian／Ubuntu 內建。Windows 用 Git for Windows 的 `usr/bin/dash.exe`：PATH 上沒有，就照 `git --exec-path` 往上找。都找不到，啟動器那一項不過 |
-| 子行程不帶六個環境變數 | `GOOD`、`REG`、`SAFE`、`TGT`、`TRACE` 是模擬玩家的開關，殼層裡留著一個，測試、傳奇與平衡三段跑的就不是同一批遊戲；`AGI_MUTATING` 是突變與機械關的子行程帶的，帶著它測試會跳過三條：`style.test.mjs` 跑 ESLint 的那兩條（記數檔對得上、規則清單的體檢）與 `mutate-anchors.test.mjs` 那一條（每一筆的 from 找得到） |
+| 子行程不帶六個環境變數 | `GOOD`、`REG`、`SAFE`、`TGT`、`TRACE` 是模擬玩家的開關，殼層裡留著一個，測試（平衡三段在裡面）與傳奇跑的就不是同一批遊戲；`AGI_MUTATING` 是突變與機械關的子行程帶的，帶著它測試會跳過三條：`style.test.mjs` 跑 ESLint 的那兩條（記數檔對得上、規則清單的體檢）與 `mutate-anchors.test.mjs` 那一條（每一筆的 from 找得到） |
 | 設定檔跑的是同一支 | `.github/workflows/ci.yml` 一個 job、四步：取碼、裝 Node、`npm ci`、`npm run check`。三格：Ubuntu × Node 24（`engines` 的下限）、Ubuntu × Node 26（比下限新的那一條長期支援線）、Windows × Node 24（玩家用 `.cmd` 開的那一邊）。要加一道把關，加進 `tools/check.mjs`，不加進設定檔 |
 
 ### 測試
@@ -232,13 +232,13 @@ node tools/snapshot.mjs                  # 快照：逐份比作者挑定的字�
 
 ### 診斷腳本 —— 一支一支跑的儀器
 
-一鍵檢查跑其中幾支：`check-modules`、`--audit --cols 98` 與 `--cols 46`、`balance` 三段、`debut`、`check-legends` 帶 `--seed 1`；啟動器那一項另經 `play.sh` 跑一次 `--levels`。
+一鍵檢查跑其中幾支：`check-modules`、`--audit --cols 98` 與 `--cols 46`、`debut`、`check-legends` 帶 `--seed 1`；啟動器那一項另經 `play.sh` 跑一次 `--levels`。平衡三段的十個數字從 `balance.test.mjs` 收，不跑 `tools/balance.mjs`。
 這張表講每一支自己怎麼讀；其餘的只印給人看、不擋。
 
 | 指令 | 算過的條件 | 怎麼判讀 |
 |---|---|---|
 | `node tools/check-modules.mjs`（不到一秒，一鍵檢查的第一項） | 四項全 `✓`、結束碼 0 | 擋 `node --check` 抓不到的四種錯：重複宣告、幽靈 import、忘了 import，以及**從入口走不到的模組** —— 那種模組的內容永遠不會被註冊，而且不會有任何錯誤訊息 |
-| `node tools/balance.mjs`（一段 300 場約 9 秒） | 十個數字跟基準一位不差 | 它是**儀器不是測試**，不判斷好壞。純改名／純搬家／純文案改寫之後必須完全相同；改門檻、加內容會動：跑 `npm run check -- --write`，基準那一塊就換成新的。`balance.test.mjs` 守的是區間（有寬度，擋得住壞掉、擋不住悄悄漂 0.3%）。基準在『數值規則』 |
+| `node tools/balance.mjs`（一段 300 場約 10 秒） | 十個數字跟基準一位不差 | 它是**儀器不是測試**，不判斷好壞。純改名／純搬家／純文案改寫之後必須完全相同；改門檻、加內容會動：跑 `npm run check -- --write`，基準那一塊就換成新的。`balance.test.mjs` 守的是區間（有寬度，擋得住壞掉、擋不住悄悄漂 0.3%）。基準在『數值規則』 |
 | `node tools/debut.mjs`（約 15 秒，四個子行程同時跑；一鍵檢查完整那一次的慢的區塊跑它） | 沒有硬性通過條件；量不到就結束碼 1、不印表 | 說明梯子的登場 cap：能力軸上的每一項 `unlock` 第一次成立那一刻的能力（種子 1~200），與第二種形狀第一次成立那一刻的（種子 1~900）；量法與那一張表在 ADDING-CONTENT『行動與說明梯子』。不帶旗標印給人看，`--json` 給一鍵檢查。第二種形狀那一列要讓自動玩家按協定，所以它**靠 `src/loop.mjs` 的一行字**：`autoChoice` 裡判 `process.env.REG === '1'` 的那一行（監管玩法按公開呼籲的那一行）。量那一列的子行程載入 `src/loop.mjs` 時在那一行之後插一段（不寫檔），那一行改了任何一個字就量不到、慢的區塊不過，訊息印那一行與出現幾次：改那一行就照改 `tools/debut.mjs` 的 `ANCHOR`。另兩種量不到：插的那一段沒生效（900 場一場都沒簽成）、子行程跑的種子跟該跑的對不上 |
 | `node agi-race.mjs --audit --cols 98`（96 欄版面；一鍵檢查的畫面那一項） | 去色碼後第一行 `超寬的行：0`、第二行 `時間線分頁：✓`、第三行 `結算頁段落：✓`、六個終端高度都是 `✓ 核心狀態完整`、高度清單二十四列 `✓ 放得下`（行動選單、台北選單、國防部選單、開源選單、國防部軍事合約、台北招募選單各四個終端高度；標準是列數 − 1 行）；整份輸出沒有 `AUDIT ERROR` | 行動選單掃兩份（有錢／沒錢），「✗ 資金不足」那一行只有付不起的時候才畫得出來；台北選單、國防部選單、開源選單與國防部軍事合約那幾份探針的游標停在灰項上。台北偷情報與出口管制、開源那一家出口管制照各自 `barred` 的 tiers 每一層各畫一次（台北那兩項 `origin-gates.test.mjs` G21 守）。核心狀態那六列有 `test/contract/layout.test.mjs`「--audit 的核心狀態完整性」守（44 與 96 欄各跑一次）。**加新的內容池要順手加進 `src/audit.mjs` 的掃描清單**（『加一個內容池或畫面要動的手寫清單』）；清單是手寫的，有測試盯著的只有三處：業界動態的出處（`news-audit.test.mjs`）、對手格都在回聲探針裡（`rival-pools.test.mjs`）、結算頁二十八段都印得出來（`aftermath.test.mjs`）。退出碼永遠是 0，一鍵檢查讀的就是這幾列 |
 | `node agi-race.mjs --audit --cols 46`（44 欄版面） | 第一行的數字不增加（現在幾行在這張表底下那一塊） | 最窄的版面上本來就有超寬的行：金框、傳奇的框、時間線的金框、里程碑標題、共管事件與後續。**沒有測試守**；一鍵檢查完整那一次的慢的區塊比第一行，數變了就紅，寫回之後差異看得到是變多還是變少 |
@@ -693,11 +693,11 @@ L9 擴建 $1.48T (96/145)   一次點擊超過整個兆元計畫（OpenAI 稱八
 
 **`node tools/balance.mjs --json` 印的十個數字是精確值，不是區間。** 沒有改到東西就重跑得到同一組。
 
-三段種子一律都跑：`--n 300` 配 `--seed 1`、`--seed 301`、`--seed 601`，一段約 9 秒。
+三段種子一律都跑：`--n 300` 配 `--seed 1`、`--seed 301`、`--seed 601`，一段約 10 秒。
 **判區間看合併那一欄**：合併是三段逐項平均、取兩位（各段 300 場等權），平均出區間就停下來；
 三段各自的值照樣列出來，單段出區間不擋，但要標出是哪一段哪一項。
 
-底下這一塊是一鍵檢查完整那一次量的、`tools/doc-blocks.mjs` 產的：三段是子行程不帶 `GOOD`、`REG`、`SAFE`、`TGT`、`TRACE` 跑的 `tools/balance.mjs --json --n 300`；
+底下這一塊是一鍵檢查完整那一次量的、`tools/doc-blocks.mjs` 產的：三段的數是 `balance.test.mjs` 跑完那三段印的（子行程不帶 `GOOD`、`REG`、`SAFE`、`TGT`、`TRACE`），跟 `tools/balance.mjs --json --n 300` 印的是同一支函式算的（`test/helpers.mjs` 的 `tenNumbers`）；
 區間欄讀 `test/regression/balance-bands.json`（傳奇那一條，`balance.test.mjs` 不算隱藏的那一位，十個數字算）；離界、三段之間差與幾把尺是從這兩樣算的。
 動到模擬的每一筆 commit 都跑 `npm run check -- --write`，這一塊就換成那一棵的數；忘了跑，完整那一次的慢的區塊紅、指到這一塊。不手改。
 

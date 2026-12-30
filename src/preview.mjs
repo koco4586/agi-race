@@ -2,7 +2,8 @@ import { ACTIONS, TREATY_BREAKS } from './actions.mjs';
 import { aftermathLines } from './aftermath.mjs';
 import { moodWord, stageName, stageOpened, STAGES } from './core/tables.mjs';
 import { flush, goldBox, menuLines, out, rainbowBox, setNoPause } from './core/term.mjs';
-import { C, fit, LABEL_W, pad, round0, rule, screenW, seedRng, titleRule, unseedRng, wrap } from './core/util.mjs';
+import { bodyRows, C, fit, LABEL_W, pad, refRows, round0, rule } from './core/util.mjs';
+import { screenW, seedRng, titleRule, unseedRng } from './core/util.mjs';
 import { header } from './dashboard.mjs';
 import { dateStr, DEAN_QUOTES, debtDropText, recomputeRisk } from './derive.mjs';
 import { autoColor, optionItems } from './events.mjs';
@@ -190,8 +191,8 @@ export async function runPreview() {
     const ttl = typeof e.t === 'function' ? e.t(d, {}) : e.t;
     const bod = bodyOf(e.b, d, {});
     out('  ' + C.bold + C.Wht + ttl + C.reset); out();
-    for (const q of bod) for (const l of wrap(q, screenW - 6)) out('   ' + l);
-    if (e.ref) { out(); for (const l of wrap('考據　' + e.ref, screenW - 8)) out('   ' + C.gray + l + C.reset); }
+    for (const row of bodyRows(bod)) out(row);
+    if (e.ref) { out(); for (const row of refRows(e.ref)) out(row); }
     out(); out('  ' + C.bold + '你要怎麼做？' + C.reset); out();
     (e.opts || []).forEach((o, i) => {
       const lw = LABEL_W();
@@ -280,7 +281,7 @@ export async function runPreview() {
   out('  ' + C.Mag + C.bold + '◆ ' + jd.kicker + C.reset); out();
   rainbowBox(['✦  ' + jd.title + '  ✦'], '  ').forEach((l) => out(l));
   out();
-  for (const q of jd.body) for (const l of wrap(q, screenW - 6)) out('   ' + l);
+  for (const row of bodyRows(jd.body)) out(row);
   out();
   menuLines({ title: '你要怎麼做？', allowQuit: false, confirm: 'number', back: noBack }, askItems(personItems(jd)), 0)
     .forEach((line) => out(line));
@@ -288,17 +289,15 @@ export async function runPreview() {
   out('  ' + C.gray + 'Jeff Dean 合作之後那一頁（完整）' + C.reset); out();
   rainbowBox(['✦  ' + jd.title + '  ✦'], '  ').forEach((l) => out(l));
   out();
-  for (const q of jd.after) for (const l of wrap(q, screenW - 6)) out('   ' + l);
+  for (const row of bodyRows(jd.after)) out(row);
   out();
   /* fx 會擲算力：定住亂數，每次預覽印同一個數 */
   seedRng(1);
   let dfx;
   try { dfx = jd.fx(JSON.parse(JSON.stringify({ ...d, rivals: d.rivals, dawn: d.dawn }))); } finally { unseedRng(); }
-  for (const f of [...dfx, ...legendPerkLines(d, jd.m)]) {
-    for (const l of wrap(f, screenW - 6)) out('   ' + C.Mag + l + C.reset);
-  }
+  for (const row of bodyRows([...dfx, ...legendPerkLines(d, jd.m)], C.Mag)) out(row);
   out();
-  for (const l of wrap('考據　' + jd.ref, screenW - 8)) out('   ' + C.gray + l + C.reset);
+  for (const row of refRows(jd.ref)) out(row);
   out();
   out('  ' + C.gray + '時間線上的樣子：' + C.reset);
   tlEntryLines(jdTl).forEach((line) => out(line));

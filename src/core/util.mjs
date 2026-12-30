@@ -1,5 +1,6 @@
 /* ═══════════ 基礎工具 ═══════════
  * 全專案的地基：色碼表 C、夾值與亂數、全形寬度 displayWidth 與折行 wrap、
+ * 折好再縮排上色的 wrapRows 與照它畫一頁內文、考據行的 bodyRows／refRows、
  * 金額 usd／usdUp／usdDown、版面寬度 screenW 與 syncW()。被四十幾個模組 import。
  *
  * 兩條硬規則：這個檔案的 import 數必須維持 0；
@@ -266,3 +267,11 @@ export function wrap(text, width) {
   }
   return lines;
 }
+
+/** 一段字照 width 折行，回傳折好的每一行：行首接 lead；給了 tint，字上那個顏色、行尾還原。 */
+export const wrapRows = (text, width, lead, tint) =>
+  wrap(text, width).map((row) => lead + (tint === undefined ? row : tint + row + C.reset));
+/** 一頁的內文：paras 是一段一段的陣列，每一段照版面寬度折行、縮排三格，回傳每一行。tint 同 wrapRows。 */
+export const bodyRows = (paras, tint) => paras.flatMap((para) => wrapRows(para, screenW - 6, '   ', tint));
+/** 一頁的考據行：出處前面接「考據」，照版面寬度折行、縮排三格、灰字，回傳每一行。 */
+export const refRows = (ref) => wrapRows('考據　' + ref, screenW - 8, '   ', C.gray);

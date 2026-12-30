@@ -2,8 +2,8 @@ import { ACT_TAG_ROWS, ACTIONS, appealPage, paperLine, testifyLine, TREATY_BREAK
 import { aftermathLines, ENDING_TIER } from './aftermath.mjs';
 import { accordPhase, moodWord, stageName, stageOpened, STAGES, TL_STYLE } from './core/tables.mjs';
 import { capBegin, capEnd, goldBox, link, menuBodyH, menuBudget, menuLines, NOPAUSE, setNoPause } from './core/term.mjs';
-import { ARGV, C, displayWidth, fit, pad, screenW, seedRng, strip, unseedRng, wrap } from './core/util.mjs';
-import { syncW, termRows } from './core/util.mjs';
+import { ARGV, bodyRows, C, displayWidth, fit, pad, refRows, screenW } from './core/util.mjs';
+import { seedRng, strip, syncW, termRows, unseedRng, wrapRows } from './core/util.mjs';
 import { header, statusStrip } from './dashboard.mjs';
 import { dateStr, DEAN_QUOTES, debtDropText, recomputeRisk } from './derive.mjs';
 import { BUILD_NEWS, GONE_NEWS, rivalEcho, TAIPEI_BROKE_WARN, tickEconomy, tickRivals } from './economy.mjs';
@@ -314,10 +314,10 @@ function choiceHead(state, e) {
   const titleRow = '  ' + C.bold + C.Wht + title + C.reset;
   const status = statusStrip(state);
   const story = ['', kicker, '', titleRow, ''];
-  for (const para of bodyOf(e.b, state, {})) for (const row of wrap(para, screenW - 6)) story.push('   ' + row);
+  story.push(...bodyRows(bodyOf(e.b, state, {})));
   if (e.ref) {
     story.push('');
-    for (const row of wrap('考據　' + e.ref, screenW - 8)) story.push('   ' + C.gray + row + C.reset);
+    story.push(...refRows(e.ref));
   }
   const optH = e.opts.length + 6;
   if (status.length + story.length + optH <= termRows() - 1) return status.concat(story);
@@ -728,10 +728,7 @@ async function hangzhouSweep(hz, menuAt, check) {
       check(eventLines(dawnReportPage(hz, 1), hz, {}, true), '開源那一家的曙光第一份簡報@' + screenW);
       for (const legend of legends) {
         check(goldBox(['★  ' + legend.alt.hangzhou.title], '  '), '開源那一家的傳奇標題@' + screenW);
-        const page = [];
-        for (const para of legend.alt.hangzhou.body) for (const row of wrap(para, screenW - 6)) page.push('   ' + row);
-        for (const row of wrap('考據　' + legend.ref, screenW - 8)) page.push('   ' + C.gray + row + C.reset);
-        check(page, '開源那一家的傳奇 ' + legend.id + '@' + screenW);
+        check([...bodyRows(legend.alt.hangzhou.body), ...refRows(legend.ref)], '開源那一家的傳奇 ' + legend.id + '@' + screenW);
       }
       for (let pick = 0; pick < origins.items.length; pick++) {
         check(menuLines(origins, origins.items, pick), '開局選單@' + screenW);
@@ -834,9 +831,7 @@ async function taipeiWordSweep(tp, check) {
         check(newsRows(C.gray + flavorText(st, entry) + C.reset, screenW - 8), '台北的業界動態@' + screenW);
       }
       for (const [origin, paras] of Object.entries(ORACLE_ORIGIN_PARA)) {
-        const rows = [];
-        for (const para of paras) for (const row of wrap(para, screenW - 6)) rows.push('   ' + row);
-        check(rows, '神諭那一段（' + origin + '）@' + screenW);
+        check(bodyRows(paras), '神諭那一段（' + origin + '）@' + screenW);
       }
       check(cellLines(SECRETS.find((one) => one.id === 'first_document'), tp), '台北的第一份文件@' + screenW);
       for (const id of ['grid_curtail', 'curtailment', 'ratepayer']) {
@@ -903,9 +898,7 @@ async function taipeiSweep(tp, check) {
       taipeiStages(tp, check);
       for (const legend of legends) {
         check(goldBox(['★  ' + legend.alt.taipei.title], '  '), '台北的傳奇標題@' + screenW);
-        const rows = [];
-        for (const para of legend.alt.taipei.body) for (const row of wrap(para, screenW - 6)) rows.push('   ' + row);
-        check(rows, '台北的傳奇 ' + legend.id + '@' + screenW);
+        check(bodyRows(legend.alt.taipei.body), '台北的傳奇 ' + legend.id + '@' + screenW);
       }
     });
   }
@@ -1128,11 +1121,9 @@ async function decideSweep(sampleGame, check) {
 function cellLines(event, probe) {
   const title = event.title || (typeof event.t === 'function' ? event.t(probe, {}) : event.t);
   const page = ['  ' + C.bold + C.Wht + title + C.reset];
-  for (const para of bodyOf(event.b === undefined ? event.body : event.b, probe, {})) {
-    for (const row of wrap(para, screenW - 6)) page.push('   ' + row);
-  }
+  page.push(...bodyRows(bodyOf(event.b === undefined ? event.body : event.b, probe, {})));
   const ref = refOf(probe, event);
-  if (ref) for (const row of wrap('考據　' + ref, screenW - 8)) page.push('   ' + C.gray + row + C.reset);
+  if (ref) page.push(...refRows(ref));
   return page;
 }
 
@@ -1147,7 +1138,7 @@ function versionSweep(sampleGame, check) {
     const { again, title } = milestone.good;
     /* 標題跟 good 相同的那一份（mars），標題由 milestoneSweep 量 */
     const page = again.title === title ? [] : ['  ' + C.bold + C.Wht + again.title + C.reset];
-    for (const para of again.body) for (const row of wrap(para, screenW - 6)) page.push('   ' + row);
+    page.push(...bodyRows(again.body));
     check(page, '里程碑 ' + milestone.key + '/again@' + screenW);
   }
   for (const testified of [1, 2]) {
@@ -1332,8 +1323,8 @@ function minorEventSweep(sampleGame, probes, check) {
     const L = [];
     L.push('  ' + C.bold + C.Wht + (typeof e.t === 'function' ? e.t(sampleGame) : e.t) + C.reset);
     /* b 可以是函式（會依你之前選過什麼改寫），掃的時候要先叫出來 */
-    for (const q of bodyBranches(e, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
-    if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
+    L.push(...bodyRows(bodyBranches(e, probes)));
+    if (e.ref) L.push(...refRows(e.ref));
     check(L, '小事件 ' + e.id);
     check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), i), '小事件選項 ' + e.id);
   }
@@ -1343,8 +1334,8 @@ function minorEventSweep(sampleGame, probes, check) {
 function chainSweep(sampleGame, probes, check) {
   for (const e of CHAINS) {
     const L = [];
-    for (const q of bodyBranches(e, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
-    if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
+    L.push(...bodyRows(bodyBranches(e, probes)));
+    if (e.ref) L.push(...refRows(e.ref));
     check(L, '連鎖 ' + e.id);
     check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), 0), '連鎖選項 ' + e.id);
   }
@@ -1355,8 +1346,8 @@ function pactSweep(sampleGame, probes, check) {
   for (const e of PACT_EVENTS) {
     const t = typeof e.t === 'function' ? e.t(sampleGame) : e.t;
     const L = ['  ' + C.bold + C.Wht + t + C.reset];
-    for (const q of bodyBranches(e, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
-    if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
+    L.push(...bodyRows(bodyBranches(e, probes)));
+    if (e.ref) L.push(...refRows(e.ref));
     check(L, '共管 ' + e.id);
     check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), 0), '共管選項 ' + e.id);
   }
@@ -1366,8 +1357,8 @@ function pactSweep(sampleGame, probes, check) {
 function talkSweep(sampleGame, probes, check) {
   for (const e of TALK_EVENTS) {
     const L = ['  ' + C.bold + C.Wht + e.t + C.reset];
-    for (const q of bodyBranches(e, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
-    if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
+    L.push(...bodyRows(bodyBranches(e, probes)));
+    if (e.ref) L.push(...refRows(e.ref));
     check(L, '談判 ' + e.id);
     check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), 0), '談判選項 ' + e.id);
   }
@@ -1377,8 +1368,8 @@ function talkSweep(sampleGame, probes, check) {
 function accordStageSweep(check) {
   for (const e of ACCORD_STAGES) {
     const L = ['  ' + C.bold + C.Wht + e.title + C.reset];
-    for (const q of e.body) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
-    for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
+    L.push(...bodyRows(e.body));
+    L.push(...refRows(e.ref));
     check(L, '共管階段 ' + e.at);
   }
 }
@@ -1388,8 +1379,8 @@ function followupSweep(sampleGame, probes, check) {
   for (const [k, f] of Object.entries(CHAIN_FOLLOWUPS)) {
     const t = typeof f.t === 'function' ? f.t(sampleGame, {}) : f.t;
     const L = ['  ' + C.bold + C.Wht + t + C.reset];
-    for (const q of bodyBranches(f, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
-    if (f.ref) for (const l of wrap('考據　' + f.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
+    L.push(...bodyRows(bodyBranches(f, probes)));
+    if (f.ref) L.push(...refRows(f.ref));
     check(L, '後續 ' + k);
   }
 }
@@ -1401,8 +1392,8 @@ function rivalEventSweep(sampleGame, probes, check) {
   for (const [tag, pool] of rivalPools) for (const e of pool) {
     const title = typeof e.t === 'function' ? e.t(sampleGame, {}) : e.t;
     const page = ['  ' + C.bold + C.Wht + title + C.reset];
-    for (const para of bodyBranches(e, probes)) for (const row of wrap(para, screenW - 6)) page.push('   ' + row);
-    if (e.ref) for (const row of wrap('考據　' + e.ref, screenW - 8)) page.push('   ' + C.gray + row + C.reset);
+    page.push(...bodyRows(bodyBranches(e, probes)));
+    if (e.ref) page.push(...refRows(e.ref));
     check(page, tag + ' ' + e.id);
     for (let i = 0; i < e.opts.length; i++) {
       check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), i), tag + '選項 ' + e.id);
@@ -1453,7 +1444,7 @@ function nameplateSweep(check) {
 function incidentSweep(sampleGame, check) {
   for (const tier of [1, 2, 3]) for (const e of INCIDENTS[tier]) {
     const L = ['  ' + C.bold + C.Wht + e.t + C.reset];
-    for (const q of bodyOf(e.b, sampleGame, {})) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    L.push(...bodyRows(bodyOf(e.b, sampleGame, {})));
     check(L, '事故L' + tier);
   }
 }
@@ -1466,10 +1457,10 @@ function historicSweep(sampleGame, probes, check) {
   for (const h of HISTORICS) {
     const L = goldBox(['★  ' + h.title], '  ');
     L.push('  ' + C.gold + C.bold + '◆ ' + h.kicker + C.reset);
-    for (const q of bodyBranches(h, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    L.push(...bodyRows(bodyBranches(h, probes)));
     const fx = h.fx({ ...sampleGame, seen: { ...sampleGame.seen }, pending: [], goodDeeds: [] });
-    for (const f of (Array.isArray(fx) ? fx : [fx])) for (const l of wrap(String(f), screenW - 6)) L.push('   ' + l);
-    for (const l of wrap('考據　' + h.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
+    L.push(...bodyRows(Array.isArray(fx) ? fx : [fx]));
+    L.push(...refRows(h.ref));
     for (const t of frameTl(h)) L.push('   ' + t);
     check(L, '金框 ' + h.id);
   }
@@ -1479,7 +1470,7 @@ function historicSweep(sampleGame, probes, check) {
 function milestoneSweep(check) {
   for (const m of MILESTONES) for (const kind of ['good', 'bad']) {
     const e = m[kind]; const L = ['  ' + C.bold + C.Wht + e.title + C.reset];
-    for (const q of e.body) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    L.push(...bodyRows(e.body));
     check(L, '里程碑 ' + m.key + '/' + kind);
   }
 }
@@ -1550,7 +1541,7 @@ function redteamWordSweep(sampleGame, check) {
     const probe = { ...sampleGame, acts: { ...sampleGame.acts, redteam } };
     check(cellLines(letGo, probe), '隱藏事件 the_one_you_let_go（紅隊 ' + redteam + ' 次）');
     for (const key of ['safe', 'flag']) {
-      check(wrap(genevaRt(probe, key), screenW - 6).map((row) => '   ' + row), '日內瓦 ' + key + '（紅隊 ' + redteam + ' 次）');
+      check(bodyRows([genevaRt(probe, key)]), '日內瓦 ' + key + '（紅隊 ' + redteam + ' 次）');
     }
   }
 }
@@ -1607,7 +1598,7 @@ function refsSweep(check) {
       L.push('  ' + C.bold + link(it.url, ti) + C.reset);
       const sub = [it.by, meta].filter(Boolean).join(' · ');
       if (sub) L.push('  ' + C.gray + fit(sub, screenW - 4) + C.reset);
-      for (const l of wrap(it.d, screenW - 8)) L.push('      ' + l);
+      L.push(...wrapRows(it.d, screenW - 8, '      '));
     }
     check(L, '考據 ' + g.g);
   }
@@ -1753,11 +1744,11 @@ function tallestHeights(sampleGame, probes) {
     let n0 = 0;
     for (const probe of probes) {
       const bod = bodyOf(rawBody(e), probe, {});
-      n0 = Math.max(n0, bod.reduce((a, q) => a + wrap(q, screenW - 6).length, 0));
+      n0 = Math.max(n0, bodyRows(bod).length);
     }
     n += n0;
     if (e.real) n += 2;
-    if (e.ref) n += wrap('考據　' + e.ref, screenW - 8).length + (e.real ? 0 : 1);
+    if (e.ref) n += refRows(e.ref).length + (e.real ? 0 : 1);
     if (e.opts) n += e.opts.length + 5;
     return n;
   };
@@ -1767,7 +1758,7 @@ function tallestHeights(sampleGame, probes) {
     ['共管事件(最高)', Math.max(...PACT_EVENTS.map(evH))],
     ['後續(最高)', Math.max(...Object.values(CHAIN_FOLLOWUPS).map(evH))],
     ['里程碑(最高)', Math.max(...MILESTONES.flatMap((m) => [evH(m.good), evH(m.bad)]))],
-    ['結局(最高)', Math.max(...Object.values(ENDINGS).map((e) => e.body.reduce((a, q) => a + wrap(q, screenW - 6).length, 0) + 14))],
+    ['結局(最高)', Math.max(...Object.values(ENDINGS).map((e) => bodyRows(e.body).length + 14))],
   ];
 }
 

@@ -1,5 +1,5 @@
 import { goldBox, storySelect } from '../core/term.mjs';
-import { C, clamp, round0, round1, screenW, usd, wrap } from '../core/util.mjs';
+import { bodyRows, C, clamp, round0, round1, usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { alignDecay, clampAll, giftInflation, leader, readiness, say } from '../derive.mjs';
 import { later, measuredLedger } from '../events.mjs';
@@ -76,7 +76,7 @@ export async function oracleEvent(state) {
         : C.Red + '就緒度只有 ' + round0(readiness(state) * 100) + '%，安全債 ' +
           round0(state.debt) + '。數字撐不起那半句話。' + C.reset,
     ];
-    for (const p of body) for (const l of wrap(p, screenW - 6)) L.push('   ' + l);
+    L.push(...bodyRows(body));
     return L;
   };
   const v = await storySelect(statusStrip(state), story(), {

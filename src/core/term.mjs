@@ -1,6 +1,7 @@
 import readline from 'node:readline';
 
-import { ARGV, AUTO, C, chance, displayWidth, ESC, fit, LABEL_W, pad, pick, screenW, syncW, termRows, wrap } from './util.mjs';
+import { ARGV, AUTO, C, chance, displayWidth, ESC, fit, LABEL_W, pad } from './util.mjs';
+import { pick, screenW, syncW, termRows, wrapRows } from './util.mjs';
 
 /* ═══════════ 輸入 / 畫面引擎 ═══════════
  * 畫面與鍵盤的唯一出口。所有輸出先進 buf，由 flush() 或 paint() 送出；
@@ -473,7 +474,7 @@ export function menuLines(opts, items, idx, at) {
   }
   /* 說明行照版面寬度折行、不截：截掉的那一半常常是數字（星際之門第一期那一行 88 欄）。行動選單在矮終端整段省掉 */
   if (!compact) {
-    for (const l of opts.desc || []) for (const row of wrap(l, screenW - 2)) L.push('  ' + C.gray + row + C.reset);
+    for (const line of opts.desc || []) L.push(...wrapRows(line, screenW - 2, '  ', C.gray));
   }
   const top = L.length;
   L.push('');

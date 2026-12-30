@@ -1,6 +1,7 @@
 import { stageName, stageOpened } from '../core/tables.mjs';
 import { paged, select } from '../core/term.mjs';
-import { C, chance, clamp, padL, pick, round1, screenW, strip, termRows, usd, wrap } from '../core/util.mjs';
+import { bodyRows, C, chance, clamp, padL, pick, round1, screenW } from '../core/util.mjs';
+import { strip, termRows, usd, wrapRows } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { acct, alignDecay, BARRED_WHY, clampAll, debtDropText, price, repriceRun, say } from '../derive.mjs';
 import { debtQuietTail } from '../derive.mjs';
@@ -227,11 +228,9 @@ export function openSourcePage(state, n) {
                  '  ' + C.bold + C.Wht + title + C.reset, ''];
   const extra = OS_EXTRA[state.origin];
   const paras = [...page.body(state, fact), ...(extra ? extra(state, fact, n) : [])];
-  for (const p of paras) for (const l of wrap(p, screenW - 6)) story.push('   ' + l);
+  story.push(...bodyRows(paras));
   story.push('');
-  for (const l of wrap('考據　開放權重的利弊是這個領域的真實爭論：Kapoor et al.《On the Societal Impact of Open Foundation Models》(2024) 系統性地拆解了邊際風險；Solaiman《The Gradient of Generative AI Release》(2023) 則把「開放」拆成六個層級。以數百名外部群眾工作者做紅隊、公開近四萬筆攻擊資料的實例，見 Ganguli et al.《Red Teaming Language Models to Reduce Harms》(Anthropic, 2022)。', screenW - 8)) {
-    story.push('   ' + C.gray + l + C.reset);
-  }
+  story.push(...wrapRows('考據　開放權重的利弊是這個領域的真實爭論：Kapoor et al.《On the Societal Impact of Open Foundation Models》(2024) 系統性地拆解了邊際風險；Solaiman《The Gradient of Generative AI Release》(2023) 則把「開放」拆成六個層級。以數百名外部群眾工作者做紅隊、公開近四萬筆攻擊資料的實例，見 Ganguli et al.《Red Teaming Language Models to Reduce Harms》(Anthropic, 2022)。', screenW - 8, '   ', C.gray));
   return { title, story, items, fact, gen, ordinal, dominant, gated };
 }
 

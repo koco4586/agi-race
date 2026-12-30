@@ -323,7 +323,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | 棘輪（`style.test.mjs`） | 上限（`BASE`） | 實測 |
 |---|---:|---:|
 | 沒有緊鄰說明的頂層匯出 | 122 | 122 |
-| 超過 120 欄的程式碼行 | 43 | 43 |
+| 超過 120 欄的程式碼行 | 39 | 39 |
 <!-- /gen:ratchets -->
 
 `eslint.config.mjs` 的第一塊另外開了一批四區（`src/`、`test/`、`tools/`、`agi-race.mjs`）都掃的：寫錯了不一定會當掉的那一類
@@ -394,7 +394,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 
 | 檔案 | 職責 |
 |---|---|
-| `core/util.mjs` | `C` 色碼、`clamp`/`randFloat`/`randInt`/`pick`/`chance`、`ramp`/`aff`、亂數插座 `seedRng`/`unseedRng`/`rand`、全形寬度 `displayWidth`/`pad`/`padL`/`fit`、`LABEL_W`、折行 `wrap`（中日文逐字斷行：不切開英數；收尾標點不落在行首，連著兩個也一直往前退到不是為止，`wrap-alnum.test.mjs` (c)）、`strip`、`usd`、`screenW` 與 `syncW`、`termRows`、載入時凍結的 `ARGV`/`AUTO`/`SIM_N`/`SIM_DIFF`/`SIM_SEED`。**這個檔案 import 數 = 0，請維持** |
+| `core/util.mjs` | `C` 色碼、`clamp`/`randFloat`/`randInt`/`pick`/`chance`、`ramp`/`aff`、亂數插座 `seedRng`/`unseedRng`/`rand`、全形寬度 `displayWidth`/`pad`/`padL`/`fit`、`LABEL_W`、折行 `wrap`（中日文逐字斷行：不切開英數；收尾標點不落在行首，連著兩個也一直往前退到不是為止，`wrap-alnum.test.mjs` (c)）、折好的每一行接上縮排與顏色的 `wrapRows`（畫一頁的內文用 `bodyRows`、考據行用 `refRows`，縮排與寬度寫在這兩支裡）、`strip`、`usd`、`screenW` 與 `syncW`、`termRows`、載入時凍結的 `ARGV`/`AUTO`/`SIM_N`/`SIM_DIFF`/`SIM_SEED`。**這個檔案 import 數 = 0，請維持** |
 | `core/term.mjs` | 輸出緩衝 `out`/`flush`（內部的 `paint`）、鍵盤 `select`（游標停著的那一項放不下的字由右往左滾：三個時間 `SCROLL_DELAY_MS`/`SCROLL_STEP_MS`/`SCROLL_HOLD_MS`，一幀畫什麼的純函式 `sliceCols`/`scrollPlan`/`scrollAt`，測試換時鐘用 `setScrollClock`；全遊戲唯一的計時器在這裡）、分頁 `paged`、有內文的抉擇頁 `storySelect`、畫面收集 `capBegin`/`capEnd`、`goldBox`/`crimsonBox`/`rainbowBox`、`menuLines`（第四個參數是滾動的那一幀，不帶就是沒滾的樣子）/`menuBodyH`/`menuBudget`、`SAFE`/`setSafe`、`NOPAUSE`/`setNoPause`、超連結 `link`、`bye` |
 | `core/tables.mjs` | 七個查表：`AGI` 能力終點、`TL_STYLE` 時間線樣式、`STAGES` 公司地位門檻與共用那一組名字、`STAGE_NAMES`／`STAGE_NAMES_UNOPENED`／`stageName`（按開局換的地位名字，查不到回共用那一組；還沒答過開源提案時某幾階換一個名字，`stageName` 的第三個參數決定；`src/` 讀地位名字一律走 `stageName`，傳 `stageOpened(state)`）、`ACCORD_PHASES`／`accordPhase`、`moodWord`、`AUDIT_40PB`（那份 40PB 資料集來源稽核的頁數、結論、來歷三句：稽核結果頁、集體訴訟、布魯塞爾、創作者訴訟四頁讀同一份，一句自己一個內文元素，`same-page.test.mjs` S4；兩場訴訟後演的那一則，來歷那一句換成回指上一場，`repeats-triggers.test.mjs` R22）；另有兩個常數：`FICTION_LINE`（真實人物的虛構聲明，全遊戲只有這一句：整頁的畫面印成一行白字，時間線的一頁有帶 `real` 的條目時頂上、季報的業界動態在第一則帶 `real` 的那一則前面印成一行灰字）、`SAME`（開局變體表台北那一格讀通用版是有意的就寫它，值是 `null`）。讀 `state` 的只有 `stageOpened`（`state.osPicks` 有一筆以上） |
 | `core/levels.mjs` | `LEVELS` L0~L10、`levelOf`、`worldCap` |
@@ -1008,7 +1008,7 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 | 考據：現實的事一題一句正本，在 `refs.mjs` 的 `FACTS`；考據行與本文用 `fact('題目')` 接，別處不另寫一種說法 | `refs-facts.test.mjs` RF |
 | 開局變體表：每一張表台北那一格要齊，或寫 `SAME`（讀通用版是有意的）；車庫、國防部讀通用版 | `origin-words.test.mjs` H15、H2 |
 | **自己算分頁的新畫面** —— 只有你加進 `--audit` 才有保護 | **沒有** |
-| **寬度上限**：`screenW` 宣告值 74，`syncW()` 把終端欄數減二、夾在 44~96 之間。所有敘事都要走 `wrap(text, screenW - 6)` | **沒有** |
+| **寬度上限**：`screenW` 宣告值 74，`syncW()` 把終端欄數減二、夾在 44~96 之間。所有敘事都要走 `core/util.mjs` 的 `bodyRows`（每一段折在 `screenW - 6`、縮排三格）；行首或縮排不同的走 `wrapRows`，寬度一樣是 `screenW - 6` | **沒有** |
 | **`header(state, budget)` 用優先序裁切**：`add(p, line)` 的 `p` 越小越優先保留 | **沒有** |
 | **選項的名字、`hint`、灰項理由與游標那一項底下的說明（`tag`）照欄寬截（`fit`）、不折行**；互動的選單上游標停著的那一項：名字放不下的那一列一停上去就是名字接提示（灰項接「✗ 理由」）的一串、名字是完整的，停住 `SCROLL_DELAY_MS` 再一格（`SCROLL_STEP_MS`）才動，那一串先滾，到尾巴停 `SCROLL_HOLD_MS` 跳回開頭，底下的說明一行一行接著滾；放得下的不滾、沒被游標選到的列照截、不加行。計時器只在互動的 `select` 掛：無人值守、`--audit`／`--preview`、輸入或輸出不是終端、正在收畫面都不掛，畫的是 `menuLines` 不帶第四個參數的那一幀；選定、離開、按 ← 回內文、Ctrl+C 都清掉，真的計時器 `unref`。ASCII 相容模式照樣滾：換符號是輸出時整串換的，所以游標停著的那一項先換成 ASCII 再量寬、再切（`asciiCursor`），整個詞一起換的 `Χρησμός` 切到一半也是換好的字、那一列不變寬；其餘的列照舊在輸出時換。截掉的字 `--audit` 抓不到，要靠 `--preview` 看 | `menu-scroll-frame.test.mjs` SF1～SF4 · `menu-scroll.test.mjs` MS1～MS7 |
 | **`paged()` 有兩條路**（↑ 上一頁 · ↓/Enter 下一頁 · q 跳到最後一頁，在最後一頁跟 Enter 一樣離開）：**互動時**是重畫迴圈，每次重算 `per`（終端可以中途被拉大縮小），從第三個參數那一頁進來（預設第一頁，`Infinity` 夾成最後一頁）；**`--sim` / `--audit` / `--preview` 走另一條**，不看第三個參數，把每一頁依序畫完才返回 —— 那一條不能省，稽核量的是全部的行，只畫第一頁的話它會以為內容變短了 | `choice-back.test.mjs`（從最後一頁進、按 q 跳到最後一頁） |

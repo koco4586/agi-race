@@ -3,8 +3,8 @@ import { levelOf, worldCap } from '../core/levels.mjs';
 import { accordPhase } from '../core/tables.mjs';
 import { SAME } from '../core/tables.mjs';
 import { goldBox, paged, select } from '../core/term.mjs';
-import { C, chance, clamp, pick, randFloat, randInt, round0, round1, screenW, termRows, wrap } from '../core/util.mjs';
-import { usd } from '../core/util.mjs';
+import { bodyRows, C, chance, clamp, pick, randFloat, randInt } from '../core/util.mjs';
+import { refRows, round0, round1, termRows, usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { alignDecay, clampAll, credibility, dawnRisk, dawnWatched, gapOf, pay, price, say } from '../derive.mjs';
 import { debtDropText, debtQuietTail, repriceTxt, smallSpendInflation, trainPrice } from '../derive.mjs';
@@ -941,10 +941,10 @@ export function accordAskPage(state) {
       '',
       '這張紙，只會攤開這一次。',
     ];
-    for (const para of body) for (const row of wrap(para, screenW - 6)) lines.push('   ' + row);
+    lines.push(...bodyRows(body));
     /* 抉擇頁的 head 沒有考據欄位：照 screens.mjs 的 eventLines 畫考據行的那兩行 */
     lines.push('');
-    for (const row of wrap('考據　' + REF_LAST_STROKE, screenW - 8)) lines.push('   ' + C.gray + row + C.reset);
+    lines.push(...refRows(REF_LAST_STROKE));
     return lines;
   };
   return {
@@ -1384,9 +1384,9 @@ const haltFill = (text, rival, drop = 0) =>
 function askLines(kicker, title, paras) {
   const lines = ['', '  ' + C.gold + C.bold + '◆ ' + kicker + C.reset, ''];
   lines.push(...goldBox(['★  ' + title], '  '), '');
-  for (const para of paras) for (const row of wrap(para, screenW - 6)) lines.push('   ' + row);
+  lines.push(...bodyRows(paras));
   lines.push('');
-  for (const row of wrap('考據　' + HALT_REF, screenW - 8)) lines.push('   ' + C.gray + row + C.reset);
+  lines.push(...refRows(HALT_REF));
   return lines;
 }
 

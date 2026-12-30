@@ -1,7 +1,7 @@
 import { levelOf } from './core/levels.mjs';
 import { flush, menuLines, NOPAUSE, out, select } from './core/term.mjs';
-import { AUTO, bar, BARW2, C, displayWidth, pad, round0, screenW } from './core/util.mjs';
-import { strip, syncW, termRows, titleRule, wrap } from './core/util.mjs';
+import { AUTO, bar, BARW2, C, displayWidth, pad, round0, screenW, wrapRows } from './core/util.mjs';
+import { strip, syncW, termRows, titleRule } from './core/util.mjs';
 import { dawnCell, dawnGauge, monitorCell, rivalGauge, statusStrip } from './dashboard.mjs';
 import { ALIGN_EFF_LABEL, alignEff, alignShown, clampAll, leader, valuation } from './derive.mjs';
 import { choiceEvent } from './events.mjs';
@@ -319,7 +319,7 @@ function aggCareLine(state, rival) {
 }
 
 /* 一段灰字，照版面寬度折行、縮排四格。 */
-const grayRows = (text) => wrap(text, screenW - 6).map((row) => '    ' + C.gray + row + C.reset);
+const grayRows = (text) => wrapRows(text, screenW - 6, '    ', C.gray);
 
 /*
  * 寬版面：等級的字最長的那個也接得上名字那一行（screenW 50 以上）。
@@ -377,7 +377,7 @@ function lastNewsRows(state, rival) {
 /* motto 照版面寬度折行：寬版面作者寫的兩句各自起行，窄版面兩句直接相接（每句都以「。」結尾）成一段。 */
 function mottoRows(rival, tint) {
   const lines = wide() ? rival.motto : [rival.motto.join('')];
-  return lines.flatMap((line) => wrap(line, screenW - 6).map((row) => '    ' + tint + row + C.reset));
+  return lines.flatMap((line) => wrapRows(line, screenW - 6, '    ', tint));
 }
 
 /* Signatory 好感那一行底下那一行（SIG_NOTE，灰字）：對齊研究上選單前後各一句；第三級不印分數，這一行也不印。 */

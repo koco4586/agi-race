@@ -6,12 +6,12 @@
   },
   "src/audit.mjs": {
     "id-length": {
-      "count": 72
+      "count": 41
     }
   },
   "src/cap-axis.mjs": {
     "id-length": {
-      "count": 42
+      "count": 37
     }
   },
   "src/core/levels.mjs": {
@@ -26,7 +26,7 @@
   },
   "src/core/term.mjs": {
     "id-length": {
-      "count": 39
+      "count": 38
     }
   },
   "src/core/util.mjs": {
@@ -57,12 +57,12 @@
   },
   "src/endings.mjs": {
     "id-length": {
-      "count": 17
+      "count": 14
     }
   },
   "src/events.mjs": {
     "id-length": {
-      "count": 25
+      "count": 22
     }
   },
   "src/events/event-pack-1.mjs": {
@@ -87,7 +87,7 @@
   },
   "src/historics/historics-1.mjs": {
     "id-length": {
-      "count": 25
+      "count": 21
     }
   },
   "src/historics/historics-2.mjs": {
@@ -127,7 +127,7 @@
   },
   "src/memory.mjs": {
     "id-length": {
-      "count": 26
+      "count": 25
     }
   },
   "src/milestones.mjs": {
@@ -137,7 +137,7 @@
   },
   "src/missed.mjs": {
     "id-length": {
-      "count": 21
+      "count": 16
     }
   },
   "src/opinion.mjs": {
@@ -147,12 +147,12 @@
   },
   "src/preview.mjs": {
     "id-length": {
-      "count": 24
+      "count": 15
     }
   },
   "src/refs.mjs": {
     "id-length": {
-      "count": 2
+      "count": 1
     }
   },
   "src/roster.mjs": {
@@ -167,7 +167,7 @@
   },
   "src/screens.mjs": {
     "id-length": {
-      "count": 11
+      "count": 7
     }
   },
   "src/sim.mjs": {
@@ -197,17 +197,17 @@
   },
   "src/storylines/opensource.mjs": {
     "id-length": {
-      "count": 22
+      "count": 19
     }
   },
   "src/storylines/oracle.mjs": {
     "id-length": {
-      "count": 6
+      "count": 4
     }
   },
   "src/storylines/patron.mjs": {
     "id-length": {
-      "count": 5
+      "count": 3
     }
   },
   "src/storylines/reid.mjs": {

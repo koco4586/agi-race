@@ -1,7 +1,8 @@
 import { worldCap } from './core/levels.mjs';
 import { AGI } from './core/tables.mjs';
 import { capBegin, capEnd, flush, out, paged } from './core/term.mjs';
-import { C, displayWidth, fit, pad, padL, round0, round1, rule, screenW, strip, syncW, usd, usdDown, wrap } from './core/util.mjs';
+import { bodyRows, C, displayWidth, fit, pad, padL, round0, round1, rule } from './core/util.mjs';
+import { screenW, strip, syncW, usd, usdDown, wrap } from './core/util.mjs';
 import { alignPrinted, capPrinted, gapPrinted, lastPlayedDate, leader, readiness, taipeiPhaseOf } from './derive.mjs';
 import { trainCost, valuation } from './derive.mjs';
 import { rivalRiskOf } from './economy.mjs';
@@ -224,7 +225,7 @@ export async function showEnding(state, key, extra) {
   for (const p of body) {
     if (!p) { out(); continue; }
     const t = p.replace('{RIVAL}', extra && extra.rival ? extra.rival : '對手');
-    for (const l of wrap(t, screenW - 6)) out('   ' + l);
+    for (const row of bodyRows([t])) out(row);
   }
   out();
   out(rule());
@@ -235,7 +236,7 @@ export async function showEnding(state, key, extra) {
   /* 季末先 advance 再 checkEnd，到這裡 state 已經在下一季：日期印最後玩過的那一季，turn 從 0 起算所以季數照印 */
   const who = state.company + ' · ' + lastPlayedDate(state) + ' · 共 ' + state.turn + ' 季';
   if (displayWidth(strip(gradeRow)) + 4 + displayWidth(who) <= screenW) out(gradeRow + '    ' + C.gray + who + C.reset);
-  else { out(gradeRow); for (const l of wrap(who, screenW - 6)) out('   ' + C.gray + l + C.reset); }
+  else { out(gradeRow); for (const row of bodyRows([who], C.gray)) out(row); }
   out();
   /* 十一項統計。放得下就是下面這三組，放不下由 statRows 自己斷。
      安全債那一格不走揭露的閘（debtShown）：這是最後一頁，沒有下一頁可以補。 */
@@ -276,9 +277,9 @@ export async function showEnding(state, key, extra) {
     out();
     out('  ' + C.bold + C.Wht + '他們會記得的你' + C.reset);
     out();
-    for (const l of wrap('這 ' + Math.max(1, Math.round(state.turn / 4)) + ' 年你做了 ' +
+    for (const row of bodyRows(['這 ' + Math.max(1, Math.round(state.turn / 4)) + ' 年你做了 ' +
         ((state.ledger || []).length + acts) + ' 個決定。其中最常出現的是：' +
-        lean.map((t) => t.n + ' ' + t.v + ' 次').join('、'), screenW - 6)) out('   ' + l);
+        lean.map((t) => t.n + ' ' + t.v + ' 次').join('、')])) out(row);
     out();
     out('   ' + C.gray + '而他們會記得的是這幾次 ——' + C.reset);
     const tw = Math.max(16, Math.floor((screenW - 26) * 0.52));

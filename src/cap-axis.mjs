@@ -1,6 +1,7 @@
 import { ACTIONS } from './actions.mjs';
 import { levelOf, LEVELS } from './core/levels.mjs';
-import { C, displayWidth, fit, pad, padL, rule, screenW, strip, syncW, titleRule, wrap } from './core/util.mjs';
+import { bodyRows, C, displayWidth, fit, pad, padL, rule, screenW } from './core/util.mjs';
+import { strip, syncW, titleRule, wrap, wrapRows } from './core/util.mjs';
 import { GAIN_DECAY_KNEE, TEMPO_PTS } from './derive.mjs';
 import { MARK_FLOOR } from './memory.mjs';
 import { MILESTONES } from './milestones.mjs';
@@ -196,7 +197,7 @@ function rowLine(r) {
 /* 一條發現印成幾行：帶標題的那幾條比窄的版面寬，折行。wrap() 丟掉行首的半形空白，所以先量下來、每一行補回去 */
 function issueLines(text) {
   const lead = ' '.repeat(5 + text.length - text.trimStart().length);
-  return wrap(text, screenW - lead.length).map((row) => lead + row);
+  return wrapRows(text, screenW - lead.length, lead);
 }
 
 /** 整張對照表，一行一個字串（不含色碼就是純文字）。 */
@@ -207,13 +208,10 @@ export function capAxisLines() {
   L.push('');
   L.push(titleRule('能力軸對照表　能力 0 ~ 100 上所有的門檻'));
   L.push('');
-  for (const l of wrap('七個系統各自在這根軸上切過一刀，切法都不一樣，而且沒有任何一個檔案 ' +
-    'import 另一個的切點。這張表是它們唯一的對照 —— 資料沒有搬家，只是被排到了一起。',
-  screenW - 6)) L.push('   ' + C.gray + l + C.reset);
+  L.push(...bodyRows(['七個系統各自在這根軸上切過一刀，切法都不一樣，而且沒有任何一個檔案 ' +
+    'import 另一個的切點。這張表是它們唯一的對照 —— 資料沒有搬家，只是被排到了一起。'], C.gray));
   L.push('');
-  for (const l of wrap(CAP_SYSTEMS.map((s) => s.name).join(' · '), screenW - 6)) {
-    L.push('   ' + C.gray + l + C.reset);
-  }
+  L.push(...bodyRows([CAP_SYSTEMS.map((s) => s.name).join(' · ')], C.gray));
   L.push('');
   const head = '  ' + padL('能力', 4) + ' ' + pad('梯子', COLW.says) + pad('節奏', COLW.tempo);
   const gap = displayWidth(head);
@@ -222,7 +220,7 @@ export function capAxisLines() {
   for (const lv of capLevels()) {
     L.push(rule('─'));
     L.push(' ' + C.bold + C.Wht + lv.name + C.reset + C.gray + '　能力 ' + lv.lo + '~' + lv.hi + C.reset);
-    for (const l of wrap(lv.desc, screenW - 8)) L.push('    ' + C.gray + l + C.reset);
+    L.push(...wrapRows(lv.desc, screenW - 8, '    ', C.gray));
     const mine = rows.filter((r) => levelOf(r.at) === lv.lv).map(rowLine).filter(Boolean);
     if (!mine.length) L.push('  ' + C.gray + '     這一級上沒有任何門檻' + C.reset);
     for (const r of mine) L.push('  ' + r);
@@ -230,14 +228,14 @@ export function capAxisLines() {
   L.push(rule('─'));
   L.push('');
   L.push(' ' + C.bold + '七種切法之間的對帳' + C.reset);
-  for (const l of wrap('這裡只報告，不修。七份資料各自都說得通 —— ' +
-    '衝突是它們湊在一起之後玩家會經歷到的東西。', screenW - 6)) L.push('   ' + C.gray + l + C.reset);
+  L.push(...bodyRows(['這裡只報告，不修。七份資料各自都說得通 —— ' +
+    '衝突是它們湊在一起之後玩家會經歷到的東西。'], C.gray));
   const issues = capIssues();
   for (const [kind, why] of CAP_ISSUE_KINDS) {
     const mine = issues.filter((i) => i.kind === kind);
     if (!mine.length) continue;
     L.push('');
-    for (const l of wrap(why, screenW - 6)) L.push('  ' + C.Yel + l + C.reset);
+    L.push(...wrapRows(why, screenW - 6, '  ', C.Yel));
     for (const i of mine) L.push(...issueLines(i.text));
   }
   L.push('');

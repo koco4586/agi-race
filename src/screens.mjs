@@ -1,7 +1,7 @@
 import { FICTION_LINE } from './core/tables.mjs';
 import { capBegin, capEnd, crimsonBox, flush, goldBox, menuBodyH, out, paged } from './core/term.mjs';
 import { rainbowBox, select } from './core/term.mjs';
-import { C, round0, screenW, syncW, termRows, wrap } from './core/util.mjs';
+import { bodyRows, C, refRows, round0, screenW, syncW, termRows, wrap, wrapRows } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
 import { dateStr, readiness } from './derive.mjs';
 
@@ -81,13 +81,12 @@ export function eventLines(e, state, data, infoPage) {
   else if (e.crimson) L.push(...crimsonBox(['⬢  ' + e.title], '  '));
   else L.push('  ' + (dim ? '' : C.bold) + C.Wht + e.title + C.reset);
   L.push('');
-  const bodyRow = (row) => '   ' + C.reset + row;
   const body = bodyOf(e.body, state, data);
-  for (const p of body) for (const l of wrap(p, screenW - 6)) L.push(bodyRow(l));
+  for (const para of body) L.push(...wrapRows(para, screenW - 6, '   ' + C.reset));
   if (e.fx && e.fx.length) {
     /* 內文空的頁（結果頁沒有 after 的那種）：標題底下那一行空行已經隔開效果行，不再多推一行 */
     if (body.length) L.push('');
-    for (const f of e.fx) for (const l of wrap(f, screenW - 6)) L.push('   ' + e.color + l + C.reset);
+    L.push(...bodyRows(e.fx, e.color));
   }
   /* 真實人物的頁（real: true）：考據行上面一行白字，跟灰色的出處分開 */
   if (e.real) {
@@ -96,7 +95,7 @@ export function eventLines(e, state, data, infoPage) {
   }
   if (e.ref) {
     if (!e.real) L.push('');
-    for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
+    L.push(...refRows(e.ref));
   }
   return L;
 }

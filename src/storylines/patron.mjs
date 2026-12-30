@@ -1,5 +1,5 @@
 import { goldBox, storySelect } from '../core/term.mjs';
-import { C, randInt, round0, screenW, usd, wrap } from '../core/util.mjs';
+import { bodyRows, C, randInt, round0, usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { acct, clampAll, credibility, eraInflation, readiness, revenueInflation, say, trainCost } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
@@ -85,7 +85,7 @@ export function patronStory(state) {
     '「我不要席次，」她說。「我要的是 —— 當有一天你必須在「正確」和「快」',
     '　之間選一個的時候，你不必把錢放進那個天平裡。」',
   ];
-  for (const p of body) for (const l of wrap(p, screenW - 6)) L.push('   ' + l);
+  L.push(...bodyRows(body));
   return L;
 }
 

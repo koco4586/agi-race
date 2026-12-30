@@ -1,5 +1,6 @@
 import { menuBodyH, paged, select } from './core/term.mjs';
-import { C, chance, rand, randFloat, randInt, round0, round1, screenW, termRows, usd, usdUp, wrap } from './core/util.mjs';
+import { bodyRows, C, chance, rand, randFloat, randInt, refRows, round0 } from './core/util.mjs';
+import { round1, termRows, usd, usdUp } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
 import { clampAll, giftInflation, repriceRun, repriceTxt, say, smallSpendInflation, trainCost } from './derive.mjs';
 import { alignDecay, alignShown, BARRED_WHY, debtDropText, debtShown, gainDecay, wageInflation } from './derive.mjs';
@@ -426,13 +427,13 @@ export async function choiceEvent(state, e, data, kind) {
   story.push('');
   story.push('  ' + C.bold + C.Wht + title + C.reset);
   story.push('');
-  for (const p of body) for (const l of wrap(p, screenW - 6)) story.push('   ' + l);
+  story.push(...bodyRows(body));
   if (real) story.push('', fictionRow());
   /* 考據照開局換字（refOf） */
   const ref = refOf(state, e);
   if (ref) {
     if (!real) story.push('');
-    for (const l of wrap('考據　' + ref, screenW - 8)) story.push('   ' + C.gray + l + C.reset);
+    story.push(...refRows(ref));
   }
   const optH = e.opts.length + 6;
   let headLines = strip.concat(story);

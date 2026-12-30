@@ -1,5 +1,5 @@
 import { paged } from './core/term.mjs';
-import { C, round1, screenW, syncW, titleRule, usd, wrap } from './core/util.mjs';
+import { bodyRows, C, round1, syncW, titleRule, usd } from './core/util.mjs';
 import { statRows } from './endings.mjs';
 import { FIELDS } from './events.mjs';
 import { RIVAL_AFTERMATH } from './events/rival-events.mjs';
@@ -28,7 +28,7 @@ export const ENDING_TIER = Object.assign(Object.create(null), {
  * 一段是函式的（events/rival-*.mjs 照局面分支的那一句）先照這一局解：回傳一段或幾段，只讀 state、不寫、不抽亂數。
  */
 const prose = (paras, state) => paras.flatMap((para) => (typeof para === 'function' ? [].concat(para(state)) : [para]))
-  .flatMap((para) => (para ? wrap(para, screenW - 6).map((row) => '   ' + row) : ['']));
+  .flatMap((para) => (para ? bodyRows([para]) : ['']));
 
 /* 升到那一級的那一季：「第 N 季 · YYYY Qn」。turn 從 0 起算，N 從 1 起算。 */
 const whenText = (at) => '第 ' + (at.turn + 1) + ' 季 · ' + at.y + ' Q' + at.q;

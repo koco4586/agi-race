@@ -1,4 +1,4 @@
-import { C, displayWidth, rand, screenW, strip, wrap } from './core/util.mjs';
+import { bodyRows, C, displayWidth, rand, screenW, strip, wrapRows } from './core/util.mjs';
 import { CHAINS, MINOR } from './events/event-pack-1.mjs';
 import { HISTORICS } from './historics/historics-1.mjs';
 import { legendCap, legendReady, LEGENDS } from './legends/legends.mjs';
@@ -67,9 +67,8 @@ export function nameplateLines(m, indent = '   ', state) {
   const honor = state ? honorOf(state, m) : m.honor;
   const one = indent + C.Cyn + m.name + C.reset + C.gray + '　' + honor + C.reset;
   if (displayWidth(strip(one)) <= screenW) return [one];
-  const L = [indent + C.Cyn + m.name + C.reset];
-  for (const l of wrap(honor, screenW - displayWidth(indent) - 2)) L.push(indent + '  ' + C.gray + l + C.reset);
-  return L;
+  return [indent + C.Cyn + m.name + C.reset,
+    ...wrapRows(honor, screenW - displayWidth(indent) - 2, indent + '  ', C.gray)];
 }
 
 function shuffle(a) {
@@ -110,11 +109,10 @@ export function missedLines(state) {
   const most = legendCap(state) + (state.legends.jdean ? 1 : 0);
   L.push('  ' + C.bold + C.Wht + '你沒有走到的那些' + C.reset);
   L.push('');
-  for (const l of wrap('這一局你經歷了 ' + evSeen + ' 則小事件與連鎖事件，全部有 ' + evPool.length + ' 則。' +
+  L.push(...bodyRows(['這一局你經歷了 ' + evSeen + ' 則小事件與連鎖事件，全部有 ' + evPool.length + ' 則。' +
       '歷史級的時刻你走到 ' + historicCount(state) + ' 個。' +
       (missedLeg.length ? '傳奇的人來了 ' + met.length + ' 位 —— 一局最多就是 ' + most + ' 位，' +
-        '其餘那 ' + missedLeg.length + ' 位要走別的路才遇得到。' : ''),
-      screenW - 6)) L.push('   ' + C.gray + l + C.reset);
+        '其餘那 ' + missedLeg.length + ' 位要走別的路才遇得到。' : '')], C.gray));
 
   if (missedLeg.length) {
     L.push('');
@@ -122,7 +120,7 @@ export function missedLines(state) {
     for (const x of named) {
       const m = x.m || x;
       for (const l of nameplateLines(m, '   ', state)) L.push(l);
-      for (const l of wrap(missOf(state, x), screenW - 10)) L.push('     ' + C.gray + l + C.reset);
+      L.push(...wrapRows(missOf(state, x), screenW - 10, '     ', C.gray));
       L.push('');
     }
     /* 念到的兩位裡有真實人物（顧問）：兩位念完之後一行白字聲明，一頁一次 */
@@ -131,9 +129,7 @@ export function missedLines(state) {
 
   if (missedHist.length) {
     if (!missedLeg.length) L.push('');
-    for (const l of wrap('還有 ' + missedHist.length + ' 件事，這一局沒有發生。例如：', screenW - 6)) {
-      L.push('   ' + C.gray + l + C.reset);
-    }
+    L.push(...bodyRows(['還有 ' + missedHist.length + ' 件事，這一局沒有發生。例如：'], C.gray));
     for (const h of missedHist.slice(0, 2)) {
       L.push('     ' + C.gold + '★ ' + C.reset + C.gray + titleOf(h) + C.reset);
     }

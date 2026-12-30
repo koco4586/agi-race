@@ -1,5 +1,5 @@
 import { select } from './core/term.mjs';
-import { bar, C, fit, pad, round1, screenW, syncW, termRows, titleRule, wrap } from './core/util.mjs';
+import { bar, bodyRows, C, fit, pad, round1, screenW, syncW, termRows, titleRule } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
 import { dateStr } from './derive.mjs';
 
@@ -452,9 +452,7 @@ export async function memoryScreen(state) {
                C.gray + '  ' + t.v + ' 次' + C.reset);
       }
       L.push('');
-      for (const l of wrap(C.gray + '這不是你說的，是你每一次按下去的那個鍵加起來的。' + C.reset, screenW - 6)) {
-        L.push('   ' + l);
-      }
+      L.push(...bodyRows(['這不是你說的，是你每一次按下去的那個鍵加起來的。'], C.gray));
     }
     L.push('');
     L.push('  ' + C.bold + C.Wht + '具體是哪幾次' + C.reset);

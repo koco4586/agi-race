@@ -1,6 +1,6 @@
 import { SAME } from '../core/tables.mjs';
 import { goldBox, storySelect } from '../core/term.mjs';
-import { C, chance, clamp, rand, randInt, round0, round1, screenW, wrap } from '../core/util.mjs';
+import { bodyRows, C, chance, clamp, rand, randInt, round0, round1 } from '../core/util.mjs';
 import { usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { accordPart, clampAll, debtDropText, gainDecay, giftInflation, readiness, repriceRun } from '../derive.mjs';
@@ -763,7 +763,7 @@ export async function opaquePlanEvent(state) {
       '你的對齊主管把一張紙推過來，上面只有一句話：',
       '「如果我們開始用看不懂的東西，去訓練看不懂的東西，那條線就沒有了。」',
     ];
-    for (const p of body) for (const l of wrap(p, screenW - 6)) L.push('   ' + l);
+    L.push(...bodyRows(body));
     return L;
   };
   const v = await storySelect(statusStrip(state), story(), {
@@ -995,7 +995,7 @@ export async function dawnContactEvent(state) {
       '另一面同樣清楚：你給他們的每一樣東西都會讓他們少犯錯，',
       '而少犯錯就是跑得更快。他們跑得更快這件事，在你的國家有另外一個名字。',
     ];
-    for (const p of body) for (const l of wrap(p, screenW - 6)) L.push('   ' + l);
+    L.push(...bodyRows(body));
     return L;
   };
   const v = await storySelect(statusStrip(state), story(), {

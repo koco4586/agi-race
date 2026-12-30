@@ -1,6 +1,6 @@
 import { capBegin, capEnd, flush, out, paged, select } from './core/term.mjs';
-import { C, chance, clamp, displayWidth, fit, pad, pick, randFloat, randInt } from './core/util.mjs';
-import { round0, round1, screenW, syncW, usd, wrap } from './core/util.mjs';
+import { bodyRows, C, chance, clamp, displayWidth, fit, pad, pick, randFloat, randInt } from './core/util.mjs';
+import { round0, round1, screenW, syncW, usd } from './core/util.mjs';
 import { statusStrip, strainTier } from './dashboard.mjs';
 import { acct, advisors, clampAll, credibility, debtShown, hireCost, payWage } from './derive.mjs';
 import { readiness, readinessShown, researchers, say, staffIncome, strainOf, strainParts, wage } from './derive.mjs';
@@ -470,7 +470,7 @@ export async function rosterScreen(state) {
     out('   ' + C.gray + '提高公司地位與公信力，名單就會打開。' + C.reset);
   }
   for (const member of staff) memberRows(state, member).forEach((row) => out(row));
-  for (const row of wrap(ADVISOR_WORDS.fictional, screenW - 6)) out('   ' + C.gray + row + C.reset);
+  for (const row of bodyRows([ADVISOR_WORDS.fictional], C.gray)) out(row);
   advisorRows(state).forEach((row) => out(row));
   lostRows(state).forEach((row) => out(row));
   out();

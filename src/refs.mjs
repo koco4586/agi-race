@@ -1,5 +1,5 @@
 import { capBegin, capEnd, flush, link, out, paged, select } from './core/term.mjs';
-import { C, displayWidth, fit, screenW, syncW, titleRule, wrap } from './core/util.mjs';
+import { C, displayWidth, fit, screenW, syncW, titleRule, wrapRows } from './core/util.mjs';
 
 /* ═══════════ 研究考據 ═══════════
  * 這個遊戲裡的每一個機制，背後都有真實的文獻。
@@ -439,7 +439,7 @@ export async function refsScreen() {
       out('  ' + C.bold + C.Wht + link(it.url, ti) + C.reset);
       const sub = [it.by, meta].filter(Boolean).join(' · ');
       if (sub) out('  ' + C.gray + fit(sub, screenW - 4) + C.reset);
-      for (const l of wrap(it.d, screenW - 8)) out('      ' + C.reset + l + C.reset);
+      for (const row of wrapRows(it.d, screenW - 8, '      ', C.reset)) out(row);
       out();
     }
     flush();

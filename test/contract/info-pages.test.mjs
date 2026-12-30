@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 沒有選項的頁弱化，以及那個國家計畫第一份簡報的深紅框。
@@ -21,21 +21,21 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  * 這一檔不能 enableAuto()：AUTO 下 out() 是空操作、select() 自己選，畫面一行都收不到。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, rand, seedRng, strip, unseedRng, wrap } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { clampAll } = await load('derive.mjs');
-const { statusStrip } = await load('dashboard.mjs');
-const { eventLines, eventScreen } = await load('screens.mjs');
-const { incidentHead } = await load('incidents.mjs');
-const { choiceEvent } = await load('events.mjs');
-const { MINOR } = await load('event-pack-1.mjs');
-const { alignUnlockPage, redteamUnlockPage } = await load('safety.mjs');
-const { dawnReport, dawnReportPage } = await load('dawn.mjs');
-const { ACTION_EXPORT } = await load('takeoff.mjs');
-const { ACTION_ACCORD } = await load('accord.mjs');
-const { tlPageLines, tlRowH } = await load('timeline.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { clampAll } = await import('../../src/derive.mjs');
+const { statusStrip } = await import('../../src/dashboard.mjs');
+const { eventLines, eventScreen } = await import('../../src/screens.mjs');
+const { incidentHead } = await import('../../src/incidents.mjs');
+const { choiceEvent } = await import('../../src/events.mjs');
+const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { alignUnlockPage, redteamUnlockPage } = await import('../../src/safety.mjs');
+const { dawnReport, dawnReportPage } = await import('../../src/storylines/dawn.mjs');
+const { ACTION_EXPORT } = await import('../../src/storylines/takeoff.mjs');
+const { ACTION_ACCORD } = await import('../../src/storylines/accord.mjs');
+const { tlPageLines, tlRowH } = await import('../../src/timeline.mjs');
 
 T.setNoPause(true);
 

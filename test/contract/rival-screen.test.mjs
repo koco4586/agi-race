@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 查看資訊的「對手」那一頁（rivals.mjs 的 rivalPages / rivalScreen）與它印的四家 motto（state.mjs 的 newRivals）。
@@ -38,11 +38,11 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  * （各 10 行，寬版面；前兩家 motto 第一句折行，Signatory 多好感底下那一行）。
  */
 
-const { displayWidth, rand, seedRng, strip, syncW, unseedRng, wrap } = await load('util.mjs');
-const { CM_DEEP_LINE, THRESH, alliedTag, rivalPages, rivalScreen } = await load('rivals.mjs');
-const { RIVAL_WORDS } = await load('rival-events.mjs');
-const { COMPANIES, DIFFS, newGame, newRivals } = await load('state.mjs');
-const { capBegin, capEnd, setNoPause } = await load('term.mjs');
+const { displayWidth, rand, seedRng, strip, syncW, unseedRng, wrap } = await import('../../src/core/util.mjs');
+const { CM_DEEP_LINE, THRESH, alliedTag, rivalPages, rivalScreen } = await import('../../src/rivals.mjs');
+const { RIVAL_WORDS } = await import('../../src/events/rival-events.mjs');
+const { COMPANIES, DIFFS, newGame, newRivals } = await import('../../src/state.mjs');
+const { capBegin, capEnd, setNoPause } = await import('../../src/core/term.mjs');
 
 const NAMES = { helion: 'Heliacal Dynamics', changming: '長明智算', aurelian: 'Antecessor Labs',
   covenant: 'Signatory Research' };
@@ -513,7 +513,7 @@ describe('最近一則新聞', () => {
      四家的步調與審慎度歸零、能力 30、對齊 0、安全債 60：能力與對齊整場不長（全局的推進速度乘在 0 上），
      推進速度怎麼調，這六十季抽到的都是同一串。長明不解散，種子挑的是六十季裡有別家解散的那一個 */
   test('tickRivals 推了哪一家的新聞，就記下那一家的純文字與季數', async () => {
-    const { tickRivals } = await load('economy.mjs');
+    const { tickRivals } = await import('../../src/economy.mjs');
     const state = await makeState({ cap: 60 });
     for (const rival of state.rivals) {
       Object.assign(rival, { cap: 30, align: 0, agg: 0, care: 0, debt: 60, alive: true });
@@ -560,8 +560,8 @@ describe('最近一則新聞', () => {
 
   /* WORST 讓四家都帶 NEWS_WIDEST，24 列那條才量得到最壞的一頁；折得比它多的句子會讓那一頁被 paint() 從上面砍掉 */
   test('44 欄：對手動態四層、第三級解散句、解散句與開源回應，印在對手頁上折出的行數都不多於最寬的事故句', async () => {
-    const { GONE_NEWS } = await load('economy.mjs');
-    const { RIVAL_GONE3, RIVAL_NEWS, RIVAL_OS_REPLY } = await load('rival-events.mjs');
+    const { GONE_NEWS } = await import('../../src/economy.mjs');
+    const { RIVAL_GONE3, RIVAL_NEWS, RIVAL_OS_REPLY } = await import('../../src/events/rival-events.mjs');
     const rowsWith = (key, text) => {
       const state = structuredClone(OPEN);
       state.rivalLast[key] = { turn: 19, text };

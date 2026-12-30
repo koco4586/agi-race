@@ -1,9 +1,9 @@
 import { ACTIONS } from './actions.mjs';
-import { SIM_DIFF, SIM_N, SIM_SEED, displayWidth, pad, padL, pick, round0, seedRng, usd } from './core/util.mjs';
+import { displayWidth, pad, padL, pick, round0, seedRng, SIM_DIFF, SIM_N, SIM_SEED, usd } from './core/util.mjs';
 import { valuation } from './derive.mjs';
 import { ENDINGS } from './endings.mjs';
 import { HISTORICS } from './historics/historics-1.mjs';
-import { TIGHT_LINE, gameLoop } from './loop.mjs';
+import { gameLoop, TIGHT_LINE } from './loop.mjs';
 import { TRAIT_N } from './memory.mjs';
 import { COMPANIES, DIFFS, newGame } from './state.mjs';
 import { ACCORD_STAGES, PACT_EVENTS } from './storylines/accord.mjs';
@@ -307,7 +307,7 @@ async function simOne(dkey) {
   for (const one of ACTIONS.filter((act) => Object.values(LA).some((hits) => hits[act.id]))) {
     console.log('      ' + pad(one.id, 11) + one.label);
   }
-  for (const lv of Object.keys(LA).sort((a, b) => a - b)) {
+  for (const lv of Object.keys(LA).sort((a, b) => Number(a) - Number(b))) {
     const t = Object.values(LA[lv]).reduce((a, b) => a + b, 0);
     const top = Object.keys(LA[lv]).sort((a, b) => LA[lv][b] - LA[lv][a]).slice(0, 5)
       .map((k) => k + ' ' + round0(LA[lv][k] / t * 100) + '%').join('  ');
@@ -317,7 +317,7 @@ async function simOne(dkey) {
   const LQ = {}, LT = {};
   for (const d of diag) { for (const k of Object.keys(d.lvQ)) LQ[k] = (LQ[k] || 0) + d.lvQ[k];
                           for (const k of Object.keys(d.lvT)) LT[k] = (LT[k] || 0) + d.lvT[k]; }
-  console.log('    各級緊繃比例：' + Object.keys(LQ).sort((a, b) => a - b)
+  console.log('    各級緊繃比例：' + Object.keys(LQ).sort((a, b) => Number(a) - Number(b))
     .map((k) => 'L' + k + ' ' + round0((LT[k] || 0) / LQ[k] * 100) + '%').join('  '));
   console.log('  資金緊繃度： 有 ' + round0(diag.reduce((a, d) => a + d.qTight, 0) / tq * 100) +
     '% 的季度帳上的錢不到一次訓練的 ' + TIGHT_LINE + ' 倍，' +

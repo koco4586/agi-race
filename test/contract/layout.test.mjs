@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { ROOT, load, makeState, fixTerm, report } from '../helpers.mjs';
+import { ROOT, makeState, fixTerm, report } from '../helpers.mjs';
 
 /*
  * 版面：每一頁都要守的寬度、行數與顏色，照頁聚在這一支、照頁列在底下（這一種性質沒有「規矩」那一行）。
@@ -37,17 +37,17 @@ fixTerm(100, 44);
  * const { screenW } = await import(...) 會把當下的值複製成快照，
  * 之後 syncW() 改了 screenW，測試還抱著舊的 74，於是每一條分隔線都「超寬」。
  */
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, strip, syncW } = U;
-const { capBegin, capEnd, flush, goldBox, menuBudget, menuLines, setNoPause } = await load('term.mjs');
-const { header, statusStrip } = await load('dashboard.mjs');
-const { actionHint } = await load('derive.mjs');
-await load('registry.mjs');
-const { ACTIONS, ACT_TAG_ROWS, visibleActions } = await load('actions.mjs');
-const { LEVELS, levelOf } = await load('levels.mjs');
-const { actionItems } = await load('loop.mjs');
-const { RULE_SECTIONS, RULE_TITLE_HINT, rulesScreen, rulesSections } = await load('rules.mjs');
-const { COMPANIES } = await load('state.mjs');
+const { capBegin, capEnd, flush, goldBox, menuBudget, menuLines, setNoPause } = await import('../../src/core/term.mjs');
+const { header, statusStrip } = await import('../../src/dashboard.mjs');
+const { actionHint } = await import('../../src/derive.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS, ACT_TAG_ROWS, visibleActions } = await import('../../src/actions.mjs');
+const { LEVELS, levelOf } = await import('../../src/core/levels.mjs');
+const { actionItems } = await import('../../src/loop.mjs');
+const { RULE_SECTIONS, RULE_TITLE_HINT, rulesScreen, rulesSections } = await import('../../src/rules.mjs');
+const { COMPANIES } = await import('../../src/state.mjs');
 
 /* 說明梯子的層釘在等級邊界上，所以掃邊界就是掃每一段會被讀到的文案。
    L10 是 cap 100 一個點，選單那一輪不掃它。 */

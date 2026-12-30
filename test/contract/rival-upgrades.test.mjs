@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 真的升級格（events/rival-events.mjs 的 RIVAL_EVENTS）走過驅動器（rivals.mjs 的 rivalEvent）。
@@ -20,10 +20,10 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-const { RIVAL_EVENTS } = await load('rival-events.mjs');
-const { THRESH, alliedTag, relScore, rivalEvent } = await load('rivals.mjs');
-const { COMPANIES } = await load('state.mjs');
-const { SG1_CAP, SG1_STAGE, SG1_TURN, SG2_STAGE, SG2_TURN } = await load('stargate.mjs');
+const { RIVAL_EVENTS } = await import('../../src/events/rival-events.mjs');
+const { THRESH, alliedTag, relScore, rivalEvent } = await import('../../src/rivals.mjs');
+const { COMPANIES } = await import('../../src/state.mjs');
+const { SG1_CAP, SG1_STAGE, SG1_TURN, SG2_STAGE, SG2_TURN } = await import('../../src/storylines/stargate.mjs');
 
 const rel = (over) => ({ helion: 0, changming: 0, aurelian: 0, covenant: 0, ...over });
 const CM_POOL = { events: RIVAL_EVENTS.filter((e) => e.co === 'changming'), visits: [] };

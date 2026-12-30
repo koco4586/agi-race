@@ -1,5 +1,5 @@
 /*
- * 風格規則 —— 從 Google Python Style Guide 轉譯過來的那幾條，分兩個地方守。
+ * 風格規則 —— 從 Google Python Style Guide 轉譯過來的那幾條，手寫的掃描、ESLint 與 knip 分著守。
  *
  * 為什麼要有：命名、說明、版面與死碼這一類的約定寫錯了，沒有任何一條行為測試會紅，
  * 靠人記得守不住，所以寫成掃描。
@@ -7,16 +7,15 @@
  * 這一支自己掃 src/ 的，鎖 0 與鎖格式的那幾條（R 是規則的編號，不連號）：
  *   R10  每個模組的檔頭至少三行（鎖 0）
  *   R11  TODO 的格式（鎖格式）
- *   R18  import 的模組路徑照字母排（鎖 0）
  *   R19  縮排兩格、不用 tab（鎖 0）
- *   R20  匯出要有別的檔案在用（鎖 0）
  * 與兩條棘輪。棘輪不編號，名字就是它數的東西：
  *   沒有緊鄰說明的頂層匯出   守「頂層匯出上面要有緊鄰的說明」
  *   超過 120 欄的程式碼行     守「程式碼行不超過 120 顯示欄」
- * 交給 ESLint 的：R2、R3、R4、R7、R12、R18 大括號內的名字、R20 沒用到的 import 與常數條件、R21，
+ * 交給 knip 的：R20 匯出要有別的檔案在用（一鍵檢查的「沒有人用的匯出」那一項）。
+ * 交給 ESLint 的：R2、R3、R4、R7、R12、R18 import 的順序、R20 沒用到的 import 與常數條件、R21，
  * 以及 src/、test/、tools/、agi-race.mjs 四區都開的那一批。規則在倉庫根目錄的 eslint.config.mjs，
- * 帶上限的記在 eslint-suppressions.json。最後兩條測試跑 ESLint：一條跑 npm run lint 那一個指令（違規數等於記數檔），
- * 一條是規則清單的體檢（換過去的那幾條各餵一段寫錯的程式，都要被報）。
+ * 帶上限的記在 eslint-suppressions.json。npm test 不跑 ESLint：一鍵檢查（tools/check.mjs）的 ESLint 那一項跑它，
+ * 違規數要等於記數檔，規則清單的體檢（每一條餵一段寫錯的程式，都要被報）也在那一項。
  *
  * 棘輪是「記下現況當基準，只准變好不准變差」，基準是各條 describe 裡的 BASE；鎖 0 是一個都不准有。
  * 棘輪的實測要恰好等於 BASE：多了紅、列出每一個；修掉了卻沒把 BASE 收下來也紅，訊息講要收到幾 —— 不收，餘裕裡會悄悄長回來
@@ -34,7 +33,6 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
@@ -44,7 +42,6 @@ const LF = String.fromCharCode(10);
 const FILES = srcFiles();
 const read = (f) => fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
 
-const skel = (src) => classify(src).code;
 const lineOf = (src, idx) => src.slice(0, idx).split(LF).length;
 
 /* 每個檔案掃一次就好 —— 重複分類會讓這支測試變慢。 */
@@ -75,18 +72,6 @@ function exportsOf(f) {
 }
 const ALL_EXPORTS = FILES.flatMap(exportsOf);
 
-/* import 的模組路徑，R18 用 */
-function importsOf(f) {
-  const { src } = SRC[f];
-  const paths = [];
-  /* 路徑要從原始碼讀 —— 骨架把字串內容挖掉了 */
-  for (const m of src.matchAll(/^import\s[^;]*?from\s*'([^']+)'/gm)) {
-    if (SRC[f].kind[m.index] === 'c') paths.push(m[1]);
-  }
-  return { paths };
-}
-const IMPORTS = Object.fromEntries(FILES.map((f) => [f, importsOf(f)]));
-
 /* 每一行歸一類：邏輯／內容／結構／註解／空白。量寬度的那一條棘輪只量邏輯與結構兩類（程式碼那半邊）。 */
 const LOGIC = /[(=]|=>|[+\-*/%<>!&|?]|\b(?:if|else|for|while|do|switch|case|catch|try|return|const|let|var|function|class|await|async|new|typeof|delete|throw|import|export|of|in)\b/;
 function lineKinds(f) {
@@ -112,33 +97,6 @@ function displayWidth(text) {
   for (const ch of text) w += isWide(ch.codePointAt(0)) ? 2 : 1;
   return w;
 }
-
-/*
- * R20 的分母：src/ 之外還要看 test/ 與 tools/ 與進入點，否則「只被測試用到」
- * 的匯出會被誤判成沒人用。骨架再挖掉屬性名位置的識別字，做法照 check-modules.mjs。
- */
-const ROOT = path.dirname(SRC_DIR);
-const CORPUS = {};
-(function collect(dir, label) {
-  for (const name of fs.readdirSync(dir)) {
-    const p = path.join(dir, name);
-    if (fs.statSync(p).isDirectory()) { collect(p, label + name + '/'); continue; }
-    if (!name.endsWith('.mjs')) continue;
-    CORPUS[label + name] = skel(fs.readFileSync(p, 'utf8')).split('...').join(' ')
-      .replace(/(^|[{,])(\s*)[A-Za-z_$][\w$]*(\s*):/gm, '$1$2$3:');
-  }
-})(path.join(ROOT, 'src'), 'src/');
-for (const d of ['test', 'tools']) {
-  (function collect(dir, label) {
-    for (const name of fs.readdirSync(dir)) {
-      const p = path.join(dir, name);
-      if (fs.statSync(p).isDirectory()) { collect(p, label + name + '/'); continue; }
-      if (!name.endsWith('.mjs')) continue;
-      CORPUS[label + name] = skel(fs.readFileSync(p, 'utf8'));
-    }
-  })(path.join(ROOT, d), d + '/');
-}
-CORPUS['agi-race.mjs'] = skel(fs.readFileSync(path.join(ROOT, 'agi-race.mjs'), 'utf8'));
 
 /* ═══════════ 掃描器自己的體檢 ═══════════ */
 
@@ -181,9 +139,9 @@ describe('頂層匯出上面要有緊鄰的說明', () => {
    * （eraInflation 有 36 行記著每一級的現實錨點，giftInflation 記著三次調整各量到什麼），
    * 缺的只有「這是什麼」那一層 —— 讀完 smallSpendInflation 的註解還是不知道它回傳倍率還是金額。
    *
-   * 棘輪往下走的方式有兩條：補說明，或是那個匯出根本不該 export（見 R20）。
+   * 棘輪往下走的方式有兩條：補說明，或是沒有別的檔在用、根本不該 export（一鍵檢查的「沒有人用的匯出」那一項會報）。
    */
-  const BASE = 124;
+  const BASE = 123;
   test('沒有緊鄰說明的頂層匯出只准變少', (t) => {
     const bare = [];
     for (const e of ALL_EXPORTS) {
@@ -249,7 +207,7 @@ describe('程式碼行不超過 120 顯示欄', () => {
    * 80 欄會把所有中文敘事行判成違規（>100 欄的行裡有 291 行是純敘事），
    * 那條規則會立刻被所有人忽略。敘事與資料行不設限。
    *
-   * 剩下超寬的那幾行裡，拆不掉的那一類是長 import 名單（例如 core/term.mjs:2 的 121 欄）：
+   * 剩下超寬的那幾行裡，拆不掉的那一類是長 import 名單（例如 core/term.mjs 那一行 127 欄）：
    * R10 從檔案開頭逐行往下找檔頭註解，遇到不是 `import` 開頭的續行就停，
    * 所以跨行 import 會讓它判成這個檔沒有檔頭。兩條規則互卡。
    * 往同一個模組多開一行 `import` 是可行的解，但中間不能夾註解。
@@ -273,25 +231,6 @@ describe('程式碼行不超過 120 顯示欄', () => {
     assert.ok(over.length <= BASE,
       `超過 120 欄的程式碼行變成 ${over.length} 行，上限 ${BASE}：新的那一行縮到 120 欄以內（全部 ${over.length} 行照檔名列在底下）\n  `
       + over.join('\n  '));
-  });
-});
-
-describe('R18 import 排序', () => {
-  /*
-   * 排序不只是整齊：ESM 的模組求值順序就是 import 的書寫順序，而這個專案有
-   * 一個循環群組。一個「自己定的」順序等於一個沒有人記得的約定，
-   * 所以改成一條機械規則 —— 真正在守求值順序的是 modules.test.mjs 的
-   * 「每一個模組都能單獨當進入點載入」。
-   * 大括號內的名字照 ASCII 排由 ESLint 的 sort-imports 守；路徑的順序 ESLint 沒有對應的規則，在這裡。
-   */
-  test('模組路徑依字母排序（鎖 0）', () => {
-    const bad = [];
-    for (const f of FILES) {
-      const local = IMPORTS[f].paths.filter((p) => p.startsWith('.'));
-      const sorted = [...local].sort();
-      if (local.join() !== sorted.join()) bad.push(`${f}\n      應為：${sorted.join(' ')}`);
-    }
-    assert.deepEqual(bad, [], 'import 路徑沒排序：\n  ' + bad.join('\n  '));
   });
 });
 
@@ -331,126 +270,5 @@ describe('R19 縮排兩格、不用 tab', () => {
       }
     }
     assert.deepEqual(bad, [], '這些區塊的內文不是比開頭多兩格：\n  ' + bad.join('\n  '));
-  });
-});
-
-describe('R20 不要留死碼', () => {
-  /* 沒用到的 import 與常數條件由 ESLint 守（no-unused-vars、no-constant-condition）；跨檔有沒有人用 ESLint 看不到，在這裡。 */
-  const BASE_LOCAL = 0;
-
-  test(`匯出要真的有別的檔案在用（棘輪：目前 ${BASE_LOCAL} 個沒有，不准更多）`, () => {
-    /*
-     * 「只在自己的檔案裡出現過」的匯出根本不該 export —— 那不是「要補 docstring」，
-     * 是公開面太大。掃法照 check-modules.mjs：骨架再挖掉屬性名位置的識別字，
-     * 免得內容模組的 { tl: [...] } 被當成對 tl() 的引用。
-     *
-     * 分母含 test/ 與 tools/ 與進入點：只被測試用到的匯出是**該留著**的，
-     * 它們不算違反。
-     *
-     * 「文件引用了它」不是留著一個 export 的理由，那是倒過來的：公開面該由
-     * 呼叫端決定。模組內的狀態就留在模組內，用 export 的存取函式進出
-     * （term.mjs 的 CAPTURE 配 capBegin/capEnd 就是這個形狀）。
-     */
-    const outside = [];
-    for (const e of ALL_EXPORTS) {
-      const re = new RegExp('(?<![\\w$.])' + e.name.replace(/\$/g, '\\$') + '(?![\\w$])');
-      const used = Object.entries(CORPUS).some(([name, text]) => name !== 'src/' + e.file && re.test(text));
-      if (!used) outside.push(`${e.file}:${e.line} ${e.name}`);
-    }
-    assert.ok(outside.length <= BASE_LOCAL,
-      `沒有別的檔案在用的匯出變成 ${outside.length} 個了（基準 ${BASE_LOCAL}）。`
-      + '前十個：\n  ' + outside.slice(0, 10).join('\n  '));
-  });
-});
-
-/* ═══════════ 三、交給 ESLint 的那幾條 ═══════════ */
-
-describe('ESLint：eslint.config.mjs 的規則，上限在 eslint-suppressions.json', () => {
-  /*
-   * 跑的就是 npm run lint 那一個指令（eslint .），結束碼不是 0 就紅：
-   * 1 是有違規，或某個檔某條規則比記數檔記的多（從一個檔搬到另一個檔也算）；
-   * 2 是清掉了而記數檔沒跟著改，照 ESLint 印的那一句跑 --prune-suppressions。
-   * 沒裝 ESLint 也紅，訊息叫人在倉庫根目錄跑一次 npm ci；玩遊戲不必裝，維護才要。
-   */
-  const BIN = path.join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js');
-  const SHOWN = 40;
-  /* tools/mutate.mjs 跑測試時帶 AGI_MUTATING=1：突變弄壞的是行為，這一條那時候跳過，突變用的副本不必裝 ESLint */
-  const SKIP = process.env.AGI_MUTATING === '1' ? '突變中：這一條守的是風格，不是行為' : false;
-  test('ESLint 掃過的每一個檔，違規都恰好是記數檔記的那麼多（沒記的規則是 0）', { skip: SKIP }, () => {
-    assert.ok(fs.existsSync(BIN),
-      '找不到裝好的 ESLint（node_modules/eslint）：在倉庫根目錄跑一次 npm ci 再測。玩遊戲不必裝，維護才要');
-    const r = spawnSync(process.execPath, [BIN, '.'], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
-    const lines = (String(r.stdout || '') + String(r.stderr || '') + (r.error ? String(r.error) : ''))
-      .split(LF).filter((l) => l.trim());
-    const shown = lines.slice(0, SHOWN).join(LF + '  ')
-      + (lines.length > SHOWN ? LF + '  …共 ' + lines.length + ' 行，全文跑 npm run lint 看' : '');
-    assert.equal(r.status, 0,
-      'ESLint 的結束碼是 ' + r.status + '，該是 0（1 是有違規或比記數檔記的多，2 是記數檔記的比實際多、要清）：'
-      + LF + '  ' + shown);
-  });
-
-  /*
-   * 規則清單的體檢。上面那一條只看違規數等於記數檔：設定檔裡換過去的規則被拿掉或改鬆，現在 0 處的那幾條
-   * 拿掉之後還是 0 處，它照樣綠。這一條把故意寫錯的程式用 --stdin 餵給 ESLint（不在樹裡放寫錯的檔：
-   * 放了會被 eslint . 掃到），手寫換過去的每一條至少一段，每一段都要被報。
-   * 檔名放在 src/ 底下一層的資料夾：那幾條只掃 src/，範圍被改窄成只看最上層也會紅。
-   * 判的是那一段有沒有被報、不看是哪一條規則報的：換一條規則守同一件事，這一條照樣綠。
-   */
-  const PROBE_FILE = 'src/core/eslint-probe.mjs';
-  const PROBES = [
-    ['R2 大寫的名字是函式（function 宣告）', ['export function SHOUT() { return 1; }']],
-    ['R2 大寫的名字是函式（const 接箭頭）', ['export const YELL = () => 1;']],
-    ['R3 白名單以外的單字元名字', ['export const q = 1;']],
-    ['R4 匯出的名字以型別結尾（變數）', ['export const countNum = 1;']],
-    ['R4 匯出的名字以型別結尾（函式）', ['export function nameStr() { return 1; }']],
-    ['R7 內層的名字蓋掉外層同名的', [
-      'export function outer(aa) {',
-      '  const bb = aa;',
-      '  const inner = () => { const bb = 2; return bb; };',
-      '  return bb + inner();',
-      '}']],
-    ['R12 一個函式的判斷點超過 40（41 個 &&）', [
-      'export function busy(aa) {',
-      '  return ' + Array(42).fill('aa').join(' && ') + ';',
-      '}']],
-    ['R18 import 大括號內的名字沒照 ASCII 排', [
-      "import { writeFileSync, readFileSync } from 'node:fs';",
-      'export { readFileSync, writeFileSync };']],
-    ['R20 import 了卻沒有人讀的名字', ["import { join } from 'node:path';"]],
-    ['R20 條件是常數的 if', [
-      'export function never() {',
-      '  if (0) { return 1; }',
-      '  return 2;',
-      '}']],
-    ['R21 用 == 比較', ['export function same(aa, bb) { return aa == bb; }']],
-    ['R21 用 var', ['export var legacy = 1;']],
-  ];
-  /* 沒裝 ESLint 的時候上面那一條已經紅了、訊息叫人跑 npm ci；這一條跳過，同一個原因不紅兩條 */
-  const NO_ESLINT = fs.existsSync(BIN) ? false : '沒裝 ESLint：上一條已經紅了，訊息叫人跑 npm ci';
-  test('規則清單：手寫換過去的每一條各餵一段寫錯的程式，每一段都要被報', { skip: SKIP || NO_ESLINT }, () => {
-    const lines = [];
-    const spans = PROBES.map(([what, code]) => {
-      const from = lines.length + 1;
-      lines.push(...code);
-      return { what, from, to: lines.length, first: code[0] };
-    });
-    const r = spawnSync(process.execPath, [BIN, '--stdin', '--stdin-filename', PROBE_FILE, '--format', 'json'],
-      { cwd: ROOT, input: lines.join(LF) + LF, encoding: 'utf8', timeout: 120000 });
-    let report = null;
-    try { report = JSON.parse(r.stdout); } catch { /* 不是 JSON：下一個斷言把 ESLint 印的照印出來 */ }
-    assert.ok(Array.isArray(report) && report.length === 1,
-      'ESLint 沒有印出一份 JSON 報告（結束碼 ' + r.status + '）：' + LF + '  '
-      + (String(r.stdout || '') + String(r.stderr || '')).split(LF).slice(0, 20).join(LF + '  '));
-    const messages = report[0].messages;
-    const fatal = messages.filter((m) => m.fatal);
-    assert.equal(fatal.length, 0, 'ESLint 讀不懂餵給它的程式（該是 0 則、實際 ' + fatal.length + ' 則）：'
-      + fatal.map((m) => '第 ' + m.line + ' 行 ' + m.message).join('；'));
-    const hit = new Set(messages.filter((m) => m.severity === 2).map((m) => m.line));
-    const reported = (s) => { for (let n = s.from; n <= s.to; n++) if (hit.has(n)) return true; return false; };
-    const missed = spans.filter((s) => !reported(s));
-    assert.equal(missed.length, 0,
-      '該報的 ' + spans.length + ' 段裡有 ' + missed.length + ' 段 ESLint 沒報，該是 0 段'
-      + '（eslint.config.mjs 裡守它的那一條被拿掉、範圍改窄或選項改鬆）：'
-      + LF + '  ' + missed.map((s) => s.what + '：' + s.first).join(LF + '  '));
   });
 });

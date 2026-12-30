@@ -14,11 +14,11 @@
  */
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, playBatch } from '../helpers.mjs';
+import { enableAuto, playBatch } from '../helpers.mjs';
 
 enableAuto();                       // 必須早於任何 src 的 import
 
-const { STAGES, stageName } = await load('tables.mjs');
+const { STAGES, stageName } = await import('../../src/core/tables.mjs');
 const N = 120;
 let b;
 let arrivals;                       // arrivals[階] = 各場的抵達季

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, fixTerm, load, makeState } from '../helpers.mjs';
+import { enableAuto, fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 決定型抉擇（events.mjs 的 decideEvent）：
@@ -29,15 +29,15 @@ import { enableAuto, fixTerm, load, makeState } from '../helpers.mjs';
 
 enableAuto();                       // 必須早於任何 src 的 import
 fixTerm(200, 60);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { rand, seedRng, strip, syncW, unseedRng, usd } = U;
 syncW();
-await load('registry.mjs');
-const { decideApply, decideItems, decideStory, runPending } = await load('events.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { HISTORICS, HISTORIC_ORIGIN_WORDS, checkHistorics } = await load('historics-1.mjs');
-const { bodyOf, eventLines } = await load('screens.mjs');
-const { giftInflation, trainCost } = await load('derive.mjs');
+await import('../../src/registry.mjs');
+const { decideApply, decideItems, decideStory, runPending } = await import('../../src/events.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { HISTORICS, HISTORIC_ORIGIN_WORDS, checkHistorics } = await import('../../src/historics/historics-1.mjs');
+const { bodyOf, eventLines } = await import('../../src/screens.mjs');
+const { giftInflation, trainCost } = await import('../../src/derive.mjs');
 
 /* 開源那一格那張表普查那五句都是作者定的：兩句是第一項的說明，三句在第一項的結果頁裡。
    這五句不在快照裡：逐字寫死在這裡，由 D3 逐字比 */

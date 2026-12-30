@@ -1,6 +1,5 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
 /*
  * core/agg.mjs 的 pushAgg：對手 agg 加減一筆。
@@ -9,7 +8,7 @@ import { load } from '../helpers.mjs';
  * 那樣的一家再推高一筆，不會被拉回 AGG_MAX。往下推停在 AGG_FLOOR，已經低於它的一家不拉回。
  * CARE_MAX 是對手 care 的上界，夾的人是 economy.mjs 的 rivalEcho 與業界安全協定的第一次簽成。
  */
-const { AGG_FLOOR, AGG_MAX, CARE_MAX, pushAgg } = await load('agg.mjs');
+const { AGG_FLOOR, AGG_MAX, CARE_MAX, pushAgg } = await import('../../src/core/agg.mjs');
 
 describe('pushAgg：推高不會把已經超過上限的拉回來', () => {
   test('1.7 推 +0.05 還是 1.7；1.7 推 −0.05 是 1.65；1.0 推 +2 停在 AGG_MAX', () => {

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 對手每季的推進（economy.mjs 的 tickRivals）：長明那一條路，與每一家的風險讀什麼。
@@ -29,10 +29,10 @@ import { load, makeState } from '../helpers.mjs';
  * 兩份抽到的一樣、debt 加的也一樣，所以兩份 debt 的差原封不動走到算風險那一行。
  */
 
-const { GONE_NEWS, tickRivals } = await load('economy.mjs');
-const { RIVAL_GONE3 } = await load('rival-events.mjs');
-const { rand, seedRng, strip, unseedRng } = await load('util.mjs');
-const { TAKEOFF } = await load('takeoff.mjs');
+const { GONE_NEWS, tickRivals } = await import('../../src/economy.mjs');
+const { RIVAL_GONE3 } = await import('../../src/events/rival-events.mjs');
+const { rand, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
+const { TAKEOFF } = await import('../../src/storylines/takeoff.mjs');
 
 const PLAIN = 'plain';
 const CRASH = '發生事故：';

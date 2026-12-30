@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 字講的事 ＝ 遊戲記著的狀態。一題一條：
@@ -20,23 +20,23 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  * 暫停關掉（setNoPause(true)）：內文頁一次畫完就返回，選項頁照樣等鍵。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, round1, seedRng, strip, unseedRng, wrap } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { COMPANIES, DIFFS, newGame } = await load('state.mjs');
-const { ACTIONS, visibleActions } = await load('actions.mjs');
-const { header } = await load('dashboard.mjs');
-const { loopClosed, recapLines } = await load('derive.mjs');
-const { levelOf } = await load('levels.mjs');
-const { TAKEOFF } = await load('takeoff.mjs');
-const { LEVEL_REACTIONS } = await load('opinion.mjs');
-const { MINOR } = await load('event-pack-1.mjs');
-const { choiceEvent } = await load('events.mjs');
-const { logRows } = await load('screens.mjs');
-const { hireMenu } = await load('roster.mjs');
-const { RIVAL_EVENTS } = await load('rival-events.mjs');
-const { CM_DEEP_LINE, rivalPages } = await load('rivals.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { COMPANIES, DIFFS, newGame } = await import('../../src/state.mjs');
+const { ACTIONS, visibleActions } = await import('../../src/actions.mjs');
+const { header } = await import('../../src/dashboard.mjs');
+const { loopClosed, recapLines } = await import('../../src/derive.mjs');
+const { levelOf } = await import('../../src/core/levels.mjs');
+const { TAKEOFF } = await import('../../src/storylines/takeoff.mjs');
+const { LEVEL_REACTIONS } = await import('../../src/opinion.mjs');
+const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { choiceEvent } = await import('../../src/events.mjs');
+const { logRows } = await import('../../src/screens.mjs');
+const { hireMenu } = await import('../../src/roster.mjs');
+const { RIVAL_EVENTS } = await import('../../src/events/rival-events.mjs');
+const { CM_DEEP_LINE, rivalPages } = await import('../../src/rivals.mjs');
 
 T.setNoPause(true);
 

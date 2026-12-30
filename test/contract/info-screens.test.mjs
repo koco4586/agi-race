@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 「查看資訊」底下那幾頁的互動外殼：畫得出來、翻得動頁、回得去。
@@ -21,13 +21,13 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  * 按哪一個數字從畫出來的選單上照標籤找，不寫死位置。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { rand, seedRng, strip, unseedRng } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { memoryScreen } = await load('memory.mjs');
-const { postEnding, timelineScreen, tlBudget, tlPageLines, tlPaginate } = await load('timeline.mjs');
-const { gameLoop } = await load('loop.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { memoryScreen } = await import('../../src/memory.mjs');
+const { postEnding, timelineScreen, tlBudget, tlPageLines, tlPaginate } = await import('../../src/timeline.mjs');
+const { gameLoop } = await import('../../src/loop.mjs');
 
 T.setNoPause(true);
 fixTerm(100, 44);

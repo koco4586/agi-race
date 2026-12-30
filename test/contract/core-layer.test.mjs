@@ -15,7 +15,7 @@
  *
  * 掃法：import 目標寫在字串裡，classify() 的骨架會把字串內容一起挖空，
  * 所以路徑要從原始碼讀，再用 kind 確認那個位置真的是程式碼（不是註解裡
- * 順口提到的一行 import）。做法跟 style.test.mjs 的 R18 同一套。
+ * 順口提到的一行 import）。
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

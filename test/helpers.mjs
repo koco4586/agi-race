@@ -7,8 +7,8 @@
  *    所以任何需要無人值守模式的測試，都要先 enableAuto() 再 await import。
  *    這也是全部測試一律用動態 import 的原因。
  *
- * 2. 這個專案有一個循環 import 群組（4 個模組）。測試一定要透過同一個
- *    URL 前綴載入，否則會拿到兩份不同的模組實例，
+ * 2. 測試載入 src/ 的模組，寫明路徑：await import('../../src/core/util.mjs')。
+ *    同一個檔不管從哪一支測試載入，拿到的都是同一份實例；在路徑後面接 ?x=1 這種字就會拿到第二份，
  *    seedRng() 設在其中一份、遊戲跑另一份。
  */
 import { fileURLToPath } from 'node:url';
@@ -20,14 +20,12 @@ export const SRC = ROOT + 'src/';
 export const SRC_DIR = path.join(fileURLToPath(ROOT), 'src');
 
 /**
- * 載入一個 src 模組（一律走這個，確保全測試共用同一份實例）。
+ * 載入一個 src 模組，給檔名是變數的地方用：一列一個檔名的表（下面的 FX_POOLS 那一種）、
+ * 掃整個 src/ 的迴圈、在字串裡寫給子行程跑的程式。檔名寫得出來的，直接 import() 寫明路徑：
+ * 看得出這一支測試用了哪一個模組，查哪些匯出沒有人用的工具也才認得。
  *
- * 只給檔名就夠：這裡先把 src/ 整棵樹走過一次，建一張「檔名 → 相對 src/ 的
- * 路徑」的索引。src/ 分成五個資料夾（core/ 底層、events/ 事件包、historics/
- * 金框、storylines/ 故事線、legends/ 傳奇），而測試裡大多數的呼叫寫的是
- * load('util.mjs') 這種只給檔名的形狀 —— 它們關心的是「拿到哪個模組」，
- * 不是「它住在哪個資料夾」，檔案在層與層之間搬家不該讓它們跟著改路徑。
- * 要指定資料夾也可以（load('core/util.mjs')），名字裡有 / 就照寫的路徑走。
+ * 只給檔名就夠：這裡先把 src/ 整棵樹走過一次，建一張「檔名 → 相對 src/ 的路徑」的索引。
+ * 名字裡有 / 就照寫的路徑走（core/util.mjs）。
  *
  * 兩種錯要自己報清楚，不能讓它們變成 import 丟出來的 ERR_MODULE_NOT_FOUND ——
  * 那個訊息在這裡一定是誤導的：
@@ -94,7 +92,7 @@ export function fixTerm(cols = 100, rows = 44) {
  * 然後測試就會在 derive 裡炸掉，而那不是測試想測的東西。
  */
 export async function makeState(over = {}) {
-  const { newGame, COMPANY_BY_KEY, DIFFS } = await load('state.mjs');
+  const { newGame, COMPANY_BY_KEY, DIFFS } = await import('../src/state.mjs');
   const state = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
   const cap = over.cap ?? 40;
   Object.assign(state, {
@@ -131,8 +129,8 @@ export async function playSeeded(seed) {
    * 少了它遊戲照跑，但跑的是一個內容殘缺的版本 —— 結局分布會完全不一樣。
    * 這種錯誤不會讓測試爆掉，只會讓它安靜地測錯東西。
    */
-  await load('registry.mjs');
-  const { playSeeded: play } = await load('sim.mjs');
+  await import('../src/registry.mjs');
+  const { playSeeded: play } = await import('../src/sim.mjs');
   return play(seed);
 }
 
@@ -154,15 +152,34 @@ export async function playBatch(n, from = 1) {
   };
 }
 
+/**
+ * 平衡基準的十個數字：六項統計與四個結局的佔比，各取兩位。batch 是 playBatch(n, from) 回傳的那一批。
+ * tools/balance.mjs 印的、balance.test.mjs 交給一鍵檢查寫進 MAINTENANCE.md 平衡基準那一塊的，都是這一支算的。
+ * 傳奇的數量：state.legends 是一個物件，隱藏的那一位另外算。
+ */
+export function tenNumbers(batch, from) {
+  const values = {
+    季數: batch.avg((state) => state.qTotal || 0),
+    '緊繃%': batch.tightPct,
+    '付不出訓練%': batch.brokePct,
+    終局能力: batch.avg((state) => state.cap),
+    終局對齊: batch.avg((state) => state.align),
+    傳奇: batch.avg((state) => Object.keys(state.legends || {}).length + (state.reid ? 1 : 0)),
+  };
+  for (const key of ['UNITED', 'RIVAL_DOOM', 'ALIGNED', 'BANKRUPT']) values[key] = batch.pct(key);
+  const rounded = Object.entries(values).map(([name, value]) => [name, Number(value.toFixed(2))]);
+  return { n: batch.n, seed: from, ...Object.fromEntries(rounded) };
+}
+
 /* 台北那一格的四個世界（storylines/taipei.mjs 的兩期）：[探針名字的開頭, 蓋在中局狀態上的欄位] */
 const TAIPEI_PROBES = [['taipei', {}], ['taipei-p1', { taipeiPhase: 1 }], ['taipei-p2', { taipeiPhase: 2 }],
   ['taipei-declined', { taipeiDeclined: 1 }]];
 
 /** 全部 13 個行動每一層的說明，攤平成 { 行動, 層級, 兩行 }；有第二種形狀的那一項，它的每一層另外成一列。 */
 export async function allTagRows() {
-  await load('registry.mjs');
-  const { ACTIONS } = await load('actions.mjs');
-  const { LEVELS } = await load('levels.mjs');
+  await import('../src/registry.mjs');
+  const { ACTIONS } = await import('../src/actions.mjs');
+  const { LEVELS } = await import('../src/core/levels.mjs');
   /*
    * 探針就是等級邊界：L0~L9，cap 0..90 每 10 一格。梯子的層釘在同一條線上，
    * 所以讀回來就不會漂 —— 寫死一份的話，改了門檻這裡不會紅，
@@ -325,7 +342,7 @@ function harvestFx(tag, key, item, shape) {
  * 掃描會跳過沒匯出的池子而且不報錯，所以 missing 要被斷言，不能只是印出來。
  */
 export async function allFxSources() {
-  await load('registry.mjs');
+  await import('../src/registry.mjs');
   const sources = [];
   const missing = [];
   for (const [mod, name, shape] of FX_POOLS) {
@@ -344,7 +361,7 @@ export async function allFxSources() {
  * 下固定種子 —— 有些效果會擲骰，不固定的話呼叫端的測試自己會閃。
  */
 export async function runFx(fx) {
-  const { strip, seedRng, unseedRng } = await load('util.mjs');
+  const { strip, seedRng, unseedRng } = await import('../src/core/util.mjs');
   /*
    * alignSeen、riskSeen 開著：對齊與安全債的結算句各有自己的閘門（align-reveal、debt-before-reveal）。
    * 關著跑的話，這個底座上的每一條都會安靜地少掃一百多個對齊的宣稱，安全債的宣稱也一樣。

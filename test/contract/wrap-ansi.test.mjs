@@ -1,6 +1,5 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
 /*
  * wrap() 認得色碼這件事，要先證明它對現有的呼叫端是 no-op。
@@ -26,14 +25,14 @@ import { load } from '../helpers.mjs';
 const ESC = String.fromCharCode(27);
 const SGR = /\x1b\[[0-9;]*m/;
 
-const { C, displayWidth, strip, wrap, NO_LINE_START } = await load('util.mjs');
-await load('registry.mjs');                 // 內容擴充包要先併進主資料表
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { HISTORICS } = await load('historics-1.mjs');
-const { LEGENDS } = await load('legends.mjs');
-const { MILESTONES } = await load('milestones.mjs');
-const { COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
+const { C, displayWidth, strip, wrap, NO_LINE_START } = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');                 // 內容擴充包要先併進主資料表
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
+const { LEGENDS } = await import('../../src/legends/legends.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
+const { COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
 
 /** 不認色碼的 wrap()：斷行邏輯照抄 util.mjs 的 wrapPlain，一字不改。 */
 function WRAP_LEGACY(text, width) {

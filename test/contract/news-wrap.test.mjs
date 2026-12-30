@@ -1,6 +1,5 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
 /*
  * 季度結算的「業界動態」那一層。
@@ -16,7 +15,7 @@ import { load } from '../helpers.mjs';
  */
 
 const ESC = String.fromCharCode(27);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, strip, displayWidth, wrap } = U;
 
 /** 這一行裡的每一個 ESC，後面都必須接著一段完整的 SGR */
@@ -44,7 +43,7 @@ describe('業界動態要折行，而且不能折壞色碼', () => {
      * 有一次只改了一邊。而且兩份裡看起來像預設選項的那個名字（wrap）才是壞的那個。
      * 現在 screens.mjs 不准再長出第二個折行函式。
      */
-    const screens = await load('screens.mjs');
+    const screens = await import('../../src/screens.mjs');
     assert.equal(screens.wrapTinted, undefined,
       'screens.mjs 又有一個自己的折行函式了 —— 色碼的處理要留在 wrap() 裡');
   });

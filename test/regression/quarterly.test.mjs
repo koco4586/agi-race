@@ -9,7 +9,7 @@
  */
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load } from '../helpers.mjs';
+import { enableAuto } from '../helpers.mjs';
 
 enableAuto();                       // 必須早於任何 src 的 import
 
@@ -19,10 +19,10 @@ const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
 const FLOOR = 1;
 
 async function playWatched(seed) {
-  await load('registry.mjs');       // 少了它跑的是內容殘缺的版本
-  const { gameLoop } = await load('loop.mjs');
-  const { COMPANIES, DIFFS, newGame } = await load('state.mjs');
-  const { seedRng, pick } = await load('util.mjs');
+  await import('../../src/registry.mjs');       // 少了它跑的是內容殘缺的版本
+  const { gameLoop } = await import('../../src/loop.mjs');
+  const { COMPANIES, DIFFS, newGame } = await import('../../src/state.mjs');
+  const { seedRng, pick } = await import('../../src/core/util.mjs');
   seedRng(seed);
   const state = newGame(pick(COMPANIES), DIFFS.normal);
   state.acct = {};
@@ -121,9 +121,9 @@ describe('年化營收的第一季', () => {
    * 那不是平滑，是偏誤，而且玩家看到的第一個數字就是錯的。
    */
   test('開局第一季就等於那一季真正入帳的營收', async () => {
-    const { tickEconomy } = await load('economy.mjs');
-    const { newGame, COMPANY_BY_KEY, DIFFS } = await load('state.mjs');
-    const { seedRng } = await load('util.mjs');
+    const { tickEconomy } = await import('../../src/economy.mjs');
+    const { newGame, COMPANY_BY_KEY, DIFFS } = await import('../../src/state.mjs');
+    const { seedRng } = await import('../../src/core/util.mjs');
     seedRng(99);
     const state = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
     state.stage = 2; state.turn = 1;
@@ -167,8 +167,8 @@ describe('起飛警告只講一次', () => {
 describe('里程碑不會吃掉這一季的行動輸出', () => {
   test('跑完之後 state.log 還在', async () => {
     const { makeState } = await import('../helpers.mjs');
-    await load('registry.mjs');
-    const { checkMilestones, MILESTONES } = await load('milestones.mjs');
+    await import('../../src/registry.mjs');
+    const { checkMilestones, MILESTONES } = await import('../../src/milestones.mjs');
     const state = await makeState({ cap: MILESTONES[0].at + 1, align: 30, debt: 5, risk: 10 });
     state.milestones = {};
     const mine = ['▸ 訓練完成：能力 +2.3', '  評估團隊說：它在某些題目上的表現，我們解釋不了。'];

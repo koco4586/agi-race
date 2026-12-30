@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC_DIR, fixTerm, load, makeState } from '../helpers.mjs';
+import { SRC_DIR, fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 開源那一格（COMPANIES 第 0 格，key hangzhou）落地的字與它們接的線。
@@ -25,24 +25,24 @@ import { SRC_DIR, fixTerm, load, makeState } from '../helpers.mjs';
  */
 
 fixTerm(100, 60);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, fit, rand, seedRng, strip, syncW, unseedRng, wrap } = U;
 syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { COMPANIES, COMPANY_BY_KEY, openingLine } = await load('state.mjs');
-const { CHAINS, FLAVOR, MINOR } = await load('event-pack-1.mjs');
-const { COMMUNITY, OS_BARRED, OS_BEATS, OS_EXTRA, osBeatEvent, osBeatPage } = await load('opensource.mjs');
-const { ORACLE_ORIGIN_PARA } = await load('oracle.mjs');
-const { ACTION_EXPORT } = await load('takeoff.mjs');
-const { LEGENDS } = await load('legends.mjs');
-const { HISTORICS } = await load('historics-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
-const { SECRETS } = await load('secret.mjs');
-const { bodyOf, newsRows, reportScreen } = await load('screens.mjs');
-const { optionItems } = await load('events.mjs');
-const { originItems } = await load('intro.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { COMPANIES, COMPANY_BY_KEY, openingLine } = await import('../../src/state.mjs');
+const { CHAINS, FLAVOR, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { COMMUNITY, OS_BARRED, OS_BEATS, OS_EXTRA, osBeatEvent, osBeatPage } = await import('../../src/storylines/opensource.mjs');
+const { ORACLE_ORIGIN_PARA } = await import('../../src/storylines/oracle.mjs');
+const { ACTION_EXPORT } = await import('../../src/storylines/takeoff.mjs');
+const { LEGENDS } = await import('../../src/legends/legends.mjs');
+const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+const { SECRETS } = await import('../../src/storylines/secret.mjs');
+const { bodyOf, newsRows, reportScreen } = await import('../../src/screens.mjs');
+const { optionItems } = await import('../../src/events.mjs');
+const { originItems } = await import('../../src/intro.mjs');
 
 T.setNoPause(true);
 

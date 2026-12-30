@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, SRC_DIR } from '../helpers.mjs';
+import { SRC_DIR } from '../helpers.mjs';
 
 /*
  * 結局頁的版面。
@@ -19,14 +19,14 @@ import { load, SRC_DIR } from '../helpers.mjs';
  * 稽核與這裡共用的那一支：同一段版面邏輯兩邊各寫一次，量到的就不是玩家看到的。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, strip } = U;
-await load('registry.mjs');
-const { collectEnding } = await load('audit.mjs');
-const { ENDINGS } = await load('endings.mjs');
-const { LEGENDS } = await load('legends.mjs');
-const { REID } = await load('reid.mjs');
-const { nameplateLines } = await load('missed.mjs');
+await import('../../src/registry.mjs');
+const { collectEnding } = await import('../../src/audit.mjs');
+const { ENDINGS } = await import('../../src/endings.mjs');
+const { LEGENDS } = await import('../../src/legends/legends.mjs');
+const { REID } = await import('../../src/storylines/reid.mjs');
+const { nameplateLines } = await import('../../src/missed.mjs');
 
 /* 44 是 screenW 的下限、96 是上限 */
 const WIDTHS = [46, 62, 74, 98];

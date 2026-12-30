@@ -3,7 +3,7 @@ import { C, round1, screenW, syncW, titleRule, usd, wrap } from './core/util.mjs
 import { statRows } from './endings.mjs';
 import { FIELDS } from './events.mjs';
 import { RIVAL_AFTERMATH } from './events/rival-events.mjs';
-import { GONE_WORD, VISIT_MAX, playsWith } from './rivals.mjs';
+import { GONE_WORD, playsWith, VISIT_MAX } from './rivals.mjs';
 
 /* ═══════════ 結算頁 ═══════════
  * 結局頁之後的那一頁：你跟四家對手最後停在哪裡。intro.mjs 的 main() 在 showEnding 之後、postEnding 之前
@@ -102,12 +102,11 @@ export function aftermathLines(state, key) {
   const seconds = state.rivals.filter((rival) => state.rel[rival.key] === 2);
   if (tier === 'none' || (!thirds.length && !seconds.length)) return [];
   const rows = [titleRule('併肩過的對手'), ''];
-  let i = 0;
   for (const rival of thirds) {
-    rows.push(...familyHead(rival, i++, '第三級'), ...holderProse(state, rival.key, tier), '',
+    rows.push(...familyHead(rival), ...holderProse(state, rival.key, tier), '',
       ...ledgerRows(state, rival.key), '');
   }
-  for (const rival of seconds) rows.push(...familyHead(rival, i++, '第二級'), ...secondRows(state, rival, tier), '');
+  for (const rival of seconds) rows.push(...familyHead(rival), ...secondRows(state, rival, tier), '');
   return rows;
 }
 

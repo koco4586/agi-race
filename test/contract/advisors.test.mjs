@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 五位真實研究者以顧問的形式出現：他們留在名冊陣列裡、多帶 advisor 旗標，數值照整份名冊算，
@@ -44,26 +44,26 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, rand, seedRng, strip, unseedRng, wrap } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { FICTION_LINE } = await load('tables.mjs');
-const { DEAN_LORE, DEAN_QUOTES, advisors, pickDeanQuip, recapLines, researchers } = await load('derive.mjs');
-const { staffAlign, staffCap, sum } = await load('derive.mjs');
-const { DEAN_FOLLOWUPS, REAL_LEGENDS } = await load('real-people.mjs');
-const { LEGENDS, grantLegend } = await load('legends.mjs');
-const { ADVISOR_WORDS, ROSTER, checkDefection, recruitOffer, rosterScreen } = await load('roster.mjs');
-const { REID } = await load('reid.mjs');
-const { header } = await load('dashboard.mjs');
-const { gameLoop } = await load('loop.mjs');
-const { tickEconomy } = await load('economy.mjs');
-const { MINOR } = await load('event-pack-1.mjs');
-const { bodyOf, newsRows, reportScreen } = await load('screens.mjs');
-const { choiceEvent, runPending } = await load('events.mjs');
-const { missedLines } = await load('missed.mjs');
-const { tlEntryLines, tlPageLines, tlPaginate, tlRowH } = await load('timeline.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { FICTION_LINE } = await import('../../src/core/tables.mjs');
+const { DEAN_LORE, DEAN_QUOTES, advisors, pickDeanQuip, recapLines, researchers } = await import('../../src/derive.mjs');
+const { staffAlign, staffCap, sum } = await import('../../src/derive.mjs');
+const { DEAN_FOLLOWUPS, REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
+const { LEGENDS, grantLegend } = await import('../../src/legends/legends.mjs');
+const { ADVISOR_WORDS, ROSTER, checkDefection, recruitOffer, rosterScreen } = await import('../../src/roster.mjs');
+const { REID } = await import('../../src/storylines/reid.mjs');
+const { header } = await import('../../src/dashboard.mjs');
+const { gameLoop } = await import('../../src/loop.mjs');
+const { tickEconomy } = await import('../../src/economy.mjs');
+const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { bodyOf, newsRows, reportScreen } = await import('../../src/screens.mjs');
+const { choiceEvent, runPending } = await import('../../src/events.mjs');
+const { missedLines } = await import('../../src/missed.mjs');
+const { tlEntryLines, tlPageLines, tlPaginate, tlRowH } = await import('../../src/timeline.mjs');
 
 T.setNoPause(true);
 
@@ -294,7 +294,7 @@ async function collectSiphonNews() {
 
 /* 結局那一段的空白終局：除了 keep 那幾位，其餘傳奇都記成條件成立過，所以只念 keep */
 async function missedFor(keep) {
-  const { COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
+  const { COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
   const state = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
   Object.assign(state, { cap: 0, align: 0, compute: 0, talent: 0, mood: 0, trust: 0, reg: 0, accord: 0,
     turn: 0, stage: 0, goodMilestones: 0, staff: [], debt: 100 });

@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC_DIR, load } from '../helpers.mjs';
+import { SRC_DIR } from '../helpers.mjs';
 
 /*
  * 折行不把英數切開 —— 包括收尾標點的禁則往前退一個字的那一次。
@@ -18,8 +18,8 @@ import { SRC_DIR, load } from '../helpers.mjs';
  *   (d) 帶色碼的同一句，去色碼之後跟不帶色碼的折法一樣
  */
 
-const { C, NO_LINE_START, displayWidth, strip, wrap } = await load('util.mjs');
-const { REFS } = await load('refs.mjs');
+const { C, NO_LINE_START, displayWidth, strip, wrap } = await import('../../src/core/util.mjs');
+const { REFS } = await import('../../src/refs.mjs');
 
 const ALNUM = /[A-Za-z0-9]/;
 /* 開源那一格的開局句（定稿逐字；它是開局選單說明的第一行，W1 在 origin-hangzhou-text.test.mjs 守） */

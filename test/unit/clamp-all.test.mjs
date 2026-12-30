@@ -11,9 +11,9 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
-const { clampAll } = await load('derive.mjs');
+const { clampAll } = await import('../../src/derive.mjs');
 
 /* 跟 test/regression/determinism.test.mjs 的「狀態值沒有跑到不合法的範圍」同一組 */
 const BOUNDED = ['trust', 'reg', 'mood', 'board', 'talent'];

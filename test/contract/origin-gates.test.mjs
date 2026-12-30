@@ -44,23 +44,23 @@ import { ROOT, SRC_DIR, load, report, srcFiles } from '../helpers.mjs';
  * 這一條查不到它的鍵與原型，所以要它匯出。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, strip } = U;
-await load('registry.mjs');
-const { ACTIONS, ACT_TAG_ROWS, visibleActions } = await load('actions.mjs');
-const { actionItems, unlockTick } = await load('loop.mjs');
-const { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
-const { optionItems } = await load('events.mjs');
-const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS } = await load('accord.mjs');
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
-const { OS_BARRED, openSourcePage } = await load('opensource.mjs');
-const { BARRED_WHY } = await load('derive.mjs');
-const { LEGENDS } = await load('legends.mjs');
-const { STAGES } = await load('tables.mjs');
-const { ACTION_EXPORT } = await load('takeoff.mjs');
-const { dawnReportPage } = await load('dawn.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS, ACT_TAG_ROWS, visibleActions } = await import('../../src/actions.mjs');
+const { actionItems, unlockTick } = await import('../../src/loop.mjs');
+const { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
+const { optionItems } = await import('../../src/events.mjs');
+const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+const { OS_BARRED, openSourcePage } = await import('../../src/storylines/opensource.mjs');
+const { BARRED_WHY } = await import('../../src/derive.mjs');
+const { LEGENDS } = await import('../../src/legends/legends.mjs');
+const { STAGES } = await import('../../src/core/tables.mjs');
+const { ACTION_EXPORT } = await import('../../src/storylines/takeoff.mjs');
+const { dawnReportPage } = await import('../../src/storylines/dawn.mjs');
 
 const TEST_DIR = path.join(fileURLToPath(ROOT), 'test');
 
@@ -305,7 +305,7 @@ describe('灰項說明照能力分層', () => {
   });
 
   test('G21 --audit 的台北灰項掃描：偷情報與出口管制在 44、96 欄各把 barred.taipei 的 tiers 每一層畫一次', async () => {
-    const { taipeiActSweep } = await load('audit.mjs');
+    const { taipeiActSweep } = await import('../../src/audit.mjs');
     const tp = opening('taipei');
     tp.dawn.revealed = true;
     const drawn = new Map();
@@ -329,7 +329,7 @@ describe('灰項說明照能力分層', () => {
 describe('台北證明那一季的兩組字', () => {
   test('G20 領先一截（taipeiAhead）的局：第一期抉擇頁標題、金框第一句、Halvorsen 台北版那三句讀「還高」那一組；' +
        '沒有領先一截讀原句「追平」那一組', async () => {
-    const { taipeiAskPage, taipeiGoldPage } = await load('taipei.mjs');
+    const { taipeiAskPage, taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const halvorsen = LEGENDS.find((one) => one.id === 'halvorsen').alt.taipei;
     const was = { title: '你們追平了美國最好的那一個', gold: '評測結果在星期五公布。你們的分數，排在美國最好的那一個旁邊。',
       first: '你們追平美國最好的那一個之後，一封信從特隆赫姆寄到台北。',
@@ -343,7 +343,7 @@ describe('台北證明那一季的兩組字', () => {
     const ahead = opening('taipei');
     ahead.taipeiAhead = true;
     const up = halvorsen.ahead || {};
-    const { aheadPage } = await load('legends.mjs');
+    const { aheadPage } = await import('../../src/legends/legends.mjs');
     const page = aheadPage(ahead, halvorsen);
     assert.deepEqual([page.body[0], page.after[0], page.take.tag], [up.first, up.after, up.tag], 'aheadPage 沒有換那三句');
     assert.deepEqual([page.body.slice(1), page.after.slice(1), page.take.label], [halvorsen.body.slice(1), halvorsen.after.slice(1),

@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 紅隊刀：講到「你們的紅隊」的字照遊戲記著的狀態印。
@@ -34,20 +34,20 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
 
 enableAuto();
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { rand, seedRng, strip, unseedRng } = U;
-await load('registry.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { MARK_FLOOR, rtDone } = await load('memory.mjs');
-const { inPool } = await load('events.mjs');
-const { CHAINS, FLAVOR, MINOR, flavorText } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { HISTORICS, genevaRt } = await load('historics-1.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
-const { SECRETS } = await load('secret.mjs');
-const { PACT_EVENTS, TALK_EVENTS } = await load('accord.mjs');
-const { heldLine } = await load('oracle.mjs');
-const { bodyOf } = await load('screens.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { MARK_FLOOR, rtDone } = await import('../../src/memory.mjs');
+const { inPool } = await import('../../src/events.mjs');
+const { CHAINS, FLAVOR, MINOR, flavorText } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { HISTORICS, genevaRt } = await import('../../src/historics/historics-1.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+const { SECRETS } = await import('../../src/storylines/secret.mjs');
+const { PACT_EVENTS, TALK_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { heldLine } = await import('../../src/storylines/oracle.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
 
 const RT = '紅隊';
 const byId = (pool, id) => {
@@ -81,7 +81,7 @@ function measure(state, fn) {
 
 describe('R1 欄位', () => {
   test('newGame：rtLast -1、rtCrew 與 rtOpen 空字串；紅隊演練記下這一季', async () => {
-    const { COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
+    const { COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
     const fresh = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
     assert.equal(fresh.rtLast, -1);
     assert.equal(fresh.rtCrew, '');

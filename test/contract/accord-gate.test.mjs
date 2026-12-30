@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC_DIR, load, makeState, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, makeState, srcFiles } from '../helpers.mjs';
 
 /*
  * 公約要你夠強才推得動、推不動的時候說卡在哪一樣，以及玩家自己訓練曲線的中段加成。
@@ -35,11 +35,11 @@ import { SRC_DIR, load, makeState, srcFiles } from '../helpers.mjs';
  * C1、C2。
  */
 
-const { displayWidth, rand, seedRng, strip, unseedRng } = await load('util.mjs');
-await load('registry.mjs');
-const { ACTION_ACCORD, STALL_WHY } = await load('accord.mjs');
-const { dawnReportPage } = await load('dawn.mjs');
-const { AGILITY, clampAll, credibility } = await load('derive.mjs');
+const { displayWidth, rand, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');
+const { ACTION_ACCORD, STALL_WHY } = await import('../../src/storylines/accord.mjs');
+const { dawnReportPage } = await import('../../src/storylines/dawn.mjs');
+const { AGILITY, clampAll, credibility } = await import('../../src/derive.mjs');
 
 const ACCORD = '推動全球共管協議';
 const OPEN = '新的行動：' + ACCORD;

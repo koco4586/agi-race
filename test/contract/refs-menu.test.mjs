@@ -1,6 +1,6 @@
 import { test, describe, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, fixTerm } from '../helpers.mjs';
+import { fixTerm } from '../helpers.mjs';
 
 /*
  * 研究考據的兩層主題選單。
@@ -20,12 +20,12 @@ import { load, fixTerm } from '../helpers.mjs';
  * 照這個形狀切。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, ESC, displayWidth, strip } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');                    // 人物頁是 registry.mjs splice 進 REFS 的
-const { REFS, SHELVES, refsScreen } = await load('refs.mjs');
-const { REF_PEOPLE } = await load('real-people.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');                    // 人物頁是 registry.mjs splice 進 REFS 的
+const { REFS, SHELVES, refsScreen } = await import('../../src/refs.mjs');
+const { REF_PEOPLE } = await import('../../src/legends/real-people.mjs');
 
 T.setNoPause(true);
 

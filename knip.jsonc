@@ -1,0 +1,10 @@
+/*
+ * knip 的設定：找 src/ 裡沒有別的檔在用的匯出，與沒有人載入的模組。一鍵檢查（tools/check.mjs）的「沒有人用的匯出」那一項跑它。
+ * project 是要查的檔。entry 是從哪些檔開始往下看誰載入了誰：每一支測試與每一支工具；
+ * 遊戲的進入點 agi-race.mjs 寫在 package.json 的 start，knip 自己認得。
+ * 這裡排除了 src/ 的一個模組，或改鬆到沒有人用的匯出不報，一鍵檢查的那一項就不過（tools/check.mjs 的 knipProbe）。
+ */
+{
+  "entry": ["test/**/*.test.mjs", "tools/*.mjs"],
+  "project": ["src/**/*.mjs"]
+}

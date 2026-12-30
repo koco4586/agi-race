@@ -1,6 +1,5 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
 /*
  * 開局那一格的契約：`newGame(company, diff)` 造出來的 state 帶著那一格的兩樣東西。
@@ -12,7 +11,7 @@ import { load } from '../helpers.mjs';
  *   origin   那一格的 `key`。開場那一頁（`intro.mjs`）拿它回 `COMPANY_BY_KEY` 查 `tag`
  */
 
-const { newGame, newRivals, COMPANIES, DIFFS } = await load('state.mjs');
+const { newGame, newRivals, COMPANIES, DIFFS } = await import('../../src/state.mjs');
 
 /** 一格背景帶來的差：拿它跟「同一格但不套 fx」比。 */
 const base = (diff) => ({

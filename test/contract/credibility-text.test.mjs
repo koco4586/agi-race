@@ -13,22 +13,22 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, report } from '../helpers.mjs';
+import { makeState, report } from '../helpers.mjs';
 
 /*
  * 量的是 74 欄那一檔 —— MAINTENANCE 的『版面規則』寫的設計寬度。
  * termCols() 讀的是 COLS（不是 COLUMNS），減 2 之後才是 screenW。
  */
 process.env.COLS = '76';
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 U.syncW();
 const { displayWidth, strip } = U;
-const { credibility } = await load('derive.mjs');
-const { credibilityLines } = await load('actions.mjs');
+const { credibility } = await import('../../src/derive.mjs');
+const { credibilityLines } = await import('../../src/actions.mjs');
 /* 共管那一項是 registry 推進 ACTIONS 的，不先接線就掃不到它 */
-await load('registry.mjs');
-const { ACTION_ACCORD } = await load('accord.mjs');
-const { visibleActions } = await load('actions.mjs');
+await import('../../src/registry.mjs');
+const { ACTION_ACCORD } = await import('../../src/storylines/accord.mjs');
+const { visibleActions } = await import('../../src/actions.mjs');
 
 /* 量的是玩家真正看到的那一件事：這一項有沒有出現在季度選單上 */
 const onMenu = (state) => visibleActions(state).includes(ACTION_ACCORD);

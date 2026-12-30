@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 解散的對手，結算句不再點名。
@@ -19,11 +19,11 @@ import { load, makeState } from '../helpers.mjs';
  * 業界動態裡「兩家都還在才抽得到」的那四則在 news-flavor.test.mjs。
  */
 
-const { rand, seedRng, strip, unseedRng } = await load('util.mjs');
-const T = await load('term.mjs');
-await load('registry.mjs');
+const { rand, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
 T.setNoPause(true);
-const { ACTIONS } = await load('actions.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
 
 const act = (id) => ACTIONS.find((one) => one.id === id);
 const NAMES = { helion: 'Heliacal', aurelian: 'Antecessor' };

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 公開呼籲（actions.mjs 的 appealMenu）四條分支各自往哪裡動。
@@ -18,11 +18,11 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  * 選單是 confirm: 'number'，只認數字鍵；按哪一個數字從畫出來的選單上照標籤找，不寫死位置。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { strip } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { ACTIONS } = await load('actions.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
 
 T.setNoPause(true);
 fixTerm(100, 44);

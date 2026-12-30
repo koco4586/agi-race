@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { load, srcFiles, SRC_DIR } from '../helpers.mjs';
+import { srcFiles, SRC_DIR } from '../helpers.mjs';
 
 const LF = String.fromCharCode(10);
 const FILES = srcFiles();
@@ -35,9 +35,9 @@ const lineOf = (src, i) => src.slice(0, i).split(LF).length;
  * registry 是就地改 MILESTONES 的（push 進同一個陣列實例），所以只要它還在加東西，
  * before 與 after 就不會一樣。
  */
-const { MILESTONES } = await load('milestones.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
 const before = MILESTONES.map((m) => m.at + ':' + m.key);
-await load('registry.mjs');
+await import('../../src/registry.mjs');
 const after = MILESTONES.map((m) => m.at + ':' + m.key);
 
 /** 會就地改掉陣列的方法。`sort` 也算 —— 順序是內容的一部分。 */

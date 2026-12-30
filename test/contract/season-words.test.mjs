@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 季節字讀遊戲的季。
@@ -15,11 +15,11 @@ import { load, makeState } from '../helpers.mjs';
  * 新的字是設計定的，這一檔只守讀季的形狀與「原句那一季照舊、別季換掉」；颱風那兩句與除夕那一句另核別季不寫颱風、除夕。
  */
 
-const U = await load('util.mjs');
-await load('registry.mjs');
-const { STAGE_BODY, STAGE_SEASON, stagePage } = await load('opinion.mjs');
-const { FLAVOR } = await load('event-pack-1.mjs');
-const { MINOR_EXTRA3, PACK3_ORIGIN_WORDS, PACK3_SEASON } = await load('event-pack-3.mjs');
+const U = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');
+const { STAGE_BODY, STAGE_SEASON, stagePage } = await import('../../src/opinion.mjs');
+const { FLAVOR } = await import('../../src/events/event-pack-1.mjs');
+const { MINOR_EXTRA3, PACK3_ORIGIN_WORDS, PACK3_SEASON } = await import('../../src/events/event-pack-3.mjs');
 
 const Q = [1, 2, 3, 4];
 /* 下面四句各在它那一季照印：台北第 3 階第 1 句（Q3）、第 2 階第 2 句（Q2）、業界動態颱風那一則（Q3）、開源那一格自動電話第一句（Q1） */

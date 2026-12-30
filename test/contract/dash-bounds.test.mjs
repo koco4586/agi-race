@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, fixTerm } from '../helpers.mjs';
+import { makeState, fixTerm } from '../helpers.mjs';
 
 /*
  * 儀表板上的數字、協議那一行、揭露之後的安全債那三個字，與欄位的上下界。
@@ -20,17 +20,17 @@ import { load, makeState, fixTerm } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, strip, syncW } = U;
 syncW();
-await load('registry.mjs');
-const D = await load('derive.mjs');
-const { header, statusStrip } = await load('dashboard.mjs');
-const { capBegin, capEnd, menuBudget, menuLines, setNoPause } = await load('term.mjs');
-const { showEnding } = await load('endings.mjs');
-const { riskRevealPage } = await load('safety.mjs');
-const { ACT_TAG_ROWS, visibleActions } = await load('actions.mjs');
-const { actionItems } = await load('loop.mjs');
+await import('../../src/registry.mjs');
+const D = await import('../../src/derive.mjs');
+const { header, statusStrip } = await import('../../src/dashboard.mjs');
+const { capBegin, capEnd, menuBudget, menuLines, setNoPause } = await import('../../src/core/term.mjs');
+const { showEnding } = await import('../../src/endings.mjs');
+const { riskRevealPage } = await import('../../src/safety.mjs');
+const { ACT_TAG_ROWS, visibleActions } = await import('../../src/actions.mjs');
+const { actionItems } = await import('../../src/loop.mjs');
 const ESC = String.fromCharCode(27);
 const NL = String.fromCharCode(10);
 
@@ -129,7 +129,7 @@ describe('協議那一行', () => {
 
 describe('欄位的上下界只有一份', () => {
   test('B4 BOUNDS 與 FIELDS 逐欄相同；clampAll 收的九欄造界外的值，收完等於 FIELDS 的 min／max', async () => {
-    const { FIELDS } = await load('events.mjs');
+    const { FIELDS } = await import('../../src/events.mjs');
     const { BOUNDS, clampAll } = D;
     assert.ok(BOUNDS && typeof BOUNDS === 'object', 'derive.mjs 沒有匯出 BOUNDS');
     assert.equal(Object.getPrototypeOf(BOUNDS), null, 'BOUNDS 要是 Object.create(null)：拿欄名查表，不能查到 toString');

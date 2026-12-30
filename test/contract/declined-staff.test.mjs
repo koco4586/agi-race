@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 婉拒過的研究員不會自己進來：主動來信按了婉拒的那一位，Dean 在的時候的人才虹吸抽不到他。
@@ -19,13 +19,13 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { seedRng, unseedRng } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { candidates, hirePage, recruitOffer } = await load('roster.mjs');
-const { tickEconomy } = await load('economy.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { candidates, hirePage, recruitOffer } = await import('../../src/roster.mjs');
+const { tickEconomy } = await import('../../src/economy.mjs');
 
 T.setNoPause(true);
 

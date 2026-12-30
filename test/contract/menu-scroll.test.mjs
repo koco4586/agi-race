@@ -1,6 +1,6 @@
 import { test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load } from '../helpers.mjs';
+import { fixTerm } from '../helpers.mjs';
 
 /*
  * 窄版選單上游標停著的那一項：互動的 select 什麼時候開始滾、換一項或離開的時候怎麼停，相容模式下送到終端的是什麼字。
@@ -38,8 +38,8 @@ import { fixTerm, load } from '../helpers.mjs';
  * 少一條結果、不報錯。
  */
 
-const U = await load('util.mjs');
-const T = await load('term.mjs');
+const U = await import('../../src/core/util.mjs');
+const T = await import('../../src/core/term.mjs');
 const { displayWidth, strip } = U;
 const DELAY = T.SCROLL_DELAY_MS;
 const STEP = T.SCROLL_STEP_MS;

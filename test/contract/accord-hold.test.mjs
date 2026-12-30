@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 共管談判那六則：守住桌子的那一支也走一步；進度到了推不動的地方，有加分的選項先說推不動。
@@ -23,13 +23,13 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  */
 
 fixTerm(100, 60);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, seedRng, strip, unseedRng } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { optionItems } = await load('events.mjs');
-const { HOLD_HINT, TALK_EVENTS, talkEvent, talkPage } = await load('accord.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { optionItems } = await import('../../src/events.mjs');
+const { HOLD_HINT, TALK_EVENTS, talkEvent, talkPage } = await import('../../src/storylines/accord.mjs');
 
 /* 推得動的記號：協議後面接加號（「協議 +」「協議 ++」「協議 +++」） */
 const PUSHING = '協議 +';

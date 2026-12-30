@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 自動玩家錢緊時照樣訓練（loop.mjs 的 tightTrain，MAINTENANCE『模擬 AI 的偏誤』）。
@@ -13,10 +13,10 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-await load('registry.mjs');
-const { actionMenu } = await load('loop.mjs');
-const { readiness, trainCost } = await load('derive.mjs');
-const { seedRng } = await load('util.mjs');
+await import('../../src/registry.mjs');
+const { actionMenu } = await import('../../src/loop.mjs');
+const { readiness, trainCost } = await import('../../src/derive.mjs');
+const { seedRng } = await import('../../src/core/util.mjs');
 
 /* L3（能力 35）、對齊等於能力、安全債 10、錢是 k 次訓練；over 蓋在上面，錢最後照蓋完的那一份算 */
 async function tight(k, over = {}) {

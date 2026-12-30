@@ -1425,7 +1425,7 @@ export function haltAskPage(state, rival) {
  * 被通報的是曙光計畫，字走 HALT_TEXT.dawn（pressText）、第一行寫推進速度。只讀、不抽亂數；
  * jointHaltEvent 與 --audit / --preview 都走這一支。
  */
-export function haltPressPage(state, rival, { drop, rg, real, late = false, was }) {
+export function haltPressPage(state, rival, { drop, rg, real, late = false, was = undefined }) {
   const page = pressText(state, rival, real);
   const name = shortName(rival);
   const moved = rival === state.dawn ? '、推進速度下降' : '、安全投入大幅提升、激進度下降';
@@ -1653,7 +1653,7 @@ export function selfAskPage(state) {
  * 深紅框）或 'kept'（都沒轉，一般事件頁、沒有效果行）。drop 是你這一次回退的能力，debtPart 是 derive.mjs 的
  * debtDropText 那一段（不到 1 是空字串），trust、pact 是公眾信任與公約履約度夾完之後落地的差（沒給照名目：-MISS_TRUST；你停了 +SELF_PACT、對方轉了 -HALT_PACT）。不讀 state、不抽亂數；selfHaltEvent 與 --audit / --preview 都走這一支。
  */
-export function selfResultPage(kind, { drop = 0, debtPart = '', trust = -MISS_TRUST, pact } = {}) {
+export function selfResultPage(kind, { drop = 0, debtPart = '', trust = -MISS_TRUST, pact = undefined } = {}) {
   const page = SELF_TEXT[kind];
   if (kind === 'kept') return { kicker: page.kicker, title: page.title, body: page.body, color: C.Grn };
   const halted = kind === 'halted';

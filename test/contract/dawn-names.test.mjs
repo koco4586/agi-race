@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { load, srcFiles, SRC_DIR } from '../helpers.mjs';
+import { srcFiles, SRC_DIR } from '../helpers.mjs';
 
 const LF = String.fromCharCode(10);
 const FILES = srcFiles();
@@ -71,7 +71,7 @@ function tlKinds(src) {
 
 describe('國家計畫的欄位與樣式鍵', () => {
   test('新局的欄位叫 dawn，沒有 state', async () => {
-    const { newGame, COMPANY_BY_KEY, DIFFS } = await load('state.mjs');
+    const { newGame, COMPANY_BY_KEY, DIFFS } = await import('../../src/state.mjs');
     const state = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
     assert.ok(state.dawn && typeof state.dawn === 'object', 'newGame() 沒有造出 state.dawn');
     assert.equal(state.state, undefined, 'state.state 還在 —— 那是遊戲狀態的名字，不是它的');
@@ -81,14 +81,14 @@ describe('國家計畫的欄位與樣式鍵', () => {
   });
 
   test('時間線樣式鍵叫 dawn，顯示名稱不動', async () => {
-    const { TL_STYLE } = await load('tables.mjs');
+    const { TL_STYLE } = await import('../../src/core/tables.mjs');
     assert.ok(TL_STYLE.dawn, 'TL_STYLE 沒有 dawn 這個鍵');
     assert.equal(TL_STYLE.state, undefined, 'TL_STYLE.state 還在');
     assert.equal(TL_STYLE.dawn.n, '國家計畫', '顯示名稱不該跟著改');
   });
 
   test('每一個 tl() 寫死的 kind 都查得到 TL_STYLE', async () => {
-    const { TL_STYLE } = await load('tables.mjs');
+    const { TL_STYLE } = await import('../../src/core/tables.mjs');
     const bad = [];
     for (const f of FILES) {
       for (const k of tlKinds(read(f))) {

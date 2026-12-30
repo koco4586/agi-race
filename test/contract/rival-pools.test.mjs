@@ -23,10 +23,10 @@ import { load } from '../helpers.mjs';
  * --audit 的回聲探針要收每一格的 id：本文讀這一家前幾格選了什麼的 echo 分支，
  * 探針沒把那一格當成選過就一條都跑不到，分支裡會丟例外的展開式 --audit 也看不見。
  */
-await load('registry.mjs');
-const { echoIds } = await load('audit.mjs');
-const { RIVAL_EVENTS, RIVAL_GONE3, RIVAL_NEWS, RIVAL_VISITS } = await load('rival-events.mjs');
-const { newRivals } = await load('state.mjs');
+await import('../../src/registry.mjs');
+const { echoIds } = await import('../../src/audit.mjs');
+const { RIVAL_EVENTS, RIVAL_GONE3, RIVAL_NEWS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+const { newRivals } = await import('../../src/state.mjs');
 
 const KEYS = newRivals(1).map((rival) => rival.key);
 const LEVELS = [1, 2, 3];

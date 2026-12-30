@@ -1,46 +1,46 @@
-import { ACTIONS, ACT_TAG_ROWS, TREATY_BREAKS, appealPage, paperLine, testifyLine } from './actions.mjs';
-import { ENDING_TIER, aftermathLines } from './aftermath.mjs';
-import { STAGES, TL_STYLE, accordPhase, moodWord, stageName, stageOpened } from './core/tables.mjs';
-import { NOPAUSE, capBegin, capEnd, goldBox, link, menuBodyH, menuBudget, menuLines, setNoPause } from './core/term.mjs';
+import { ACT_TAG_ROWS, ACTIONS, appealPage, paperLine, testifyLine, TREATY_BREAKS } from './actions.mjs';
+import { aftermathLines, ENDING_TIER } from './aftermath.mjs';
+import { accordPhase, moodWord, stageName, stageOpened, STAGES, TL_STYLE } from './core/tables.mjs';
+import { capBegin, capEnd, goldBox, link, menuBodyH, menuBudget, menuLines, NOPAUSE, setNoPause } from './core/term.mjs';
 import { ARGV, C, displayWidth, fit, pad, screenW, seedRng, strip, unseedRng, wrap } from './core/util.mjs';
 import { syncW, termRows } from './core/util.mjs';
 import { header, statusStrip } from './dashboard.mjs';
-import { DEAN_QUOTES, dateStr, debtDropText, recomputeRisk } from './derive.mjs';
-import { BUILD_NEWS, GONE_NEWS, TAIPEI_BROKE_WARN, rivalEcho, tickEconomy, tickRivals } from './economy.mjs';
+import { dateStr, DEAN_QUOTES, debtDropText, recomputeRisk } from './derive.mjs';
+import { BUILD_NEWS, GONE_NEWS, rivalEcho, TAIPEI_BROKE_WARN, tickEconomy, tickRivals } from './economy.mjs';
 import { ENDINGS, showEnding } from './endings.mjs';
-import { EC, autoColor, optionItems, refOf } from './events.mjs';
+import { autoColor, EC, optionItems, refOf } from './events.mjs';
 import { decideApply, decideItems, decideStory, frameTl } from './events.mjs';
-import { CHAINS, FLAVOR, MINOR, flavorText } from './events/event-pack-1.mjs';
+import { CHAINS, FLAVOR, flavorText, MINOR } from './events/event-pack-1.mjs';
 import { CHAIN_FOLLOWUPS, followupKicker } from './events/followups.mjs';
 import { RIVAL_AFTERMATH, RIVAL_EVENTS, RIVAL_VISITS } from './events/rival-events.mjs';
 import { RIVAL_GONE3, RIVAL_NEWS, RIVAL_OS_REPLY } from './events/rival-events.mjs';
 import { GRACE_CHAIN } from './grace.mjs';
-import { HISTORICS, genevaRt } from './historics/historics-1.mjs';
+import { genevaRt, HISTORICS } from './historics/historics-1.mjs';
 import { INCIDENTS, leakPage } from './incidents.mjs';
 import { originItems } from './intro.mjs';
 import { LEGENDS, passPage, personItems, swapPage } from './legends/legends.mjs';
 import { DEAN_FOLLOWUPS, REAL_LEGENDS } from './legends/real-people.mjs';
 import { actionItems, unlockTick } from './loop.mjs';
-import { MILESTONES, milestonePage } from './milestones.mjs';
+import { milestonePage, MILESTONES } from './milestones.mjs';
 import { missedLines, nameplateLines } from './missed.mjs';
 import { PUBLIC_EVENTS, publicEvent, publicTick, stagePage } from './opinion.mjs';
 import { LEVEL_REACTIONS, levelBody, publicTitle } from './opinion.mjs';
 import { REFS } from './refs.mjs';
 import { rivalPages, rivalScreen } from './rivals.mjs';
-import { ROSTER, TAIPEI_ROSTER, checkDefection, hirePage, recruitPage, rosterScreen } from './roster.mjs';
+import { checkDefection, hirePage, recruitPage, ROSTER, rosterScreen, TAIPEI_ROSTER } from './roster.mjs';
 import { rulesScreen } from './rules.mjs';
 import { alignUnlockPage, redteamUnlockPage, riskRevealPage } from './safety.mjs';
 import { askItems, bodyOf, eventLines, logRows, newsRows, reportScreen } from './screens.mjs';
 import { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame, openingLine } from './state.mjs';
-import { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS, accordTick, pactTick, phaseLine } from './storylines/accord.mjs';
+import { ACCORD_STAGES, accordTick, PACT_EVENTS, pactTick, phaseLine, TALK_EVENTS } from './storylines/accord.mjs';
 import { ACCORD_SETBACK, setbackLine } from './storylines/accord.mjs';
 import { accordAskPage, accordRefusePage } from './storylines/accord.mjs';
 import { HALT_AUTO_NEWS, haltAskPage, haltHoldPage, haltPressPage } from './storylines/accord.mjs';
 import { PUSH_NEWS, selfAskPage, selfResultPage } from './storylines/accord.mjs';
 import { credDoorsPage, dawnReportPage, tickDawn } from './storylines/dawn.mjs';
 import { DAWN_NEWS } from './storylines/dawn.mjs';
-import { COMMUNITY, OS_BEATS, communityPage, fullDeed, openSourcePage, osBeatPage } from './storylines/opensource.mjs';
-import { ORACLE, ORACLE_ORIGIN_PARA, heldLine } from './storylines/oracle.mjs';
+import { COMMUNITY, communityPage, fullDeed, openSourcePage, OS_BEATS, osBeatPage } from './storylines/opensource.mjs';
+import { heldLine, ORACLE, ORACLE_ORIGIN_PARA } from './storylines/oracle.mjs';
 import { patronStory } from './storylines/patron.mjs';
 import { REID } from './storylines/reid.mjs';
 import { SECRETS } from './storylines/secret.mjs';
@@ -58,6 +58,7 @@ import { tl, tlBudget, tlEntryLines, tlPageLines, tlPaginate, tlRowH } from './t
  * 亂數先上種子、跑完還原，這樣每次跑出來的是同一批 ——
  * 否則「超寬的行：0」會變成運氣。
  */
+/** @type {[string, (state: any) => void][]} */
 const NEWS_TICKS = [
   ['economy.mjs', tickEconomy], ['economy.mjs', tickRivals], ['economy.mjs', rivalEcho],
   ['storylines/accord.mjs', accordTick], ['storylines/accord.mjs', pactTick],
@@ -551,6 +552,7 @@ const HZ_STAGES = [2, 4, 5];
  */
 function hangzhouLayers(hz, menuAt, check) {
   const choice = { title: '你要怎麼做？', confirm: 'number', allowQuit: false, back: noBack };
+  /** @type {[string, number][]} */
   const greys = [['weights_petition', 1], ['weights_petition', 2], ['oss_catchup', 2], ['open_weights_hearing', 2]];
   const caps = ACTION_EXPORT.barred.hangzhou.tiers;
   const tags = new Set();
@@ -613,6 +615,7 @@ function hangzhouStages(hz, menuAt, check) {
 function hangzhouWords(hz, check) {
   const choice = { title: '你要怎麼做？', confirm: 'number', allowQuit: false, back: noBack };
   const echoed = { ...hz, chose: { ...hz.chose, state_patchwork: 0, resume_screen: 0 } };
+  /** @type {[any[], string, number][]} */
   const pages = [[TALK_EVENTS, 'talkTheirAsk', 0], [TALK_EVENTS, 'talkDefense', 0], [PACT_EVENTS, 'pactDomestic', 0],
     [CHAINS, 'lawsuit', 0], [RIVAL_VISITS, 'cov_visit2', 0], [MINOR, 'neighbor_hum', 2], [MINOR, 'state_vs_fed', 0],
     [MINOR, 'state_patchwork', 0], [MINOR, 'ratepayer', 0], [MINOR, 'court_cites', 0], [MINOR, 'campus_lease', 2],
@@ -666,6 +669,7 @@ function hangzhouRegional(hz, menuAt, check) {
       neighbor_hum: 2, robocall: 0, deepfake_ceo: 1 } },
     { ...acted, chose: { ...hz.chose, town_water: 2, robocall: 2, deepfake_ceo: 2 } },
   ];
+  /** @type {[any[], string, number][]} */
   const pages = [[MINOR, 'senator_visit', 0], [MINOR, 'town_water', 0], [MINOR, 'state_vs_fed', 0],
     [MINOR, 'mock_hearing', 0], [MINOR, 'campus_lease', 0], [MINOR, 'open_weights_hearing', 0],
     [MINOR, 'state_patchwork', 2], [MINOR, 'grid_curtail', 0], [MINOR, 'election_ops', 0],
@@ -751,6 +755,7 @@ export async function taipeiActSweep(tp, menuAt, check) {
   const rich = { ...tp, money: 9e9 };
   const greys = ['espionage', 'export'].map((id) => [id, ACTIONS.find((a) => a.id === id).barred.taipei.tiers]);
   const greyTags = new Set();
+  /** @type {[string, object][]} */
   const worlds = [['證明之前', {}], ['接受第一期', { taipeiPhase: 1 }], ['接受第二期', { taipeiPhase: 2 }],
     ['拒絕第一期', { taipeiDeclined: 1 }]];
   const tags = new Set();
@@ -1014,7 +1019,7 @@ async function advisorSweep(base, check) {
   const sanjay = { ...copy(), timeline: [] };
   const followup = DEAN_FOLLOWUPS.dean_sanjay;
   seedRng(20260919);
-  try { tl(sanjay, 'chain', followup.t, followup.fx(sanjay, {}), !!followup.real); } finally { unseedRng(); }
+  try { tl(sanjay, 'chain', followup.t, followup.fx(sanjay), !!followup.real); } finally { unseedRng(); }
   rows.push(...sanjay.timeline);
   const news = [];
   for (let seed = 1; seed <= 200 && !rows.some((entry) => entry.kind === 'staff'); seed++) {
@@ -1091,6 +1096,7 @@ async function rosterSweep(base, check) {
  * 組頁全走 events.mjs 那幾支，跟遊戲同一份。回傳「N 則、M 頁」。
  */
 async function decideSweep(base, check) {
+  /** @type {any[]} 一格是 [事件, 金框或後續] */
   const pool = [...HISTORICS.filter((one) => one.decide).map((one) => [one, '金框']),
     ...Object.values(CHAIN_FOLLOWUPS).filter((one) => one.decide).map((one) => [one, '後續'])];
   const probes = [base, { ...base, origin: 'hangzhou' }, { ...base, origin: 'taipei' },
@@ -1151,6 +1157,7 @@ function versionSweep(base, check) {
     const said = '  ' + heldLine(probeOf(base, { oracleHeld, acts: { ...base.acts, redteam } }));
     check(logRows(said, screenW - 5), '按住第 ' + oracleHeld + ' 次（紅隊 ' + redteam + ' 次）@' + screenW);
   }
+  /** @type {[any[], string, object[]][]} */
   const cells = [
     [MINOR, 'deepfake_ceo', [{ origin: 'garage', osPicks: [] }, { origin: 'hangzhou', osPicks: [] }]],
     [HISTORICS, 'tenDays', [{ year: 2031 }]],
@@ -1267,7 +1274,9 @@ export async function runAudit() {
     title: dateStr(st) + '：這一季，你要做什麼？',
     desc: ['民意：' + moodWord(st.mood)[1] + '　　你的地位：' + stageName(st.origin, st.stage, stageOpened(st))],
   }, items, i);
-  for (const [who, st, items] of [['有錢', rich, actItems], ['沒錢', broke, actionItems(broke)]]) {
+  /** @type {[string, any, any[]][]} */
+  const purses = [['有錢', rich, actItems], ['沒錢', broke, actionItems(broke)]];
+  for (const [who, st, items] of purses) {
     for (let i = 0; i < items.length; i++) check(menuAt(st, items, i), '行動選單' + who + '[' + i + ']');
   }
   /* 台北開局的行動選單，游標停在灰項「取得對手的技術情報」上：那一列帶 ❯ 與行內理由，
@@ -1302,7 +1311,7 @@ export async function runAudit() {
   await taipeiActSweep(taipei, menuAt, check);
   for (const e of MINOR) for (let i = 0; i < e.opts.length; i++) {
     const L = [];
-    L.push('  ' + C.bold + C.Wht + (typeof e.t === 'function' ? e.t(d, {}) : e.t) + C.reset);
+    L.push('  ' + C.bold + C.Wht + (typeof e.t === 'function' ? e.t(d) : e.t) + C.reset);
     /* b 可以是函式（會依你之前選過什麼改寫），掃的時候要先叫出來 */
     for (const q of bodyBranches(e)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
@@ -1317,7 +1326,7 @@ export async function runAudit() {
     check(menuLines({ title: '你要怎麼做？' }, mkItems(e), 0), '連鎖選項 ' + e.id);
   }
   for (const e of PACT_EVENTS) {
-    const t = typeof e.t === 'function' ? e.t(d, {}) : e.t;
+    const t = typeof e.t === 'function' ? e.t(d) : e.t;
     const L = ['  ' + C.bold + C.Wht + t + C.reset];
     for (const q of bodyBranches(e)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
@@ -1344,7 +1353,9 @@ export async function runAudit() {
     if (f.ref) for (const l of wrap('考據　' + f.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
     check(L, '後續 ' + k);
   }
-  for (const [tag, pool] of [['對手', RIVAL_EVENTS], ['拜訪', RIVAL_VISITS]]) for (const e of pool) {
+  /** @type {[string, any[]][]} */
+  const rivalPools = [['對手', RIVAL_EVENTS], ['拜訪', RIVAL_VISITS]];
+  for (const [tag, pool] of rivalPools) for (const e of pool) {
     const title = typeof e.t === 'function' ? e.t(d, {}) : e.t;
     const page = ['  ' + C.bold + C.Wht + title + C.reset];
     for (const para of bodyBranches(e)) for (const row of wrap(para, screenW - 6)) page.push('   ' + row);
@@ -1361,6 +1372,7 @@ export async function runAudit() {
    *
    * 跑 fx 要拿一個拋棄式的狀態 —— 它們會真的改 state。
    */
+  /** @type {[string, any[]][]} */
   const FX_POOLS = [
     ['小事件', MINOR], ['連鎖', CHAINS], ['後續', Object.values(CHAIN_FOLLOWUPS)],
     ['公約履約', PACT_EVENTS], ['談判', TALK_EVENTS],
@@ -1576,6 +1588,7 @@ export async function runAudit() {
   process.env.ROWS = '30'; H.push(['儀表板(窄)', header(d).length]); delete process.env.ROWS;
   /* 台北那一份游標停在偷情報上、國防部那一份停在公開呼籲上、開源那一家那一份停在出口管制上（都是灰項），
      量的是灰項也畫說明之後的高度 */
+  /** @type {[string, any, any[], number][]} */
   const menus = [['行動選單', d, actItems, 0], ['台北選單', taipei, tpItems, tpAt],
     ['國防部選單', defense, dfItems, dfAt], ['開源選單', hangzhou, hz.items, hz.at]];
   for (const [name, st, items, at] of menus) {

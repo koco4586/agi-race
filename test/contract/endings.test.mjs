@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 結局判定 checkEnd（endings.mjs）的形狀。守的是階梯、順序與季數，不是門檻的數字。
@@ -25,12 +25,12 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-await load('registry.mjs');
-const { checkEnd } = await load('endings.mjs');
-const { AGI } = await load('tables.mjs');
-const { readiness, trainCost } = await load('derive.mjs');
-const { rivalRiskOf, tickEconomy } = await load('economy.mjs');
-const { seedRng, strip, unseedRng } = await load('util.mjs');
+await import('../../src/registry.mjs');
+const { checkEnd } = await import('../../src/endings.mjs');
+const { AGI } = await import('../../src/core/tables.mjs');
+const { readiness, trainCost } = await import('../../src/derive.mjs');
+const { rivalRiskOf, tickEconomy } = await import('../../src/economy.mjs');
+const { seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
 
 /* 抵達之後的四階，由好到壞 */
 const TIERS = ['ALIGNED', 'NARROW', 'UNEASY', 'DOOM_SELF'];

@@ -1,5 +1,5 @@
 import { ACTIONS } from './actions.mjs';
-import { LEVELS, levelOf } from './core/levels.mjs';
+import { levelOf, LEVELS } from './core/levels.mjs';
 import { C, displayWidth, fit, pad, padL, rule, screenW, strip, syncW, titleRule, wrap } from './core/util.mjs';
 import { GAIN_DECAY_KNEE, TEMPO_PTS } from './derive.mjs';
 import { MARK_FLOOR } from './memory.mjs';

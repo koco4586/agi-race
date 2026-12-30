@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 沒有選項就動錢的那幾則，錢花在哪寫在帳上；字不否認帳上進的錢。
@@ -16,13 +16,13 @@ import { load, makeState } from '../helpers.mjs';
  * 這一檔不呼叫 enableAuto()：只讀 fx 的回傳字串、state.log 與內文陣列。
  */
 
-const { displayWidth, strip } = await load('util.mjs');
-const { measuredLedger } = await load('events.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { GIFT_FOLLOWUPS } = await load('fate.mjs');
-const { HIST2_FOLLOWUPS, HISTORICS_EXTRA } = await load('historics-2.mjs');
-const { MILESTONES } = await load('milestones.mjs');
-const { SECRETS } = await load('secret.mjs');
+const { displayWidth, strip } = await import('../../src/core/util.mjs');
+const { measuredLedger } = await import('../../src/events.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { GIFT_FOLLOWUPS } = await import('../../src/storylines/fate.mjs');
+const { HIST2_FOLLOWUPS, HISTORICS_EXTRA } = await import('../../src/historics/historics-2.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
+const { SECRETS } = await import('../../src/storylines/secret.mjs');
 
 const byId = (pool, id) => pool.find((item) => item.id === id);
 

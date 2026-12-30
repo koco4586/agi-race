@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC_DIR, load, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, srcFiles } from '../helpers.mjs';
 
 /*
  * 字照能力等級表、不寫死代數。
@@ -13,10 +13,10 @@ import { SRC_DIR, load, srcFiles } from '../helpers.mjs';
  *       （做研究是能力等級 L4 的事，Hassabis 沒有等級門檻、第 8 季後就可能來）；能力等級 L2 的 assistant 標題不寫「自己做研究」（L4 的事）
  */
 
-await load('registry.mjs');
-const { HISTORICS_EXTRA } = await load('historics-2.mjs');
-const { MILESTONES } = await load('milestones.mjs');
-const { REAL_LEGENDS } = await load('real-people.mjs');
+await import('../../src/registry.mjs');
+const { HISTORICS_EXTRA } = await import('../../src/historics/historics-2.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
+const { REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
 
 const GEN = /第[一二三四五六七八九十0-9 ]{1,3}代(模型|的時候)|第[一二三四五六七八九十0-9 ]{1,3}次改版/;
 

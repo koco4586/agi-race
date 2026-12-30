@@ -12,9 +12,8 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
-const M = await load('memory.mjs');
+const M = await import('../../src/memory.mjs');
 const { says, chose, didChoose, markCount, actCount, echo, marksOf, rememberAction, snapshot, weighOutcome } = M;
 
 const st = (over = {}) => ({ cap: 0, marks: {}, chose: {}, acts: {}, ...over });

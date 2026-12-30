@@ -2,7 +2,7 @@ import { ACTIONS } from './actions.mjs';
 import { CARE_MAX } from './core/agg.mjs';
 import { levelOf } from './core/levels.mjs';
 import { C, chance, clamp, pick, randFloat, randInt, round0, round1 } from './core/util.mjs';
-import { DEAN_LORE, GROWTH_PACE, TEMPO, acct, clampAll, debtDropText, debtQuietTail, eraInflation, gainDecay, leader, licenseRevenue, pickFresh, readiness, regDrag, staffIncome, sum, taipeiPhaseOf, trainCost } from './derive.mjs';
+import { acct, clampAll, DEAN_LORE, debtDropText, debtQuietTail, eraInflation, gainDecay, GROWTH_PACE, leader, licenseRevenue, pickFresh, readiness, regDrag, staffIncome, sum, taipeiPhaseOf, TEMPO, trainCost } from './derive.mjs';
 import { periodic } from './derive.mjs';
 import { BOUNDS } from './derive.mjs';
 import { say } from './derive.mjs';

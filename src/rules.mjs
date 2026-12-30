@@ -1,4 +1,4 @@
-import { LEVELS, levelOf } from './core/levels.mjs';
+import { levelOf, LEVELS } from './core/levels.mjs';
 import { capBegin, capEnd, flush, out, paged } from './core/term.mjs';
 import { C, screenW, syncW, termRows, titleRule, wrap } from './core/util.mjs';
 import { readinessShown } from './derive.mjs';
@@ -142,7 +142,7 @@ export const RULE_TITLE_HINT = {
 
 /* 這一份 state 該印的段：標題畫面是基底段（onTitle 是 false 的除外）與提示行；局中是基底段與條件成立的解鎖段，照表的順序 */
 export const rulesSections = (state) => (state === null
-  ? RULE_SECTIONS.filter((section) => !section.when && section.onTitle !== false).concat(RULE_TITLE_HINT)
+  ? [...RULE_SECTIONS.filter((section) => !section.when && section.onTitle !== false), RULE_TITLE_HINT]
   : RULE_SECTIONS.filter((section) => !section.when || section.when(state)));
 
 /* 遊戲說明那一頁；state 是 null 時印標題畫面那一份（rulesSections）、等級表不標目前那一級 */

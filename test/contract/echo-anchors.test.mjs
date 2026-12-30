@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 回聲照玩家真的做過的事。
@@ -17,11 +17,11 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  * 回頭補那一層的字不逐字守是設計定的；第一支第一行、第二支兩行與情報那一層其餘的句子寫死在這一檔、逐字比。
  */
 
-const U = await load('util.mjs');
-await load('registry.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { capMarks } = await load('cap-axis.mjs');
-const { patronStory } = await load('patron.mjs');
+const U = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { capMarks } = await import('../../src/cap-axis.mjs');
+const { patronStory } = await import('../../src/storylines/patron.mjs');
 
 const LETTER = '她的助理寄來的信只有兩段。';
 const SEASONS = 48;                       // 一場大約這麼多季（現在的平均季數在 MAINTENANCE『數值規則』的平衡基準那一塊）

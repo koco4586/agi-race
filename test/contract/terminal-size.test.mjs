@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { ROOT, fixTerm, load } from '../helpers.mjs';
+import { ROOT, fixTerm } from '../helpers.mjs';
 
 /*
  * 建議的終端大小：說明頁 terminal 那一段與 README 那一句寫的欄數與列數，
@@ -17,17 +17,17 @@ import { ROOT, fixTerm, load } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { RULE_SECTIONS, TERM_SIZE } = await load('rules.mjs');
-const { newGame, COMPANY_BY_KEY, DIFFS } = await load('state.mjs');
-const { header } = await load('dashboard.mjs');
-const { clampAll } = await load('derive.mjs');
-const { ACT_TAG_ROWS } = await load('actions.mjs');
-const { actionItems } = await load('loop.mjs');
-const { ROSTER } = await load('roster.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { RULE_SECTIONS, TERM_SIZE } = await import('../../src/rules.mjs');
+const { newGame, COMPANY_BY_KEY, DIFFS } = await import('../../src/state.mjs');
+const { header } = await import('../../src/dashboard.mjs');
+const { clampAll } = await import('../../src/derive.mjs');
+const { ACT_TAG_ROWS } = await import('../../src/actions.mjs');
+const { actionItems } = await import('../../src/loop.mjs');
+const { ROSTER } = await import('../../src/roster.mjs');
 const README = fs.readFileSync(fileURLToPath(new URL('README.md', ROOT)), 'utf8');
 
 /* 最滿的一份儀表板：起飛之後、四家都在、曙光揭露、共管推過、五位研究員、Dean 虹吸（近況五行）、磐石 */

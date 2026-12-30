@@ -4,13 +4,12 @@
  * 名單在同一個資料夾的 wage-places.tsv；test/contract/option-cost.test.mjs 掛 wage 那一條比它，也核這裡收的池子跟那一支的
  * OPTIONS 同一批（少收一池那一條紅）。wage 該掛在哪一類選項上、值是不是 true，在 option-cost.test.mjs 另外兩條。
  */
-import { load } from '../helpers.mjs';
 
-await load('registry.mjs');
-const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS } = await load('accord.mjs');
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
+await import('../../src/registry.mjs');
+const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
 
 const rows = [];
 /* 同一個選項物件掛在兩則事件上的只算第一次（同 option-cost.test.mjs 的 seen） */

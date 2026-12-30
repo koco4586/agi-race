@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { classify } from '../../tools/classify.mjs';
-import { SRC_DIR, fixTerm, load, makeState, report, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
 
 /*
  * 手寫 fx 的結算句印量出來的帳。手寫的 fx 季末才 clampAll，寫死在字串裡的名目值在到頂、到底的局對不上實際，
@@ -48,32 +48,32 @@ import { SRC_DIR, fixTerm, load, makeState, report, srcFiles } from '../helpers.
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, chance, clamp, pick, rand, randFloat, randInt, round1, seedRng, strip, unseedRng } = U;
 U.syncW();
-const T = await load('term.mjs');
+const T = await import('../../src/core/term.mjs');
 const { select } = T;
-await load('registry.mjs');
-const E = await load('events.mjs');
+await import('../../src/registry.mjs');
+const E = await import('../../src/events.mjs');
 const { FIELDS, later } = E;
 /* 到頂、到底那兩句：events.mjs 的 ledgerOf 印在差是 0 的欄名後面；events.mjs 還沒有那兩句的時候就是不印 */
 const LEDGER_ZERO = E.LEDGER_ZERO || null;
 const ZERO = LEDGER_ZERO ? [LEDGER_ZERO.top, LEDGER_ZERO.floor] : [];
-const { MINOR } = await load('event-pack-1.mjs');
-const { HISTORICS } = await load('historics-1.mjs');
-const { statusStrip } = await load('dashboard.mjs');
-const { accordPart, acct, debtDropText, hireCost, price, researchers, say } = await load('derive.mjs');
-const { GRACE_CHAIN, checkGrace, grace } = await load('grace.mjs');
-const { eventScreen } = await load('screens.mjs');
-const { tl } = await load('timeline.mjs');
-const { TAIPEI_ROSTER, candidates, honorOf, recruitOffer, recruitPage, taipeiPreProof } = await load('roster.mjs');
-const { SG2_STAGE, SG2_TURN, SG_ROUTE, stargatePhase2 } = await load('stargate.mjs');
+const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
+const { statusStrip } = await import('../../src/dashboard.mjs');
+const { accordPart, acct, debtDropText, hireCost, price, researchers, say } = await import('../../src/derive.mjs');
+const { GRACE_CHAIN, checkGrace, grace } = await import('../../src/grace.mjs');
+const { eventScreen } = await import('../../src/screens.mjs');
+const { tl } = await import('../../src/timeline.mjs');
+const { TAIPEI_ROSTER, candidates, honorOf, recruitOffer, recruitPage, taipeiPreProof } = await import('../../src/roster.mjs');
+const { SG2_STAGE, SG2_TURN, SG_ROUTE, stargatePhase2 } = await import('../../src/storylines/stargate.mjs');
 /* registry 已經把 legends-extra 與真人併進 LEGENDS */
-const { LEGENDS } = await load('legends.mjs');
-const { MILESTONES } = await load('milestones.mjs');
-const { CANCER_EVENT } = await load('cancer.mjs');
-const { CHAIN_FOLLOWUPS_EXTRA } = await load('oracle.mjs');
-const { PACT_EVENTS } = await load('accord.mjs');
+const { LEGENDS } = await import('../../src/legends/legends.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
+const { CANCER_EVENT } = await import('../../src/storylines/cancer.mjs');
+const { CHAIN_FOLLOWUPS_EXTRA } = await import('../../src/storylines/oracle.mjs');
+const { PACT_EVENTS } = await import('../../src/storylines/accord.mjs');
 
 T.setNoPause(true);
 

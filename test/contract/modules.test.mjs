@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { SRC_DIR, SRC, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, SRC, enableAuto, load, srcFiles } from '../helpers.mjs';
 
 const run = promisify(execFile);
 const FILES = srcFiles();
@@ -37,7 +37,7 @@ describe('模組載入順序（TDZ 守門）', () => {
    * 而且它只在特定的載入順序下才會炸 —— 從 agi-race.mjs 進來不會，
    * 從中間某個模組進來才會。
    *
-   * check-modules.mjs 掃不到這件事（它只做靜態的名字比對）。
+   * 型別檢查抓不到這件事（它看名字與形狀，不看載入的先後）。
    * 唯一能真正換一個載入順序的方法，是讓每個模組各自當一次進入點 ——
    * 所以這裡每個模組開一個獨立的 node 行程，分批跑。
    *
@@ -90,7 +90,6 @@ describe('相依結構', () => {
     };
     const entry = fs.readFileSync(path.join(SRC_DIR, '..', 'agi-race.mjs'), 'utf8');
     for (const m of entry.matchAll(/'\.\/src\/([\w./-]+\.mjs)'/g)) walk(m[1]);
-    walk('registry.mjs');
     const orphans = FILES.filter((f) => !seen.has(f));
     assert.deepEqual(orphans, [], `這些模組沒有人用：${orphans.join(', ')}`);
   });
@@ -130,33 +129,36 @@ describe('相依結構', () => {
 });
 
 describe('匯出名稱', () => {
-  const owner = {};
-  const dup = [];
-  for (const f of FILES) {
-    const t = read(f);
-    /* let 也要抓：screenW 與 SAFE 是可變的匯出（syncW() 會重新指派） */
-    const names = [
-      ...[...t.matchAll(/^export\s+(?:async\s+)?function\s+(\w+)/gm)].map((m) => m[1]),
-      ...[...t.matchAll(/^export\s+(?:const|let|var)\s+(\w+)/gm)].map((m) => m[1]),
-    ];
-    for (const n of names) {
-      if (owner[n]) dup.push(`${n}（${owner[n]} 與 ${f}）`);
-      else owner[n] = f;
+  /*
+   * 兩個模組匯出同一個名字，看的人分不出 import 進來的是哪一個，改的時候容易改錯一份。
+   * 兩邊各有人用的時候，型別檢查、ESLint 與 knip 都不報，只有這一條會紅。
+   *
+   * 每一個模組匯出哪些名字，從載入的模組讀，不掃原始碼：export 不管怎麼寫都算。
+   */
+  test('沒有兩個模組匯出同一個名字', async () => {
+    enableAuto();
+    const owner = new Map();
+    const dup = [];
+    for (const f of FILES) {
+      for (const name of Object.keys(await load(f))) {
+        if (owner.has(name)) dup.push(`${name}（${owner.get(name)} 與 ${f}）`);
+        else owner.set(name, f);
+      }
     }
-  }
-
-  test('沒有兩個模組匯出同一個名字', () => {
-    /* 撞名在這個專案炸過三次：本地變數叫 out / pick，
-       正好蓋掉 term.mjs 和 util.mjs 的同名匯出。 */
     assert.deepEqual(dup, [], `重複的頂層匯出：${dup.join('、')}`);
   });
 });
 
 describe('零相依', () => {
   /*
-   * 玩遊戲不必安裝任何東西：抓下來就 node agi-race.mjs。維護用的 ESLint 裝在 node_modules/，
+   * 玩遊戲不必安裝任何東西：抓下來就 node agi-race.mjs。維護用的套件裝在 node_modules/，
    * 開發機與 CI 都有，src/ 或進入點 import 一個套件在那裡不會當掉、別的測試也不會紅 —— 擋它的是這兩條。
+   *
+   * ALLOWED 是准裝的名單，只有維護用的檢查：各做什麼在 MAINTENANCE.md『先知道這幾件事』的依賴那一列。
+   * 多一個套件就多一批別人寫的程式在每一台開發機上跑，所以要多准一個是有意的決定，兩處一起改。
    */
+  const ALLOWED = ['eslint', 'eslint-plugin-simple-import-sort', 'knip', 'typescript'];
+
   test('只用 node: 內建模組，沒有任何第三方套件', () => {
     /* src/ 每一個模組加上進入點；import … from、只 import 不取名字、動態 import()、require() 都算，單雙引號都算 */
     const IMPORT = /\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*)(['"])([^'"\n]+)\1/g;
@@ -173,11 +175,11 @@ describe('零相依', () => {
     assert.deepEqual(bad, [], `出現了外部相依（玩遊戲的人沒有裝）：${bad.join('、')}`);
   });
 
-  test('package.json 沒有 dependencies，devDependencies 只有 eslint 一個', () => {
+  test('package.json 沒有 dependencies，devDependencies 恰好是准的那幾個', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(SRC_DIR, '..', 'package.json'), 'utf8'));
     assert.equal(pkg.dependencies, undefined,
       'package.json 不准有 dependencies（玩遊戲不必安裝），實際是 ' + JSON.stringify(pkg.dependencies));
-    assert.deepEqual(Object.keys(pkg.devDependencies || {}), ['eslint'],
-      'devDependencies 只准有 eslint 一個（維護用的靜態檢查），實際是 ' + JSON.stringify(pkg.devDependencies));
+    assert.deepEqual(Object.keys(pkg.devDependencies || {}).sort(), ALLOWED,
+      'devDependencies 該恰好是准的那幾個（' + ALLOWED.join('、') + '），實際是 ' + JSON.stringify(pkg.devDependencies));
   });
 });

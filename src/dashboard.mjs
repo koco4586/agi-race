@@ -1,6 +1,6 @@
-import { LEVELS, levelOf } from './core/levels.mjs';
-import { AGI, accordPhase, moodWord, stageName, stageOpened } from './core/tables.mjs';
-import { BARW, BARW2, C, TIGHT, bar, displayWidth, fit, pad, padL, round0, round1, rule } from './core/util.mjs';
+import { levelOf, LEVELS } from './core/levels.mjs';
+import { accordPhase, AGI, moodWord, stageName, stageOpened } from './core/tables.mjs';
+import { bar, BARW, BARW2, C, displayWidth, fit, pad, padL, round0, round1, rule, TIGHT } from './core/util.mjs';
 import { screenW, strip, syncW, titleRule, usd, usdDown } from './core/util.mjs';
 import { alignPrinted, alignShown, capPrinted, dateStr, gapPrinted, leader, loopClosed, readiness } from './derive.mjs';
 import { debtShown, debtTint, readinessShown } from './derive.mjs';

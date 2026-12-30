@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 四家對手的關係軌（rivals.mjs）：分數怎麼算（relScore 與它的常數表、全面揭露過的扣分）、等級讀哪裡、
@@ -13,11 +13,11 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
 enableAuto();
 
 const { CAPN, HOSTILE_PTS, MED, PT, THRESH, VAL_AT, VAL_PTS, alliedTag, pts, relLevel, relScore,
-  rivalEvent } = await load('rivals.mjs');
-const { tickRivals } = await load('economy.mjs');
-const { openSourceEvent } = await load('opensource.mjs');
-const { COMPANY_BY_KEY, DIFFS, newGame, newRivals } = await load('state.mjs');
-const { seedRng, strip, unseedRng, usd } = await load('util.mjs');
+  rivalEvent } = await import('../../src/rivals.mjs');
+const { tickRivals } = await import('../../src/economy.mjs');
+const { openSourceEvent } = await import('../../src/storylines/opensource.mjs');
+const { COMPANY_BY_KEY, DIFFS, newGame, newRivals } = await import('../../src/state.mjs');
+const { seedRng, strip, unseedRng, usd } = await import('../../src/core/util.mjs');
 
 const KEYS = ['aurelian', 'changming', 'covenant', 'helion'];
 

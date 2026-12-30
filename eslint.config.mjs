@@ -1,5 +1,6 @@
 /*
- * ESLint 的設定：維護時跑的靜態檢查。npm run lint 跑它，test/contract/style.test.mjs 有一條測試跑同一個指令。
+ * ESLint 的設定：維護時跑的靜態檢查。npm run lint 跑它，一鍵檢查（tools/check.mjs）的 ESLint 那一項跑同一個指令；
+ * npm test 不跑。拿掉或改鬆二那一塊的規則，那一項的體檢會不過。
  * 玩遊戲用不到它：src/ 與 agi-race.mjs 一個套件都不 import，ESLint 只在 package.json 的 devDependencies。
  *
  * 分兩塊：
@@ -11,8 +12,10 @@
  * 帶上限的（id-length、no-restricted-syntax、complexity）記在 eslint-suppressions.json：
  * 每個檔、每條規則一個數。任何一個檔多一處，結束碼 1；清掉了而記數檔沒跟著改，結束碼 2，
  * 照 ESLint 印的那一句跑 npm run lint -- --prune-suppressions。規則一律是 error：記數檔只記 error。
- * 只用 ESLint 內建的規則，不裝外掛。
+ * 規則用 ESLint 內建的，只多一個外掛：import 的順序交給 eslint-plugin-simple-import-sort。
  */
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
+
 const NODE_GLOBALS = {
   process: 'readonly',
   console: 'readonly',
@@ -82,6 +85,7 @@ export default [
   },
   {
     files: ['src/**/*.mjs'],
+    plugins: { 'simple-import-sort': simpleImportSort },
     rules: {
       /* R2 大寫匯出不可以是函式、R4 匯出的名字不以型別結尾；上限在記數檔 */
       'no-restricted-syntax': ['error', ...RESTRICTED],
@@ -91,8 +95,11 @@ export default [
       'no-shadow': 'error',
       /* R12 一個函式的判斷點不超過 40：ESLint 從 1 起算，所以 max 是 41；巢狀的函式各算各的；上限在記數檔 */
       complexity: ['error', { max: 41 }],
-      /* R18 import 大括號內的名字照 ASCII 排；路徑的順序 ESLint 沒有對應的規則，留在手寫 */
-      'sort-imports': ['error', { ignoreDeclarationSort: true }],
+      /* R18 import 的路徑與大括號內的名字都照字母排、不分大小寫，node: 與 src/ 的模組之間空一行。用外掛的預設、
+         不給選項；順序錯了跑 npm run lint -- --fix。排序不只是整齊：ESM 的模組照 import 的書寫順序求值，而 src/ 有一個
+         循環群組，自己排的順序等於一個沒有人記得的約定。求值順序會不會炸，由 modules.test.mjs 的
+         「每一個模組都能單獨當進入點載入」守 */
+      'simple-import-sort/imports': 'error',
       /* R21 用 === 與 !==：== null 也不放過，要「null 或 undefined」就寫 ?? */
       eqeqeq: ['error', 'always'],
       /* R21 不用 var */

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, fixTerm } from '../helpers.mjs';
+import { makeState, fixTerm } from '../helpers.mjs';
 
 /*
  * 事件的選擇畫面只認數字鍵。
@@ -27,21 +27,21 @@ import { load, makeState, fixTerm } from '../helpers.mjs';
  * 兩件事都會讓這裡什麼都量不到。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { strip } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { choiceEvent } = await load('events.mjs');
-const { MINOR } = await load('event-pack-1.mjs');
-const { INCIDENTS, respondToIncident } = await load('incidents.mjs');
-const { dawnContactEvent, opaquePlanEvent } = await load('historics-1.mjs');
-const { openSourceEvent } = await load('opensource.mjs');
-const { oracleEvent } = await load('oracle.mjs');
-const { patronEvent } = await load('patron.mjs');
-const { taipeiLine } = await load('taipei.mjs');
-const { stargateOffer, stargatePhase2 } = await load('stargate.mjs');
-const { recruitOffer } = await load('roster.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { choiceEvent } = await import('../../src/events.mjs');
+const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { INCIDENTS, respondToIncident } = await import('../../src/incidents.mjs');
+const { dawnContactEvent, opaquePlanEvent } = await import('../../src/historics/historics-1.mjs');
+const { openSourceEvent } = await import('../../src/storylines/opensource.mjs');
+const { oracleEvent } = await import('../../src/storylines/oracle.mjs');
+const { patronEvent } = await import('../../src/storylines/patron.mjs');
+const { taipeiLine } = await import('../../src/storylines/taipei.mjs');
+const { stargateOffer, stargatePhase2 } = await import('../../src/storylines/stargate.mjs');
+const { recruitOffer } = await import('../../src/roster.mjs');
 
 T.setNoPause(true);
 fixTerm(100, 44);

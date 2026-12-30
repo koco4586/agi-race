@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 畫面宣稱的數字 = 實際發生的。
@@ -29,30 +29,30 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { round1, seedRng, strip, unseedRng, usd, usdDown, usdUp } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
-const { capPrinted, clampAll, costOf, dateStr, gapPrinted, smallSpendInflation, trainCost, wageInflation } = await load('derive.mjs');
-const { LEVELS } = await load('levels.mjs');
-const { accordPhase } = await load('tables.mjs');
-const { rivalEvent, playsWith } = await load('rivals.mjs');
-const { PLAYS_LABEL, aftermathLines } = await load('aftermath.mjs');
-const { historicCount, missedLines } = await load('missed.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { actionItems } = await load('loop.mjs');
-const { header, statusStrip } = await load('dashboard.mjs');
-const { showEnding } = await load('endings.mjs');
-const { effect, optionItems, runPending } = await load('events.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { snapshot, weighOutcome } = await load('memory.mjs');
-const { ACTION_ACCORD, PACT_EVENTS } = await load('accord.mjs');
-const { REAL_LEGENDS } = await load('real-people.mjs');
-const { grantLegend } = await load('legends.mjs');
-const { timelineScreen, tl } = await load('timeline.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
+const { capPrinted, clampAll, costOf, dateStr, gapPrinted, smallSpendInflation, trainCost, wageInflation } = await import('../../src/derive.mjs');
+const { LEVELS } = await import('../../src/core/levels.mjs');
+const { accordPhase } = await import('../../src/core/tables.mjs');
+const { rivalEvent, playsWith } = await import('../../src/rivals.mjs');
+const { PLAYS_LABEL, aftermathLines } = await import('../../src/aftermath.mjs');
+const { historicCount, missedLines } = await import('../../src/missed.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { actionItems } = await import('../../src/loop.mjs');
+const { header, statusStrip } = await import('../../src/dashboard.mjs');
+const { showEnding } = await import('../../src/endings.mjs');
+const { effect, optionItems, runPending } = await import('../../src/events.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { snapshot, weighOutcome } = await import('../../src/memory.mjs');
+const { ACTION_ACCORD, PACT_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
+const { grantLegend } = await import('../../src/legends/legends.mjs');
+const { timelineScreen, tl } = await import('../../src/timeline.mjs');
 
 T.setNoPause(true);
 

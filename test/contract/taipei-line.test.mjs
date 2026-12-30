@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 台北那一格（key taipei）：不走通用的星際之門，走 storylines/taipei.mjs 自己的兩期；起始加成、訓練折扣、地位名。
@@ -49,26 +49,26 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, padL, rand, round0, seedRng, strip, unseedRng, usd, usdDown, wrap } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame, newRivals } = await load('state.mjs');
-const { SG1_CAP, SG1_STAGE, SG1_TURN, SG_ROUTE, stargateOffer, stargatePhase2 } = await load('stargate.mjs');
-const { AGG_MAX } = await load('agg.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { hireCost, price, taipeiEarly, trainCost, trainPrice, wage } = await load('derive.mjs');
-const { actionItems } = await load('loop.mjs');
-const { header, statusStrip } = await load('dashboard.mjs');
-const { BUILD_NEWS, TAIPEI_BROKE_WARN, tickEconomy } = await load('economy.mjs');
-const { STAGE_BODY, STAGE_EVENTS, checkStage, publicTick, stageBody, stagePage } = await load('opinion.mjs');
-const { ROSTER, TAIPEI_ROSTER, hirePage } = await load('roster.mjs');
-const { checkEnd } = await load('endings.mjs');
-const { rulesScreen } = await load('rules.mjs');
-const { LEGENDS, grantLegend, legendReady } = await load('legends.mjs');
-const { missOf } = await load('missed.mjs');
-const { STAGES, STAGE_NAMES, stageName } = await load('tables.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame, newRivals } = await import('../../src/state.mjs');
+const { SG1_CAP, SG1_STAGE, SG1_TURN, SG_ROUTE, stargateOffer, stargatePhase2 } = await import('../../src/storylines/stargate.mjs');
+const { AGG_MAX } = await import('../../src/core/agg.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { hireCost, price, taipeiEarly, trainCost, trainPrice, wage } = await import('../../src/derive.mjs');
+const { actionItems } = await import('../../src/loop.mjs');
+const { header, statusStrip } = await import('../../src/dashboard.mjs');
+const { BUILD_NEWS, TAIPEI_BROKE_WARN, tickEconomy } = await import('../../src/economy.mjs');
+const { STAGE_BODY, STAGE_EVENTS, checkStage, publicTick, stageBody, stagePage } = await import('../../src/opinion.mjs');
+const { ROSTER, TAIPEI_ROSTER, hirePage } = await import('../../src/roster.mjs');
+const { checkEnd } = await import('../../src/endings.mjs');
+const { rulesScreen } = await import('../../src/rules.mjs');
+const { LEGENDS, grantLegend, legendReady } = await import('../../src/legends/legends.mjs');
+const { missOf } = await import('../../src/missed.mjs');
+const { STAGES, STAGE_NAMES, stageName } = await import('../../src/core/tables.mjs');
 
 T.setNoPause(true);
 
@@ -83,7 +83,6 @@ const BROKE_WARN = '⚠ 現金流已經是負的。下一季再補不上，公�
 /* 兩期會動到的欄位 */
 const FIELDS = ['compute', 'money', 'trust', 'mood', 'talent', 'board', 'reg', 'debt', 'cap', 'align'];
 
-const taipeiMod = () => load('taipei.mjs');
 const tick = () => new Promise((done) => setTimeout(done, 1));
 const listening = () => process.stdin.listenerCount('keypress') > 0;
 const press = (key) => process.stdin.emit('keypress', key, { name: key });
@@ -129,7 +128,7 @@ async function draw(fn) {
 
 /* 在種子 seed 下跑一次 taipeiLine，停在抉擇頁就按 key */
 async function line(state, key, seed = 1) {
-  const { taipeiLine } = await taipeiMod();
+  const { taipeiLine } = await import('../../src/storylines/taipei.mjs');
   seedRng(seed);
   try { return await drive(() => taipeiLine(state), key); } finally { unseedRng(); }
 }
@@ -245,7 +244,7 @@ describe('第一期', () => {
   });
 
   test('T4 接受第一期：算力 +8～12、buildQ 9、buildPer 2.2、信任 +5、民意 +5、人才 +8，錢與董事會不動', async () => {
-    const { taipeiGoldPage } = await taipeiMod();
+    const { taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const adds = new Set();
     for (let seed = 1; seed <= 40; seed++) {
       const state = await ripe();
@@ -569,7 +568,7 @@ describe('陸續交貨、時間線與規則頁', () => {
       assert.ok(!text.includes('星際之門'), origin + ' 那一份提到星際之門');
     }
     assert.ok(!(await rulesText(null)).includes('星際之門'), 'state 是 null 那一份提到星際之門');
-    const { taipeiAskPage, taipeiDeclinePage, taipeiGoldPage } = await taipeiMod();
+    const { taipeiAskPage, taipeiDeclinePage, taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const state = await ripe();
     const before = JSON.stringify(state);
     seedRng(23);
@@ -699,7 +698,7 @@ describe('兩位傳奇與地位名', () => {
  * 時間線與停在第一期那一行要走一遍那一條路才拿得到（四條：接受、拒絕第一期，接受、停在第二期）。
  */
 async function taipeiCells() {
-  const { taipeiAskPage, taipeiGoldPage, taipeiDeclinePage } = await taipeiMod();
+  const { taipeiAskPage, taipeiGoldPage, taipeiDeclinePage } = await import('../../src/storylines/taipei.mjs');
   const cells = [];
   const put = (where, text, limit) => {
     if (Array.isArray(text)) text.forEach((row, i) => cells.push([where + ' 第 ' + (i + 1) + ' 行', row, limit, true]));

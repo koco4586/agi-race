@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, makeState, SRC_DIR } from '../helpers.mjs';
+import { makeState, SRC_DIR } from '../helpers.mjs';
 
 /*
  * 「換一種寫法，但玩家那邊一個位元都不能變。」
@@ -20,13 +20,13 @@ import { load, makeState, SRC_DIR } from '../helpers.mjs';
  * 每一筆的新句子都寫在 txt 上釘死 —— 不釘的話這條測試只證明了
  * 「兩邊都會產生某種字串」。
  */
-const { C, chance, clamp, seedRng, strip, unseedRng } = await load('util.mjs');
-const { BOUNDS, clampAll, gainDecay, repriceRun, say } = await load('derive.mjs');
-const { FIELDS, effect, later } = await load('events.mjs');
-const { nudgeAccord } = await load('accord.mjs');
-const { grace } = await load('grace.mjs');
-const { chainMark } = await load('event-pack-1.mjs');
-const { marksOf } = await load('memory.mjs');
+const { C, chance, clamp, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
+const { BOUNDS, clampAll, gainDecay, repriceRun, say } = await import('../../src/derive.mjs');
+const { FIELDS, effect, later } = await import('../../src/events.mjs');
+const { nudgeAccord } = await import('../../src/storylines/accord.mjs');
+const { grace } = await import('../../src/grace.mjs');
+const { chainMark } = await import('../../src/events/event-pack-1.mjs');
+const { marksOf } = await import('../../src/memory.mjs');
 
 /* 跟 fx-claims 用同一個探針，不是另外捏一個看起來很像的。
    alignSeen、riskSeen 開著：對齊與安全債的結算句各有自己的閘門（align-reveal、debt-before-reveal），

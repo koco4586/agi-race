@@ -1,10 +1,10 @@
-import { ACTIONS, ACT_TAG_ROWS, shapeOf, visibleActions, worldPeak } from './actions.mjs';
+import { ACT_TAG_ROWS, ACTIONS, shapeOf, visibleActions, worldPeak } from './actions.mjs';
 import { levelOf } from './core/levels.mjs';
 import { moodWord, stageName, stageOpened } from './core/tables.mjs';
 import { menuBudget, select } from './core/term.mjs';
 import { AUTO, C, chance, padL, round0, round1, usdUp } from './core/util.mjs';
 import { header, statusStrip } from './dashboard.mjs';
-import { BARRED_WHY, RISK_LEVEL, actionHint, clampAll, costOf, dateStr } from './derive.mjs';
+import { actionHint, BARRED_WHY, clampAll, costOf, dateStr, RISK_LEVEL } from './derive.mjs';
 import { pickDeanQuip, readiness, recomputeRisk, researchers, settleDebt, strainOf, trainCost } from './derive.mjs';
 import { rollPlayerIncident, tickEconomy, tickRivals } from './economy.mjs';
 import { advance, checkEnd } from './endings.mjs';
@@ -60,6 +60,7 @@ const ACTION_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=',
  * `--audit`、`--preview` 畫出來的編號欄與提示行也就是玩家看到的那一份。
  */
 export function actionItems(state) {
+  /** @type {any[]} */
   const items = visibleActions(state).map((a) => {
     const shape = shapeOf(a, state);
     const c = costOf(state, a);

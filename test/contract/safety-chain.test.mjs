@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 安全研究鏈（safety.mjs 的 checkSafetyChain）怎麼算點、怎麼走階。
@@ -18,7 +18,7 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-const { checkSafetyChain } = await load('safety.mjs');
+const { checkSafetyChain } = await import('../../src/safety.mjs');
 
 const LIMIT = 500;
 

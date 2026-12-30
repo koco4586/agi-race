@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC_DIR, enableAuto, load, makeState } from '../helpers.mjs';
+import { SRC_DIR, enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 開源那一格的社群回饋（storylines/opensource.mjs 的 COMMUNITY、communityPage、communityEvent）。
@@ -19,11 +19,11 @@ import { SRC_DIR, enableAuto, load, makeState } from '../helpers.mjs';
 const RULED = { MOOD: 84, READY: 0, MAX: 3, TIED: 0, CD: 4, CAP: 3, DEBT: 8, ALIGN: 3, STEP: 1 };
 
 enableAuto();
-await load('registry.mjs');
-const { displayWidth, rand, round1, seedRng, strip, unseedRng } = await load('util.mjs');
-const { COMPANIES } = await load('state.mjs');
-const { gainDecay, readiness } = await load('derive.mjs');
-const { COMMUNITY, communityEvent, communityPage } = await load('opensource.mjs');
+await import('../../src/registry.mjs');
+const { displayWidth, rand, round1, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
+const { COMPANIES } = await import('../../src/state.mjs');
+const { gainDecay, readiness } = await import('../../src/derive.mjs');
+const { COMMUNITY, communityEvent, communityPage } = await import('../../src/storylines/opensource.mjs');
 
 const HZ = 'hangzhou';
 const OTHERS = COMPANIES.map((co) => co.key).filter((key) => key !== HZ);

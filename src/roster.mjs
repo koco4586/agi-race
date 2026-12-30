@@ -125,7 +125,10 @@ export const taipeiPreProof = (state) => state.origin === 'taipei' && !state.tai
 /* 台北那一格證明之前大量招募的價（wage 的基準，16 的八分之七）；證明之後與另外三格是 16。證明之前打這個折是設計定的，TAIPEI_BULK_BASE 是作者定的數 */
 const TAIPEI_BULK_BASE = 14;
 
-/* 還沒招、沒離職、地位與公信力過門檻的人；台北那一格的母體多三位本土研究員（TAIPEI_ROSTER，證明前後都是） */
+/**
+ * 還沒招、沒離職、地位與公信力過門檻的人；台北那一格的母體多三位本土研究員（TAIPEI_ROSTER，證明前後都是）。
+ * @returns {any[]}
+ */
 export function candidates(state) {
   const cred = credibility(state);
   return (state.origin === 'taipei' ? ROSTER.concat(TAIPEI_ROSTER) : ROSTER).filter((x) =>
@@ -149,6 +152,7 @@ export function hirePage(state) {
   const pool = candidates(state).filter((member) => !pre || TAIPEI_ROSTER.includes(member))
     .sort((a, b) => b.tier - a.tier).slice(0, 4);
   const bulk = wage(state, pre ? TAIPEI_BULK_BASE : 16);
+  /** @type {any[]} */
   const items = [{
     label: '大量招募一般研究員', hint: C.gray + usd(bulk) + '  ' + C.reset + '人才 ++',
     tag: pre ? TAIPEI_HIRE.bulk : '一次進十幾個人。沒有明星，但整體水準會往上抬。', value: 'bulk',

@@ -15,9 +15,8 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, strip, fit, wrap, usd, clamp, ramp, aff, seedRng, unseedRng, rand,
   round0, round1, randInt, randFloat } = U;
 

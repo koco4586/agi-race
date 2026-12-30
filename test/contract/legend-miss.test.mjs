@@ -1,6 +1,5 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
 /*
  * 結局頁「你沒有走到的那些」只念這一局條件沒成立過的傳奇。
@@ -22,15 +21,15 @@ import { load } from '../helpers.mjs';
  * 陪念的是 needs 擋住的兩位（曙光沒揭露、沒公開呼籲過），L3 動到的欄位推不動它們。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, strip, wrap } = U;
-await load('registry.mjs');
-const { COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
-const { LEGENDS, checkOtherLegends, legendReady } = await load('legends.mjs');
-const { REID, checkLegend, reidReady } = await load('reid.mjs');
-const { missOf, missedLines, nameplateLines } = await load('missed.mjs');
-const { honorOf } = await load('roster.mjs');
-const { HISTORICS } = await load('historics-1.mjs');
+await import('../../src/registry.mjs');
+const { COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
+const { LEGENDS, checkOtherLegends, legendReady } = await import('../../src/legends/legends.mjs');
+const { REID, checkLegend, reidReady } = await import('../../src/storylines/reid.mjs');
+const { missOf, missedLines, nameplateLines } = await import('../../src/missed.mjs');
+const { honorOf } = await import('../../src/roster.mjs');
+const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
 
 const POOL = [...LEGENDS, REID];
 const IDS = POOL.map((who) => who.id);

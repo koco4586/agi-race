@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 風險組（風險／安全債／落差）的 L2 門檻。
@@ -25,11 +25,11 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  * 它只在互動模式下有效，而互動模式要真的鍵盤事件。
  */
 
-const { strip } = await load('util.mjs');
-const T = await load('term.mjs');
-const { header, statusStrip } = await load('dashboard.mjs');
-const { settleDebt } = await load('derive.mjs');
-const { checkRiskReveal, riskRevealPage } = await load('safety.mjs');
+const { strip } = await import('../../src/core/util.mjs');
+const T = await import('../../src/core/term.mjs');
+const { header, statusStrip } = await import('../../src/dashboard.mjs');
+const { settleDebt } = await import('../../src/derive.mjs');
+const { checkRiskReveal, riskRevealPage } = await import('../../src/safety.mjs');
 
 /* 儀表板兩個尺寸的全文 —— 兩邊都要照同一條門檻走。
    alignSeen 開著：對齊那一格有自己的閘門（align-reveal），這裡量的不是它。
@@ -149,8 +149,8 @@ describe('攤開那一頁一場只出現一次', () => {
 
 /* ── 對手那幾行的落差 ── */
 
-const { C, syncW } = await load('util.mjs');
-const { rivalPages } = await load('rivals.mjs');
+const { C, syncW } = await import('../../src/core/util.mjs');
+const { rivalPages } = await import('../../src/rivals.mjs');
 const RIVAL_NAMES = ['Heliacal Dynamics', '長明智算', 'Antecessor Labs', 'Signatory Research'];
 const ESC = String.fromCharCode(27);
 /* 在 cols × rows 的終端畫儀表板（含色碼）與對手頁；畫完還原終端大小 */

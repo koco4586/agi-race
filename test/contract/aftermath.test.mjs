@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, SRC_DIR } from '../helpers.mjs';
+import { SRC_DIR } from '../helpers.mjs';
 
 /*
  * 結算頁（aftermath.mjs）：結局頁之後，你跟四家對手最後停在哪裡的那一頁。
@@ -21,16 +21,16 @@ import { load, SRC_DIR } from '../helpers.mjs';
  * aftermathLines 直接回傳行，收 aftermathScreen 的那一條走 capBegin / capEnd，所以這一檔不開無人值守模式。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, rand, round1, seedRng, strip, unseedRng, usd } = U;
-await load('registry.mjs');
-const { ENDINGS } = await load('endings.mjs');
-const { FIELDS } = await load('events.mjs');
-const { RIVAL_AFTERMATH } = await load('rival-events.mjs');
-const { GONE_WORD } = await load('rivals.mjs');
-const { capBegin, capEnd, setNoPause } = await load('term.mjs');
-const { ENDING_TIER, PLAYS_LABEL, VISIT_TOP, aftermathLines, aftermathScreen } = await load('aftermath.mjs');
-const { aftermathProbe, aftermathSweep, collectAftermath } = await load('audit.mjs');
+await import('../../src/registry.mjs');
+const { ENDINGS } = await import('../../src/endings.mjs');
+const { FIELDS } = await import('../../src/events.mjs');
+const { RIVAL_AFTERMATH } = await import('../../src/events/rival-events.mjs');
+const { GONE_WORD } = await import('../../src/rivals.mjs');
+const { capBegin, capEnd, setNoPause } = await import('../../src/core/term.mjs');
+const { ENDING_TIER, PLAYS_LABEL, VISIT_TOP, aftermathLines, aftermathScreen } = await import('../../src/aftermath.mjs');
+const { aftermathProbe, aftermathSweep, collectAftermath } = await import('../../src/audit.mjs');
 
 const KEYS = ['helion', 'changming', 'aurelian', 'covenant'];
 /* 帳裡演過幾格那一行（標籤是 PLAYS_LABEL）：去色碼、去掉開頭空白之後以「標籤　」開頭的行 */

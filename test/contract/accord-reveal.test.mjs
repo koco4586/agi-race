@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 共管協議的揭露閘、the_letter 撞名、熱浪那兩則的季。
@@ -15,16 +15,16 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 
 enableAuto();                       // 必須早於任何 src 的 import
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { rand, seedRng, unseedRng } = U;
-await load('registry.mjs');
-const { accordStageEvent, accordTick, talkEvent } = await load('accord.mjs');
-const { REAL_LEGENDS } = await load('real-people.mjs');
-const { LEGENDS } = await load('legends.mjs');
-const { HISTORICS } = await load('historics-1.mjs');
-const { MINOR } = await load('event-pack-1.mjs');
-const { MINOR_EXTRA3 } = await load('event-pack-3.mjs');
-const { SECRETS } = await load('secret.mjs');
+await import('../../src/registry.mjs');
+const { accordStageEvent, accordTick, talkEvent } = await import('../../src/storylines/accord.mjs');
+const { REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
+const { LEGENDS } = await import('../../src/legends/legends.mjs');
+const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
+const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { MINOR_EXTRA3 } = await import('../../src/events/event-pack-3.mjs');
+const { SECRETS } = await import('../../src/storylines/secret.mjs');
 
 /* 跑一下 fn，回傳它之後亂數的下一個值；跟沒跑 fn 的下一個值相同就是沒有抽亂數 */
 async function nextAfter(fn) {

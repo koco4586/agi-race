@@ -1,5 +1,5 @@
 import { C, chance, clamp, randFloat, round0, round1 } from '../core/util.mjs';
-import { GROWTH_PACE, alignDecay, pay, periodic, pickFresh, price, say } from '../derive.mjs';
+import { alignDecay, GROWTH_PACE, pay, periodic, pickFresh, price, say } from '../derive.mjs';
 import { says } from '../memory.mjs';
 import { eventScreen } from '../screens.mjs';
 import { tl } from '../timeline.mjs';

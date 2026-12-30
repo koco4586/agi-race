@@ -14,7 +14,7 @@
  *             那只是把快照換個形狀。要存就存成函式。
  *
  *             正確的寫法：
- *               const U = await load('util.mjs');
+ *               const U = await import('../../src/core/util.mjs');
  *               const { C, strip } = U;      // 這些是常數，解構沒問題
  *               ... U.screenW - 8 ...        // 這個每次重讀
  */
@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { fixTerm, load, srcFiles, SRC_DIR } from '../helpers.mjs';
+import { fixTerm, srcFiles, SRC_DIR } from '../helpers.mjs';
 
 const LF = String.fromCharCode(10);
 const ESC = String.fromCharCode(27);
@@ -53,7 +53,7 @@ const lineOf = (src, i) => src.slice(0, i).split(LF).length;
 
 describe('顯示層的詞彙表', () => {
   test('C 有 reset / gray / bold，而且還是原來那三串控制碼', async () => {
-    const { C } = await load('util.mjs');
+    const { C } = await import('../../src/core/util.mjs');
     assert.equal(C.reset, ESC + '[0m');
     assert.equal(C.gray, ESC + '[90m');
     assert.equal(C.bold, ESC + '[1m');
@@ -62,14 +62,14 @@ describe('顯示層的詞彙表', () => {
   });
 
   test('色碼表的其他鍵一個都沒變', async () => {
-    const { C } = await load('util.mjs');
+    const { C } = await import('../../src/core/util.mjs');
     for (const [k, sgr] of PALETTE) assert.equal(C[k], ESC + '[' + sgr + 'm', 'C.' + k);
     assert.deepEqual(Object.keys(C).sort(), PALETTE.map(([k]) => k).concat('gold').sort(),
       '色碼表的鍵變了 —— 要改的話先改這一條');
   });
 
   test('screenW 是 syncW() 在改的那個活繫結', async () => {
-    const U = await load('util.mjs');
+    const U = await import('../../src/core/util.mjs');
     assert.equal(typeof U.screenW, 'number');
     for (const [cols, w] of [[100, 96], [76, 74], [48, 46]]) {
       fixTerm(cols, 44);
@@ -87,7 +87,7 @@ describe('顯示層的詞彙表', () => {
    *
    * 正確的寫法是把整個 namespace 留著，在用的那一刻才讀：
    *
-   *   const U = await load('util.mjs');
+   *   const U = await import('../../src/core/util.mjs');
    *   const { C, strip } = U;        // 這些是常數，解構沒問題
    *   ... U.screenW - 8 ...          // 這個每次重讀
    *

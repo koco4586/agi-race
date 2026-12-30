@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { SRC_DIR, enableAuto, load, makeState, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, enableAuto, makeState, srcFiles } from '../helpers.mjs';
 
 /*
  * 對手事件的驅動器（rivals.mjs 的 rivalEvent），一律餵假池。
@@ -20,10 +20,10 @@ import { SRC_DIR, enableAuto, load, makeState, srcFiles } from '../helpers.mjs';
  */
 enableAuto();
 
-const { THRESH, VAL_AT, rivalEvent } = await load('rivals.mjs');
-const { valuation } = await load('derive.mjs');
-const { effect } = await load('events.mjs');
-const { rand, seedRng, unseedRng } = await load('util.mjs');
+const { THRESH, VAL_AT, rivalEvent } = await import('../../src/rivals.mjs');
+const { valuation } = await import('../../src/derive.mjs');
+const { effect } = await import('../../src/events.mjs');
+const { rand, seedRng, unseedRng } = await import('../../src/core/util.mjs');
 
 const KEYS = ['helion', 'changming', 'aurelian', 'covenant'];
 const NONE = { events: [], visits: [] };

@@ -1,5 +1,6 @@
 import readline from 'node:readline';
-import { ARGV, AUTO, C, ESC, LABEL_W, chance, displayWidth, fit, pad, pick, screenW, syncW, termRows, wrap } from './util.mjs';
+
+import { ARGV, AUTO, C, chance, displayWidth, ESC, fit, LABEL_W, pad, pick, screenW, syncW, termRows, wrap } from './util.mjs';
 
 /* ═══════════ 輸入 / 畫面引擎 ═══════════
  * 畫面與鍵盤的唯一出口。所有輸出先進 buf，由 flush() 或 paint() 送出；
@@ -560,7 +561,8 @@ function hintLine(opts, count, byKey) {
          (opts.allowQuit === false ? '' : ' · q 離開');
 }
 
-function pause(msg) {
+/** @returns {Promise<void>} */
+function pause(msg = '') {
   if (AUTO || NOPAUSE) return Promise.resolve();
   return new Promise((res) => {
     out();

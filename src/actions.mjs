@@ -3,7 +3,7 @@ import { levelOf, worldCap } from './core/levels.mjs';
 import { select } from './core/term.mjs';
 import { C, chance, clamp, randFloat, randInt, round0, round1, usd } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
-import { AGILITY, GROWTH_PACE, TEMPO, acct, credibility, gainDecay, gapOf, pay, price, regDrag, revenueInflation, say } from './derive.mjs';
+import { acct, AGILITY, credibility, gainDecay, gapOf, GROWTH_PACE, pay, price, regDrag, revenueInflation, say, TEMPO } from './derive.mjs';
 import { debtDropText, staffAlign, staffCap, sum, taipeiEarly, taipeiPhaseOf, talentMul, trainPrice } from './derive.mjs';
 import { alignDecay, debtQuiet, debtShown } from './derive.mjs';
 import { periodic, pickFresh, riskOf } from './derive.mjs';

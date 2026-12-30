@@ -2,7 +2,7 @@ import { stageName, stageOpened } from '../core/tables.mjs';
 import { paged, select } from '../core/term.mjs';
 import { C, chance, clamp, padL, pick, round1, screenW, strip, termRows, usd, wrap } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
-import { BARRED_WHY, acct, alignDecay, clampAll, debtDropText, price, repriceRun, say } from '../derive.mjs';
+import { acct, alignDecay, BARRED_WHY, clampAll, debtDropText, price, repriceRun, say } from '../derive.mjs';
 import { debtQuietTail } from '../derive.mjs';
 import { osBeatNews, osReplyNews } from '../economy.mjs';
 import { EC, effect, measuredLedger } from '../events.mjs';
@@ -222,7 +222,7 @@ export function openSourcePage(state, n) {
   const fact = { lastGen: gen.lastGen, ordinal, lead: gen.lead, dominant, narrow, picked: last ? last.label : '',
     leader: (state.rivals.filter((r) => r.alive).sort((a, b) => b.cap - a.cap)[0] || { name: '任何對手' }).name };
   const page = OS_PAGES[n - 1];
-  const title = page.title(state, fact);
+  const title = page.title();
   const story = ['', '  ' + C.Cyn + C.bold + '◆ 開源提案 · 第 ' + n + ' 次' + C.reset, '',
                  '  ' + C.bold + C.Wht + title + C.reset, ''];
   const extra = OS_EXTRA[state.origin];

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 對手頁的圖例、Signatory 那一行、長明的標籤，與儀表板上對手的落差。
@@ -22,11 +22,11 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, strip, syncW } = U;
-const { CM_LABEL, RIVAL_LEGEND, SIG_NOTE, relScore, rivalPages } = await load('rivals.mjs');
-const { header } = await load('dashboard.mjs');
-const { ACTIONS } = await load('actions.mjs');
+const { CM_LABEL, RIVAL_LEGEND, SIG_NOTE, relScore, rivalPages } = await import('../../src/rivals.mjs');
+const { header } = await import('../../src/dashboard.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
 
 const NAMES = { helion: 'Heliacal Dynamics', changming: '長明智算', aurelian: 'Antecessor Labs',
   covenant: 'Signatory Research' };

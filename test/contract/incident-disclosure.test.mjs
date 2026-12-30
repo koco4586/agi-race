@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 enableAuto();                       // 必須早於任何 src 的 import
 
@@ -19,12 +19,12 @@ enableAuto();                       // 必須早於任何 src 的 import
  * 「你上次壓下來的那件也還在，這一件也壓嗎」。
  */
 
-const { fireIncident, INCIDENTS, respondToIncident } = await load('incidents.mjs');
-const { nearMiss } = await load('economy.mjs');
-const { statusStrip } = await load('dashboard.mjs');
-const { incidentHead } = await load('incidents.mjs');
-const { menuLines } = await load('term.mjs');
-const U = await load('util.mjs');
+const { fireIncident, INCIDENTS, respondToIncident } = await import('../../src/incidents.mjs');
+const { nearMiss } = await import('../../src/economy.mjs');
+const { statusStrip } = await import('../../src/dashboard.mjs');
+const { incidentHead } = await import('../../src/incidents.mjs');
+const { menuLines } = await import('../../src/core/term.mjs');
+const U = await import('../../src/core/util.mjs');
 
 async function probe(over) {
   const state = await makeState({ cap: 55, money: 5e4, ...over });

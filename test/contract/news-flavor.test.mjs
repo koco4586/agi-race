@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 氛圍新聞的資料形狀與抽法。
@@ -21,10 +21,10 @@ import { load, makeState } from '../helpers.mjs';
  * 規矩「解散的對手不再被點名」：家在 rival-gone-unnamed.test.mjs，這一支守 NF1（那四則是氛圍新聞，跟池子的形狀與抽法放在一起）。
  */
 
-const { FLAVOR, flavorNews } = await load('events/event-pack-1.mjs');
-const { displayWidth, rand, seedRng, unseedRng } = await load('core/util.mjs');
-const { levelOf } = await load('core/levels.mjs');
-const { COMPANIES } = await load('state.mjs');
+const { FLAVOR, flavorNews } = await import('../../src/events/event-pack-1.mjs');
+const { displayWidth, rand, seedRng, unseedRng } = await import('../../src/core/util.mjs');
+const { levelOf } = await import('../../src/core/levels.mjs');
+const { COMPANIES } = await import('../../src/state.mjs');
 
 const LV_MAX = 10;
 const textOf = (f, state) => (typeof f.t === 'function' ? f.t(state) : f.t);

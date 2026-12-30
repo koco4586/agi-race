@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 業界動態的重播，與對手動態的分池。同一句話連印十幾次，它就不再是消息了。
@@ -21,12 +21,12 @@ import { load, makeState } from '../helpers.mjs';
  * 換哪一句解散句也只讀 state.rel。news-flavor.test.mjs 的「每呼叫一次只消耗一次亂數」守的是同一件事。
  */
 
-const { strip, rand, seedRng, unseedRng } = await load('core/util.mjs');
-const { publicTick } = await load('opinion.mjs');
-const { GONE_NEWS, rivalNews, tickEconomy, tickRivals } = await load('economy.mjs');
-const { RIVAL_GONE3, RIVAL_NEWS } = await load('rival-events.mjs');
-const { newRivals } = await load('state.mjs');
-const { takeoffTick } = await load('storylines/takeoff.mjs');
+const { strip, rand, seedRng, unseedRng } = await import('../../src/core/util.mjs');
+const { publicTick } = await import('../../src/opinion.mjs');
+const { GONE_NEWS, rivalNews, tickEconomy, tickRivals } = await import('../../src/economy.mjs');
+const { RIVAL_GONE3, RIVAL_NEWS } = await import('../../src/events/rival-events.mjs');
+const { newRivals } = await import('../../src/state.mjs');
+const { takeoffTick } = await import('../../src/storylines/takeoff.mjs');
 
 const REG_UP = '民意壓力推高了各國的監管力度';
 const REG_DOWN = '大眾要求政府「別擋路」';

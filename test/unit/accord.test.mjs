@@ -1,24 +1,24 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /* signAccord() 會畫一整頁金框並等按鍵 —— 沒有先打開無人值守模式，
    這個檔案會停在那裡不動。必須早於任何 src 的 import。 */
 enableAuto();
 
-const { ACCORD_PHASES, accordPhase } = await load('tables.mjs');
-const { nudgeAccord, ACCORD_STAGES, TALK_EVENTS, ACTION_ACCORD } = await load('accord.mjs');
+const { ACCORD_PHASES, accordPhase } = await import('../../src/core/tables.mjs');
+const { nudgeAccord, ACCORD_STAGES, TALK_EVENTS, ACTION_ACCORD } = await import('../../src/storylines/accord.mjs');
 /* 共管那一項是 registry 推進 ACTIONS 的，不先接線就掃不到它 */
-await load('registry.mjs');
-const { visibleActions } = await load('actions.mjs');
+await import('../../src/registry.mjs');
+const { visibleActions } = await import('../../src/actions.mjs');
 /* 有內文要跟著物價換算的事件，b 是函式而不是陣列 —— 一律經過 bodyOf 才看得到行數 */
-const { bodyOf } = await load('screens.mjs');
-const { rand, seedRng, strip, unseedRng } = await load('util.mjs');
-const { accordAsk, accordSign, accordStageEvent, accordTick, pactTick, talkEvent } = await load('accord.mjs');
-const { header } = await load('dashboard.mjs');
-const { dawnReportPage } = await load('dawn.mjs');
-const { checkEnd } = await load('endings.mjs');
-const { actionItems, actionMenu } = await load('loop.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
+const { rand, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
+const { accordAsk, accordSign, accordStageEvent, accordTick, pactTick, talkEvent } = await import('../../src/storylines/accord.mjs');
+const { header } = await import('../../src/dashboard.mjs');
+const { dawnReportPage } = await import('../../src/storylines/dawn.mjs');
+const { checkEnd } = await import('../../src/endings.mjs');
+const { actionItems, actionMenu } = await import('../../src/loop.mjs');
 
 /*
  * 全球共管（storylines/accord.mjs），各組守的事：
@@ -137,7 +137,7 @@ describe('進度條：加分頂在 96，最後那一筆永遠由你簽', () => {
 
 describe('進度條：簽字的保險絲', () => {
   test('accordSign 在滿格的時候會簽，沒滿不會', async () => {
-    const { accordSign } = await load('accord.mjs');
+    const { accordSign } = await import('../../src/storylines/accord.mjs');
     const mk = async (accord) => {
       const state = await makeState({ accord, turn: 30 });
       state.united = false;
@@ -155,7 +155,7 @@ describe('進度條：簽字的保險絲', () => {
   });
 
   test('已經簽過的不會再簽一次', async () => {
-    const { accordSign } = await load('accord.mjs');
+    const { accordSign } = await import('../../src/storylines/accord.mjs');
     const state = await makeState({ accord: 100, turn: 30 });
     state.united = true; state.unitedTurn = 12; state.pact = 50;
     await accordSign(state);
@@ -352,7 +352,7 @@ describe('進度條：它自己的事件', () => {
   });
 
   test('簽成之前的事件量，跟簽成之後同一個量級', async () => {
-    const { PACT_EVENTS } = await load('accord.mjs');
+    const { PACT_EVENTS } = await import('../../src/storylines/accord.mjs');
     const before = TALK_EVENTS.length + ACCORD_STAGES.length;
     assert.ok(before >= PACT_EVENTS.length * 0.8,
       `簽成之前 ${before} 個、簽成之後 ${PACT_EVENTS.length} 個 —— 最長的那一段還是最空的`);
@@ -392,7 +392,7 @@ describe('進度條：說明跟著它走', () => {
 /* 共同緊急暫停按的是哪一家，記在 state.haltWho；結算頁讀它決定第三級那一家的段落。 */
 describe('共同緊急暫停：記下被按的那一家', () => {
   test('jointHaltEvent 按一次推一筆被按那一家的 key，兩次就兩筆', async () => {
-    const { jointHaltEvent } = await load('accord.mjs');
+    const { jointHaltEvent } = await import('../../src/storylines/accord.mjs');
     const state = await makeState({ turn: 30, pact: 60 });
     state.united = true;
     const [helion, , aurelian] = state.rivals;

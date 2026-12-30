@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 離職：選單上看過警告才會有人走，看不到的數不趕人，新人四季內不走，帶對齊的人去最在乎安全的那一家；兩則跟離職、
@@ -31,20 +31,20 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { rand, seedRng, strip, unseedRng } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { readiness, readinessShown, strainOf, strainParts } = await load('derive.mjs');
-const { header, strainTier } = await load('dashboard.mjs');
-const { ROSTER, TAIPEI_ROSTER, checkDefection, hireMenu, hirePage, recruitOffer, rosterScreen } = await load('roster.mjs');
-const { REAL_LEGENDS } = await load('real-people.mjs');
-const { tickEconomy } = await load('economy.mjs');
-const { gameLoop } = await load('loop.mjs');
-const { SECRETS } = await load('secret.mjs');
-const { MINOR } = await load('event-pack-1.mjs');
-const { inPool } = await load('events.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { readiness, readinessShown, strainOf, strainParts } = await import('../../src/derive.mjs');
+const { header, strainTier } = await import('../../src/dashboard.mjs');
+const { ROSTER, TAIPEI_ROSTER, checkDefection, hireMenu, hirePage, recruitOffer, rosterScreen } = await import('../../src/roster.mjs');
+const { REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
+const { tickEconomy } = await import('../../src/economy.mjs');
+const { gameLoop } = await import('../../src/loop.mjs');
+const { SECRETS } = await import('../../src/storylines/secret.mjs');
+const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { inPool } = await import('../../src/events.mjs');
 
 T.setNoPause(true);
 

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, fixTerm, load } from '../helpers.mjs';
+import { enableAuto, fixTerm } from '../helpers.mjs';
 
 /*
  * 窄版選單上游標停著的那一項，放不下的字由右往左滾：每一個時刻畫出來的是哪一幀。
@@ -32,8 +32,8 @@ import { enableAuto, fixTerm, load } from '../helpers.mjs';
 
 enableAuto();
 fixTerm(46, 24);
-const U = await load('util.mjs');
-const T = await load('term.mjs');
+const U = await import('../../src/core/util.mjs');
+const T = await import('../../src/core/term.mjs');
 U.syncW();
 const { C, ESC, displayWidth, strip } = U;
 const { SCROLL_DELAY_MS, SCROLL_HOLD_MS, SCROLL_STEP_MS, scrollAt, scrollPlan, setScrollClock, sliceCols } = T;

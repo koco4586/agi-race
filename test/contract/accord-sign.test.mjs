@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC_DIR, fixTerm, load, makeState, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, fixTerm, makeState, srcFiles } from '../helpers.mjs';
 
 /*
  * 共管到 100 的兩頁：決定頁（storylines/accord.mjs 的 accordAskPage）與不簽頁（accordRefusePage）。
@@ -17,13 +17,13 @@ import { SRC_DIR, fixTerm, load, makeState, srcFiles } from '../helpers.mjs';
  * 這一檔不能 enableAuto()：AUTO 下 out() 是空操作、select() 自己選，畫面一行都收不到。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { strip } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { accordAskPage, accordRefusePage, accordSign } = await load('accord.mjs');
-const { statusStrip } = await load('dashboard.mjs');
-const { eventLines } = await load('screens.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { accordAskPage, accordRefusePage, accordSign } = await import('../../src/storylines/accord.mjs');
+const { statusStrip } = await import('../../src/dashboard.mjs');
+const { eventLines } = await import('../../src/screens.mjs');
 
 T.setNoPause(true);
 fixTerm(100, 44);

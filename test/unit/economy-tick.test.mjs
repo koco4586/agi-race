@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 一季的經濟結算（economy.mjs 的 tickEconomy）裡兩段自己會動的東西：
@@ -19,9 +19,9 @@ import { load, makeState } from '../helpers.mjs';
  * 量級的區間是設計意圖，開在現值的一半到兩倍：調係數過得去，打掉一個數量級會紅。
  */
 
-const { tickEconomy } = await load('economy.mjs');
-const { seedRng, unseedRng } = await load('util.mjs');
-const { TAKEOFF } = await load('takeoff.mjs');
+const { tickEconomy } = await import('../../src/economy.mjs');
+const { seedRng, unseedRng } = await import('../../src/core/util.mjs');
+const { TAKEOFF } = await import('../../src/storylines/takeoff.mjs');
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 

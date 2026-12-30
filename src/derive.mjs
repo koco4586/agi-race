@@ -1,4 +1,4 @@
-import { LEVELS, levelOf } from './core/levels.mjs';
+import { levelOf, LEVELS } from './core/levels.mjs';
 import { TL_STYLE } from './core/tables.mjs';
 import { C, clamp, displayWidth, padL, pick, round0, round1, rule, screenW, strip, usd } from './core/util.mjs';
 

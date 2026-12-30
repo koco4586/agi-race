@@ -1,6 +1,5 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
 /*
  * 內容識別字的合約。
@@ -16,10 +15,10 @@ import { load } from '../helpers.mjs';
  * 而且這件事不會有任何錯誤訊息。
  */
 
-await load('registry.mjs');                       // 併完擴充包才是遊戲真正跑的那份
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
+await import('../../src/registry.mjs');                       // 併完擴充包才是遊戲真正跑的那份
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
 
 const followups = Object.entries(CHAIN_FOLLOWUPS);
 

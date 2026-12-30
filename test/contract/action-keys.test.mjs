@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import readline from 'node:readline';
 import { PassThrough } from 'node:stream';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 行動選單一項一鍵：每一項一個鍵，按了就送出，Enter 不送出；1～9、0、-、=、Backspace 剛好是鍵盤最上面那一排，上下鍵留給讀游標那一項的說明。
@@ -31,13 +31,13 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  */
 
 process.env.WT_SESSION = 'action-keys';
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, fit, padL, strip } = U;
-const T = await load('term.mjs');
+const T = await import('../../src/core/term.mjs');
 const { KEY_BS, KEY_HINT, bsShown } = T;
-await load('registry.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { actionItems, actionMenu } = await load('loop.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { actionItems, actionMenu } = await import('../../src/loop.mjs');
 
 const ESC = String.fromCharCode(27);
 const BS = String.fromCharCode(8);

@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { enableAuto, fixTerm, load, makeState } from '../helpers.mjs';
+import { enableAuto, fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 第 41 條：聯合監測的通報、玩家轉不轉鑰匙、用過之後的自動暫停、對手列的監測格、UNITED 的評語，與公約失效那一季不照它送通報。
@@ -35,17 +35,17 @@ import { enableAuto, fixTerm, load, makeState } from '../helpers.mjs';
 
 enableAuto();
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, rand, seedRng, strip, unseedRng } = U;
 const { HALT_AUTO_NEWS, haltAlert, haltAskPage, haltAuto, haltHoldPage, haltPressPage, jointHaltEvent, pactTick,
-  selfHaltEvent } = await load('accord.mjs');
-const { tickRivals } = await load('economy.mjs');
-const { header, monitorCell } = await load('dashboard.mjs');
-const { riskWord } = await load('derive.mjs');
-const { checkEnd } = await load('endings.mjs');
-const { rivalPages } = await load('rivals.mjs');
-const { eventLines, newsRows } = await load('screens.mjs');
-const { menuLines } = await load('term.mjs');
+  selfHaltEvent } = await import('../../src/storylines/accord.mjs');
+const { tickRivals } = await import('../../src/economy.mjs');
+const { header, monitorCell } = await import('../../src/dashboard.mjs');
+const { riskWord } = await import('../../src/derive.mjs');
+const { checkEnd } = await import('../../src/endings.mjs');
+const { rivalPages } = await import('../../src/rivals.mjs');
+const { eventLines, newsRows } = await import('../../src/screens.mjs');
+const { menuLines } = await import('../../src/core/term.mjs');
 
 const CRASH = '發生事故：';
 

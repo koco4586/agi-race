@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 開源提案的事件鍊（storylines/opensource.mjs）與完整開源那一季 Antecessor 的回應（economy.mjs 的 osReplyNews）。
@@ -18,11 +18,11 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-const { osReplyNews } = await load('economy.mjs');
-const { RIVAL_OS_REPLY } = await load('rival-events.mjs');
-const { fullDeed, openSourceEvent, openSourcePage } = await load('opensource.mjs');
-const { GRACE_CHAIN } = await load('grace.mjs');
-const { rand, seedRng, strip, unseedRng } = await load('util.mjs');
+const { osReplyNews } = await import('../../src/economy.mjs');
+const { RIVAL_OS_REPLY } = await import('../../src/events/rival-events.mjs');
+const { fullDeed, openSourceEvent, openSourcePage } = await import('../../src/storylines/opensource.mjs');
+const { GRACE_CHAIN } = await import('../../src/grace.mjs');
+const { rand, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
 
 const OSPT = { full: 25, gated: 12, paper: 0, refuse: -15 };
 /* 第二、三頁的回聲行：上一次選的那一項的 label 放進這一句 */

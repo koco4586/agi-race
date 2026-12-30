@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 選單與頁的幾個小毛病。
@@ -17,16 +17,16 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  * 這一檔不能 enableAuto()：無人值守下 out() 是空操作、select() 自己選。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { rand, seedRng, strip, unseedRng } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { ACTIONS, TREATY_SKIP, visibleActions } = await load('actions.mjs');
-const { unlockTick } = await load('loop.mjs');
-const { rivalNews, tickRivals } = await load('economy.mjs');
-const { RIVAL_NEWS } = await load('rival-events.mjs');
-const { timelineScreen } = await load('timeline.mjs');
-const { memoryScreen } = await load('memory.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS, TREATY_SKIP, visibleActions } = await import('../../src/actions.mjs');
+const { unlockTick } = await import('../../src/loop.mjs');
+const { rivalNews, tickRivals } = await import('../../src/economy.mjs');
+const { RIVAL_NEWS } = await import('../../src/events/rival-events.mjs');
+const { timelineScreen } = await import('../../src/timeline.mjs');
+const { memoryScreen } = await import('../../src/memory.mjs');
 
 T.setNoPause(true);
 fixTerm(100, 30);

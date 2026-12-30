@@ -587,7 +587,7 @@ append(ACTIONS, [ACTION_EXPORT, ACTION_ACCORD]);  // 接在尾巴；這兩個行
 | 3 | `src/audit.mjs` 的 `FX_POOLS` | 結算句的寬度 | 效果字串超寬量不到 |
 | 4 | `src/audit.mjs` 名字以 `Sweep` 結尾的那幾支 | **逐池一個 for 迴圈**，寫成一支函式、在 `runAudit` 裡叫：整頁的畫面與選單各一次 `check(行, 名字)`，規則說明是 `cap(名字, 畫面)`。現在掃了哪些，`grep -n -e "^[^*]*check(" -e "cap('" src/audit.mjs` 一行一處（`^[^*]*` 濾掉註解；`const cap =` 那一行是 `cap` 的定義，不算）；超寬時印出來的名字是 `check` 的第二個參數、`cap` 的第一個參數 | 內文與選項選單一行都量不到，「超寬的行：0」照樣印 0。對手格漏了 `echoIds()` 的話 `rival-pools.test.mjs` 紅 |
 | 5 | `src/audit.mjs` 的 `screenHeights` 與 `printHeights` | 自己算分頁的畫面：`screenHeights` 加一格 `[名字, 幾行]`，`printHeights` 的 `PAGED` 加它的名字 | 24 列終端上被 `paint()` 從上面砍掉也沒人知道 |
-| 6 | `src/preview.mjs` | 新畫面加一行 `await xxxScreen(d)` | `--preview` 看不到它 |
+| 6 | `src/preview.mjs` | 新畫面加一行 `await xxxScreen(sampleGame)` | `--preview` 看不到它 |
 | 7 | `test/contract/option-cost.test.mjs` 的 `collect()` · `test/snapshots/wage-places.cells.mjs` 收的那幾池 | 有選項的池加兩行；取字表那一份把那一池也收進來 | 付不起的選項沒人驗；取字表少收的那一池掛了 wage，`option-cost.test.mjs` 掛 wage 那一條會紅、講是哪一項 |
 | 8 | `test/contract/prose-money.test.mjs` 的 `POOLS` | 加兩行 | 散文裡的金額沒人驗 |
 | 9 | `test/contract/content-folders.test.mjs` 的 `HOME` 與 `POOLS` · `content-ids.test.mjs` 的命名空間 | 新檔名歸資料夾、新池的 id 前綴 | 檔案放錯資料夾或 id 撞名沒人擋 |

@@ -87,15 +87,15 @@ function newsProbe(i) {
   /* 揭露了的那一半當第一份簡報演過：曙光帶名字的那一則等那一頁演過才推（storylines/dawn.mjs 的 tickDawn） */
   state.dawn.reportLevel = state.dawn.revealed ? 1 : 0;
   state.dawn.cap = cap * 0.9;
-  state.staff = [ROSTER[3], ROSTER[6], ROSTER[8]].map((x) => ({ ...x }));
+  state.staff = [ROSTER[3], ROSTER[6], ROSTER[8]].map((member) => ({ ...member }));
   return state;
 }
 
 /** 稽核與測試共用的取樣。回傳 { from, text }，from 是推出這一則的模組。 */
-export function collectNews(n = 400) {
+export function collectNews(probeCount = 400) {
   const rows = [], seen = new Set();
   seedRng(20260919);
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < probeCount; i++) {
     for (const [from, tick] of NEWS_TICKS) {
       const state = newsProbe(i);
       tick(state);
@@ -470,11 +470,11 @@ async function osSweep(probes, check) {
   const menu = { title: '你要怎麼回應？', allowQuit: false, confirm: 'number', back: noBack };
   for (const cols of [46, 98]) {
     await atCols(cols, () => {
-      for (const n of [1, 2, 3]) for (const probe of probes) {
-        const page = openSourcePage(probe, n);
-        check(page.story, '開源提案第 ' + n + ' 次');
+      for (const nth of [1, 2, 3]) for (const probe of probes) {
+        const page = openSourcePage(probe, nth);
+        check(page.story, '開源提案第 ' + nth + ' 次');
         for (let at = 0; at < page.items.length; at++) {
-          check(menuLines(menu, page.items, at), '開源提案第 ' + n + ' 次');
+          check(menuLines(menu, page.items, at), '開源提案第 ' + nth + ' 次');
         }
       }
     });
@@ -485,8 +485,8 @@ async function osSweep(probes, check) {
  * 開源提案第 n 次那一頁在目前欄數下的高度，取每一份探針裡最高的。算法是 openSourceEvent 判斷要不要先翻頁的
  * 那一條：statusStrip 的行數 ＋ story 行數 ＋ 選項數 ＋ 6。
  */
-const osHeight = (probes, n) => Math.max(...probes.map((probe) => {
-  const page = openSourcePage(probe, n);
+const osHeight = (probes, nth) => Math.max(...probes.map((probe) => {
+  const page = openSourcePage(probe, nth);
   return statusStrip(probe).length + page.story.length + page.items.length + 6;
 }));
 
@@ -751,7 +751,8 @@ async function hangzhouSweep(hz, menuAt, check) {
  */
 export async function taipeiActSweep(tp, menuAt, check) {
   const rich = { ...tp, money: 9e9 };
-  const greys = ['espionage', 'export'].map((id) => [id, ACTIONS.find((a) => a.id === id).barred.taipei.tiers]);
+  const greys = ['espionage', 'export']
+    .map((id) => [id, ACTIONS.find((action) => action.id === id).barred.taipei.tiers]);
   const greyTags = new Set();
   /** @type {[string, object][]} */
   const worlds = [['證明之前', {}], ['接受第一期', { taipeiPhase: 1 }], ['接受第二期', { taipeiPhase: 2 }],
@@ -779,7 +780,7 @@ export async function taipeiActSweep(tp, menuAt, check) {
     });
   }
   if (tags.size !== worlds.length) throw new Error('台北的四條算力說明在能力 40 沒有各畫到一條：' + tags.size);
-  const layers = greys.reduce((n, [, caps]) => n + caps.length, 0);
+  const layers = greys.reduce((total, [, caps]) => total + caps.length, 0);
   if (greyTags.size !== layers) throw new Error('台北的兩個灰項沒有每一層說明都畫到：' + greyTags.size + '／' + layers);
 }
 
@@ -1190,7 +1191,8 @@ function midgameState() {
   Object.assign(sampleGame, { cap: 62.4, align: 51.9, talent: 88, money: 1240, compute: 96, stage: 5,
     trust: 71, mood: 28, reg: 63, accord: 74, coverups: 2, year: 2033, q: 3, turn: 30, alignSeen: true,
     worldLevel: 6, patron: true, modelName: ORACLE, oracle: true, debt: 41, board: 44, revQ: 2600 });
-  sampleGame.staff = [ROSTER[3], ROSTER[6], ROSTER[8], ROSTER[10], ROSTER[15], { ...REID }].map((x) => ({ ...x }));
+  sampleGame.staff = [ROSTER[3], ROSTER[6], ROSTER[8], ROSTER[10], ROSTER[15], { ...REID }]
+    .map((member) => ({ ...member }));
   sampleGame.dawn.revealed = true; sampleGame.dawn.cap = 55.2;
   sampleGame.timeline = [
     { y: 2031, q: 2, kind: 'minor', text: MINOR[0].t, note: MINOR[0].opts[0].label + '　→　' + '資金 -$12M、安全債 -9、公眾信任 +3、董事會信心 -4' },
@@ -1217,7 +1219,7 @@ function echoProbes(sampleGame) {
   const ALL_IDS = echoIds();
   const PROBES = [0, 1, 2].map((k) => {
     const picks = {}; for (const id of ALL_IDS) picks[id] = k;
-    const acts = {}; for (const a of ACTIONS) acts[a.id] = 4;
+    const acts = {}; for (const action of ACTIONS) acts[action.id] = 4;
     const marks = {}; for (const key of ['open', 'cover', 'pay', 'mend', 'defer', 'people', 'spend', 'invite', 'quiet']) marks[key] = 8;
     return { ...sampleGame, chose: picks, acts, marks };
   });
@@ -1320,12 +1322,12 @@ async function defenseMenuSweep(defense, menuAt, check) {
  */
 function minorEventSweep(sampleGame, probes, check) {
   for (const e of MINOR) for (let i = 0; i < e.opts.length; i++) {
-    const L = [];
-    L.push('  ' + C.bold + C.Wht + (typeof e.t === 'function' ? e.t(sampleGame) : e.t) + C.reset);
+    const lines = [];
+    lines.push('  ' + C.bold + C.Wht + (typeof e.t === 'function' ? e.t(sampleGame) : e.t) + C.reset);
     /* b 可以是函式（會依你之前選過什麼改寫），掃的時候要先叫出來 */
-    L.push(...bodyRows(bodyBranches(e, probes)));
-    if (e.ref) L.push(...refRows(e.ref));
-    check(L, '小事件 ' + e.id);
+    lines.push(...bodyRows(bodyBranches(e, probes)));
+    if (e.ref) lines.push(...refRows(e.ref));
+    check(lines, '小事件 ' + e.id);
     check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), i), '小事件選項 ' + e.id);
   }
 }
@@ -1333,10 +1335,10 @@ function minorEventSweep(sampleGame, probes, check) {
 /* 連鎖起始頁：每一則的內文、考據，與選單（游標在第一項） */
 function chainSweep(sampleGame, probes, check) {
   for (const e of CHAINS) {
-    const L = [];
-    L.push(...bodyRows(bodyBranches(e, probes)));
-    if (e.ref) L.push(...refRows(e.ref));
-    check(L, '連鎖 ' + e.id);
+    const lines = [];
+    lines.push(...bodyRows(bodyBranches(e, probes)));
+    if (e.ref) lines.push(...refRows(e.ref));
+    check(lines, '連鎖 ' + e.id);
     check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), 0), '連鎖選項 ' + e.id);
   }
 }
@@ -1344,11 +1346,11 @@ function chainSweep(sampleGame, probes, check) {
 /* 共管簽成之後的事件：每一則的標題、內文、考據，與選單（游標在第一項） */
 function pactSweep(sampleGame, probes, check) {
   for (const e of PACT_EVENTS) {
-    const t = typeof e.t === 'function' ? e.t(sampleGame) : e.t;
-    const L = ['  ' + C.bold + C.Wht + t + C.reset];
-    L.push(...bodyRows(bodyBranches(e, probes)));
-    if (e.ref) L.push(...refRows(e.ref));
-    check(L, '共管 ' + e.id);
+    const title = typeof e.t === 'function' ? e.t(sampleGame) : e.t;
+    const lines = ['  ' + C.bold + C.Wht + title + C.reset];
+    lines.push(...bodyRows(bodyBranches(e, probes)));
+    if (e.ref) lines.push(...refRows(e.ref));
+    check(lines, '共管 ' + e.id);
     check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), 0), '共管選項 ' + e.id);
   }
 }
@@ -1356,10 +1358,10 @@ function pactSweep(sampleGame, probes, check) {
 /* 共管談判的事件：每一則的標題、內文、考據，與選單（游標在第一項） */
 function talkSweep(sampleGame, probes, check) {
   for (const e of TALK_EVENTS) {
-    const L = ['  ' + C.bold + C.Wht + e.t + C.reset];
-    L.push(...bodyRows(bodyBranches(e, probes)));
-    if (e.ref) L.push(...refRows(e.ref));
-    check(L, '談判 ' + e.id);
+    const lines = ['  ' + C.bold + C.Wht + e.t + C.reset];
+    lines.push(...bodyRows(bodyBranches(e, probes)));
+    if (e.ref) lines.push(...refRows(e.ref));
+    check(lines, '談判 ' + e.id);
     check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), 0), '談判選項 ' + e.id);
   }
 }
@@ -1367,21 +1369,21 @@ function talkSweep(sampleGame, probes, check) {
 /* 共管進度走到每一階段的那一頁：標題、內文與考據 */
 function accordStageSweep(check) {
   for (const e of ACCORD_STAGES) {
-    const L = ['  ' + C.bold + C.Wht + e.title + C.reset];
-    L.push(...bodyRows(e.body));
-    L.push(...refRows(e.ref));
-    check(L, '共管階段 ' + e.at);
+    const lines = ['  ' + C.bold + C.Wht + e.title + C.reset];
+    lines.push(...bodyRows(e.body));
+    lines.push(...refRows(e.ref));
+    check(lines, '共管階段 ' + e.at);
   }
 }
 
 /* 後續：每一則的標題、內文與考據 */
 function followupSweep(sampleGame, probes, check) {
   for (const [k, f] of Object.entries(CHAIN_FOLLOWUPS)) {
-    const t = typeof f.t === 'function' ? f.t(sampleGame, {}) : f.t;
-    const L = ['  ' + C.bold + C.Wht + t + C.reset];
-    L.push(...bodyRows(bodyBranches(f, probes)));
-    if (f.ref) L.push(...refRows(f.ref));
-    check(L, '後續 ' + k);
+    const title = typeof f.t === 'function' ? f.t(sampleGame, {}) : f.t;
+    const lines = ['  ' + C.bold + C.Wht + title + C.reset];
+    lines.push(...bodyRows(bodyBranches(f, probes)));
+    if (f.ref) lines.push(...refRows(f.ref));
+    check(lines, '後續 ' + k);
   }
 }
 
@@ -1443,9 +1445,9 @@ function nameplateSweep(check) {
 /* 三級事故：每一則的標題與內文 */
 function incidentSweep(sampleGame, check) {
   for (const tier of [1, 2, 3]) for (const e of INCIDENTS[tier]) {
-    const L = ['  ' + C.bold + C.Wht + e.t + C.reset];
-    L.push(...bodyRows(bodyOf(e.b, sampleGame, {})));
-    check(L, '事故L' + tier);
+    const lines = ['  ' + C.bold + C.Wht + e.t + C.reset];
+    lines.push(...bodyRows(bodyOf(e.b, sampleGame, {})));
+    check(lines, '事故L' + tier);
   }
 }
 
@@ -1454,24 +1456,24 @@ function incidentSweep(sampleGame, check) {
  * 標題走 goldBox，不會折行，所以它是這裡最容易超寬的東西。
  */
 function historicSweep(sampleGame, probes, check) {
-  for (const h of HISTORICS) {
-    const L = goldBox(['★  ' + h.title], '  ');
-    L.push('  ' + C.gold + C.bold + '◆ ' + h.kicker + C.reset);
-    L.push(...bodyRows(bodyBranches(h, probes)));
-    const fx = h.fx({ ...sampleGame, seen: { ...sampleGame.seen }, pending: [], goodDeeds: [] });
-    L.push(...bodyRows(Array.isArray(fx) ? fx : [fx]));
-    L.push(...refRows(h.ref));
-    for (const t of frameTl(h)) L.push('   ' + t);
-    check(L, '金框 ' + h.id);
+  for (const historic of HISTORICS) {
+    const lines = goldBox(['★  ' + historic.title], '  ');
+    lines.push('  ' + C.gold + C.bold + '◆ ' + historic.kicker + C.reset);
+    lines.push(...bodyRows(bodyBranches(historic, probes)));
+    const fx = historic.fx({ ...sampleGame, seen: { ...sampleGame.seen }, pending: [], goodDeeds: [] });
+    lines.push(...bodyRows(Array.isArray(fx) ? fx : [fx]));
+    lines.push(...refRows(historic.ref));
+    for (const line of frameTl(historic)) lines.push('   ' + line);
+    check(lines, '金框 ' + historic.id);
   }
 }
 
 /* 能力里程碑：好、壞兩版的標題與內文 */
 function milestoneSweep(check) {
-  for (const m of MILESTONES) for (const kind of ['good', 'bad']) {
-    const e = m[kind]; const L = ['  ' + C.bold + C.Wht + e.title + C.reset];
-    L.push(...bodyRows(e.body));
-    check(L, '里程碑 ' + m.key + '/' + kind);
+  for (const milestone of MILESTONES) for (const kind of ['good', 'bad']) {
+    const e = milestone[kind]; const lines = ['  ' + C.bold + C.Wht + e.title + C.reset];
+    lines.push(...bodyRows(e.body));
+    check(lines, '里程碑 ' + milestone.key + '/' + kind);
   }
 }
 
@@ -1553,7 +1555,8 @@ function redteamWordSweep(sampleGame, check) {
  * 玩家看不到的東西。
  */
 function newsSweep(sampleGame, check) {
-  for (const n of collectNews()) check(newsRows(n.text, screenW - 8), '業界動態 ' + n.from);
+  for (const sampledNews of collectNews())
+    check(newsRows(sampledNews.text, screenW - 8), '業界動態 ' + sampledNews.from);
   /* 對手動態的四層、第三級解散句與完整開源那一季的回應：collectNews 的探針 rel 全是 0，只抽得到第零層，
      開源提案又不在它跑的 tick 裡。照 tickRivals 推的形狀（灰色、名字、空格、句子）組成一則，一樣走 newsRows()。 */
   for (const rival of sampleGame.rivals) {
@@ -1571,7 +1574,7 @@ function newsSweep(sampleGame, check) {
 /* 團隊名冊；帶 --show 就把畫出來的那幾行也印出來 */
 async function rosterScreenSweep(sampleGame, check) {
   capBegin(); await rosterScreen(sampleGame); const rl = capEnd(null); check(rl, '團隊名冊');
-  if (ARGV.includes('--show')) rl.forEach((l) => console.log(l));
+  if (ARGV.includes('--show')) rl.forEach((line) => console.log(line));
 }
 
 /* 對手頁在最窄（44 欄）與最寬（96 欄）兩個版面各畫五份探針 */
@@ -1583,11 +1586,11 @@ async function rivalScreenSweep(sampleGame, check) {
 
 /* 文獻資料庫：每一組的標題、出處、作者與簡介 */
 function refsSweep(check) {
-  for (const g of REFS) {
-    const L = [];
+  for (const group of REFS) {
+    const lines = [];
     /* 跟 refs.mjs 畫的一樣（標題＋右靠的出處、作者、簡介），
        否則量到的寬度不是玩家看到的 */
-    for (const it of g.items) {
+    for (const it of group.items) {
       const id = (it.url && it.url.match(/arxiv\.org\/abs\/(.+)$/) || [])[1];
       const meta = [it.at, id ? 'arXiv:' + id : ''].filter(Boolean).join(' · ');
       /* 標題留完整的（那是查得到的那個名字），但顯示不下的時候砍掉冒號後的副標 ——
@@ -1595,12 +1598,12 @@ function refsSweep(check) {
       let ti = it.t;
       if (displayWidth(ti) > screenW - 4) ti = ti.split(/[:：]/)[0].trim();
       if (displayWidth(ti) > screenW - 4) ti = fit(ti, screenW - 4);
-      L.push('  ' + C.bold + link(it.url, ti) + C.reset);
+      lines.push('  ' + C.bold + link(it.url, ti) + C.reset);
       const sub = [it.by, meta].filter(Boolean).join(' · ');
-      if (sub) L.push('  ' + C.gray + fit(sub, screenW - 4) + C.reset);
-      L.push(...wrapRows(it.d, screenW - 8, '      '));
+      if (sub) lines.push('  ' + C.gray + fit(sub, screenW - 4) + C.reset);
+      lines.push(...wrapRows(it.d, screenW - 8, '      '));
     }
-    check(L, '考據 ' + g.g);
+    check(lines, '考據 ' + group.g);
   }
 }
 
@@ -1634,8 +1637,8 @@ function timelinePagingNote(sampleGame) {
     let worst = 0;
     for (const rows of [tlWorst, tlWorstReal]) {
       const pgs = tlPaginate(rows, tlBudget());
-      pgs.forEach((p, i) => {
-        worst = Math.max(worst, tlPageLines(sampleGame, p, i, pgs.length, rows.length).length + menuH);
+      pgs.forEach((page, i) => {
+        worst = Math.max(worst, tlPageLines(sampleGame, page, i, pgs.length, rows.length).length + menuH);
       });
     }
     if (worst > rws - 1) tlBad.push(rws + ' 列：單頁最高 ' + worst + ' 行，超出 ' + (worst - (rws - 1)));
@@ -1651,13 +1654,13 @@ function printMissingCoreRows(sampleGame, itemCount) {
   console.log('核心狀態在各終端高度下的完整性：');
   for (const rws of [22, 24, 26, 30, 36, 44]) {
     process.env.ROWS = String(rws);
-    const L = header(sampleGame, menuBudget(itemCount, true, ACT_TAG_ROWS)).map((x) => strip(x));
+    const lines = header(sampleGame, menuBudget(itemCount, true, ACT_TAG_ROWS)).map((line) => strip(line));
     const need = ['資金', '能力', '對齊', '風險', '民意', '公眾信任', '對手'];
     /* 協議那一行是核心狀態（揭露過、共管推過的局才畫）：探針那一局畫它，就要在每一個高度都在 */
     if (sampleGame.dawn.revealed && !sampleGame.accordRefused &&
       (sampleGame.accord > 0 || sampleGame.accordPeak > 0)) need.push('協議');
-    const miss = need.filter((k) => !L.some((l) => l.indexOf(k) >= 0));
-    console.log('  ' + String(rws).padStart(2) + ' 列：儀表板 ' + String(L.length).padStart(2) +
+    const miss = need.filter((k) => !lines.some((line) => line.indexOf(k) >= 0));
+    console.log('  ' + String(rws).padStart(2) + ' 列：儀表板 ' + String(lines.length).padStart(2) +
       ' 行　' + (miss.length ? '✗ 缺少 ' + miss.join('、') : '✓ 核心狀態完整'));
     delete process.env.ROWS;
   }
@@ -1666,9 +1669,9 @@ function printMissingCoreRows(sampleGame, itemCount) {
 /* 印儀表板只分得到 5、8、12 行時各留哪幾行 */
 function printShortDashboard(sampleGame) {
   console.log('極窄終端下保留的儀表板內容（只給它 5、8、12 行時各留哪幾行；核心那幾行一定留，放不下也印）：');
-  for (const b of [5, 8, 12]) {
-    console.log('  給 ' + b + ' 行：');
-    header(sampleGame, b).forEach((l) => console.log('    ' + strip(l)));
+  for (const budget of [5, 8, 12]) {
+    console.log('  給 ' + budget + ' 行：');
+    header(sampleGame, budget).forEach((line) => console.log('    ' + strip(line)));
   }
 }
 
@@ -1738,7 +1741,7 @@ async function screenHeights(sampleGame, ask) {
 /* 事件、里程碑與結局各池裡最高的那一頁幾行 */
 function tallestHeights(sampleGame, probes) {
   const evH = (e) => {
-    let n = header(sampleGame).length + 6;
+    let rowCount = header(sampleGame).length + 6;
     /* 高度取每一組探針裡最高的那一個 —— 回聲會讓同一頁變長。
        寫死成陣列的那些，每一組探針都給出同一份，取 max 的結果一樣。 */
     let n0 = 0;
@@ -1746,35 +1749,36 @@ function tallestHeights(sampleGame, probes) {
       const bod = bodyOf(rawBody(e), probe, {});
       n0 = Math.max(n0, bodyRows(bod).length);
     }
-    n += n0;
-    if (e.real) n += 2;
-    if (e.ref) n += refRows(e.ref).length + (e.real ? 0 : 1);
-    if (e.opts) n += e.opts.length + 5;
-    return n;
+    rowCount += n0;
+    if (e.real) rowCount += 2;
+    if (e.ref) rowCount += refRows(e.ref).length + (e.real ? 0 : 1);
+    if (e.opts) rowCount += e.opts.length + 5;
+    return rowCount;
   };
   return [
     ['小事件(最高)', Math.max(...MINOR.map(evH))],
     ['連鎖(最高)', Math.max(...CHAINS.map(evH))],
     ['共管事件(最高)', Math.max(...PACT_EVENTS.map(evH))],
     ['後續(最高)', Math.max(...Object.values(CHAIN_FOLLOWUPS).map(evH))],
-    ['里程碑(最高)', Math.max(...MILESTONES.flatMap((m) => [evH(m.good), evH(m.bad)]))],
+    ['里程碑(最高)', Math.max(...MILESTONES.flatMap((milestone) => [evH(milestone.good), evH(milestone.bad)]))],
     ['結局(最高)', Math.max(...Object.values(ENDINGS).map((e) => bodyRows(e.body).length + 14))],
   ];
 }
 
 /* 開源提案三頁：太高的話 openSourceEvent 自己先翻頁 */
-const openSourceHeights = (probes) => [1, 2, 3].map((n) => ['開源提案第 ' + n + ' 次', osHeight(probes, n)]);
+const openSourceHeights = (probes) => [1, 2, 3].map((nth) => ['開源提案第 ' + nth + ' 次', osHeight(probes, nth)]);
 
 /* 印每一格高度，帶「@N列」的那幾格判放不放得下 */
 function printHeights(heights) {
   const PAGED = ['團隊名冊', '對手頁', '結算頁', '規則說明', '曙光第一份簡報', '共管簽署決定頁', '共管不簽頁', '小事件(最高)', '連鎖(最高)', '共管事件(最高)', '後續(最高)', '里程碑(最高)', '結局(最高)',
     '開源提案第 1 次', '開源提案第 2 次', '開源提案第 3 次'];
   /* 「@N列」那幾格的標準是 N − 1 行：paint() 只留 termRows() - 1 行，多的從上面砍 */
-  for (const [k, v] of heights) {
-    const m = /@(\d+)列/.exec(k);
-    const note = m ? (v <= +m[1] - 1 ? '  ✓ 放得下' : '  ← 超出 ' + (v - (+m[1] - 1)) + ' 行')
-                   : (PAGED.includes(k) ? '  （自動分頁，不受限）' : '');
-    console.log('  ' + pad(k, 18) + String(v).padStart(3) + ' 行' + note);
+  for (const [k, rowCount] of heights) {
+    const matched = /@(\d+)列/.exec(k);
+    const note = matched
+      ? (rowCount <= +matched[1] - 1 ? '  ✓ 放得下' : '  ← 超出 ' + (rowCount - (+matched[1] - 1)) + ' 行')
+      : (PAGED.includes(k) ? '  （自動分頁，不受限）' : '');
+    console.log('  ' + pad(k, 18) + String(rowCount).padStart(3) + ' 行' + note);
   }
 }
 
@@ -1782,11 +1786,11 @@ function printHeights(heights) {
 function printTooWide(bad) {
   if (bad.length) console.log('超寬的那幾行（實際幾欄、哪一份的第幾行、那一行的字；@ 後面是版面寬度）：');
   const seen = new Set();
-  for (const [w0, w1, t] of bad) {
+  for (const [w0, w1, line] of bad) {
     const k = w0.replace(/\[\d+\]/, '');
     if (seen.has(k) && seen.size > 40) continue;
     seen.add(k);
-    console.log('  ' + String(w1).padStart(3) + '欄  ' + w0 + '  ' + t.slice(0, 60));
+    console.log('  ' + String(w1).padStart(3) + '欄  ' + w0 + '  ' + line.slice(0, 60));
   }
 }
 
@@ -1801,9 +1805,9 @@ export async function runAudit() {
   const probes = echoProbes(sampleGame);
   const bad = [];
   const check = (lines, where) => {
-    lines.forEach((l, i) => {
-      const w = displayWidth(strip(l));
-      if (w > screenW) bad.push([where + ' 第 ' + (i + 1) + ' 行', w, strip(l)]);
+    lines.forEach((line, i) => {
+      const width = displayWidth(strip(line));
+      if (width > screenW) bad.push([where + ' 第 ' + (i + 1) + ' 行', width, strip(line)]);
     });
   };
   const cap = async (where, fn) => { capBegin(); await fn(); check(capEnd(null), where); };
@@ -1881,9 +1885,9 @@ export async function runAudit() {
   /** @type {[string, any, any[], number][]} */
   const menus = [['行動選單', sampleGame, actItems, 0], ['台北選單', taipei, taipeiMenu.items, taipeiMenu.at],
     ['國防部選單', defense, defenseMenu.items, defenseMenu.at], ['開源選單', hangzhou, hz.items, hz.at]];
-  const H = [...dashboardHeights(sampleGame), ...menuHeights(menus), ...defenseOrderHeights(defense, defenseMenu),
+  const heights = [...dashboardHeights(sampleGame), ...menuHeights(menus), ...defenseOrderHeights(defense, defenseMenu),
     ...hireHeights(taipei), ...await screenHeights(sampleGame, ask), ...tallestHeights(sampleGame, probes),
     ...openSourceHeights(osAt)];
-  printHeights(H);
+  printHeights(heights);
   printTooWide(bad);
 }

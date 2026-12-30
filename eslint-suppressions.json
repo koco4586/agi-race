@@ -4,16 +4,6 @@
       "count": 15
     }
   },
-  "src/audit.mjs": {
-    "id-length": {
-      "count": 41
-    }
-  },
-  "src/cap-axis.mjs": {
-    "id-length": {
-      "count": 37
-    }
-  },
   "src/core/levels.mjs": {
     "id-length": {
       "count": 1
@@ -137,11 +127,6 @@
   "src/opinion.mjs": {
     "id-length": {
       "count": 3
-    }
-  },
-  "src/preview.mjs": {
-    "id-length": {
-      "count": 15
     }
   },
   "src/refs.mjs": {

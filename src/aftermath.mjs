@@ -102,12 +102,11 @@ export function aftermathLines(state, key) {
   const seconds = state.rivals.filter((rival) => state.rel[rival.key] === 2);
   if (tier === 'none' || (!thirds.length && !seconds.length)) return [];
   const rows = [titleRule('併肩過的對手'), ''];
-  let i = 0;
   for (const rival of thirds) {
-    rows.push(...familyHead(rival, i++, '第三級'), ...holderProse(state, rival.key, tier), '',
+    rows.push(...familyHead(rival), ...holderProse(state, rival.key, tier), '',
       ...ledgerRows(state, rival.key), '');
   }
-  for (const rival of seconds) rows.push(...familyHead(rival, i++, '第二級'), ...secondRows(state, rival, tier), '');
+  for (const rival of seconds) rows.push(...familyHead(rival), ...secondRows(state, rival, tier), '');
   return rows;
 }
 

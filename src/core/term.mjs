@@ -561,7 +561,8 @@ function hintLine(opts, count, byKey) {
          (opts.allowQuit === false ? '' : ' · q 離開');
 }
 
-function pause(msg) {
+/** @returns {Promise<void>} */
+function pause(msg = '') {
   if (AUTO || NOPAUSE) return Promise.resolve();
   return new Promise((res) => {
     out();

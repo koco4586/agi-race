@@ -563,8 +563,7 @@ A 的**頂層**運算式讀了 B 的 `const`，而 B 透過任何一條路又 im
 ```js
 REFS.splice(1, 0, REF_PEOPLE);                    // 插在第 2 組，位置固定
 Object.assign(CHAIN_FOLLOWUPS, GIFT_FOLLOWUPS);   // 後者會覆蓋同名 key
-ACTIONS.push(ACTION_EXPORT);                      // 這兩個行動住在別的模組
-ACTIONS.push(ACTION_ACCORD);
+append(ACTIONS, [ACTION_EXPORT, ACTION_ACCORD]);  // 接在尾巴；這兩個行動住在別的模組
 ```
 
 | | |
@@ -572,7 +571,7 @@ ACTIONS.push(ACTION_ACCORD);
 | 新內容池怎麼接 | **匯出成具名常數**（`XXX_EXTRA`），然後在這裡併進去。不要在內容模組的頂層直接 `MINOR.push(...)` —— 那會讓載入順序變成隱含依賴 |
 | 不走這裡的池子 | 對手的字（`events/rival-events.mjs`）：`RIVAL_EVENTS` 與 `RIVAL_VISITS` 由 `rivals.mjs` 的驅動器照四家的等級與冷卻**點名**，`RIVAL_NEWS`／`RIVAL_GONE3`／`RIVAL_OS_REPLY` 由 `economy.mjs` 推，`RIVAL_AFTERMATH` 由 `aftermath.mjs` 讀，`RIVAL_WORDS` 由 `rivals.mjs` 的對手頁讀。只有 `RIVAL_FOLLOWUPS` 併進 `CHAIN_FOLLOWUPS` |
 | 測試要先載它 | `playSeeded()` 一定要先 `await load('registry.mjs')`。少了它遊戲照跑，但跑的是內容殘缺的版本（結局的比例整個走樣），而且不會有任何錯誤訊息 |
-| 它不宣告任何東西 | 只做組裝 |
+| 它不宣告內容 | 只做組裝；`append` 是把一批內容接在一池尾巴的那一行 |
 
 ---
 

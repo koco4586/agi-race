@@ -60,6 +60,7 @@ const ACTION_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=',
  * `--audit`、`--preview` 畫出來的編號欄與提示行也就是玩家看到的那一份。
  */
 export function actionItems(state) {
+  /** @type {any[]} */
   const items = visibleActions(state).map((a) => {
     const shape = shapeOf(a, state);
     const c = costOf(state, a);

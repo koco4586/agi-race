@@ -206,11 +206,13 @@ export function dawnReportPage(state, lvl, ledger) {
   const st = state.dawn;
   const report = DAWN_REPORTS[lvl - 1];
   if (lvl === 1) {
+    /** @type {any} 第一份的內文是陣列，第三份的才是函式 */
+    const lines = report.b;
     const exportBarred = ACTION_EXPORT.barred && ACTION_EXPORT.barred[state.origin];
     return {
       kicker: '歷史級事件 · 第五個玩家',
       title: report.t,
-      body: report.b.map((line, i) => (i === 1 && dawnWord(state, 'statePlan')) || line),
+      body: lines.map((line, i) => (i === 1 && dawnWord(state, 'statePlan')) || line),
       fx: ['全球監管對它無效。你們越慢，它越快。',
         ...(exportBarred ? [] : ['新的行動：推動晶片與設備出口管制']),
         ...(accordOpen(state) ? ['新的行動：推動全球共管協議'] : [accordShort(state)])],

@@ -68,17 +68,17 @@ export const REID = {
 };
 
 function virtueScore(state) {
-  let v = 0;
-  v += (state.openReports || 0) * 2;
-  v += (state.hardAppeals || 0) * 2;
-  v += state.treatySigned ? 1 : 0;
-  v += state.exportUsed ? 1 : 0;
-  v += Math.min(4, Math.floor(state.accord / 25) * 2);
-  v += (state.coverups === 0 && state.sins < 0.5) ? 3 : 0;
-  v += (state.lostStaff || []).length === 0 ? 2 : 0;
-  v += Math.min(4, Math.floor((state.cleanQ || 0) / 5));
-  v += state.staff.some((m) => m.ethic >= 3) ? 2 : 0;
-  return v;
+  let score = 0;
+  score += (state.openReports || 0) * 2;
+  score += (state.hardAppeals || 0) * 2;
+  score += state.treatySigned ? 1 : 0;
+  score += state.exportUsed ? 1 : 0;
+  score += Math.min(4, Math.floor(state.accord / 25) * 2);
+  score += (state.coverups === 0 && state.sins < 0.5) ? 3 : 0;
+  score += (state.lostStaff || []).length === 0 ? 2 : 0;
+  score += Math.min(4, Math.floor((state.cleanQ || 0) / 5));
+  score += state.staff.some((member) => member.ethic >= 3) ? 2 : 0;
+  return score;
 }
 
 /** 她的條件在這一刻成立：能力 28 以上、沒有掩蓋、sins 不到 0.6、沒有人離職、virtueScore 12 以上。不看季數與名額。 */

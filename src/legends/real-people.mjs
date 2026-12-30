@@ -55,7 +55,7 @@ export const REAL_LEGENDS = [
     p: 1,
     fx: (state) => {
       // 名冊上的他（grantLegend 已經推進 staff、人才先加了他那一份 m.talent）
-      const me = state.staff.find((x) => x.id === 'jdean');
+      const me = state.staff.find((member) => member.id === 'jdean');
       const talentFrom = state.talent - (me ? me.talent || 0 : 0);
       const computeUp = randInt(16, 22);                // 效果行印這一次實際加的
       state.compute += computeUp;

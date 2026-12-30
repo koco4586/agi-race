@@ -34,16 +34,6 @@
       "count": 6
     }
   },
-  "src/historics/historics-1.mjs": {
-    "id-length": {
-      "count": 19
-    }
-  },
-  "src/historics/historics-2.mjs": {
-    "id-length": {
-      "count": 5
-    }
-  },
   "src/incidents.mjs": {
     "id-length": {
       "count": 3
@@ -52,21 +42,6 @@
   "src/intro.mjs": {
     "id-length": {
       "count": 5
-    }
-  },
-  "src/legends/legends-extra.mjs": {
-    "id-length": {
-      "count": 9
-    }
-  },
-  "src/legends/legends.mjs": {
-    "id-length": {
-      "count": 13
-    }
-  },
-  "src/legends/real-people.mjs": {
-    "id-length": {
-      "count": 1
     }
   },
   "src/loop.mjs": {
@@ -115,56 +90,6 @@
     }
   },
   "src/state.mjs": {
-    "id-length": {
-      "count": 2
-    }
-  },
-  "src/storylines/accord.mjs": {
-    "id-length": {
-      "count": 16
-    }
-  },
-  "src/storylines/dawn.mjs": {
-    "id-length": {
-      "count": 2
-    }
-  },
-  "src/storylines/fate.mjs": {
-    "id-length": {
-      "count": 3
-    }
-  },
-  "src/storylines/opensource.mjs": {
-    "id-length": {
-      "count": 15
-    }
-  },
-  "src/storylines/oracle.mjs": {
-    "id-length": {
-      "count": 4
-    }
-  },
-  "src/storylines/patron.mjs": {
-    "id-length": {
-      "count": 3
-    }
-  },
-  "src/storylines/reid.mjs": {
-    "id-length": {
-      "count": 2
-    }
-  },
-  "src/storylines/secret.mjs": {
-    "id-length": {
-      "count": 2
-    }
-  },
-  "src/storylines/stargate.mjs": {
-    "id-length": {
-      "count": 3
-    }
-  },
-  "src/storylines/takeoff.mjs": {
     "id-length": {
       "count": 2
     }

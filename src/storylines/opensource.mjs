@@ -40,11 +40,11 @@ const OS_FULL_PULL = 0.4;
  */
 function lastGenRank(state) {
   const lastGen = lastGenOf(state);
-  const others = aliveRivals(state).map((r) => r.cap);
+  const others = aliveRivals(state).map((rival) => rival.cap);
   if (state.dawn.revealed) others.push(state.dawn.cap);
-  const all = [state.cap, ...others].sort((a, b) => b - a);
+  const all = [state.cap, ...others].sort((left, right) => right - left);
   let rank = 1;
-  for (const c of all) if (c > lastGen) rank++;
+  for (const cap of all) if (cap > lastGen) rank++;
   const best = others.length ? Math.max(...others) : 0;
   return { lastGen, rank, best, lead: Math.max(0, lastGen - best) };
 }
@@ -184,7 +184,7 @@ export const OS_EXTRA = Object.assign(Object.create(null), {
  *   gen / ordinal / dominant / gated   fx 要用的事實：lastGenRank 的結果、世界排名的字、領先大於 4、學術沙盒的價碼
  * 不寫 state、不抽亂數。
  */
-export function openSourcePage(state, n) {
+export function openSourcePage(state, nth) {
   const gen = lastGenRank(state);
   const ordinal = ['', '最強', '第二強', '第三強', '第四強', '第五強', '第六強'][gen.rank] || ('第 ' + gen.rank + ' 強');
   const dominant = gen.lead > 4;
@@ -216,19 +216,19 @@ export function openSourcePage(state, n) {
       it.tag = OS_GATED_TAG[state.origin] || it.tag;
       continue;
     }
-    Object.assign(it, { disabled: true, reason: why[it.value] || BARRED_WHY, tag: bar(state, n, it) });
+    Object.assign(it, { disabled: true, reason: why[it.value] || BARRED_WHY, tag: bar(state, nth, it) });
   }
 
   const picks = state.osPicks;
   const last = items.find((it) => it.value === picks[picks.length - 1]);
   const fact = { lastGen: gen.lastGen, ordinal, lead: gen.lead, dominant, narrow, picked: last ? last.label : '',
     leader: (maxBy(aliveRivals(state), 'cap') || { name: '任何對手' }).name };
-  const page = OS_PAGES[n - 1];
+  const page = OS_PAGES[nth - 1];
   const title = page.title();
-  const story = ['', '  ' + C.Cyn + C.bold + '◆ 開源提案 · 第 ' + n + ' 次' + C.reset, '',
+  const story = ['', '  ' + C.Cyn + C.bold + '◆ 開源提案 · 第 ' + nth + ' 次' + C.reset, '',
                  '  ' + C.bold + C.Wht + title + C.reset, ''];
   const extra = OS_EXTRA[state.origin];
-  const paras = [...page.body(state, fact), ...(extra ? extra(state, fact, n) : [])];
+  const paras = [...page.body(state, fact), ...(extra ? extra(state, fact, nth) : [])];
   story.push(...bodyRows(paras));
   story.push('');
   story.push(...wrapRows('考據　開放權重的利弊是這個領域的真實爭論：Kapoor et al.《On the Societal Impact of Open Foundation Models》(2024) 系統性地拆解了邊際風險；Solaiman《The Gradient of Generative AI Release》(2023) 則把「開放」拆成六個層級。以數百名外部群眾工作者做紅隊、公開近四萬筆攻擊資料的實例，見 Ganguli et al.《Red Teaming Language Models to Reduce Harms》(Anthropic, 2022)。', screenW - 8, '   ', C.gray));
@@ -243,18 +243,18 @@ export async function openSourceEvent(state) {
   state.osCd = 7;
   state.osCount = (state.osCount || 0) + 1;
 
-  const { title, story, items, gen: g, ordinal, dominant, gated } = openSourcePage(state, state.osCount);
+  const { title, story, items, gen: standing, ordinal, dominant, gated } = openSourcePage(state, state.osCount);
 
   const sbar = statusStrip(state);
   let headLines = sbar.concat(story);
   if (headLines.length + items.length + 6 > termRows() - 1) {
     await paged(sbar, story);
     headLines = sbar.concat(['', '  ' + C.bold + C.Wht + title + C.reset,
-                              '', '   ' + C.gray + '上一代能力 ' + round1(g.lastGen) +
+                              '', '   ' + C.gray + '上一代能力 ' + round1(standing.lastGen) +
                               '　現在世界排名：' + ordinal + C.reset]);
   }
 
-  const v = await select({
+  const picked = await select({
     header: () => headLines,
     title: '你要怎麼回應？',
     allowQuit: false,
@@ -271,12 +271,12 @@ export async function openSourceEvent(state) {
   const OSPT = { full: 25, gated: 12, paper: 0, refuse: -15 };
   /* 地位的名字在答過第一次之前可能是另一個（core/tables.mjs 的 STAGE_NAMES_UNOPENED）：答之前記下來，結算句寫翻過來的那一刻 */
   const was = stageName(state.origin, state.stage, stageOpened(state));
-  state.osOpen += OSPT[v];
-  state.osPicks.push(v);
+  state.osOpen += OSPT[picked];
+  state.osPicks.push(picked);
 
   let fx = '';
   const debtAt = state.debt;
-  if (v === 'full') {
+  if (picked === 'full') {
     const prior = { mood: state.mood, trust: state.trust, reg: state.reg };
     state.mood += 14; state.trust += 12; state.reg = clamp(state.reg - 6, 0, 100);
     const ag = 5 * alignDecay(state);
@@ -284,24 +284,24 @@ export async function openSourceEvent(state) {
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 12);
     let jumped = 0;
-    for (const r of state.rivals) {
-      if (!r.alive || r.cap >= g.lastGen) continue;
-      r.cap += (g.lastGen - r.cap) * OS_FULL_PULL;
-      r.care *= 1.08;
+    for (const rival of state.rivals) {
+      if (!rival.alive || rival.cap >= standing.lastGen) continue;
+      rival.cap += (standing.lastGen - rival.cap) * OS_FULL_PULL;
+      rival.care *= 1.08;
       jumped++;
     }
-    const dawnPulled = state.dawn.revealed && state.dawn.cap < g.lastGen;
+    const dawnPulled = state.dawn.revealed && state.dawn.cap < standing.lastGen;
     if (dawnPulled) {
-      state.dawn.cap += (g.lastGen - state.dawn.cap) * 0.45;
+      state.dawn.cap += (standing.lastGen - state.dawn.cap) * 0.45;
       state.dawn.base *= 1.05;
     }
-    grace(state, fullDeed(g.rank, ordinal));
+    grace(state, fullDeed(standing.rank, ordinal));
     const debtPart = debtDropText(debtWas, state.debt, state);
     fx = measuredLedger(state, Object.keys(prior), prior) + '、對齊 +' + round1(ag) + (debtPart ? '、' + debtPart : '');
     if (jumped) fx += '　／　' + jumped + ' 家對手的能力被拉到接近你的上一代';
     if (dawnPulled) fx += '　／　曙光計畫的能力被拉到接近你的上一代，速度小幅上升';
     osReplyNews(state);
-  } else if (v === 'gated') {
+  } else if (picked === 'gated') {
     state.money -= gated; acct(state, '事件', -gated);
     const prior = { mood: state.mood, trust: state.trust };
     state.mood += 7; state.trust += 6;
@@ -313,14 +313,14 @@ export async function openSourceEvent(state) {
     fx = '資金 -' + usd(gated) + '、' + measuredLedger(state, Object.keys(prior), prior) + '、對齊 +' + round1(ag) +
       (debtPart ? '、' + debtPart : '');
     if (chance(0.28)) {
-      const alive = state.rivals.filter((r) => r.alive && r.cap < g.lastGen);
+      const alive = state.rivals.filter((rival) => rival.alive && rival.cap < standing.lastGen);
       if (alive.length) {
-        const r = pick(alive);
-        r.cap += (g.lastGen - r.cap) * 0.30;
-        fx += '　／　' + C.Red + '其中一份副本外流到了 ' + r.name + C.reset;
+        const gainer = pick(alive);
+        gainer.cap += (standing.lastGen - gainer.cap) * 0.30;
+        fx += '　／　' + C.Red + '其中一份副本外流到了 ' + gainer.name + C.reset;
       }
     }
-  } else if (v === 'paper') {
+  } else if (picked === 'paper') {
     const prior = { mood: state.mood, trust: state.trust };
     state.mood -= 5; state.trust -= 2;
     fx = measuredLedger(state, Object.keys(prior), prior) + '（但你保住了領先）';
@@ -337,8 +337,8 @@ export async function openSourceEvent(state) {
   fx = debtQuietTail(state, fx, debtAt, state.debt);
   clampAll(state);
   tl(state, 'minor', title,
-     items.find((x) => x.value === v).label + '　→　' + strip(fx));
-  say(state, '▸ 開源提案：' + items.find((x) => x.value === v).label, C.Cyn);
+     items.find((item) => item.value === picked).label + '　→　' + strip(fx));
+  say(state, '▸ 開源提案：' + items.find((item) => item.value === picked).label, C.Cyn);
   say(state, '  ' + fx, C.gray);
 }
 
@@ -425,10 +425,10 @@ const COMMUNITY_GAIN = { cap: 3, debt: 8, align: 3 };
 const COMMUNITY_STEP = 1;
 
 /* 第 n 次給的量：第一次的三樣乘 COMMUNITY_STEP 的 n − 1 次方，取一位小數；安全債是減的。 */
-function communityGain(n) {
-  const k = Math.pow(COMMUNITY_STEP, n - 1);
-  const r = (x) => Math.round(x * k * 10) / 10;
-  return { cap: r(COMMUNITY_GAIN.cap), debt: -r(COMMUNITY_GAIN.debt), align: r(COMMUNITY_GAIN.align) };
+function communityGain(nth) {
+  const k = Math.pow(COMMUNITY_STEP, nth - 1);
+  const scaled = (value) => Math.round(value * k * 10) / 10;
+  return { cap: scaled(COMMUNITY_GAIN.cap), debt: -scaled(COMMUNITY_GAIN.debt), align: scaled(COMMUNITY_GAIN.align) };
 }
 
 /*

@@ -39,7 +39,7 @@ export async function stargateOffer(state) {
   if (state.stargate || state.stargateDeclined) return;
   if (state.turn < SG1_TURN || state.cap < SG1_CAP || state.stage < SG1_STAGE) return;
 
-  const v = await select({
+  const picked = await select({
     header: () => statusStrip(state),
     title: '一份沒有人簽過的合約',
     desc: [
@@ -59,14 +59,14 @@ export async function stargateOffer(state) {
     ],
   });
 
-  if (v === 'no') {
+  if (picked === 'no') {
     state.stargateDeclined = true;
     const was = { trust: state.trust, mood: state.mood, board: state.board };
     state.trust += 10; state.mood += 6; state.board -= 12;
     grace(state, '拒絕了一座兆元級的園區，因為還解釋不了它在想什麼');
-    const r = maxBy(aliveRivals(state), 'agg');
-    if (r) { r.agg *= 1.22; r.cap += 4; }
-    tl(state, 'policy', '拒絕了星際之門計畫', r ? '該案最後由 ' + r.name + ' 承接' : '');
+    const rival = maxBy(aliveRivals(state), 'agg');
+    if (rival) { rival.agg *= 1.22; rival.cap += 4; }
+    tl(state, 'policy', '拒絕了星際之門計畫', rival ? '該案最後由 ' + rival.name + ' 承接' : '');
     await eventScreen(state, {
       kicker: '歷史級抉擇 · 你說了不',
       title: '你拒絕了一座城市大小的機器',
@@ -74,13 +74,13 @@ export async function stargateOffer(state) {
         '你在會議室裡說了一句話，讓對面三個人沉默了很久：',
         '「在我們有辦法解釋它在想什麼之前，我不會蓋一座讓它變十倍大的東西。」',
         '',
-        r ? '四個月後，同一份提案出現在 ' + r.name + ' 的董事會上。他們簽了。' : '這個案子暫時擱置了。',
-        r ? '他們的執行長在發表會上說：「有些人怕，我們不怕。」' : '',
+        rival ? '四個月後，同一份提案出現在 ' + rival.name + ' 的董事會上。他們簽了。' : '這個案子暫時擱置了。',
+        rival ? '他們的執行長在發表會上說：「有些人怕，我們不怕。」' : '',
         '',
         '你的董事會有兩位成員在那天之後就沒有再回過你的訊息。',
       ],
       fx: [measuredLedger(state, Object.keys(was), was),
-           r ? C.Red + r.name + ' 的推進速度大幅上升。' + C.reset : ''],
+           rival ? C.Red + rival.name + ' 的推進速度大幅上升。' + C.reset : ''],
       ref: 'Stargate（OpenAI、Oracle、SoftBank、MGX，2025 年 1 月宣布）：初期 1,000 億美元、四年內規模上看 5,000 億美元的 AI 基礎設施合資案，首座園區位於德州 Abilene。',
       color: C.Cyn,
     });
@@ -137,7 +137,7 @@ export async function stargatePhase2(state) {
   if (SG_ROUTE[state.origin] !== undefined) return;
   if (!state.stargate || state.stargate2 || state.stage < SG2_STAGE || state.turn < SG2_TURN) return;
   if (state.money < price(state, 20)) return;
-  const v = await select({
+  const picked = await select({
     header: () => statusStrip(state),
     title: '星際之門第二期：兆元級',
     desc: [
@@ -154,7 +154,7 @@ export async function stargatePhase2(state) {
     ],
   });
   state.stargate2 = true;
-  if (v === 'no') {
+  if (picked === 'no') {
     const was = { trust: state.trust, mood: state.mood, reg: state.reg, board: state.board };
     state.trust += 8; state.mood += 5; state.reg -= 4; state.board -= 8;
     grace(state, '主動停在星際之門第一期');

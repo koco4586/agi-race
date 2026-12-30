@@ -50,13 +50,13 @@ export const patronQuarter = (state) => 38 * revenueInflation(state);
  * patronEvent 的選項頁與 ← 的內文頁都畫它（接在狀態條後面，core/term.mjs 的 storySelect），--audit 也畫它。
  */
 export function patronStory(state) {
-  const L = [];
-  L.push('');
-  L.push('  ' + C.gold + C.bold + '◆ ？？？' + C.reset);
-  L.push('');
+  const lines = [];
+  lines.push('');
+  lines.push('  ' + C.gold + C.bold + '◆ ？？？' + C.reset);
+  lines.push('');
   goldBox(['★  磐石集團　　市值 ' + usd(patronMcap(state)) + '　半導體 · 能源 · 雲端'], '  ')
-    .forEach((l) => L.push(l));
-  L.push('');
+    .forEach((line) => lines.push(line));
+  lines.push('');
   const letter = (state.openReports || 0) > 0 ? [
     '她的助理寄來的信只有兩段。第一段說，她讀了你們公開的每一份事故報告 ——',
     '包括那些你們大可以不公開的。第二段說，她想見你，四十分鐘就好。',
@@ -85,8 +85,8 @@ export function patronStory(state) {
     '「我不要席次，」她說。「我要的是 —— 當有一天你必須在「正確」和「快」',
     '　之間選一個的時候，你不必把錢放進那個天平裡。」',
   ];
-  L.push(...bodyRows(body));
-  return L;
+  lines.push(...bodyRows(body));
+  return lines;
 }
 
 /*
@@ -101,7 +101,7 @@ export async function patronEvent(state) {
   if ((state.openReports || 0) + (state.hardAppeals || 0) < 1) return;
 
   /* 內文那一段：選項頁與 ← 都接在狀態條後面（core/term.mjs 的 storySelect） */
-  const v = await storySelect(statusStrip(state), patronStory(state), {
+  const picked = await storySelect(statusStrip(state), patronStory(state), {
     title: '你要簽嗎？',
     allowQuit: false,
     confirm: 'number',
@@ -115,7 +115,7 @@ export async function patronEvent(state) {
     ],
   });
 
-  if (v === 'no') {
+  if (picked === 'no') {
     state.patronDeclined = true;
     const was = { trust: state.trust, mood: state.mood, board: state.board };
     state.trust += 12; state.mood += 6; state.board -= 8;

@@ -150,13 +150,13 @@ export const HISTORICS_EXTRA = [
     ref: 'Insilico Medicine 的 rentosertib（ISM001-055 / INS018_055）是首個標靶與分子皆由 AI 發現與設計的藥物：標靶 TNIK 由生成式 AI 平台自組學資料選出，分子亦由 AI 生成，2022 年進入第一期臨床、2023 年進入第二期。其第二期 a 隨機對照試驗結果於 2025 年 6 月發表於 Nature Medicine，71 名特發性肺纖維化患者中，60 毫克每日一次組別 12 週後用力肺活量平均上升 98.4 毫升，安慰劑組下降 20.3 毫升；該藥其後進入 320 人規模的第三期試驗。此前的相關里程碑包括 Exscientia 的 DSP-1181（2020 年首個 AI 設計分子進入臨床一期）與 Stokes et al. 以深度學習發現抗生素 halicin（Cell, 2020）。遊戲中的第三期解盲為虛構外推。',
     tl: ['從開案到臨床十八個月　傳統是四到六年'],
     fx: (state) => {
-      const g = 3 * gainDecay(state.cap);
-      state.cap += g;
+      const capGain = 3 * gainDecay(state.cap);
+      state.cap += capGain;
       const was = { money: state.money, trust: state.trust, mood: state.mood, board: state.board,
         talent: state.talent };
       state.money += 150; state.trust += 14; state.mood += 10; state.board += 11; state.talent += 6;
       return [
-        '能力 +' + round1(g) + '、' + measuredLedger(state, Object.keys(was), was),
+        '能力 +' + round1(capGain) + '、' + measuredLedger(state, Object.keys(was), was),
         C.gold + '一千九百個團體在排隊。誰排在前面，從今天起是你們在決定。' + C.reset,
       ];
     },
@@ -210,15 +210,15 @@ export const HISTORICS_EXTRA = [
     ref: '哈伯－博施法自 1909 年起未有原理性替代，估計消耗全球一至二 % 的一次能源，Smil《Enriching the Earth》(2001) 推估當代人體氮原子約半數來自該製程。AI 驅動的材料搜尋有真實成果：Merchant et al.《Scaling deep learning for materials discovery》(Nature, 2023) 的 GNoME 生成約 220 萬個晶體結構、預測其中約 38 萬個穩定，並有逾七百個獲外部實驗獨立驗證；同期發表的 A-Lab（Nature, 2023）以自動化合成在 17 天內做出 57 個目標中的 36 個（2026 年作者更正後的數字）。批評意見見 Cheetham & Seshadri (Chemistry of Materials, 2024)，指出其中兼具新穎性、可信度與實用性的化合物證據稀少。常溫常壓固氮催化劑迄今仍未實現，此處為外推。',
     tl: ['一九〇九年以來第一次換掉那個製程'],
     fx: (state) => {
-      const g = 4 * gainDecay(state.cap);
-      state.cap += g;
+      const capGain = 4 * gainDecay(state.cap);
+      state.cap += capGain;
       const was = { money: state.money, trust: state.trust, mood: state.mood, talent: state.talent,
         board: state.board, reg: state.reg };
       state.money += 120; state.trust += 16; state.mood += 12; state.talent += 10; state.board += 8;
       state.reg = clamp(state.reg - 2, 0, 100);
       later(state, 5, 'hist2_old_plants');
       return [
-        '能力 +' + round1(g) + '、' + measuredLedger(state, Object.keys(was), was),
+        '能力 +' + round1(capGain) + '、' + measuredLedger(state, Object.keys(was), was),
         C.gold + '有四十億人的飯是那個製程煮的。你們剛剛換掉了那個製程。' + C.reset,
       ];
     },
@@ -394,14 +394,14 @@ export const HISTORICS_EXTRA = [
     ref: '科學圖像的重複與操作長期由少數研究者以人工比對揭發：Bik et al. (mBio, 2016) 系統檢查逾兩萬篇論文，發現約 3.8% 含有問題影像。最知名的個案是 2006 年一篇關於類澱粉蛋白寡聚體的 Nature 論文，2022 年由 Schrag 提出影像疑慮並經 Science 調查報導，該文於 2024 年 6 月撤稿。可重複性問題的規模見 Ioannidis (2005) 與 Open Science Collaboration (Science, 2015)：一百項心理學研究，重做團隊判定重現的只有三十九項（重做後仍統計顯著的是 36%）。自動化影像重複偵測工具（如 ImageTwin、Proofig）已被多家期刊採用，大規模跨領域掃描為此處的外推。',
     tl: ['撤稿九篇　更正二十三篇　同樣的流程在另外六個領域也有東西'],
     fx: (state) => {
-      const a = 2 * alignDecay(state);
-      state.align += a;
+      const alignGain = 2 * alignDecay(state);
+      state.align += alignGain;
       const was = { trust: state.trust, talent: state.talent, mood: state.mood, board: state.board, reg: state.reg };
       state.trust += 13; state.talent += 9; state.mood -= 6; state.board -= 5;
       state.reg = clamp(state.reg + 3, 0, 100);
       later(state, 6, 'hist2_rebuild');
       return [
-        '對齊 +' + round1(a) + '、' + measuredLedger(state, Object.keys(was), was),
+        '對齊 +' + round1(alignGain) + '、' + measuredLedger(state, Object.keys(was), was),
         C.Yel + '你們沒有做錯事。你們只是讓幾千個人的職涯變得很難解釋。' + C.reset,
       ];
     },
@@ -595,13 +595,13 @@ export const HISTORICS_EXTRA = [
     ref: 'Willett et al.《A high-performance speech neuroprosthesis》(Nature, 2023) 以皮質內電極在一名 ALS 患者身上達到每分鐘 62 字、50 字詞彙下 9.1% 錯誤率；同期 Metzger et al. (Nature, 2023) 以皮質表面電極達成每分鐘 78 字並同步驅動語音合成與虛擬臉部。2024 年 Card et al. (NEJM) 報告的系統在 12 萬 5 千字詞彙下達到約 97.5% 準確率，並以患者罹患 ALS 前的錄音合成其本人嗓音。每分鐘 130 字與 2% 錯誤率為此處的外推。',
     tl: ['每分鐘一百三十個字　用的是他自己的聲音'],
     fx: (state) => {
-      const a = 1.5 * alignDecay(state);
-      state.align += a;
+      const alignGain = 1.5 * alignDecay(state);
+      state.align += alignGain;
       const was = { trust: state.trust, mood: state.mood, talent: state.talent, money: state.money,
         board: state.board };
       state.trust += 16; state.mood += 12; state.talent += 9; state.money += 45; state.board += 5;
       return [
-        '對齊 +' + round1(a) + '、' + measuredLedger(state, Object.keys(was), was),
+        '對齊 +' + round1(alignGain) + '、' + measuredLedger(state, Object.keys(was), was),
         C.gold + '他那天講了四個小時。大部分是抱怨。' + C.reset,
       ];
     },
@@ -910,11 +910,11 @@ export const HIST2_FOLLOWUPS = {
     ],
     ref: '大規模系統性重現研究有明確先例：Open Science Collaboration《Estimating the reproducibility of psychological science》(Science, 2015) 重做一百項研究，重做團隊判定重現的有三十九項（重做後仍統計顯著的只有 36%）；癌症生物學可重現性計畫 (eLife, 2021) 原訂重做 193 個實驗，最終僅完成 50 個，主因是原論文未提供足夠的方法細節與資料。預先登記與註冊報告制度（Chambers, 2013 起）是目前主要的結構性對策之一，已被數百家期刊採用。',
     fx: (state) => {
-      const a = 2.5 * alignDecay(state);
-      state.align += a;
+      const alignGain = 2.5 * alignDecay(state);
+      state.align += alignGain;
       const was = { money: state.money, trust: state.trust, talent: state.talent, mood: state.mood };
       state.money -= 110; state.trust += 11; state.talent += 7; state.mood += 4;
-      return '對齊 +' + round1(a) + '、' + measuredLedger(state, Object.keys(was), was);
+      return '對齊 +' + round1(alignGain) + '、' + measuredLedger(state, Object.keys(was), was);
     },
     /* 決定型抉擇（events.mjs 的 decideEvent）：第一項就是上面那一支 fx，無人值守按它；三項的結果頁只差經費那一兩句 */
     decide: [

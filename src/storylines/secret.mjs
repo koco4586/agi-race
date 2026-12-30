@@ -168,7 +168,7 @@ export const SECRETS = [
   {
     id: 'rival_call',
     cond: (state) => state.turn >= 22 && state.cap >= 45 && state.coverups === 0 &&
-                 state.rivals.some((r) => r.alive && r.cap >= state.cap - 8),
+                 state.rivals.some((rival) => rival.alive && rival.cap >= state.cap - 8),
     p: 0.14,
     gold: true,
     color: 'gold',
@@ -308,7 +308,7 @@ export const SECRETS = [
   {
     id: 'same_string',
     cond: (state) => state.cap >= 60 && state.turn >= 28 &&
-                 state.rivals.some((r) => r.alive && r.cap >= 55),
+                 state.rivals.some((rival) => rival.alive && rival.cap >= 55),
     p: 0.12,
     gold: false,
     color: 'magenta',

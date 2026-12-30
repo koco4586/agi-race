@@ -117,7 +117,7 @@ export const ACTION_ACCORD = {
     const parity = 1 - clamp(Math.abs(state.cap - state.dawn.cap) / 55, 0, 1); // 勢均力敵才談得起來
     /* 成功率的四項，順序同 STALL_WHY：公信力、跟曙光計畫的接近程度、全球監管、公司地位（停滯那一句讀同一份） */
     const terms = [cred / 200, parity * 0.36, state.reg / 450, state.stage * 0.022];
-    const p = clamp(0.10 + terms[0] + terms[1] + terms[2] + terms[3], 0.05, 0.72);
+    const odds = clamp(0.10 + terms[0] + terms[1] + terms[2] + terms[3], 0.05, 0.72);
     const ph = accordPhase(state.accord);
     state.trust += 3;
     // 一開始這在董事會眼裡是執行長的個人愛好；到了批准程序，
@@ -125,11 +125,11 @@ export const ACTION_ACCORD = {
     state.board -= state.accord >= 72 ? 2 : state.accord >= 45 ? 4 : 5;
     /* 兩句括號裡的數是這一次推完那一刻的進度（推到、停在）；同一季稍後協議自己往前走或倒退（accordTick），
        結算頁的業界動態另有一行講那一筆 */
-    if (chance(p)) {
-      const g = randInt(6, 11);
-      state.accord = clamp(state.accord + g, 0, 100);
+    if (chance(odds)) {
+      const accordGain = randInt(6, 11);
+      state.accord = clamp(state.accord + accordGain, 0, 100);
       tl(state, 'accord', '全球共管協議：' + ph.n + '有進展', '進度 ' + round0(state.accord) + ' / 100');
-      say(state, '▸ ' + ph.n + '有進展：共管協議 +' + g + '（推到 ' + round0(state.accord) + ' / 100 · ' +
+      say(state, '▸ ' + ph.n + '有進展：共管協議 +' + accordGain + '（推到 ' + round0(state.accord) + ' / 100 · ' +
              accordPhase(state.accord).n + '）', C.Grn);
       say(state, '  ' + phaseLine(state, ph, pickFresh(state, 'accordWin' + ph.at, ph.win, { cycle: true })), C.gray);
       if (state.accord >= 100 && !state.united) await accordAsk(state);
@@ -406,21 +406,21 @@ export function accordTick(state) {
   if (state.accord <= 0 || !state.dawn.revealed) return;   // 揭露之前下面動能、倒退兩段都不跑，這一點是設計定的
   /* 動能：協議自己往前走，但只走到 96 —— 推到 100、決定簽不簽的是你 */
   if (state.accord >= 38 && state.accord < 96) {
-    const p = 0.15 + (state.accord - 38) * 0.0045 + (state.dawn.revealed ? 0.05 : 0) + state.stage * 0.008;
-    if (chance(p)) {
-      const g = randInt(1, 3);
-      state.accord = Math.min(96, state.accord + g);
+    const odds = 0.15 + (state.accord - 38) * 0.0045 + (state.dawn.revealed ? 0.05 : 0) + state.stage * 0.008;
+    if (chance(odds)) {
+      const accordGain = randInt(1, 3);
+      state.accord = Math.min(96, state.accord + accordGain);
       const drift = pickFresh(state, 'accordDrift', ACCORD_DRIFT, { cycle: true });
-      state.news.push(C.Grn + '共管協議 +' + g + C.reset + '　' + drift);
+      state.news.push(C.Grn + '共管協議 +' + accordGain + C.reset + '　' + drift);
     }
   }
   /* 也會倒退。你自己的紀錄越髒，倒退得越快 —— 你是對方拿來說服自己的理由。 */
   const bad = 0.06 + state.coverups * 0.030 + Math.max(0, gapOf(state) - 26) * 0.0028;
   if (state.accord >= 14 && chance(Math.min(0.22, bad))) {
-    const d = randInt(2, 5);
-    state.accord = clamp(state.accord - d, 0, 100);
+    const accordLoss = randInt(2, 5);
+    state.accord = clamp(state.accord - accordLoss, 0, 100);
     const setback = pickFresh(state, 'accordSetback', ACCORD_SETBACK, { cycle: true });
-    state.news.push(C.yel + '共管協議 -' + d + C.reset + '　' + setbackLine(state, setback));
+    state.news.push(C.yel + '共管協議 -' + accordLoss + C.reset + '　' + setbackLine(state, setback));
   }
 }
 
@@ -602,9 +602,10 @@ export async function accordSign(state) {
  *
  * 扣分還是能扣到 0；accordSign() 是保險絲，不是正常路線。
  */
-export const nudgeAccord = (state, d) => {
-  const v = state.accord || 0;
-  state.accord = d > 0 ? Math.max(v, Math.min(96, v + d)) : clamp(v + d, 0, 100);
+export const nudgeAccord = (state, accordShift) => {
+  const accord = state.accord || 0;
+  state.accord = accordShift > 0 ? Math.max(accord, Math.min(96, accord + accordShift))
+    : clamp(accord + accordShift, 0, 100);
   return state.accord;
 };
 
@@ -731,7 +732,7 @@ export const TALK_EVENTS = [
         tag: '他們當晚發了聲明，說這是把後來者關在門外的談判。那份聲明有人信。',
         fx: (state) => { const was = { mood: state.mood };
                          state.mood -= 4;
-                         for (const r of state.rivals) if (r.alive) r.agg *= 1.06;
+                         for (const rival of state.rivals) if (rival.alive) rival.agg *= 1.06;
                          return measuredLedger(state, Object.keys(was), was) + '（上限守住了，對手的推進更急了）'; } },
       { label: '給觀察員席次，沒有豁免',
         hold: true, hint: '協議 ++ · 上限沒破例，他們也還在屋裡',
@@ -1031,7 +1032,7 @@ async function signAccord(state) {
   state.unitedTurn = state.turn;
   state.pact = 88;
   state.pactInc = state.incidents;
-  for (const r of state.rivals) if (r.alive) { r.care *= 1.6; r.agg *= 0.82; }
+  for (const rival of state.rivals) if (rival.alive) { rival.care *= 1.6; rival.agg *= 0.82; }
   state.dawn.base *= 0.55;
   const was = { trust: state.trust, mood: state.mood, board: state.board };
   state.trust += 14; state.mood += 10; state.board += 6;
@@ -1097,11 +1098,13 @@ const PACT_NEWS = [
 
 export function pactTick(state) {
   /* 條約的自然磨損：人事更迭、預算削減、注意力轉移 */
-  let d = 1.8 + state.coverups * 0.7 + Math.max(0, gapOf(state) - 28) * 0.05;
+  let pactLoss = 1.8 + state.coverups * 0.7 + Math.max(0, gapOf(state) - 28) * 0.05;
   // 跑在最前面的那一家，是這份公約最大的壓力來源 —— 那就是你
-  if (state.cap > worldCap(state) - 0.01 && state.cap - state.dawn.cap > 12) d += 0.7;
-  if (state.incidents > (state.pactInc || 0)) { d += 5; state.pactInc = state.incidents; }  // 你自己出事，最傷公約
-  state.pact = clamp((state.pact || 0) - d, ...BOUNDS.pact);
+  if (state.cap > worldCap(state) - 0.01 && state.cap - state.dawn.cap > 12) pactLoss += 0.7;
+  if (state.incidents > (state.pactInc || 0)) {
+    pactLoss += 5; state.pactInc = state.incidents;
+  }  // 你自己出事，最傷公約
+  state.pact = clamp((state.pact || 0) - pactLoss, ...BOUNDS.pact);
   /* 無預警視察那一則等聯合稽核演過：用 ok 篩（抽的那一擲照舊一次、它照樣佔一個位置，只是先不算在池裡） */
   const inspected = (line) => line !== PACT_INSPECT || state.seen.pactAudit === true;
   if (chance(0.34)) {
@@ -1164,7 +1167,7 @@ function accordCollapse(state) {
   state.pact = 0;
   // 還可以再談一次。如果真的談成了，那些警告也應該重新響一遍。
   delete state.seen.pactWarn1; delete state.seen.pactWarn2;
-  for (const r of state.rivals) if (r.alive) { r.care /= 1.45; r.agg *= 1.16; }
+  for (const rival of state.rivals) if (rival.alive) { rival.care /= 1.45; rival.agg *= 1.16; }
   state.dawn.base *= 1.7;
   const was = { trust: state.trust, mood: state.mood, board: state.board };
   state.trust -= 14; state.mood -= 12; state.board -= 8;
@@ -1838,11 +1841,11 @@ export const PACT_EVENTS = [
   },
   {
     id: 'pactExit', w: 4,
-    when: (state) => state.rivals.some((r) => r.alive) && state.turn >= (state.unitedTurn || 0) + 2,
+    when: (state) => state.rivals.some((rival) => rival.alive) && state.turn >= (state.unitedTurn || 0) + 2,
     kicker: '共管公約 · 退出條款',
     t: (state) => (maxBy(aliveRivals(state), 'cap') || { name: '一家對手' }).name + ' 通知秘書處，他們要退出',
     b: (state) => {
-      const r = maxBy(aliveRivals(state), 'cap') || { name: '一家對手' };
+      const rival = maxBy(aliveRivals(state), 'cap') || { name: '一家對手' };
       return [
         '通知書只有一頁，理由寫在最後一段：',
         '',
@@ -1853,7 +1856,7 @@ export const PACT_EVENTS = [
           : '　　　我們的競爭對手裡，有一家不在這份公約裡，而且他們在中東。',
         '　　　我們不是不同意這份文件的目的。我們是撐不住這份文件的成本。」',
         '',
-        r.name + ' 是這份公約的第三大申報算力持有者。',
+        rival.name + ' 是這份公約的第三大申報算力持有者。',
         '他們走了，公約不會立刻死，但會變成一份「大部分人遵守」的文件 ——',
         '而軍控史上，「大部分人遵守」通常是崩解的第一季。',
         '',
@@ -1874,12 +1877,12 @@ export const PACT_EVENTS = [
       { label: '讓他們走，並且不挽留',
         hint: C.gray + '　　　　' + C.reset + '履約 −− · 一個締約方離開之後，會有第二個',
         tag: '六個月後他們正式退出。第七個月，另外兩家開始問同樣的問題。',
-        fx: (state, d) => { const was = { pact: state.pact };
-                            state.pact = clamp(state.pact - 13, ...BOUNDS.pact);
-                            const r = maxBy(aliveRivals(state), 'cap');
-                            if (r) { r.agg *= 1.20; r.care *= 0.80; }
-                            return measuredLedger(state, Object.keys(was), was)
-                              + '　／　退出方的激進度回升、安全投入下降'; } },
+        fx: (state, data) => { const was = { pact: state.pact };
+                               state.pact = clamp(state.pact - 13, ...BOUNDS.pact);
+                               const rival = maxBy(aliveRivals(state), 'cap');
+                               if (rival) { rival.agg *= 1.20; rival.care *= 0.80; }
+                               return measuredLedger(state, Object.keys(was), was)
+                                 + '　／　退出方的激進度回升、安全投入下降'; } },
     ],
   },
   {
@@ -2116,7 +2119,8 @@ export const PACT_EVENTS = [
                          state.pact = clamp(state.pact + 20, ...BOUNDS.pact); state.align += 6 * alignDecay(state);
                          state.debt = Math.max(0, state.debt - 12); state.trust += 10; state.board -= 8;
                          const lead = randFloat(3, 6);
-                         for (const r of state.rivals) if (r.alive && r.cap < state.cap - 8) r.cap += lead * 0.5;
+                         for (const rival of state.rivals)
+                           if (rival.alive && rival.cap < state.cap - 8) rival.cap += lead * 0.5;
                          if (state.dawn.cap < state.cap - 8) state.dawn.cap += lead * 0.4;
                          state.dawn.base *= 0.88; const debtPart = debtDropText(was.debt, state.debt, state);
                          return landedLine([['公約履約', state.pact - was.pact], '對齊大幅提升',

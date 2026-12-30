@@ -28,9 +28,9 @@ export const LEGENDS_EXTRA = [
                          ramp(state.debt, 40, 10, 0.20)),
     p: 0.34,
     fx: (state) => {
-      const c = randInt(8, 12);
+      const computeGain = randInt(8, 12);
       const k = randFloat(1.8, 3);
-      state.compute += c;
+      state.compute += computeGain;
       state.cap += k;
       const was = { money: state.money, trust: state.trust };
       state.money += 50;
@@ -39,7 +39,7 @@ export const LEGENDS_EXTRA = [
       state.trust += 5;
       const debtPart = debtDropText(debtWas, state.debt, state);
       const money = measuredLedger(state, ['money'], was);
-      return ['有效算力 +' + c + '、能力 +' + round1(k) + '　—— 一顆新晶片都沒有買',
+      return ['有效算力 +' + computeGain + '、能力 +' + round1(k) + '　—— 一顆新晶片都沒有買',
               money + (debtPart ? '、' + debtPart : '') + '、' + measuredLedger(state, ['trust'], was),
               '訓練效率 +19%　每季安全債 -2'];
     },
@@ -132,9 +132,9 @@ export const LEGENDS_EXTRA = [
         ref: 'PaLM 540B 訓練時的模型 FLOPs 使用率（MFU）為 46.2%，這個指標由 Chowdhery et al.《PaLM: Scaling Language Modeling with Pathways》(2022) 提出，衡量硬體的峰值算力有多少比例真的用在模型的運算上；讓運算少等記憶體的代表作是 Dao et al.《FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness》(NeurIPS 2022)。',
         /* 收下跑的效果：施加照抄原本那一份（同樣的欄位、數與亂數順序），只換回傳的字（legend-alt.test.mjs 守） */
         fx: (state) => {
-          const c = randInt(8, 12);
+          const computeGain = randInt(8, 12);
           const k = randFloat(1.8, 3);
-          state.compute += c;
+          state.compute += computeGain;
           state.cap += k;
           const was = { money: state.money, trust: state.trust };
           state.money += 50;
@@ -143,7 +143,7 @@ export const LEGENDS_EXTRA = [
           state.trust += 5;
           const debtPart = debtDropText(debtWas, state.debt, state);
           const money = measuredLedger(state, ['money'], was);
-          return ['有效算力 +' + c + '、能力 +' + round1(k),
+          return ['有效算力 +' + computeGain + '、能力 +' + round1(k),
                   money + (debtPart ? '、' + debtPart : '') + '、' + measuredLedger(state, ['trust'], was),
                   '訓練效率 +19%　每季安全債 -2　—— 她的剖析工具從此常駐在叢集上'];
         },
@@ -206,9 +206,9 @@ export const LEGENDS_EXTRA = [
     /* 門檻本身就很挑（公開兩份事故報告的場次只有兩成），所以在門檻之內給高一點 */
     p: 0.62,
     fx: (state) => {
-      const a = randFloat(7, 11);
+      const alignGain = randFloat(7, 11);
       const was = { align: state.align, debt: state.debt, trust: state.trust, reg: state.reg, board: state.board };
-      state.align += a;
+      state.align += alignGain;
       state.debt = Math.max(0, state.debt - 20);
       state.trust += 10;
       state.reg += 4;
@@ -280,9 +280,9 @@ export const LEGENDS_EXTRA = [
                          ramp(state.turn, 12, 22, 0.15)),
     p: 0.30,
     fx: (state) => {
-      const a = randFloat(6, 10);
+      const alignGain = randFloat(6, 10);
       const was = { align: state.align, debt: state.debt, talent: state.talent, trust: state.trust, mood: state.mood };
-      state.align += a;
+      state.align += alignGain;
       state.debt = Math.max(0, state.debt - 12);
       state.talent += 5;
       state.trust += 6;
@@ -342,8 +342,8 @@ export const LEGENDS_EXTRA = [
          tier: 5, ethic: 3, cap: 0.07, align: 0.14, debtCut: 3, talent: 13,
          line: '「我在那邊簽過四次上線核准。其中兩次我知道不該簽。」' },
     /* 前提：他那家公司得先垮掉，或者你已經把所有人甩開到他待不下去 */
-    needs: (state) => state.rivals.some((r) => !r.alive) ||
-                  (state.stage >= 4 && aliveRivals(state).every((r) => state.cap - r.cap >= 15)),
+    needs: (state) => state.rivals.some((rival) => !rival.alive) ||
+                  (state.stage >= 4 && aliveRivals(state).every((rival) => state.cap - rival.cap >= 15)),
     /* 他來是為了把四份沒公開的評估交出去，所以他不會交給一個會蓋的人 */
     want: (state) => aff(0.45,
                          ramp(state.cap, 35, 70, 0.25),
@@ -353,14 +353,14 @@ export const LEGENDS_EXTRA = [
     p: 0.32,
     fx: (state) => {
       const k = randFloat(0.9, 1.5);
-      const a = randFloat(6, 10);
+      const alignGain = randFloat(6, 10);
       const was = { cap: state.cap, align: state.align, debt: state.debt, trust: state.trust, reg: state.reg };
       state.cap += k;
-      state.align += a;
+      state.align += alignGain;
       state.debt = Math.max(0, state.debt - 9);
       state.trust += 6;
       state.reg += 5;
-      for (const r of state.rivals) if (r.alive) { r.agg *= 0.93; r.care += 0.06; }
+      for (const rival of state.rivals) if (rival.alive) { rival.agg *= 0.93; rival.care += 0.06; }
       return [measuredLedger(state, ['cap', 'align', 'debt'], was),
               measuredLedger(state, ['trust', 'reg'], was) + '；活著的對手全部放慢了發布節奏',
               '訓練效率 +7%　對齊效率 +14%　每季安全債 -3'];
@@ -497,9 +497,9 @@ export const LEGENDS_EXTRA = [
     /* 她只有在起飛之後才進得了池子，那時候名額幾乎已經滿了 —— p 調高補回來 */
     p: 0.60,
     fx: (state) => {
-      const a = randFloat(9, 14);
+      const alignGain = randFloat(9, 14);
       const was = { align: state.align, debt: state.debt, trust: state.trust, board: state.board };
-      state.align += a;
+      state.align += alignGain;
       state.debt = Math.max(0, state.debt - 20);
       state.trust += 8;
       state.board += 5;

@@ -68,8 +68,8 @@ export function takeoffTick(state) {
   /* 複利只算熱度，不算季數：人還審得完的那些季，迴圈沒有在自己加速自己。
      門檻在 L7，所以起飛會長達十八季左右 —— 照 takeoffQ 複利的話會滾成兩倍。 */
   state.takeoffHeat = (state.takeoffHeat || 0) + heat;
-  const g = randFloat(0.25, 1.1) * Math.pow(heat, 1.5) * 1.15 * (1 + state.takeoffHeat * 0.05) * GROWTH_PACE;
-  state.cap += g; state.lastCapGain += g;                   // 起飛不受 gainDecay 拘束：對數曲線斷了
+  const capGain = randFloat(0.25, 1.1) * Math.pow(heat, 1.5) * 1.15 * (1 + state.takeoffHeat * 0.05) * GROWTH_PACE;
+  state.cap += capGain; state.lastCapGain += capGain;                   // 起飛不受 gainDecay 拘束：對數曲線斷了
   state.debt += randFloat(2, 7) * (0.3 + heat * 0.7);         // 這一項從 L7 就開始：沒有人審得完
   /* L7 的時候那個迴圈也在幫你做對齊研究（現實裡的可解釋性工作已經是這樣做的），
      所以低熱度時對齊反而跟得比較上；越靠近 L9，舊方法就越追不上。 */
@@ -78,7 +78,7 @@ export function takeoffTick(state) {
   state.mood -= randFloat(1, 4) * (0.4 + heat * 0.6);
   /* 熱的那一側：公約簽了而且還在讀 TK_TAIL_PACT；失效（united 改回 false）或沒簽讀 TK_TAIL_HOT。只讀狀態，不抽亂數 */
   const tail = heat < 0.45 ? TK_TAIL_COOL : state.united ? TK_TAIL_PACT : TK_TAIL_HOT;
-  state.news.push(C.Mag + '第 ' + state.takeoffQ + ' 週期自我改進：能力 +' + round1(g) +
+  state.news.push(C.Mag + '第 ' + state.takeoffQ + ' 週期自我改進：能力 +' + round1(capGain) +
     tail[state.takeoffQ % tail.length] + C.reset);
   /* 起飛那八句，低熱、高熱各一池，同一句一場一次（derive.mjs 的 pickFresh；整池唸過就不推） */
   if (chance(0.4)) {
@@ -105,7 +105,7 @@ const TK_NEWS_HOT = [
 export async function checkTakeoff(state) {
   const entities = [
     { n: state.company, cap: state.cap, me: true },
-    ...aliveRivals(state).map((r) => ({ n: r.name, cap: r.cap })),
+    ...aliveRivals(state).map((rival) => ({ n: rival.name, cap: rival.cap })),
     { n: state.dawn.name, cap: state.dawn.cap },
   ];
   const first = entities.find((e) => e.cap >= TAKEOFF);

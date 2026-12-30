@@ -90,7 +90,6 @@ describe('相依結構', () => {
     };
     const entry = fs.readFileSync(path.join(SRC_DIR, '..', 'agi-race.mjs'), 'utf8');
     for (const m of entry.matchAll(/'\.\/src\/([\w./-]+\.mjs)'/g)) walk(m[1]);
-    walk('registry.mjs');
     const orphans = FILES.filter((f) => !seen.has(f));
     assert.deepEqual(orphans, [], `這些模組沒有人用：${orphans.join(', ')}`);
   });
@@ -160,7 +159,7 @@ describe('零相依', () => {
    * ALLOWED 是准裝的名單，只有維護用的檢查：各做什麼在 MAINTENANCE.md『先知道這幾件事』的依賴那一列。
    * 多一個套件就多一批別人寫的程式在每一台開發機上跑，所以要多准一個是有意的決定，兩處一起改。
    */
-  const ALLOWED = ['eslint', 'eslint-plugin-simple-import-sort', 'typescript'];
+  const ALLOWED = ['eslint', 'eslint-plugin-simple-import-sort', 'knip', 'typescript'];
 
   test('只用 node: 內建模組，沒有任何第三方套件', () => {
     /* src/ 每一個模組加上進入點；import … from、只 import 不取名字、動態 import()、require() 都算，單雙引號都算 */

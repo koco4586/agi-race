@@ -83,7 +83,6 @@ const BROKE_WARN = '⚠ 現金流已經是負的。下一季再補不上，公�
 /* 兩期會動到的欄位 */
 const FIELDS = ['compute', 'money', 'trust', 'mood', 'talent', 'board', 'reg', 'debt', 'cap', 'align'];
 
-const taipeiMod = () => import('../../src/storylines/taipei.mjs');
 const tick = () => new Promise((done) => setTimeout(done, 1));
 const listening = () => process.stdin.listenerCount('keypress') > 0;
 const press = (key) => process.stdin.emit('keypress', key, { name: key });
@@ -129,7 +128,7 @@ async function draw(fn) {
 
 /* 在種子 seed 下跑一次 taipeiLine，停在抉擇頁就按 key */
 async function line(state, key, seed = 1) {
-  const { taipeiLine } = await taipeiMod();
+  const { taipeiLine } = await import('../../src/storylines/taipei.mjs');
   seedRng(seed);
   try { return await drive(() => taipeiLine(state), key); } finally { unseedRng(); }
 }
@@ -245,7 +244,7 @@ describe('第一期', () => {
   });
 
   test('T4 接受第一期：算力 +8～12、buildQ 9、buildPer 2.2、信任 +5、民意 +5、人才 +8，錢與董事會不動', async () => {
-    const { taipeiGoldPage } = await taipeiMod();
+    const { taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const adds = new Set();
     for (let seed = 1; seed <= 40; seed++) {
       const state = await ripe();
@@ -569,7 +568,7 @@ describe('陸續交貨、時間線與規則頁', () => {
       assert.ok(!text.includes('星際之門'), origin + ' 那一份提到星際之門');
     }
     assert.ok(!(await rulesText(null)).includes('星際之門'), 'state 是 null 那一份提到星際之門');
-    const { taipeiAskPage, taipeiDeclinePage, taipeiGoldPage } = await taipeiMod();
+    const { taipeiAskPage, taipeiDeclinePage, taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const state = await ripe();
     const before = JSON.stringify(state);
     seedRng(23);
@@ -699,7 +698,7 @@ describe('兩位傳奇與地位名', () => {
  * 時間線與停在第一期那一行要走一遍那一條路才拿得到（四條：接受、拒絕第一期，接受、停在第二期）。
  */
 async function taipeiCells() {
-  const { taipeiAskPage, taipeiGoldPage, taipeiDeclinePage } = await taipeiMod();
+  const { taipeiAskPage, taipeiGoldPage, taipeiDeclinePage } = await import('../../src/storylines/taipei.mjs');
   const cells = [];
   const put = (where, text, limit) => {
     if (Array.isArray(text)) text.forEach((row, i) => cells.push([where + ' 第 ' + (i + 1) + ' 行', row, limit, true]));

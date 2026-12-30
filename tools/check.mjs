@@ -10,7 +10,7 @@
  * 可以跟 --fast 一起帶（那時候只換快的區塊）。
  *
  *   組  項                  擋什麼
- *   快  模組完整性          tools/check-modules.mjs 的兩項：兩個模組匯出同一個名字、從入口到不了的模組
+ *   快  模組完整性          tools/check-modules.mjs：兩個模組匯出同一個名字
  *   快  換行                .cmd 與 .bat 每一行是 CRLF，其餘的檔一個 CR 都沒有（.gitattributes 的規矩）；
  *                           有 .git 的樹掃哪些檔問 git，沒有 .git 的照 .gitignore 判
  *   快  快的區塊與衝突記號  tools/doc-blocks.mjs：文件裡產的快的區塊跟樹一致、記號成對、沒有合併衝突的記號
@@ -19,6 +19,7 @@
  *                           npm test 不跑 ESLint，守這一塊的只有這一項
  *   快  型別檢查            typescript 照 tsconfig.json 查 src/ 與進入點：忘了 import、import 了來源沒有的名字、
  *                           呼叫多給引數、對字串或陣列叫沒有的方法
+ *   快  沒有人用的匯出      knip 照 knip.jsonc 查 src/：沒有別的檔在用的匯出、沒有人載入的模組
  *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
  *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
  *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
@@ -330,6 +331,20 @@ function types() {
       : skipped.length ? skipped.length + ' 個檔沒有查到' : '查了 ' + modules.length + ' 個模組與進入點' };
 }
 
+/* 沒有人用的匯出：knip 照 knip.jsonc 從進入點、測試與工具一路 import 過去，src/ 裡沒有別的檔在用的匯出、
+   沒有人載入的模組都報。只有測試在用的匯出算有人用。只在自己的檔裡用的，把 export 拿掉：公開面由呼叫端決定，文件提到它不是留著的理由。
+   --no-suppressions 是一處都不准有：knip 也有記帳的檔，不用它。
+   過了的時候它印的字（設定檔裡多寫了一條這一類）接在摘要底下 */
+function unused() {
+  const gone = notInstalled(['knip']);
+  if (gone) return gone;
+  const r = node([path.join('node_modules', 'knip', 'bin', 'knip.js'), '--include', 'files,exports', '--no-suppressions', '--no-progress']);
+  const lines = linesOf(plain(r.out));
+  if (r.status === 0) return { ok: true, note: 'src/ 的匯出都有別的檔在用，每一個模組都有人載入', detail: [], info: lines };
+  return { ok: false, note: '結束碼 ' + r.status, detail: [
+    'Unused exports 是沒有別的檔在用的匯出：把 export 拿掉，自己的檔裡也沒在用就整個刪掉。Unused files 是沒有人載入的模組', ...lines] };
+}
+
 /* ── 慢的一組 ── */
 
 /* tap 裡每一條沒過的測試：名字、檔:行、訊息的第一行。describe 只因為底下有一條沒過而跟著 not ok 的不列 */
@@ -594,6 +609,7 @@ const ITEMS = [
   { name: '畫面（--audit 98 欄）', fast: true, run: audit },
   { name: 'ESLint', fast: true, run: eslint },
   { name: '型別檢查', fast: true, run: types },
+  { name: '沒有人用的匯出', fast: true, run: unused },
   { name: '測試', fast: false, run: tests },
   { name: '慢的區塊', fast: false, run: slowBlocks },
   { name: '傳奇可達', fast: false, run: legends },

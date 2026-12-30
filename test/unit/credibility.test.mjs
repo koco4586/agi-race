@@ -12,7 +12,7 @@ import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeState } from '../helpers.mjs';
 
-let credibility;
+const { credibility } = await import('../../src/derive.mjs');
 let BASE;
 
 /* 掃描用的網格。刻意留在 0~100 的中段，這樣 clamp 不會把差異吃掉。 */
@@ -24,7 +24,6 @@ const COVER = [0, 1, 3];
 const st = (over) => ({ ...BASE, incidents: 0, coverups: 0, openReports: 0, ...over });
 
 before(async () => {
-  ({ credibility } = await import('../../src/derive.mjs'));
   BASE = await makeState({ cap: 40, trust: 70, align: 60 });
 });
 

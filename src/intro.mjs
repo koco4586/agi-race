@@ -69,7 +69,7 @@ export function originItems() {
   }));
 }
 
-export async function setup() {
+async function setup() {
   const dk = await select({
     header: () => [''],
     title: '選擇難度',

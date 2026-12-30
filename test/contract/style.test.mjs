@@ -1,5 +1,5 @@
 /*
- * 風格規則 —— 從 Google Python Style Guide 轉譯過來的那幾條，分兩個地方守。
+ * 風格規則 —— 從 Google Python Style Guide 轉譯過來的那幾條，手寫的掃描、ESLint 與 knip 分著守。
  *
  * 為什麼要有：命名、說明、版面與死碼這一類的約定寫錯了，沒有任何一條行為測試會紅，
  * 靠人記得守不住，所以寫成掃描。
@@ -8,10 +8,10 @@
  *   R10  每個模組的檔頭至少三行（鎖 0）
  *   R11  TODO 的格式（鎖格式）
  *   R19  縮排兩格、不用 tab（鎖 0）
- *   R20  匯出要有別的檔案在用（鎖 0）
  * 與兩條棘輪。棘輪不編號，名字就是它數的東西：
  *   沒有緊鄰說明的頂層匯出   守「頂層匯出上面要有緊鄰的說明」
  *   超過 120 欄的程式碼行     守「程式碼行不超過 120 顯示欄」
+ * 交給 knip 的：R20 匯出要有別的檔案在用（一鍵檢查的「沒有人用的匯出」那一項）。
  * 交給 ESLint 的：R2、R3、R4、R7、R12、R18 import 的順序、R20 沒用到的 import 與常數條件、R21，
  * 以及 src/、test/、tools/、agi-race.mjs 四區都開的那一批。規則在倉庫根目錄的 eslint.config.mjs，
  * 帶上限的記在 eslint-suppressions.json。npm test 不跑 ESLint：一鍵檢查（tools/check.mjs）的 ESLint 那一項跑它，
@@ -42,7 +42,6 @@ const LF = String.fromCharCode(10);
 const FILES = srcFiles();
 const read = (f) => fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
 
-const skel = (src) => classify(src).code;
 const lineOf = (src, idx) => src.slice(0, idx).split(LF).length;
 
 /* 每個檔案掃一次就好 —— 重複分類會讓這支測試變慢。 */
@@ -99,33 +98,6 @@ function displayWidth(text) {
   return w;
 }
 
-/*
- * R20 的分母：src/ 之外還要看 test/ 與 tools/ 與進入點，否則「只被測試用到」
- * 的匯出會被誤判成沒人用。骨架再挖掉屬性名位置的識別字，做法照 check-modules.mjs。
- */
-const ROOT = path.dirname(SRC_DIR);
-const CORPUS = {};
-(function collect(dir, label) {
-  for (const name of fs.readdirSync(dir)) {
-    const p = path.join(dir, name);
-    if (fs.statSync(p).isDirectory()) { collect(p, label + name + '/'); continue; }
-    if (!name.endsWith('.mjs')) continue;
-    CORPUS[label + name] = skel(fs.readFileSync(p, 'utf8')).split('...').join(' ')
-      .replace(/(^|[{,])(\s*)[A-Za-z_$][\w$]*(\s*):/gm, '$1$2$3:');
-  }
-})(path.join(ROOT, 'src'), 'src/');
-for (const d of ['test', 'tools']) {
-  (function collect(dir, label) {
-    for (const name of fs.readdirSync(dir)) {
-      const p = path.join(dir, name);
-      if (fs.statSync(p).isDirectory()) { collect(p, label + name + '/'); continue; }
-      if (!name.endsWith('.mjs')) continue;
-      CORPUS[label + name] = skel(fs.readFileSync(p, 'utf8'));
-    }
-  })(path.join(ROOT, d), d + '/');
-}
-CORPUS['agi-race.mjs'] = skel(fs.readFileSync(path.join(ROOT, 'agi-race.mjs'), 'utf8'));
-
 /* ═══════════ 掃描器自己的體檢 ═══════════ */
 
 describe('掃描器自己', () => {
@@ -167,9 +139,9 @@ describe('頂層匯出上面要有緊鄰的說明', () => {
    * （eraInflation 有 36 行記著每一級的現實錨點，giftInflation 記著三次調整各量到什麼），
    * 缺的只有「這是什麼」那一層 —— 讀完 smallSpendInflation 的註解還是不知道它回傳倍率還是金額。
    *
-   * 棘輪往下走的方式有兩條：補說明，或是那個匯出根本不該 export（見 R20）。
+   * 棘輪往下走的方式有兩條：補說明，或是沒有別的檔在用、根本不該 export（一鍵檢查的「沒有人用的匯出」那一項會報）。
    */
-  const BASE = 124;
+  const BASE = 123;
   test('沒有緊鄰說明的頂層匯出只准變少', (t) => {
     const bare = [];
     for (const e of ALL_EXPORTS) {
@@ -298,34 +270,5 @@ describe('R19 縮排兩格、不用 tab', () => {
       }
     }
     assert.deepEqual(bad, [], '這些區塊的內文不是比開頭多兩格：\n  ' + bad.join('\n  '));
-  });
-});
-
-describe('R20 不要留死碼', () => {
-  /* 沒用到的 import 與常數條件由 ESLint 守（no-unused-vars、no-constant-condition）；跨檔有沒有人用 ESLint 看不到，在這裡。 */
-  const BASE_LOCAL = 0;
-
-  test(`匯出要真的有別的檔案在用（棘輪：目前 ${BASE_LOCAL} 個沒有，不准更多）`, () => {
-    /*
-     * 「只在自己的檔案裡出現過」的匯出根本不該 export —— 那不是「要補 docstring」，
-     * 是公開面太大。掃法照 check-modules.mjs：骨架再挖掉屬性名位置的識別字，
-     * 免得內容模組的 { tl: [...] } 被當成對 tl() 的引用。
-     *
-     * 分母含 test/ 與 tools/ 與進入點：只被測試用到的匯出是**該留著**的，
-     * 它們不算違反。
-     *
-     * 「文件引用了它」不是留著一個 export 的理由，那是倒過來的：公開面該由
-     * 呼叫端決定。模組內的狀態就留在模組內，用 export 的存取函式進出
-     * （term.mjs 的 CAPTURE 配 capBegin/capEnd 就是這個形狀）。
-     */
-    const outside = [];
-    for (const e of ALL_EXPORTS) {
-      const re = new RegExp('(?<![\\w$.])' + e.name.replace(/\$/g, '\\$') + '(?![\\w$])');
-      const used = Object.entries(CORPUS).some(([name, text]) => name !== 'src/' + e.file && re.test(text));
-      if (!used) outside.push(`${e.file}:${e.line} ${e.name}`);
-    }
-    assert.ok(outside.length <= BASE_LOCAL,
-      `沒有別的檔案在用的匯出變成 ${outside.length} 個了（基準 ${BASE_LOCAL}）。`
-      + '前十個：\n  ' + outside.slice(0, 10).join('\n  '));
   });
 });

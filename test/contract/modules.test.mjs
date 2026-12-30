@@ -37,7 +37,7 @@ describe('模組載入順序（TDZ 守門）', () => {
    * 而且它只在特定的載入順序下才會炸 —— 從 agi-race.mjs 進來不會，
    * 從中間某個模組進來才會。
    *
-   * check-modules.mjs 掃不到這件事（它只做靜態的名字比對）。
+   * 型別檢查抓不到這件事（它看名字與形狀，不看載入的先後）。
    * 唯一能真正換一個載入順序的方法，是讓每個模組各自當一次進入點 ——
    * 所以這裡每個模組開一個獨立的 node 行程，分批跑。
    *
@@ -160,7 +160,7 @@ describe('零相依', () => {
    * ALLOWED 是准裝的名單，只有維護用的檢查：各做什麼在 MAINTENANCE.md『先知道這幾件事』的依賴那一列。
    * 多一個套件就多一批別人寫的程式在每一台開發機上跑，所以要多准一個是有意的決定，兩處一起改。
    */
-  const ALLOWED = ['eslint', 'eslint-plugin-simple-import-sort'];
+  const ALLOWED = ['eslint', 'eslint-plugin-simple-import-sort', 'typescript'];
 
   test('只用 node: 內建模組，沒有任何第三方套件', () => {
     /* src/ 每一個模組加上進入點；import … from、只 import 不取名字、動態 import()、require() 都算，單雙引號都算 */

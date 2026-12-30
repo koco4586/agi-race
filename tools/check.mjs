@@ -10,13 +10,15 @@
  * 可以跟 --fast 一起帶（那時候只換快的區塊）。
  *
  *   組  項                  擋什麼
- *   快  模組完整性          tools/check-modules.mjs 的四項：重複宣告、幽靈 import、忘了 import、到不了的模組
+ *   快  模組完整性          tools/check-modules.mjs 的兩項：兩個模組匯出同一個名字、從入口到不了的模組
  *   快  換行                .cmd 與 .bat 每一行是 CRLF，其餘的檔一個 CR 都沒有（.gitattributes 的規矩）；
  *                           有 .git 的樹掃哪些檔問 git，沒有 .git 的照 .gitignore 判
  *   快  快的區塊與衝突記號  tools/doc-blocks.mjs：文件裡產的快的區塊跟樹一致、記號成對、沒有合併衝突的記號
  *   快  畫面                agi-race.mjs --audit --cols 98 印的判定：超寬的行 0、各項 ✓、沒有 AUDIT ERROR
  *   快  ESLint              eslint .，跟 npm run lint 同一個指令；再餵一份故意寫錯的程式，設定檔裡的規則被拿掉或改鬆就不過。
  *                           npm test 不跑 ESLint，守這一塊的只有這一項
+ *   快  型別檢查            typescript 照 tsconfig.json 查 src/ 與進入點：忘了 import、import 了來源沒有的名字、
+ *                           呼叫多給引數、對字串或陣列叫沒有的方法
  *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
  *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
  *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
@@ -306,6 +308,28 @@ function eslint() {
     + (missed.length ? '；規則清單的體檢沒過' : '；故意寫錯的 ' + PROBES.length + ' 段都報了'), detail };
 }
 
+/* 型別檢查：設定在 tsconfig.json（寬鬆，只查 src/ 與進入點）。--listFiles 讓它把查了哪些檔也印出來：
+   src/ 有一個模組、或進入點不在裡面就不過，設定檔的 include 改窄了不會安靜地少查 */
+function types() {
+  const gone = notInstalled(['typescript']);
+  if (gone) return gone;
+  const r = node([path.join('node_modules', 'typescript', 'bin', 'tsc'), '-p', 'tsconfig.json', '--pretty', 'false', '--listFiles']);
+  const lines = linesOf(r.out);
+  const looked = new Set(lines.filter((line) => path.isAbsolute(line))
+    .map((line) => path.relative(ROOT, line).split(path.sep).join('/')));
+  const modules = fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }).filter((name) => name.endsWith('.mjs'))
+    .map((name) => 'src/' + name.split(path.sep).join('/')).sort();
+  const skipped = [...modules, 'agi-race.mjs'].filter((name) => !looked.has(name));
+  const errors = lines.filter((line) => !path.isAbsolute(line));
+  const detail = r.status === 0 ? [] : errors;
+  if (skipped.length && (r.status === 0 || !errors.length)) {
+    detail.push('這幾個檔沒有查到，tsconfig.json 的 include 要蓋到整個 src/ 與 agi-race.mjs：' + skipped.join('、'));
+  }
+  return { ok: r.status === 0 && !skipped.length, detail,
+    note: r.status !== 0 ? errors.filter((line) => /: error TS[0-9]+:/.test(line)).length + ' 處'
+      : skipped.length ? skipped.length + ' 個檔沒有查到' : '查了 ' + modules.length + ' 個模組與進入點' };
+}
+
 /* ── 慢的一組 ── */
 
 /* tap 裡每一條沒過的測試：名字、檔:行、訊息的第一行。describe 只因為底下有一條沒過而跟著 not ok 的不列 */
@@ -569,6 +593,7 @@ const ITEMS = [
   { name: '快的區塊與衝突記號', fast: true, run: blocks },
   { name: '畫面（--audit 98 欄）', fast: true, run: audit },
   { name: 'ESLint', fast: true, run: eslint },
+  { name: '型別檢查', fast: true, run: types },
   { name: '測試', fast: false, run: tests },
   { name: '慢的區塊', fast: false, run: slowBlocks },
   { name: '傳奇可達', fast: false, run: legends },

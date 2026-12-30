@@ -32,6 +32,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      # 玩遊戲零相依；npm ci 裝的是維護用的 ESLint
+      # 玩遊戲零相依；npm ci 裝的是一鍵檢查要用的套件，名單是 package.json 的 devDependencies
       - run: npm ci
       - run: npm run check

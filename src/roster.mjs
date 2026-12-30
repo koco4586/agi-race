@@ -307,7 +307,7 @@ export async function checkDefection(state) {
     state.talent -= member.talent || 0;
     state.trust -= 3;
     state.board -= 2;
-    /* 他在的時候給你的那些常駐效果（m.grants 列的旗標），跟著他一起走。 */
+    /* 他在的時候給你的那些常駐效果（member.grants 列的旗標），跟著他一起走。 */
     for (const k of (member.grants || [])) state[k] = false;
     if (!state.deanSiphon) state.deanQuip = null;
     if (alive.length) {

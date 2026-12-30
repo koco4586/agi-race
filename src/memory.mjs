@@ -154,7 +154,7 @@ export function weighOutcome(state, opt, prof, before) {
   const NM = { trust: '公眾信任', board: '董事會信心', talent: '人才', debt: '安全債' };
   /*
    * 印的是 clampAll 收完之後落地的差，不是放大的名目值：安全債 3.65 減到 0 再放大，落地的還是 -3.65。
-   * 放大整個被定義域吃掉（落地的差跟 d 印出來一樣）就不印這一行 —— 回 null，也不往下一支判，
+   * 放大整個被定義域吃掉（落地的差跟 oldAndNewShift.d 印出來一樣）就不印這一行 —— 回 null，也不往下一支判，
    * state 跟印的時候一樣（bend 已經寫回去，clampAll 照收）。
    */
   const said = (key, oldAndNewShift, why) => {

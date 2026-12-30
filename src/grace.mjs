@@ -27,7 +27,7 @@ export const GRACE_ORIGIN_WORDS = Object.assign(Object.create(null), {
 /* GRACE_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。只讀 state.origin。 */
 const graceWord = (state, key) => (GRACE_ORIGIN_WORDS[state.origin] || {})[key];
 
-/* 善行紀錄裡最後 n 件不同的事，照發生的先後：同一句記過幾次只留最後那一次（第三頁那封信一件事只列一次） */
+/* 善行紀錄裡最後 maxDeeds 件不同的事，照發生的先後：同一句記過幾次只留最後那一次（第三頁那封信一件事只列一次） */
 function lastDistinct(deeds, maxDeeds) {
   const out = [];
   for (let i = deeds.length - 1; i >= 0 && out.length < maxDeeds; i--) {

@@ -10,7 +10,7 @@ import { trainPrice, valuation } from './derive.mjs';
 /* ═══════════ 儀表板 ═══════════
  * 每一頁最上面那幾行，兩個尺寸：
  *   header(state, budget)  完整版，做的是**優先序裁切** —— 行數預算不夠時
- *                      按 add(p, line) 的 p 由大到小丟，p 越小越優先保留。
+ *                      按 add(priority, line) 的 priority 由大到小丟，priority 越小越優先保留。
  *   statusStrip(state)     窄版，事件頁用的。空間不夠時丟掉整個欄位，
  *                      不截斷數字 —— 截斷會變成「估值 $32…」。
  * 兩個都不擁有任何狀態，只讀 state 與 derive 的衍生數值。
@@ -147,7 +147,7 @@ function teamRow(state) {
 /*
  * 全球共管：簽完之後重要的不再是進度，是它還撐不撐得住。簽之前那一行：曙光計畫揭露之前不畫（加分照累積，
  * 揭露前不畫不演）、拒簽之後不畫；推過的進度回到 0 照畫一行（0 那一階的名字），不整行消失。
- * 這一行是核心狀態：header 的預算不丟它（add 的 p 是 0）。
+ * 這一行是核心狀態：header 的預算不丟它（add 的 priority 是 0）。
  */
 function pactRow(state) {
   if (state.united) {

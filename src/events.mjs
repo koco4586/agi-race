@@ -22,7 +22,7 @@ import { tl } from './timeline.mjs';
  *   choiceEvent()   畫成一頁抉擇，等玩家按鍵；考據照開局換字（refOf 讀 refBy）
  *   repriceRun()    跑 fx，把它動到的金額一起換算
  *   remember / tl   記進選擇的記憶層與時間線
- * later(state, n, id, data) 排程一個 n 季之後回來找你的後續事件。
+ * later(state, turns, id, data) 排程一個 turns 季之後回來找你的後續事件。
  *
  * 檔案後半是**宣告式效果**（FIELDS 與 effect()）—— 內容檔寫 fx 的那個詞彙表。
  * 它落在這裡而不是自己一個模組，是因為它要用的函式散在 derive / accord /
@@ -82,7 +82,7 @@ export const optionCurve = (opt) => (opt.wage ? 'wage' : true);
 
 /*
  * 選項的名字與說明照開局換字：labelBy／tagBy 是以 state.origin 為鍵的表（沒有原型，形狀同 barredWhy，值是一行字），
- * 查得到讀它，查不到讀 o.label／o.tag。只讀 state.origin。
+ * 查得到讀它，查不到讀 opt.label／opt.tag。只讀 state.origin。
  */
 const labelOf = (state, opt) => (opt.labelBy && opt.labelBy[state.origin]) || opt.label;
 const tagOf = (state, opt) => (opt.tagBy && opt.tagBy[state.origin]) || opt.tag;
@@ -131,7 +131,7 @@ export function optionItems(state, e) {
   return items;
 }
 
-/* 排程一個 n 季之後回來找你的後續事件 */
+/* 排程一個 turns 季之後回來找你的後續事件 */
 export function later(state, turns, id, data) {
   state.pending.push({ at: state.turn + turns, id, data: data || {} });
 }
@@ -376,7 +376,7 @@ function applyEffect(state, decl, data) {
 /*
  * 把一份效果宣告變成一個 fx 函式。呼叫端完全不必知道有這件事 ——
  * 拿到的東西跟手寫的 fx 一樣是 `(state, data) => 摘要`，
- * 所以 repriceRun(state, () => o.fx(state, data), …) 那十幾處一行都不用動。
+ * 所以 repriceRun(state, () => opt.fx(state, data), …) 那十幾處一行都不用動。
  *
  * 宣告會掛回函式身上（fn.decl）。memory.mjs 的 marksOf() 讀的是它 ——
  * 掃原始碼推不出側寫，施加器的原始碼裡一個 state.trust += 都沒有。

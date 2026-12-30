@@ -300,7 +300,7 @@ export const legendCount = (state) =>
   Object.keys(state.legends).filter((k) => k !== 'jdean').length + (state.reid ? 1 : 0);
 
 /*
- * 從 m 現算出來的常駐效果 —— 目前只有每季津貼一項，因為只有它是金額。
+ * 從 member 現算出來的常駐效果 —— 目前只有每季津貼一項，因為只有它是金額。
  *
  * 它不能寫在 fx 的字串裡：fx 的回傳值會被 repriceRun 用 giftInflation 再乘一次，
  * 而這筆津貼入帳走的是 revenueInflation。寫死在字串裡的話，cap 62 那一頁印

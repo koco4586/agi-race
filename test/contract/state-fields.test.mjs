@@ -13,8 +13,8 @@ import { srcFiles, SRC_DIR } from '../helpers.mjs';
  *
  * 這是正規表示式掃原始碼，不是真的 parser：**它抓到的都是真的問題；它沒抓到不代表沒問題。**
  * 已知掃不到的三種：
- *   1. 動態存取（milestones.mjs 的 state[m.flag]、state[k] = v）
- *   2. 同名不同物件（r.cap / c.money 會被算成有人讀 state.cap / state.money）
+ *   1. 動態存取（milestones.mjs 的 state[milestone.flag]、state[k] = v）
+ *   2. 同名不同物件（rival.cap / candidate.money 會被算成有人讀 state.cap / state.money）
  *   3. 不是掛在 state 上的子物件（state.dawn 底下的欄位走 st.xxx）
  * 所以它只往一個方向有效：報出來的就去看，沒報出來的不代表乾淨。
  */

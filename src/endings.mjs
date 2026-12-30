@@ -344,7 +344,7 @@ export function checkEnd(state) {
     if (!rival.alive) continue;
     if (rival.pendingDoom) return ['RIVAL_DOOM', { rival: rival.name }];
     if (rival.cap >= AGI) {
-      // 風險讀這一刻現算的（economy.mjs 的 rivalRiskOf），不讀 tickRivals 記下的 r.risk：
+      // 風險讀這一刻現算的（economy.mjs 的 rivalRiskOf），不讀 tickRivals 記下的 rival.risk：
       // 那一季稍後它的能力、對齊或安全債被改過，結局照改過之後的判
       const safe = rival.align >= 68 && (rival.cap - rival.align) < 28 && rivalRiskOf(rival) < 55;
       return [safe ? 'RIVAL_SAFE' : 'RIVAL_DOOM', { rival: rival.name }];

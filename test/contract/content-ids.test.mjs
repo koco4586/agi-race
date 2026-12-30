@@ -37,8 +37,8 @@ describe('帶選項的內容都要有 id', () => {
 
   test('後續事件的 id 要等於它在 CHAIN_FOLLOWUPS 裡的 key', () => {
     /*
-     * runPending 是用 key 查表的（CHAIN_FOLLOWUPS[p.id]），remember 存的卻是 f.id。
-     * 兩者不一致的話，later(state, n, 'a') 排的事件會記成 state.chose['b'] ——
+     * runPending 是用 key 查表的（CHAIN_FOLLOWUPS[queued.id]），remember 存的卻是 f.id。
+     * 兩者不一致的話，later(state, turns, 'a') 排的事件會記成 state.chose['b'] ——
      * 查得到、但查到的是別人。
      */
     const bad = followups.filter(([k, f]) => f.id && f.id !== k)

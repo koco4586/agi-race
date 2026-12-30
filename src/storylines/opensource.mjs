@@ -15,7 +15,7 @@ import { tl } from '../timeline.mjs';
 import { SECRETS } from './secret.mjs';
 
 /* ═══════════ 上一代模型的開源提案 ═══════════
- * 一場最多演 OS_MAX 次，一次一頁：第 n 次演 OS_PAGES 的第 n 格，第二、三頁讀得到上一次選了什麼
+ * 一場最多演 OS_MAX 次，一次一頁：第 nth 次演 OS_PAGES 的第 nth 格，第二、三頁讀得到上一次選了什麼
  * （state.osPicks 的最後一筆）。賭注隨你的領先幅度自動放大：當你跑得夠遠，你的「上一代」
  * 就是全世界第二強的模型。事實行與完整開源的說明分三支：不領先、小幅領先（領先 0 到 4 點）、領先很大（4 點以上）。
  * 選完整開源的那一季，Antecessor 推一則回應新聞（economy.mjs 的 osReplyNews）；結算句寫被拉近的對手家數，
@@ -51,7 +51,7 @@ function lastGenRank(state) {
 
 /*
  * 選完整開源那一次寫進善行紀錄的那一句（善意回報第三頁那封信念它），讀那一次上一代的排名：rank 2（上一代只輸給
- * 你們現在這一版）是原本那一句，其餘名次是 FULL_DEED_OTHER，ordinal 是 openSourcePage 的名次字。
+ * 你們現在這一版）是原本那一句，其餘名次是 fullDeedWithOrdinal，ordinal 是 openSourcePage 的名次字。
  */
 const FULL_DEED_SECOND = '把上一代模型的權重完整公開，即使那是世界第二強的模型';
 const fullDeedWithOrdinal = (ordinal) => '把上一代模型的權重完整公開，當時它是世界' + ordinal;
@@ -72,7 +72,7 @@ const factLines = (fact) => [
 const echoLine = (fact) => (fact.picked ? ['「' + fact.picked + '」是上一次的回答；這一次，他們又來了。'] : []);
 
 /*
- * 三次各一頁，第 n 次演第 n 格。title 與 body 收 state 與這一次的事實 fact：
+ * 三次各一頁，第 nth 次演第 nth 格。title 與 body 收 state 與這一次的事實 fact：
  *   lastGen 上一代能力 · ordinal 世界排名的字 · lead 領先幅度 · dominant 領先大於 4 · narrow 領先大於 0、不大於 4
  *   leader 跑最快那一家的名字 · picked 上一次選的那一項的 label（還沒選過是空字串）
  * body 一段一個元素：那一次的內文，接事實行兩行（factLines），第二、三次再接回聲行（echoLine）。
@@ -165,7 +165,7 @@ const HZ_EXTRA_LATER = [
 ];
 
 /*
- * 按開局多出來的一段，鍵是 state.origin：接在第 n 頁的內文之後、考據之前，照內文的寬度折行。
+ * 按開局多出來的一段，鍵是 state.origin：接在第 nth 頁的內文之後、考據之前，照內文的寬度折行。
  * 值是 (state, fact, nth) => 段落陣列，fact 是那一頁的事實（見 OS_PAGES 上面的欄位說明）、nth 是第幾次。
  * 查不到的開局沒有這一段。
  */
@@ -175,7 +175,7 @@ export const OS_EXTRA = Object.assign(Object.create(null), {
 });
 
 /*
- * 第 n 次開源提案那一頁（n 是 1~3）。回傳：
+ * 第 nth 次開源提案那一頁（nth 是 1~3）。回傳：
  *   title    標題的純文字（太高先翻頁之後，留在選單上方的就是它）
  *   story    kicker、標題、內文、這個開局多出來的那一段（OS_EXTRA）、考據組好的行（帶色碼、縮排與折行）
  *   items    四個選項；OS_BARRED 查得到的開局，完整開源以外三項帶 disabled、reason 與換掉的 tag
@@ -345,7 +345,7 @@ export async function openSourceEvent(state) {
 /*
  * 三拍，鍵是 state.origin（表沒有原型）；現在只有開源那一家。一拍一頁：id 是 state.seen 的鍵，kicker、title、
  * body（一句一段）畫成沒有選項、沒有框的那一種頁；news 是同一季結算頁「業界動態」底下的那一行。
- * 第 n 次開源提案演過之後的下一季出第 n 拍，照陣列的次序（osBeatEvent）。
+ * 第 nth 次開源提案演過之後的下一季出第 nth 拍，照陣列的次序（osBeatEvent）。
  */
 export const OS_BEATS = Object.assign(Object.create(null), {
   hangzhou: [
@@ -387,7 +387,7 @@ export function osBeatPage(state, nth) {
 
 /*
  * 三拍的掛鉤，loop.mjs 在公司地位那一頁之後、季度結算頁之前呼叫。該出的那一拍＝還沒出過的第一拍，
- * 而且開源提案已經演過那麼多次（第 n 拍要 state.osCount >= n）；一季最多一拍。openSourceEvent 排在結算頁之後，
+ * 而且開源提案已經演過那麼多次（第 nth 拍要 state.osCount >= nth）；一季最多一拍。openSourceEvent 排在結算頁之後，
  * 所以開源那一季不出、下一季出。演法：一頁（osBeatPage）、新聞版推進 state.news（economy.mjs 的 osBeatNews，
  * 緊接著的結算頁把它印在「業界動態」底下）、時間線一項（public，不帶 note）。
  * 只寫 state.seen、state.news、state.timeline，不抽亂數；沒有 OS_BEATS 的開局第一行就返回。
@@ -409,7 +409,7 @@ export async function osBeatEvent(state) {
 /*
  * 開源那一格的社群回饋：開源提案演過之後，一群人替你做事 —— 能力 +、安全債 −、對齊 +；做成一頁、沒有選項是設計定的。
  * 這一格不觸發星際之門（stargate.mjs 的 SG_ROUTE），這一則是它的補法：別的開局拿到一座園區，這一格拿到一群人。
- * 第 n 次演 COMMUNITY 那一格的第 n 頁。條件與量是作者定的數：
+ * 第 nth 次演 COMMUNITY 那一格的第 nth 頁。條件與量是作者定的數：
  *   COMMUNITY_MOOD   民意要到多少（季度結算頁之前那一刻的 state.mood）
  *   COMMUNITY_MAX    一場最多幾次（也不超過那一格的頁數）
  *   COMMUNITY_CD     演完之後幾季不演（下一次最早在 COMMUNITY_CD + 1 季之後）
@@ -424,7 +424,7 @@ const COMMUNITY_CD = 4;
 const COMMUNITY_GAIN = { cap: 3, debt: 8, align: 3 };
 const COMMUNITY_STEP = 1;
 
-/* 第 n 次給的量：第一次的三樣乘 COMMUNITY_STEP 的 n − 1 次方，取一位小數；安全債是減的。 */
+/* 第 nth 次給的量：第一次的三樣乘 COMMUNITY_STEP 的 nth − 1 次方，取一位小數；安全債是減的。 */
 function communityGain(nth) {
   const k = Math.pow(COMMUNITY_STEP, nth - 1);
   const scaled = (value) => Math.round(value * k * 10) / 10;

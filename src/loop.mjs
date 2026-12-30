@@ -73,7 +73,7 @@ export function actionItems(state) {
       hint: actionHint(shape, state),
       tag: bar ? bar(state) : typeof shape.tag === 'function' ? shape.tag(state) : shape.tag,
       disabled: !!bar || poor || blocked,
-      /* c 已經是換算後的當期價碼，顯示走 usdUp()：在顯示的那一位進位，儀表板的資金走 usdDown() 捨去，
+      /* cost 已經是換算後的當期價碼，顯示走 usdUp()：在顯示的那一位進位，儀表板的資金走 usdDown() 捨去，
          付不起的時候兩個數一定不同（不會是「資金 $183M」配「需 $183M」）。串一個 'M' 上去印的是內部單位。 */
       reason: bar ? why || BARRED_WHY : poor ? '資金不足（需 ' + usdUp(cost) + '）' : blocked ? action.reason : '',
       value: action.id,

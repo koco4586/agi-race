@@ -449,7 +449,7 @@ export function menuBodyH(itemCount, compact, tagRows) {
   /* 行動選單（compact + desc）這一支是估的，不是實數 */
   if (compact) return (termHeight < 36 ? 1 : 5) + itemCount + (termHeight < 28 ? 0 : tr) + 2;
   /* 一般選單是實數，不是估的：
-     '' + 標題 = 2、選項前的空行 = 1、n 個選項、被選中那一項的說明 = 1、
+     '' + 標題 = 2、選項前的空行 = 1、itemCount 個選項、被選中那一項的說明 = 1、
      選項後的空行 = 1、底部提示 = 1。 */
   return itemCount + 5 + tr;
 }

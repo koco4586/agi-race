@@ -132,7 +132,7 @@ export function stageName(key, i, opened = true) {
 /*
  * 共管協議的四個階段（外加「已簽署」）。at 是進度門檻，win / fail 是
  * 那一階談成與談砸的敘述池 —— 同一個進度區間裡的每一次推進共用同一池。
- * 表是由高到低排的，accordPhase() 取第一個 v >= at 的，所以順序有意義。
+ * 表是由高到低排的，accordPhase() 取第一個 accord >= at 的，所以順序有意義。
  */
 export const ACCORD_PHASES = [
   { at: 100, n: '已簽署',

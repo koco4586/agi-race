@@ -37,7 +37,7 @@ C.gold = String.fromCharCode(27) + '[38;5;220m';
 export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 /* ── 親和度用的兩個小工具（傳奇人物的 want 在用）──
- * ramp(x, lo, hi, w)：x 從 lo 走到 hi，貢獻從 0 線性走到 w。x 在範圍外就夾住。
+ * ramp(value, lo, hi, weight)：value 從 lo 走到 hi，貢獻從 0 線性走到 weight。value 在範圍外就夾住。
  * aff(...)：把幾份貢獻加起來，夾在 0 ~ 1.6。
  *   上限給到 1.6 是因為「你做的事剛好就是他一輩子在做的事」應該比「符合」更強；
  *   下限夾在 0 是為了讓負分（例如掩蓋）可以抵銷，但不會變成負權重。

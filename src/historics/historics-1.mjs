@@ -35,7 +35,7 @@ import { tl } from '../timeline.mjs';
  *   censusYou     引文之後那一句（說的是誰）
  *   censusWatch   再下一句（那份報告查得到什麼、查不到什麼）
  *   siteLine      ignition 內文那一句「它通往……」
- *   ignitionTl    ignition 時間線那一筆的第二句（checkHistorics 讀 h.id + Tl）
+ *   ignitionTl    ignition 時間線那一筆的第二句（checkHistorics 讀 historic.id + Tl）
  */
 export const HISTORIC_ORIGIN_WORDS = Object.assign(Object.create(null), {
   hangzhou: {
@@ -318,7 +318,7 @@ export const HISTORICS = [
     kicker: '歷史級事件 · 淨能量增益',
     title: '電表第一次倒著轉',
     /* 火星里程碑好的那一版先演過（那一頁講過托卡馬克 Q=8 的持續燃燒；marsGoodFirst）：演出那一頁讀 again 的標題與 kicker，
-       內文換三句（第一次挪到併網）。h.title 照舊是上面那一句：沒走到的金框、--audit 的金框清單、時間線讀它 */
+       內文換三句（第一次挪到併網）。historic.title 照舊是上面那一句：沒走到的金框、--audit 的金框清單、時間線讀它 */
     again: { when: marsGoodFirst, title: '那座托卡馬克，接上了電網', kicker: '歷史級事件 · 併網送電' },
     body: (state) => [
       marsGoodFirst(state)
@@ -706,7 +706,7 @@ export async function checkHistorics(state) {
     if (!historic.cond(state)) continue;
     if (!chance(historic.p)) continue;
     state.seen[historic.id] = true;
-    /* 決定型（帶 decide）的先演抉擇頁：第一項就是 h.fx 那一支，無人值守按它、不抽亂數（events.mjs 的 decideEvent） */
+    /* 決定型（帶 decide）的先演抉擇頁：第一項就是 historic.fx 那一支，無人值守按它、不抽亂數（events.mjs 的 decideEvent） */
     if (historic.decide) { await decideEvent(state, historic, null, '金框'); return; }
     const fx = repriceRun(state, () => historic.fx(state), '金框');
     clampAll(state);
@@ -716,7 +716,7 @@ export async function checkHistorics(state) {
     await eventScreen(state, {
       kicker: historic.again && historic.again.when(state) && historic.again.kicker
         ? historic.again.kicker : historic.kicker, gold: true,
-      /* 帶 again 的那一則（ignition）條件成立時，演出這一頁讀 again 的標題與 kicker；h.title、h.kicker 本身不動 */
+      /* 帶 again 的那一則（ignition）條件成立時，演出這一頁讀 again 的標題與 kicker；historic.title、historic.kicker 本身不動 */
       title: historic.again && historic.again.when(state) ? historic.again.title : historic.title,
       body: historic.body,
       fx: fx, ref: historic.ref, color: C.gold,

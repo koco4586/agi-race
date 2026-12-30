@@ -46,7 +46,7 @@ export const capPrinted = (state) => Math.floor(state.cap * 10 + 1e-9) / 10;
  *   · 換成美元：GPT-3 → GPT-4 開發期的硬體攤提 $4M → $90M（Cottier 等，2025-02），一代約 20 倍
  *   · 遊戲的一級不對應現實的半代或一代：**每級 3~7 倍**是為了遊戲性定的
  *
- * 遊戲實際是每級 3.41~3.74 倍（量的是 eraInflation(v)/gainDecay(v) 在等級中心的逐級比），
+ * 遊戲實際是每級 3.41~3.74 倍（量的是 eraInflation(cap)/gainDecay(cap) 在等級中心的逐級比），
  * 也就是貼在這個區間的下緣。現實的一代漲得比這快得多，慢下來的那一段有一部分本來就會被
  * 兩件事吃掉：演算法效率每年約 3 倍（同樣的能力越來越便宜），
  * 以及你的營收也在指數成長。再往上取也塞不進來 —— 每級 7 倍的話，
@@ -55,7 +55,7 @@ export const capPrinted = (state) => Math.floor(state.cap * 10 + 1e-9) / 10;
  * ── 注意這個數字不在這裡，它是 gainDecay × eraInflation ──
  *
  * gainDecay 自己每級只有 1.19~1.31 倍，eraInflation 自己每級 2.87 倍。
- * 真正的三倍半是「一點能力要花多少錢」，也就是 eraInflation(v) / gainDecay(v)
+ * 真正的三倍半是「一點能力要花多少錢」，也就是 eraInflation(cap) / gainDecay(cap)
  * —— 改這裡之前先把兩條曲線一起算過，只看 gainDecay 會算錯一個數量級。
  *
  * ── 後段要變陡，不是變平 ──
@@ -262,7 +262,7 @@ export const eraInflation = (cap) => Math.exp(Math.max(0, Math.min(100, cap) - 5
  *
  * 兩個係數各管一邊，而且要跟 eraInflation 一起看：物價每一季漲 23%，
  * 存下來的錢貶值得很快，係數一動緊繃度的雙峰就會塌成高原。
- * sin 項（0.42）撐的是中段的隆起，t² 項（0.46）收的是終局的尾巴。
+ * sin 項（0.42）撐的是中段的隆起，progress² 項（0.46）收的是終局的尾巴。
  * 前沿端的現實錨是 revenueCostRatio(92) = 0.54，跟 OpenAI 2025 那組數字同一個量級。
  */
 const revenueCostRatio = (cap) => {

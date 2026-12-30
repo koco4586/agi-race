@@ -482,7 +482,7 @@ async function osSweep(probes, check) {
 }
 
 /*
- * 開源提案第 n 次那一頁在目前欄數下的高度，取每一份探針裡最高的。算法是 openSourceEvent 判斷要不要先翻頁的
+ * 開源提案第 nth 次那一頁在目前欄數下的高度，取每一份探針裡最高的。算法是 openSourceEvent 判斷要不要先翻頁的
  * 那一條：statusStrip 的行數 ＋ story 行數 ＋ 選項數 ＋ 6。
  */
 const osHeight = (probes, nth) => Math.max(...probes.map((probe) => {
@@ -1037,7 +1037,7 @@ const probeOf = (sampleGame, over) => ({ ...JSON.parse(JSON.stringify(sampleGame
 
 /*
  * 輿論事件的每一版與版本用完那一次縮成的一行，走 opinion.mjs 的 publicEvent 本身：
- * 民意擺在只有那一則的區間（60 民調、80 不要擋路、96 技術樂觀），publicSeen 擺在第 n 次，
+ * 民意擺在只有那一則的區間（60 民調、80 不要擋路、96 技術樂觀），publicSeen 擺在第 nth 次，
  * 從種子 1 往上找第一顆讓那一季真的演出的；畫頁的量那一頁，縮成一行的量結算頁那一行。
  */
 async function publicSweep(sampleGame, check) {

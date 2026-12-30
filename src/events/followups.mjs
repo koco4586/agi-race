@@ -6,7 +6,7 @@ import { did } from '../memory.mjs';
 import { chainAgo, chainDate } from './event-pack-1.mjs';
 
 /* ═══════════════ 後續事件 ═══════════════
- * 純內容：CHAIN_FOLLOWUPS 以 id 當 key，裝的是 later(state, n, id, data) 排程
+ * 純內容：CHAIN_FOLLOWUPS 以 id 當 key，裝的是 later(state, turns, id, data) 排程
  * 到期時要演的那一頁 —— 也就是「你三年前的那個決定回來了」。
  * 可以是自動結算（只有 t / b / fx），也可以再給 opts 變成第二次抉擇。
  * 資料形狀見 ADDING-CONTENT 的『連鎖與後續』，state.seen 的一次性旗標規則見

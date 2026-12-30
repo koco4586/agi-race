@@ -207,7 +207,7 @@ export async function runPreview() {
     flush();
   };
   /* 走玩家看到的那一份。自己組一份的後果是預覽出來的不是遊戲裡那一頁 ——
-     tag 只要直接傳 a.tag 而不呼叫，預覽看到的就是一個函式。 */
+     tag 只要直接傳 action.tag 而不呼叫，預覽看到的就是一個函式。 */
   const actItems = actionItems(sampleGame);
   menuLines({ header: () => header(sampleGame), title: gameDate(sampleGame) + '：這一季，你要做什麼？',
     desc: ['民意：' + moodWord(sampleGame.mood)[1] + '　　你的地位：' +
@@ -226,7 +226,7 @@ export async function runPreview() {
       stageName(tp.origin, tp.stage, stageOpened(tp))] }, tpItems, tpAt)
     .forEach((line) => out(line));
   flush();
-  /* 國防部開局的同一張選單，游標停在灰項「公開呼籲全球監管」上（d 在世界 L2 以上，那一項在選單上）；
+  /* 國防部開局的同一張選單，游標停在灰項「公開呼籲全球監管」上（sampleGame 在世界 L2 以上，那一項在選單上）；
      再看軍事合約那一頁，游標停在灰掉的第 2 項 —— 那一列的 ❯ 與行內理由，底下閘門那一行說明 */
   const df = { ...sampleGame, origin: 'defense' };
   const dfItems = actionItems(df);
@@ -343,7 +343,7 @@ export async function runPreview() {
   menuLines({ ...ask, header: ask.head }, ask.items, 0).forEach((line) => out(line));
   flush();
   showPage(accordRefusePage(), '共管不簽頁（深紅框）');
-  /* 第 41 條：組頁走 accord.mjs 的 haltAskPage / haltPressPage / haltHoldPage，簽約中的 d、第一家；抉擇頁的游標停在第 1 項 */
+  /* 第 41 條：組頁走 accord.mjs 的 haltAskPage / haltPressPage / haltHoldPage，簽約中的 sampleGame、第一家；抉擇頁的游標停在第 1 項 */
   const halt = { ...sampleGame, united: true, pact: 60 };
   const haltAsk = haltAskPage(halt, halt.rivals[0]);
   out(); out(rule('═')); out();

@@ -88,7 +88,7 @@ const VOCAB = [
  * 理由寫它為什麼不算斷言（當場敘述、假設語氣、標題這一類），或「有條件：」接條件寫在哪裡。一筆蓋同一檔裡含這一段的每一句。
  */
 const WHITELIST = [
-  ['actions.mjs', '空地是你自己買的', '有條件：COMPUTE_P1 那一條梯子，COMPUTE_TAG 讀 state.stargate'],
+  ['actions.mjs', '空地是你自己買的', '有條件：COMPUTE_P1 那一條梯子，computeTag 讀 state.stargate'],
   ['actions.mjs', '你沒有回答，因為答案是對手', '當場敘述'],
   ['actions.mjs', '你拒絕的那份合約', '有條件：COMPUTE_DECLINED 那一條梯子，讀 state.stargateDeclined'],
   ['actions.mjs', '你拒絕過一座一兆美元的東西', '有條件：COMPUTE_DECLINED 那一條梯子，讀 state.stargateDeclined'],

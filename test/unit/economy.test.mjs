@@ -69,27 +69,27 @@ describe('eraInflation 的現實錨點', () => {
   });
 });
 
-describe('MARGIN：營收對成本的比', () => {
-  /* MARGIN 沒有匯出，用 revenueInflation / (BASE*eraInflation) 反解 */
-  const margin = async (cap) => {
+describe('revenueCostRatio：營收對成本的比', () => {
+  /* revenueCostRatio 沒有匯出，用 revenueInflation / (BASE*eraInflation) 反解 */
+  const revenueCostRatioAt = async (cap) => {
     const state = await at(cap, 40);
     return revenueInflation(state) / (3 * eraInflation(cap));
   };
 
   test('新創有餘裕（中段最寬）', async () => {
-    assert.ok(await margin(48) > 1.25, '中段的毛利應該比 1 寬');
+    assert.ok(await revenueCostRatioAt(48) > 1.25, '中段的營收對成本的比應該比 1 大');
   });
 
   test('前沿很薄 —— 對得上 OpenAI 2025 的量級', async () => {
-    const m = await margin(92);
-    assert.ok(m > 0.45 && m < 0.65, `前沿的 MARGIN 是 ${m.toFixed(2)}`);
+    const m = await revenueCostRatioAt(92);
+    assert.ok(m > 0.45 && m < 0.65, `前沿的 revenueCostRatio 是 ${m.toFixed(2)}`);
   });
 
   test('從中段到前沿是單調變薄的', async () => {
-    let prev = await margin(50);
+    let prev = await revenueCostRatioAt(50);
     for (let c = 55; c <= 95; c += 5) {
-      const m = await margin(c);
-      assert.ok(m <= prev + 1e-9, `MARGIN 在 ${c} 反而變寬了`);
+      const m = await revenueCostRatioAt(c);
+      assert.ok(m <= prev + 1e-9, `revenueCostRatio 在 ${c} 反而變寬了`);
       prev = m;
     }
   });

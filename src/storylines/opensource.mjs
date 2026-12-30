@@ -54,8 +54,8 @@ function lastGenRank(state) {
  * 你們現在這一版）是原本那一句，其餘名次是 FULL_DEED_OTHER，ordinal 是 openSourcePage 的名次字。
  */
 const FULL_DEED_SECOND = '把上一代模型的權重完整公開，即使那是世界第二強的模型';
-const FULL_DEED_OTHER = (ordinal) => '把上一代模型的權重完整公開，當時它是世界' + ordinal;
-export const fullDeed = (rank, ordinal) => (rank === 2 ? FULL_DEED_SECOND : FULL_DEED_OTHER(ordinal));
+const fullDeedWithOrdinal = (ordinal) => '把上一代模型的權重完整公開，當時它是世界' + ordinal;
+export const fullDeed = (rank, ordinal) => (rank === 2 ? FULL_DEED_SECOND : fullDeedWithOrdinal(ordinal));
 
 /*
  * 三頁共用的兩段：上一代能力與世界排名；第二段分三支 —— 領先很大（dominant）黃字、講比跑最快那一家強幾點，

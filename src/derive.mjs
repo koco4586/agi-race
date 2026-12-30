@@ -256,16 +256,16 @@ export function debtQuietTail(state, txt, debtWas, debtNow) {
  */
 export const eraInflation = (cap) => Math.exp(Math.max(0, Math.min(100, cap) - 5) / 9.5);
 /*
- * MARGIN：營收對成本的比。
+ * revenueCostRatio：營收對成本的比。
  * 新創有餘裕，前沿實驗室沒有 —— OpenAI 2025 年營收 $13.1B、
  * 營業虧損 $20.9B（外流的審計財報，2026-06 報導；OpenAI 沒有公布）。那不是意外，那是站在這個位置的常態。
  *
  * 兩個係數各管一邊，而且要跟 eraInflation 一起看：物價每一季漲 23%，
  * 存下來的錢貶值得很快，係數一動緊繃度的雙峰就會塌成高原。
  * sin 項（0.42）撐的是中段的隆起，t² 項（0.46）收的是終局的尾巴。
- * 前沿端的現實錨是 MARGIN(92) = 0.54，跟 OpenAI 2025 那組數字同一個量級。
+ * 前沿端的現實錨是 revenueCostRatio(92) = 0.54，跟 OpenAI 2025 那組數字同一個量級。
  */
-const MARGIN = (cap) => {
+const revenueCostRatio = (cap) => {
   const progress = clamp((cap - 5) / 87, 0, 1);
   // 新創有餘裕（中段最寬），越靠近前沿越薄 —— 而且薄得越來越快。
   return 1 + 0.42 * Math.sin(Math.PI * progress) - 0.46 * Math.pow(progress, 2.0);
@@ -279,8 +279,8 @@ const MARGIN = (cap) => {
 const BASE = 3;
 /* spendInflation：你要付的。算力越多，維持它的一切也越貴。 */
 export const spendInflation = (state) => BASE * eraInflation(state.cap) * (1 + state.compute * 0.0025);
-/* revenueInflation：你收得到的。跟著同一個水位，但乘上那條越來越薄的毛利。 */
-export const revenueInflation = (state) => BASE * eraInflation(state.cap) * MARGIN(state.cap);
+/* revenueInflation：你收得到的。跟著同一個水位，但乘上營收對成本的比（中段最大，越靠近前沿越小）。 */
+export const revenueInflation = (state) => BASE * eraInflation(state.cap) * revenueCostRatio(state.cap);
 /*
  * staffIncome：帶著 money 的研究員每季替你賺到的錢，當期幣值。
  * 傳入的是基準幣值（ROSTER 與 LEGENDS 的 m.money），整隊就傳 sum(state, 'money')。
@@ -464,7 +464,7 @@ export const smallSpendInflation = (state) => BASE * Math.pow(eraInflation(state
  * （緊繃掉到 12%、付不出訓練掉到 6%，L8 掉到 22%），所以停在 0.79。
  * --sim 300 現金流那一行的「金框」是 +$198B，金框站在餽贈那一側。
  */
-export const giftInflation = (state) => BASE * Math.pow(eraInflation(state.cap) * MARGIN(state.cap), 0.79);
+export const giftInflation = (state) => BASE * Math.pow(eraInflation(state.cap) * revenueCostRatio(state.cap), 0.79);
 export const repriceTxt = (text, k) => (typeof text !== 'string' || k === 1) ? text :
   text.replace(/\$(\d+(?:\.\d+)?)M/g, (match, amount) => usd(+amount * k));
 

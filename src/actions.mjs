@@ -214,7 +214,7 @@ const taipeiLadderOf = (state) => [state.taipeiDeclined ? 'declined' : 'pre', 'p
 
 /*
  * 按開局換掉整條算力說明的表，鍵是 state.origin（沒有原型）：查得到的開局不看星際之門的旗標，讀那一格自己的
- * （開源那一家整場一條；台北照自己的兩期挑四條裡的一條）。查不到的開局照旗標分派（見 COMPUTE_TAG）。
+ * （開源那一家整場一條；台北照自己的兩期挑四條裡的一條）。查不到的開局照旗標分派（見 computeTag）。
  */
 export const COMPUTE_BY_ORIGIN = Object.assign(Object.create(null), {
   hangzhou: COMPUTE_HZ,
@@ -237,14 +237,14 @@ export const COMPUTE_BY_ORIGIN = Object.assign(Object.create(null), {
  * 子梯子從不同的等級開始（兆元級那一條的第一層在 L4），聯集起來看不出這件事 —— 守「第一層 =
  * 登場的那一級」的那條契約要逐條問，問的就是這一份。
  */
-const COMPUTE_TAG = (state) => (COMPUTE_BY_ORIGIN[state.origin] ? COMPUTE_BY_ORIGIN[state.origin](state)
+const computeTag = (state) => (COMPUTE_BY_ORIGIN[state.origin] ? COMPUTE_BY_ORIGIN[state.origin](state)
   : state.stargateDeclined ? COMPUTE_DECLINED(state)
   : state.stargate2 ? COMPUTE_P2(state)
   : state.stargate ? COMPUTE_P1(state) : COMPUTE_SOLO(state));
-COMPUTE_TAG.axis = 'cap';
-COMPUTE_TAG.ladders = { solo: COMPUTE_SOLO, p1: COMPUTE_P1, p2: COMPUTE_P2, declined: COMPUTE_DECLINED,
+computeTag.axis = 'cap';
+computeTag.ladders = { solo: COMPUTE_SOLO, p1: COMPUTE_P1, p2: COMPUTE_P2, declined: COMPUTE_DECLINED,
   hangzhou: COMPUTE_HZ, ...Object.fromEntries(Object.entries(COMPUTE_TP).map(([key, fn]) => ['taipei-' + key, fn])) };
-COMPUTE_TAG.tiers = [...new Set(Object.values(COMPUTE_TAG.ladders)
+computeTag.tiers = [...new Set(Object.values(computeTag.ladders)
   .flatMap((f) => f.tiers))].sort((left, right) => left - right);
 
 /* 招募研究員在台北那一格證明之前的說明：四層（能力 0／10／20／30），第 4 級以上讀第 3 級那一層 */
@@ -257,7 +257,7 @@ const HIRE_TAIPEI = says([
 
 /*
  * 招募研究員那一項的 tag：台北那一格證明之前（roster.mjs 的 taipeiPreProof）讀 HIRE_TAIPEI，其餘讀 general
- * （原本那一條，十層加兩條側寫，一字不動）。照 COMPUTE_TAG 的寫法自己掛 axis、ladders（鍵是 general 與 taipei）
+ * （原本那一條，十層加兩條側寫，一字不動）。照 computeTag 的寫法自己掛 axis、ladders（鍵是 general 與 taipei）
  * 與 tiers（兩條的聯集）。ACTIONS 在模組頂層呼叫它，所以是 function 宣告；建的時候只讀 HIRE_TAIPEI（宣告在它前面）。
  */
 function hireLadders(general) {
@@ -279,7 +279,7 @@ const DEPLOY_NEVER = says([
 
 /*
  * 推出產品那一項的 tag：沒推過讀 DEPLOY_NEVER，按過一次起讀 general（原本那一條，九層加兩條側寫）。
- * 照 COMPUTE_TAG 的寫法自己掛 axis、ladders（鍵是 general 與 never）與 tiers（兩條的聯集）。
+ * 照 computeTag 的寫法自己掛 axis、ladders（鍵是 general 與 never）與 tiers（兩條的聯集）。
  * 次數讀 state.acts.deploy（行動選單按下去才算，同 memory.mjs 的 actCount）。
  * ACTIONS 在模組頂層呼叫它，所以是 function 宣告；建的時候只讀 DEPLOY_NEVER（宣告在它前面）。
  */
@@ -475,7 +475,7 @@ export const ACTIONS = [
     id: 'compute', label: '擴建算力叢集', cost: 26,
     costOf: (state) => price(state, 25 * TAIPEI_BUILD_MUL[taipeiPhaseOf(state)]),
     hint: '算力約 +6 · 維運成本上升',
-    tag: COMPUTE_TAG,
+    tag: computeTag,
     run(state) {
       pay(state, 25 * TAIPEI_BUILD_MUL[taipeiPhaseOf(state)]);
       const computeGain = randInt(5, 8);

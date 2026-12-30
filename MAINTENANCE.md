@@ -650,10 +650,10 @@ append(ACTIONS, [ACTION_EXPORT, ACTION_ACCORD]);  // 接在尾巴；這兩個行
 |---|---|
 | `eraInflation(cap)` | 幣值本身，`exp((cap−5)/9.5)`；cap 5 以下是 1、100 以上不再漲。`eraInflation(5) = 1` 是定義 |
 | `spendInflation(state)` | 你要付的 = `3 × eraInflation × (1 + 算力×0.0025)` |
-| `revenueInflation(state)` | 你收得到的 = `3 × eraInflation × MARGIN(cap)` |
-| `MARGIN(cap)` | 毛利 = `1 + 0.42·sin(πt) − 0.46·t²`，`t = (cap−5)/87` 夾在 0~1。中段最寬、越靠近前沿越薄（`MARGIN(92) = 0.54`） |
+| `revenueInflation(state)` | 你收得到的 = `3 × eraInflation × revenueCostRatio(cap)` |
+| `revenueCostRatio(cap)` | 營收對成本的比 = `1 + 0.42·sin(πt) − 0.46·t²`，`t = (cap−5)/87` 夾在 0~1。中段最大、越靠近前沿越小（`revenueCostRatio(92) = 0.54`） |
 | `smallSpendInflation(state)` | 事件選項的花費（沒掛 `wage` 的：罰款、禁令的損失、算力、電力、整間公司的事）與後續的帳單（`runPending` 自動結算的與決定型的，金框排出去的一起；掛 `wage: true` 的後續除外），`3 × eraInflation^0.79` |
-| `giftInflation(state)` | 一次性的餽贈、獎金、里程碑分紅，與沒有選項、直接結算的扣款（`repriceRun` 不帶 `mild`、里程碑），`3 × (eraInflation×MARGIN)^0.79` |
+| `giftInflation(state)` | 一次性的餽贈、獎金、里程碑分紅，與沒有選項、直接結算的扣款（`repriceRun` 不帶 `mild`、里程碑），`3 × (eraInflation×revenueCostRatio)^0.79` |
 | `wageInflation(state)` | 人的價碼，`3 × eraInflation^0.30`（漲最慢）：招募、薪水，與掛 `wage: true` 的事件選項與後續；律師費、和解金、違約金、判決賠償那一類人與法律的錢也走它（選項八則、自動結算的後續三則，名單在 `wage-legal.test.mjs`） |
 | `licenseRevenue(state)` | 每季都會進來的授權收入 = `(26 × clamp(stage/2, 0, 1) + 6 × revenueInflation) × (0.5 + trust/120) × (1 + stage×0.13)`。`economy.mjs` 的 `settleCashflow` 照它入帳（記在 `state.lastLicense`），估值也讀它 |
 | `valuation(state)` | 近四季授權收入的平均乘四（`licQ × 4`；開局那一季窗還空著，讀這一季的 `licenseRevenue`）× `(14 + (cap/100)^2.2 × 40 + trust×0.05)` ＋ 手上那個東西本身的價值。推出產品的一次性進帳不算。季末結算記兩個近四季平均：`revQ` 是全部營收（含一次性進帳），儀表板營收那一欄印它；`licQ` 只有授權收入，估值讀它（`test/contract/valuation-license.test.mjs` VL1） |
@@ -851,7 +851,7 @@ export const tkHeat = (cap) => clamp((cap - TAKEOFF) / 20, 0, 1);  // 到 L9 才
 | 一、修的順序是「先改經濟規模，再改敘述」 | 星際之門在金框裡是一兆美元，而玩家打到 L9 點一次擴建才 $30B 的話，去寫「這一次是它的千分之二」來遷就是錯的修法 —— 該改的是 `eraInflation` 的分母 |
 | 二、有門檻的地方，邊際值是非線性的 | 共管進度條的上限是 100，而大量場次結束時卡在九十幾點，所以末端每一點的價值被放大。談判事件的加成往下砍，`UNITED` 動不了；往上加卻推得動。任何掛在「到達某個數字」上的系統都有這個性質 |
 | 三、改錢的公式之前先想有沒有別的機制在吃絕對金額 | 董事會信心吃 `state.lastRevenue`。營收變成指數成長之後，那一項每季給到 +500，董事會永遠貼在 100，「被開除」這個結局直接消失 —— 所以現在寫成 `lastRevenue / (32 × eraInflation^0.75)`（`economy.mjs`）。`test/unit/stature.test.mjs`「0 ~ 100 的分數不准吃會隨紀元長大的量」守著同一類錯 |
-| 改估值公式等於改平衡 | `valuation()` 的讀者是儀表板（`dashboard.mjs` 兩處）、結局頁（`endings.mjs`）、`--sim` 的統計（`sim.mjs`），以及 `rivals.mjs` 的 `climbValuation`：它每季拿估值把 `state.valTier` 推過 `VAL_AT` 三階（$2T / $20T / $80T），Heliacal 的 `relScore` 讀 `VAL_PTS[valTier]`。公式一動，Heliacal 的升級時機就移，升級格一演亂數流就位移，十個數字跟著變。營收那一塊讀的是 `licQ`（授權收入的近四季平均），所以動 `licenseRevenue` 也是動估值；推出產品的進帳不進 `licQ`，那一筆的大小不改估值。`test/unit/rival-driver.test.mjs` 守 `valTier` 照 `VAL_AT` 爬階，公式動了多少只有 `tools/balance.mjs` 量得到。成本那一側也一樣：`eraInflation` / `spendInflation` / `revenueInflation` / `MARGIN` 全部掛在現金流上，動一個就動全部 |
+| 改估值公式等於改平衡 | `valuation()` 的讀者是儀表板（`dashboard.mjs` 兩處）、結局頁（`endings.mjs`）、`--sim` 的統計（`sim.mjs`），以及 `rivals.mjs` 的 `climbValuation`：它每季拿估值把 `state.valTier` 推過 `VAL_AT` 三階（$2T / $20T / $80T），Heliacal 的 `relScore` 讀 `VAL_PTS[valTier]`。公式一動，Heliacal 的升級時機就移，升級格一演亂數流就位移，十個數字跟著變。營收那一塊讀的是 `licQ`（授權收入的近四季平均），所以動 `licenseRevenue` 也是動估值；推出產品的進帳不進 `licQ`，那一筆的大小不改估值。`test/unit/rival-driver.test.mjs` 守 `valTier` 照 `VAL_AT` 爬階，公式動了多少只有 `tools/balance.mjs` 量得到。成本那一側也一樣：`eraInflation` / `spendInflation` / `revenueInflation` / `revenueCostRatio` 全部掛在現金流上，動一個就動全部 |
 | 新增會動錢的路徑要補 `acct()` | `sim.mjs` 裡的現金流分類、每級行動分佈、共管遙測都只在 `state.acct` 存在時才記錄。漏了 `acct(state, '科目', 金額)` 它會落進「其他」那一欄，以後量現金流的人會被誤導。**沒有測試守** |
 
 ---

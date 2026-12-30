@@ -38,7 +38,7 @@
 | 入口 | `agi-race.mjs`（33 行，只解析 `ARGV`，分派到 `main` / `runAudit` / `runLevels` / `runPreview`） |
 | 真正的程式 | `src/` 底下的模組：幾個、怎麼分看底下那一張，`node tools/check-modules.mjs` 第一行印的是同一個數。分層表在『目錄』，模組檔頭不帶章節編號 |
 | 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:fs`、`node:path`、`node:url`、`node:child_process`、`node:util`、`node:crypto`。維護才要的在 `devDependencies`（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控），一鍵檢查用它們：`eslint` 掃寫錯的程式與風格；`eslint-plugin-simple-import-sort` 是 ESLint 的外掛，管 import 的順序；`typescript` 只拿來檢查型別，不產檔、不換語言；`knip` 找 `src/` 裡沒有人用的匯出與沒有人載入的模組。**永遠不要加 `dependencies`；`devDependencies` 只准有名單上的那幾個**（`test/contract/modules.test.mjs`「零相依」兩條擋著：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 恰好是那一支的 `ALLOWED`）。要多准一個：`npm install --save-dev --save-exact 名字@版本`，加進 `ALLOWED`，這一格寫它做什麼 |
-| 檢查 | 改完跑 `npm run check`：一鍵檢查，約 170 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 10 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint、型別檢查與沒有人用的匯出那三項要用；`npm test` 不必）。最慢的一項是測試，約 120 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
+| 檢查 | 改完跑 `npm run check`：一鍵檢查，約 170 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 11 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint、型別檢查與沒有人用的匯出那三項要用；`npm test` 不必）。最慢的一項是測試，約 120 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
 | 版本控制 | git。動之前確認工作區乾淨。 |
 | 換行 | 一律 **LF**（`.cmd` 例外用 CRLF），`.gitattributes` 鎖住。寫檔案的工具很容易破壞它，見『已知的粗糙處』 |
 
@@ -70,7 +70,7 @@
 ```bash
 npm ci                           # clone 之後一次：照 package-lock.json 裝維護用的套件到 node_modules/（玩遊戲不必）
 npm run check                    # 完整的一次，約 170 秒（就是 node tools/check.mjs）
-npm run check -- --fast          # 只跑快的那一組，約 10 秒：改到一半先看一眼
+npm run check -- --fast          # 只跑快的那一組，約 11 秒：改到一半先看一眼
 npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是完整的一次照跑、慢的區塊也照寫（加了測試、動到模擬就跑這個）
 ```
 
@@ -86,7 +86,7 @@ npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是�
 | 快 | 畫面 | `node agi-race.mjs --audit --cols 98` 印的判定：超寬的行 0、時間線分頁與結算頁段落 `✓`、六個終端高度都 `✓ 核心狀態完整`、選單高度每一列 `✓ 放得下`、沒有 `AUDIT ERROR`；每一組都要讀得到。`--audit` 自己的結束碼永遠是 0，這一項讀它的輸出判 | 1.5 |
 | 快 | ESLint | `eslint .`，跟 `npm run lint` 同一個指令（規則與記數檔在下面的風格規則那一段）；再做規則清單的體檢：交給 ESLint 的每一條風格規則餵一段寫錯的程式，有一段沒被報就不過（設定檔裡那一條被拿掉或改鬆）。`npm test` 不跑 ESLint。沒裝就不過，訊息叫你跑 `npm ci` | 3.4 |
 | 快 | 型別檢查 | `typescript` 照根目錄的 `tsconfig.json` 查 `src/` 每一個模組與進入點，單獨跑是 `npx tsc`。擋的是忘了 import、import 了來源沒有的名字、呼叫多給引數、對字串或陣列叫沒有的方法；忘了 import 的那一行沒有測試走到的話，測試層不會紅。設定是寬鬆的（`strict` 關著）：沒寫型別的參數當成什麼都收，少給引數、讀一般物件上沒有的欄位它不報，所以 `state` 的欄位名打錯抓不到。查完再做設定的體檢：該擋的每一種錯各寫一段故意寫錯的程式（`tools/check.mjs` 的 `TYPE_PROBES`），放進暫存資料夾、用同一份 `compilerOptions` 查，有一段沒被報就不過，印是哪一種（設定被改鬆，例如 `checkJs` 改成 `false`）。`src/` 的檔或 `agi-race.mjs` 寫了 `@ts-nocheck`（整個檔都不查）或 `@ts-ignore`（下一行的錯不報）也不過，印是哪一個檔、哪一行；照字面找，註解裡只是提到也算。推出來的型別太窄的地方用 JSDoc 標（`/** @type {…} */`，一顆星的註解它不讀）；`src/` 多用了一個 Node 的名字，加進 `tools/node-names.d.ts` | 1.8 |
-| 快 | 沒有人用的匯出 | `knip` 照根目錄的 `knip.jsonc` 查 `src/`：沒有別的檔在用的匯出（只有測試在用的算有人用），與進入點、測試、工具都沒有載入的模組。只有測試載入、遊戲走不到的模組它不報，由 `modules.test.mjs`「每個模組都從進入點到得了」擋。它照 `import` 認誰在用，所以測試載入模組要寫明路徑（`await import('../../src/derive.mjs')`），而且當場解構或存成一個名字再讀。寫成回傳模組的函式（`() => import(…)`）、先宣告再解構賦值（`({ usd } = await import(…))`），它就把那個模組的匯出全部當成有人用 | 1.2 |
+| 快 | 沒有人用的匯出 | `knip` 照根目錄的 `knip.jsonc` 查 `src/`：沒有別的檔在用的匯出（只有測試在用的算有人用），與進入點、測試、工具都沒有載入的模組。只有測試載入、遊戲走不到的模組它不報，由 `modules.test.mjs`「每個模組都從進入點到得了」擋。它照 `import` 認誰在用，所以載入模組要寫明路徑，而且寫出用到的名字（`const { usd } = await import('../../src/core/util.mjs')`），或存成一個名字再讀（`const M = await import(…)`、`M.usd`）。換成它認不出的寫法，它就把那個模組的匯出全部當成有人用：回傳模組的函式（`() => import(…)`）、先宣告再解構賦值（`({ usd } = await import(…))`）、`M[變數]`、把整個 `M` 傳給函式都是。跑完再做 `knip` 的體檢：抄一份這一棵到暫存資料夾，`src/` 每一個有匯出的模組多加一個沒有人用的匯出，有一個模組沒被報就不過，印是哪一個模組、哪一支檔載入它的寫法 `knip` 認不出；每一支檔的寫法都認得，就是 `knip.jsonc` 排除了那個模組或被改鬆 | 2.4 |
 | 慢 | 測試 | 三層各跑一次，條數讀 tap 的 `# pass`；沒過的每一條印名字、檔:行與訊息的第一行。順便收三層各幾條、`style.test.mjs` 印的棘輪實測與 `balance.test.mjs` 印的兩行（三段各自的十個數字、這一次判的界），給下一項 | 123 |
 | 慢 | 慢的區塊 | 文件裡產的慢的區塊跟這一次量的一樣：三層條數、棘輪實測與平衡三段（種子 1、301、601 各 300 場，都是上一項收的，這一項不再跑一次）、`node agi-race.mjs --audit --cols 46` 第一行的超寬行數、`tools/debut.mjs --json` 量的說明梯子登場 cap（ADDING-CONTENT『行動與說明梯子』那一張）；整份產的 `test/regression/balance-bands.json` 跟這一次判的界一樣。測試那一項沒過，條數、棘輪與平衡那三塊、`balance-bands.json` 都不比，這一項也不過；`debut` 量不到，那一塊不比、這一項也不過 | 15 |
 | 慢 | 傳奇可達 | `node tools/check-legends.mjs 200 --seed 1`：一位傳奇三種玩法都出不來，或三種玩法的平均人數出了 2.5 ~ 4.2。測試層不擋 | 19 |

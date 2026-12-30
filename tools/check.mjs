@@ -20,7 +20,8 @@
  *   快  型別檢查            typescript 照 tsconfig.json 查 src/ 與進入點：忘了 import、import 了來源沒有的名字、
  *                           呼叫多給引數、對字串或陣列叫沒有的方法；再查幾段故意寫錯的程式，設定改鬆到有一段沒報就不過；
  *                           src/ 的檔或進入點寫了 @ts-nocheck 或 @ts-ignore 也不過
- *   快  沒有人用的匯出      knip 照 knip.jsonc 查 src/：沒有別的檔在用的匯出、沒有人載入的模組
+ *   快  沒有人用的匯出      knip 照 knip.jsonc 查 src/：沒有別的檔在用的匯出、沒有人載入的模組；再替每一個模組多加一個沒有人用的
+ *                           匯出，有一個模組沒被報就不過，印是哪一支檔載入它的寫法 knip 認不出
  *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
  *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
  *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
@@ -66,6 +67,10 @@ function run(cmd, args, opts = {}) {
 }
 const node = (args, opts) => run(process.execPath, args, opts);
 const linesOf = (text) => text.split(LF).map((line) => line.replace(/\s+$/, '')).filter(Boolean);
+/* 一個資料夾底下全部的 .mjs：樹根起的相對路徑、正斜線，照名字排 */
+const mjsIn = (dir) => fs.readdirSync(path.join(ROOT, dir), { recursive: true }).filter((name) => name.endsWith('.mjs'))
+  .map((name) => dir + '/' + name.split(path.sep).join('/')).sort();
+const readText = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 /* 維護用的套件沒裝齊就回那一項的結果（不過），裝齊了回 null。拉了新的一版、package.json 多了一個套件卻沒重跑 npm ci 也在這裡擋 */
 function notInstalled(names) {
   const gone = names.filter((name) => !fs.existsSync(path.join(ROOT, 'node_modules', name, 'package.json')));
@@ -384,8 +389,7 @@ function types() {
   const lines = linesOf(r.out);
   const looked = new Set(lines.filter((line) => path.isAbsolute(line))
     .map((line) => path.relative(ROOT, line).split(path.sep).join('/')));
-  const modules = fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }).filter((name) => name.endsWith('.mjs'))
-    .map((name) => 'src/' + name.split(path.sep).join('/')).sort();
+  const modules = mjsIn('src');
   const skipped = [...modules, 'agi-race.mjs'].filter((name) => !looked.has(name));
   const errors = lines.filter((line) => !path.isAbsolute(line));
   const detail = r.status === 0 ? [] : [...errors];
@@ -402,18 +406,91 @@ function types() {
       + (missed.length ? '；設定的體檢沒過' : '；故意寫錯的 ' + TYPE_PROBES.length + ' 段都報了') };
 }
 
+/* 給 knip 的旗標。--no-suppressions 是一處都不准有：knip 也有記帳的檔，不用它 */
+const KNIP = ['--include', 'files,exports', '--no-suppressions', '--no-progress'];
+/* 在暫存資料夾 dir 跑一次 knip，回傳它報了哪幾個檔。--no-gitignore：暫存資料夾要是在別的 git 倉庫裡面，
+   knip 會照那個倉庫的 .gitignore 少看檔 */
+function knipReports(bin, dir) {
+  const r = node([bin, ...KNIP, '--no-gitignore', '--reporter', 'json'], { cwd: dir });
+  let report = null;
+  try { report = JSON.parse(r.stdout); } catch { /* 不是 JSON：下面把 knip 印的照印出來 */ }
+  if (!report) throw new Error('knip 的體檢沒跑完，knip 的結束碼是 ' + r.status + '：' + LF + r.out);
+  return new Set(report.issues.map((one) => one.file));
+}
+
+/* knip 的體檢。一支檔載入模組的寫法，knip 認不出用了哪幾個匯出，就把那個模組的匯出全部當成有人用；knip.jsonc 排除了一個模組，
+   那個模組的匯出也不報。碰到這兩種，那個模組裡沒有人用的匯出不會被報出來，這一項照樣過。
+   所以把這一棵抄到暫存資料夾，src/ 每一個有匯出的模組在檔尾多一個沒有人用的匯出，再跑一次 knip：每一個模組都要被報 */
+const NOBODY = LF + 'export const nobodyReads = 1;' + LF + 'void nobodyReads;' + LF;
+function knipProbe(bin) {
+  const modules = mjsIn('src').filter((rel) => readText(rel).split(LF).some((line) => line.startsWith('export ')));
+  const reported = inTemp((dir) => {
+    for (const name of ['package.json', 'knip.jsonc', 'agi-race.mjs', 'src', 'test', 'tools']) {
+      fs.cpSync(path.join(ROOT, name), path.join(dir, name), { recursive: true });
+    }
+    for (const mod of modules) fs.appendFileSync(path.join(dir, mod), NOBODY);
+    return knipReports(bin, dir);
+  });
+  const hidden = modules.filter((mod) => !reported.has(mod));
+  const lines = [];
+  if (hidden.length) {
+    lines.push('knip 的體檢：' + modules.length + ' 個模組各多一個沒有人用的匯出，有 ' + hidden.length + ' 個模組 knip 沒報，該是 0 個：');
+    const blamed = whoHides(bin, hidden);
+    for (const { rel, mod } of blamed) lines.push('  ' + mod + '：' + rel + ' 載入它的寫法，knip 認不出用了哪幾個匯出');
+    if (blamed.length) {
+      lines.push("  載入的那一行就寫出用到的名字：const { 名字 } = await import('…')，或 import { 名字 } from '…'");
+      lines.push("  要用整個模組，就寫 const M = await import('…')、再寫 M.名字；M[變數]、把整個 M 傳給函式，knip 一樣認不出");
+    }
+    const rest = hidden.filter((mod) => !blamed.some((one) => one.mod === mod));
+    if (rest.length) lines.push('  每一支檔載入的寫法 knip 都認得，看 knip.jsonc 是不是排除了或改鬆了：' + rest.join('、'));
+  }
+  return { count: modules.length, lines };
+}
+/* 是哪一支檔的寫法。提到那幾個模組的檔，一支一個資料夾，旁邊放那幾個模組、內容只有 NOBODY，一次跑完：
+   資料夾裡還是沒被報的模組，就是那一支檔的寫法讓 knip 認不出的 */
+function whoHides(bin, hidden) {
+  return inTemp((dir) => {
+    const put = (rel, text) => {
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      fs.writeFileSync(path.join(dir, rel), text);
+    };
+    const pairs = [];
+    const entry = [];
+    for (const rel of ['agi-race.mjs', ...mjsIn('src'), ...mjsIn('test'), ...mjsIn('tools')]) {
+      const text = readText(rel);
+      const box = 'box' + entry.length + '/';
+      entry.push(box + rel);
+      put(box + rel, text);
+      for (const mod of hidden) {
+        if (mod === rel || !text.includes('/' + path.posix.basename(mod))) continue;
+        put(box + mod, NOBODY);
+        pairs.push({ rel, mod, at: box + mod });
+      }
+    }
+    put('package.json', JSON.stringify({ name: 'probe', type: 'module' }));
+    put('knip.json', JSON.stringify({ entry, project: ['*/src/**/*.mjs'] }));
+    const reported = knipReports(bin, dir);
+    return pairs.filter(({ at }) => !reported.has(at));
+  });
+}
+
 /* 沒有人用的匯出：knip 照 knip.jsonc 從進入點、測試與工具一路 import 過去，src/ 裡沒有別的檔在用的匯出、
    沒有人載入的模組都報。只有測試在用的匯出算有人用。只在自己的檔裡用的，把 export 拿掉：公開面由呼叫端決定，文件提到它不是留著的理由。
-   --no-suppressions 是一處都不准有：knip 也有記帳的檔，不用它。
-   過了的時候它印的字（設定檔裡多寫了一條這一類）接在摘要底下 */
+   過了的時候它印的字（設定檔裡多寫了一條這一類）接在摘要底下。跑完再做 knip 的體檢 */
 function unused() {
   const gone = notInstalled(['knip']);
   if (gone) return gone;
-  const r = node([path.join('node_modules', 'knip', 'bin', 'knip.js'), '--include', 'files,exports', '--no-suppressions', '--no-progress']);
+  const bin = path.join(ROOT, 'node_modules', 'knip', 'bin', 'knip.js');
+  const r = node([bin, ...KNIP]);
   const lines = linesOf(plain(r.out));
-  if (r.status === 0) return { ok: true, note: 'src/ 的匯出都有別的檔在用，每一個模組都有人載入', detail: [], info: lines };
-  return { ok: false, note: '結束碼 ' + r.status, detail: [
-    'Unused exports 是沒有別的檔在用的匯出：把 export 拿掉，自己的檔裡也沒在用就整個刪掉。Unused files 是沒有人載入的模組', ...lines] };
+  const passed = r.status === 0;
+  if (!passed && r.status !== 1) return { ok: false, note: 'knip 沒跑完，結束碼 ' + r.status, detail: lines };
+  const why = passed ? [] : ['Unused exports 是沒有別的檔在用的匯出：把 export 拿掉，自己的檔裡也沒在用就整個刪掉。'
+    + 'Unused files 是沒有人載入的模組', ...lines];
+  const probe = knipProbe(bin);
+  return { ok: passed && !probe.lines.length, detail: [...probe.lines, ...why], info: passed ? lines : [],
+    note: (passed ? 'src/ 的匯出都有別的檔在用，每一個模組都有人載入' : '結束碼 ' + r.status)
+      + (probe.lines.length ? '；knip 的體檢沒過' : '；故意加的 ' + probe.count + ' 個都報了') };
 }
 
 /* ── 慢的一組 ── */

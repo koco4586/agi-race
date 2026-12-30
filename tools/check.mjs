@@ -18,7 +18,8 @@
  *   快  ESLint              eslint .，跟 npm run lint 同一個指令；再餵一份故意寫錯的程式，設定檔裡的規則被拿掉或改鬆就不過。
  *                           npm test 不跑 ESLint，守這一塊的只有這一項
  *   快  型別檢查            typescript 照 tsconfig.json 查 src/ 與進入點：忘了 import、import 了來源沒有的名字、
- *                           呼叫多給引數、對字串或陣列叫沒有的方法
+ *                           呼叫多給引數、對字串或陣列叫沒有的方法；再查幾段故意寫錯的程式，設定改鬆到有一段沒報就不過；
+ *                           src/ 的檔或進入點寫了 @ts-nocheck 或 @ts-ignore 也不過
  *   快  沒有人用的匯出      knip 照 knip.jsonc 查 src/：沒有別的檔在用的匯出、沒有人載入的模組
  *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
  *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
@@ -71,6 +72,15 @@ function notInstalled(names) {
   if (!gone.length) return null;
   const why = '找不到裝好的 ' + gone.join('、') + '（node_modules/ 底下）：在倉庫根目錄跑一次 npm ci 再跑。玩遊戲不必裝，維護才要';
   return { ok: false, note: '沒裝', detail: [why] };
+}
+/* 在作業系統的暫存資料夾開一個新的資料夾，把它的路徑交給 fn，fn 做完就刪掉；回傳 fn 回傳的 */
+function inTemp(fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agi-race-check-'));
+  try {
+    return fn(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  }
 }
 /* 去掉色碼與清畫面的控制碼，只留字 */
 const plain = (text) => text.split(CR).join('').replace(new RegExp(ESC + '\\[[0-9;?]*[A-Za-z]', 'g'), '');
@@ -309,12 +319,68 @@ function eslint() {
     + (missed.length ? '；規則清單的體檢沒過' : '；故意寫錯的 ' + PROBES.length + ' 段都報了'), detail };
 }
 
+/* 設定的體檢。tsconfig.json 改鬆了（例如 checkJs 改成 false），型別檢查什麼都不報，照樣過。
+   所以該擋的每一種錯各寫一段，一段一個檔放進暫存資料夾，那裡的設定檔 extends 倉庫的 tsconfig.json、
+   只換掉要查哪些檔，再跑一次 typescript：每一段都要被報。
+   source.mjs 是給那幾段 import 的：只有 plusOne 一個匯出，收一個引數 */
+const TYPE_SOURCE = 'export const plusOne = (count) => count + 1;';
+const TYPE_PROBES = [
+  ['忘了 import', ['export const total = plusOne(1);']],
+  ['import 了來源沒有的名字', [
+    "import { plusTwo } from './source.mjs';",
+    'export const total = plusTwo;']],
+  ['呼叫多給引數', [
+    "import { plusOne } from './source.mjs';",
+    'export const total = plusOne(1, 2);']],
+  ['對字串叫沒有的方法', ["export const total = 'aa'.push('bb');"]],
+  ['對陣列叫沒有的方法', ["export const total = ['aa'].trim();"]],
+];
+function typeProbes(bin) {
+  return inTemp((dir) => {
+    const put = (name, text) => fs.writeFileSync(path.join(dir, name), text + LF);
+    const spots = TYPE_PROBES.map(([what, code], i) => ({ what, code, file: 'probe' + (i + 1) + '.mjs' }));
+    for (const { file, code } of spots) put(file, code.join(LF));
+    put('source.mjs', TYPE_SOURCE);
+    const base = path.join(ROOT, 'tsconfig.json').split(path.sep).join('/');
+    put('tsconfig.json', JSON.stringify({ extends: base, files: spots.map(({ file }) => file), include: [] }));
+    const lines = linesOf(node([bin, '-p', 'tsconfig.json', '--pretty', 'false'], { cwd: dir }).out);
+    const missed = spots.filter(({ file }) => !lines.some((line) => line.startsWith(file + '(')));
+    if (!missed.length) return [];
+    return ['設定的體檢：故意寫錯的 ' + spots.length + ' 段裡有 ' + missed.length + ' 段 typescript 沒報，該是 0 段'
+      + '（tsconfig.json 的 compilerOptions 被改鬆）：',
+    ...missed.map(({ what, code }) => '  ' + what + '：' + code.at(-1)),
+    ...lines.filter((line) => !line.startsWith('probe'))];
+  });
+}
+
+/* 寫在程式裡、讓 typescript 有錯也不報的兩種字，與各自不報哪裡。files 有一行寫了其中一種，回傳的就多一句，講是哪一個檔、哪一行。
+   照字面找，註解裡只是提到也算。不分大小寫：typescript 讀 @ts-nocheck 就不分大小寫。
+   @ts-expect-error 不擋：它底下那一行沒有錯的時候，typescript 自己會報 */
+const TYPE_MUTES = [
+  ['@ts-nocheck', '整個檔都不查'],
+  ['@ts-ignore', '下一行的錯不報'],
+];
+function typeMutes(files) {
+  const muted = [];
+  for (const rel of files) {
+    fs.readFileSync(path.join(ROOT, rel), 'utf8').split(LF).forEach((line, i) => {
+      for (const [word, effect] of TYPE_MUTES) {
+        if (!line.toLowerCase().includes(word)) continue;
+        muted.push(rel + ' 第 ' + (i + 1) + ' 行寫了 ' + word + '（' + effect + '）：拿掉它，照 typescript 報的改');
+      }
+    });
+  }
+  return muted;
+}
+
 /* 型別檢查：設定在 tsconfig.json（寬鬆，只查 src/ 與進入點）。--listFiles 讓它把查了哪些檔也印出來：
-   src/ 有一個模組、或進入點不在裡面就不過，設定檔的 include 改窄了不會安靜地少查 */
+   src/ 有一個模組、或進入點不在裡面就不過，設定檔的 include 改窄了不會安靜地少查。查完再做設定的體檢，
+   再找這幾個檔裡的 @ts-nocheck 與 @ts-ignore。摘要的「N 處」只數查 src/ 與進入點那一次報的，不數設定的體檢印的 */
 function types() {
   const gone = notInstalled(['typescript']);
   if (gone) return gone;
-  const r = node([path.join('node_modules', 'typescript', 'bin', 'tsc'), '-p', 'tsconfig.json', '--pretty', 'false', '--listFiles']);
+  const bin = path.join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
+  const r = node([bin, '-p', 'tsconfig.json', '--pretty', 'false', '--listFiles']);
   const lines = linesOf(r.out);
   const looked = new Set(lines.filter((line) => path.isAbsolute(line))
     .map((line) => path.relative(ROOT, line).split(path.sep).join('/')));
@@ -322,13 +388,18 @@ function types() {
     .map((name) => 'src/' + name.split(path.sep).join('/')).sort();
   const skipped = [...modules, 'agi-race.mjs'].filter((name) => !looked.has(name));
   const errors = lines.filter((line) => !path.isAbsolute(line));
-  const detail = r.status === 0 ? [] : errors;
+  const detail = r.status === 0 ? [] : [...errors];
   if (skipped.length && (r.status === 0 || !errors.length)) {
     detail.push('這幾個檔沒有查到，tsconfig.json 的 include 要蓋到整個 src/ 與 agi-race.mjs：' + skipped.join('、'));
   }
-  return { ok: r.status === 0 && !skipped.length, detail,
-    note: r.status !== 0 ? errors.filter((line) => /: error TS[0-9]+:/.test(line)).length + ' 處'
-      : skipped.length ? skipped.length + ' 個檔沒有查到' : '查了 ' + modules.length + ' 個模組與進入點' };
+  const missed = typeProbes(bin);
+  const muted = typeMutes([...modules, 'agi-race.mjs']);
+  detail.unshift(...missed, ...muted);
+  const found = r.status !== 0 ? errors.filter((line) => /: error TS[0-9]+:/.test(line)).length + ' 處'
+    : skipped.length ? skipped.length + ' 個檔沒有查到' : '查了 ' + modules.length + ' 個模組與進入點';
+  return { ok: r.status === 0 && !skipped.length && !missed.length && !muted.length, detail,
+    note: found + (muted.length ? '；' + muted.length + ' 行寫了 @ts-nocheck 或 @ts-ignore' : '')
+      + (missed.length ? '；設定的體檢沒過' : '；故意寫錯的 ' + TYPE_PROBES.length + ' 段都報了') };
 }
 
 /* 沒有人用的匯出：knip 照 knip.jsonc 從進入點、測試與工具一路 import 過去，src/ 裡沒有別的檔在用的匯出、

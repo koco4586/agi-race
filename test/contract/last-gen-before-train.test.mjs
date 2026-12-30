@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 上一代模型（state.mjs 的 lastGenOf）是訓練之前的那一版，不比現在強；讀它的地方讀同一個數。
@@ -18,17 +18,17 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { seedRng, unseedRng } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
 T.setNoPause(true);
 
-const { lastGenOf } = await load('state.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { openSourcePage } = await load('opensource.mjs');
-const { AURELIAN_EVENTS } = await load('rival-aurelian.mjs');
+const { lastGenOf } = await import('../../src/state.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { openSourcePage } = await import('../../src/storylines/opensource.mjs');
+const { AURELIAN_EVENTS } = await import('../../src/events/rival-aurelian.mjs');
 
 const train = ACTIONS.find((a) => a.id === 'train');
 const near = (got, want, what) => assert.ok(Math.abs(got - want) < 1e-9, `${what}：${got}，應為 ${want}`);

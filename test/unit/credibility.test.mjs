@@ -10,7 +10,7 @@
  */
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 let credibility;
 let BASE;
@@ -24,7 +24,7 @@ const COVER = [0, 1, 3];
 const st = (over) => ({ ...BASE, incidents: 0, coverups: 0, openReports: 0, ...over });
 
 before(async () => {
-  ({ credibility } = await load('derive.mjs'));
+  ({ credibility } = await import('../../src/derive.mjs'));
   BASE = await makeState({ cap: 40, trust: 70, align: 60 });
 });
 

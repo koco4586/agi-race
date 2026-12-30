@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 import { readSnap } from '../../tools/snapshot.mjs';
 
 /*
@@ -24,18 +24,18 @@ import { readSnap } from '../../tools/snapshot.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 U.syncW();
-await load('registry.mjs');
+await import('../../src/registry.mjs');
 const { strip } = U;
-const { ACTIONS } = await load('actions.mjs');
-const { CHAINS } = await load('event-pack-1.mjs');
-const { MINOR_EXTRA3 } = await load('event-pack-3.mjs');
-const { SECRETS } = await load('secret.mjs');
-const { ACTION_EXPORT } = await load('takeoff.mjs');
-const { taipeiAskPage, taipeiGoldPage, taipeiDeclinePage } = await load('taipei.mjs');
-const { bodyOf } = await load('screens.mjs');
-const { optionItems } = await load('events.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { CHAINS } = await import('../../src/events/event-pack-1.mjs');
+const { MINOR_EXTRA3 } = await import('../../src/events/event-pack-3.mjs');
+const { SECRETS } = await import('../../src/storylines/secret.mjs');
+const { ACTION_EXPORT } = await import('../../src/storylines/takeoff.mjs');
+const { taipeiAskPage, taipeiGoldPage, taipeiDeclinePage } = await import('../../src/storylines/taipei.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
+const { optionItems } = await import('../../src/events.mjs');
 
 /* 快照裡台北那一格的字（鍵開頭是「台北 」）；這一支用到的鍵寫在 KEY */
 const PICKED = readSnap('picked-words');

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { SRC_DIR, fixTerm, load, makeState, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, fixTerm, makeState, srcFiles } from '../helpers.mjs';
 
 /*
  * 考據與本文對得上；同一件現實的事只有一句正本。
@@ -24,14 +24,14 @@ import { SRC_DIR, fixTerm, load, makeState, srcFiles } from '../helpers.mjs';
  * RF 掃字面值走 tools/classify.mjs（字串內容的位置），不用行比對；考據行對不對是查證員的事，這一條只守兩處不打架。
  */
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { checkSafetyChain } = await load('safety.mjs');
-const { MILESTONES } = await load('milestones.mjs');
-const { collectEnding } = await load('audit.mjs');
-const { FACTS } = await load('refs.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { checkSafetyChain } = await import('../../src/safety.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
+const { collectEnding } = await import('../../src/audit.mjs');
+const { FACTS } = await import('../../src/refs.mjs');
 
 /* 停在第 lv 階走下一階，那一頁去色碼、一行一個字串接起來 */
 async function chainPage(lv, over = {}) {

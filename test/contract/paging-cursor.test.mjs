@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 翻頁選單的游標。
@@ -12,13 +12,13 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  * 這一檔不能 enableAuto()：AUTO 下 select() 自己選、out() 是空操作。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { strip } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { memoryScreen } = await load('memory.mjs');
-const { timelineScreen } = await load('timeline.mjs');
-const { rivalPages } = await load('rivals.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { memoryScreen } = await import('../../src/memory.mjs');
+const { timelineScreen } = await import('../../src/timeline.mjs');
+const { rivalPages } = await import('../../src/rivals.mjs');
 
 T.setNoPause(true);
 fixTerm(100, 30);

@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, srcFiles, SRC_DIR } from '../helpers.mjs';
+import { srcFiles, SRC_DIR } from '../helpers.mjs';
 
 /*
  * 業界動態（state.news）那一層有沒有被版面稽核掃到。
@@ -17,11 +17,11 @@ import { load, srcFiles, SRC_DIR } from '../helpers.mjs';
  * 而死角的症狀是「在寬終端上測起來完全正常」。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, strip } = U;
-await load('registry.mjs');
-const { collectNews } = await load('audit.mjs');
-const { newsRows } = await load('screens.mjs');
+await import('../../src/registry.mjs');
+const { collectNews } = await import('../../src/audit.mjs');
+const { newsRows } = await import('../../src/screens.mjs');
 
 const samples = collectNews();
 

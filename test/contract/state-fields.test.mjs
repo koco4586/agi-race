@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, srcFiles, SRC_DIR } from '../helpers.mjs';
+import { srcFiles, SRC_DIR } from '../helpers.mjs';
 
 /*
  * 死欄位的煙霧偵測器。
@@ -20,7 +20,7 @@ import { load, srcFiles, SRC_DIR } from '../helpers.mjs';
  * 所以它只往一個方向有效：報出來的就去看，沒報出來的不代表乾淨。
  */
 
-const { newGame, COMPANY_BY_KEY, DIFFS } = await load('state.mjs');
+const { newGame, COMPANY_BY_KEY, DIFFS } = await import('../../src/state.mjs');
 
 const FILES = srcFiles();
 const SRC = Object.fromEntries(FILES.map((f) => [f, fs.readFileSync(path.join(SRC_DIR, f), 'utf8')]));

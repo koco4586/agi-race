@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, report } from '../helpers.mjs';
+import { makeState, report } from '../helpers.mjs';
 
 /*
  * 董事會一季掉得多，結算頁說是哪一種原因（economy.mjs 的 boardLine，tickEconomy 裡 settleBoard 加完之後）。
@@ -22,10 +22,10 @@ import { load, makeState, report } from '../helpers.mjs';
  * 八句的字是設計定的，這一支不逐字比：讀遊戲匯出的 BOARD_WHY，核的是閘、哪一種與形狀。
  */
 
-await load('registry.mjs');
-const { rand, seedRng, strip, unseedRng } = await load('util.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { BOARD_SAY_DROP, BOARD_WHY, tickEconomy } = await load('economy.mjs');
+await import('../../src/registry.mjs');
+const { rand, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { BOARD_SAY_DROP, BOARD_WHY, tickEconomy } = await import('../../src/economy.mjs');
 
 const labelOf = (id) => ACTIONS.find((one) => one.id === id).label;
 /* {行動} 該填的短名：跟同一頁那一件事的結算句用同一個名字 */

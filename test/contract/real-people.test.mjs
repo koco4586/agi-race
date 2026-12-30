@@ -20,15 +20,15 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
-const { C, strip } = await load('util.mjs');
-const T = await load('term.mjs');
-const { eventLines } = await load('screens.mjs');
-await load('registry.mjs');
-const { REAL_LEGENDS, REF_PEOPLE, DEAN_FOLLOWUPS } = await load('real-people.mjs');
-const { grantLegend } = await load('legends.mjs');
-const { runPending } = await load('events.mjs');
+const { C, strip } = await import('../../src/core/util.mjs');
+const T = await import('../../src/core/term.mjs');
+const { eventLines } = await import('../../src/screens.mjs');
+await import('../../src/registry.mjs');
+const { REAL_LEGENDS, REF_PEOPLE, DEAN_FOLLOWUPS } = await import('../../src/legends/real-people.mjs');
+const { grantLegend } = await import('../../src/legends/legends.mjs');
+const { runPending } = await import('../../src/events.mjs');
 
 T.setNoPause(true);
 

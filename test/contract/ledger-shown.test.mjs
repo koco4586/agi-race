@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 結算句上的數：印夾過上下界的實際差；夾過之後差是 0、而被推的方向撞上上界或 0，印 LEDGER_ZERO 那一句（events.mjs 匯出的 top、floor）。
@@ -14,7 +14,7 @@ import { load, makeState } from '../helpers.mjs';
  * 這一檔不呼叫 enableAuto()：只讀 fx 的回傳字串與 state。
  */
 
-const { LEDGER_ZERO, effect, measuredLedger } = await load('events.mjs');
+const { LEDGER_ZERO, effect, measuredLedger } = await import('../../src/events.mjs');
 
 /* 結算句裡「公眾信任 -2.7」那種一段。字元類裡的 - 放第一個，不然那是一整段範圍。 */
 const TRUST_DOWN = /公眾信任\s*[-−]/;

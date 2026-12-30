@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { SRC, fixTerm, load, makeState } from '../helpers.mjs';
+import { SRC, fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 選項頁按 ← 回上一頁（select() 的 opts.back）：有內文的抉擇頁回去讀內文，結束選單回去重看結算頁。
@@ -31,25 +31,25 @@ import { SRC, fixTerm, load, makeState } from '../helpers.mjs';
  * 暫停要開著（setNoPause(false)）：內文頁要等鍵，才看得到分頁與回來的那一下。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { seedRng, strip, unseedRng } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { choiceEvent } = await load('events.mjs');
-const { RIVAL_EVENTS } = await load('rival-events.mjs');
-const { INCIDENTS, fireIncident } = await load('incidents.mjs');
-const { nearMiss } = await load('economy.mjs');
-const { dawnContactEvent, opaquePlanEvent } = await load('historics-1.mjs');
-const { openSourceEvent, openSourcePage } = await load('opensource.mjs');
-const { oracleEvent } = await load('oracle.mjs');
-const { patronEvent } = await load('patron.mjs');
-const { accordSign } = await load('accord.mjs');
-const { actionMenu } = await load('loop.mjs');
-const { aftermathLines, aftermathScreen } = await load('aftermath.mjs');
-const { showEnding } = await load('endings.mjs');
-const { aftermathProbe } = await load('audit.mjs');
-const { postEnding } = await load('timeline.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { choiceEvent } = await import('../../src/events.mjs');
+const { RIVAL_EVENTS } = await import('../../src/events/rival-events.mjs');
+const { INCIDENTS, fireIncident } = await import('../../src/incidents.mjs');
+const { nearMiss } = await import('../../src/economy.mjs');
+const { dawnContactEvent, opaquePlanEvent } = await import('../../src/historics/historics-1.mjs');
+const { openSourceEvent, openSourcePage } = await import('../../src/storylines/opensource.mjs');
+const { oracleEvent } = await import('../../src/storylines/oracle.mjs');
+const { patronEvent } = await import('../../src/storylines/patron.mjs');
+const { accordSign } = await import('../../src/storylines/accord.mjs');
+const { actionMenu } = await import('../../src/loop.mjs');
+const { aftermathLines, aftermathScreen } = await import('../../src/aftermath.mjs');
+const { showEnding } = await import('../../src/endings.mjs');
+const { aftermathProbe } = await import('../../src/audit.mjs');
+const { postEnding } = await import('../../src/timeline.mjs');
 
 T.setNoPause(false);
 

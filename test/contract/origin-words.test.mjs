@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 跟玩家在哪裡有關的字照開局換：通用版照美國寫（州、參議員、國會），開源那一格與台北各有自己那一版，
@@ -67,42 +67,42 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  */
 
 fixTerm(100, 80);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, rand, round1, seedRng, strip, syncW, unseedRng, wrap } = U;
 syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
 T.setNoPause(true);
 
-const { SAME, STAGES, STAGE_NAMES, STAGE_NAMES_UNOPENED, accordPhase, stageName } = await load('tables.mjs');
-const { COMPANIES, COMPANY_BY_KEY } = await load('state.mjs');
-const { ACTIONS, ACTION_ORIGIN_WORDS, appealPage, paperLine, testifyLine } = await load('actions.mjs');
+const { SAME, STAGES, STAGE_NAMES, STAGE_NAMES_UNOPENED, accordPhase, stageName } = await import('../../src/core/tables.mjs');
+const { COMPANIES, COMPANY_BY_KEY } = await import('../../src/state.mjs');
+const { ACTIONS, ACTION_ORIGIN_WORDS, appealPage, paperLine, testifyLine } = await import('../../src/actions.mjs');
 const { ACCORD_ORIGIN_WORDS, ACCORD_SETBACK, ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS, accordStageBody, accordTick, phaseLine,
-  setbackLine } = await load('accord.mjs');
-const { HISTORICS, HISTORIC_ORIGIN_WORDS, checkHistorics } = await load('historics-1.mjs');
-const { HISTORIC_EXTRA_ORIGIN_WORDS } = await load('historics-2.mjs');
-const { GRACE_CHAIN, GRACE_ORIGIN_WORDS } = await load('grace.mjs');
-const { CHAINS, FLAVOR, MINOR, PACK1_ORIGIN_WORDS, flavorNews, flavorText } = await load('event-pack-1.mjs');
-const { PACK2_ORIGIN_WORDS } = await load('event-pack-2.mjs');
-const { PACK3_ORIGIN_WORDS, PACK3_SEASON } = await load('event-pack-3.mjs');
-const { PACK4_ORIGIN_WORDS } = await load('event-pack-4.mjs');
-const { COVENANT_ORIGIN_WORDS } = await load('rival-covenant.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
-const { CHAIN_FOLLOWUPS, FOLLOWUP_ORIGIN_WORDS, followupKicker } = await load('followups.mjs');
-const { INCIDENT_EXTRA_ORIGIN_WORDS } = await load('incidents-extra.mjs');
-const { INCIDENTS, INCIDENT_ORIGIN_WORDS, leakPage } = await load('incidents.mjs');
-const { DAWN_ORIGIN_WORDS, dawnReportPage } = await load('dawn.mjs');
-const { SECRETS, SECRET_ORIGIN_WORDS } = await load('secret.mjs');
-const { MILESTONES, MILESTONE_ORIGIN_WORDS, milestonePage } = await load('milestones.mjs');
+  setbackLine } = await import('../../src/storylines/accord.mjs');
+const { HISTORICS, HISTORIC_ORIGIN_WORDS, checkHistorics } = await import('../../src/historics/historics-1.mjs');
+const { HISTORIC_EXTRA_ORIGIN_WORDS } = await import('../../src/historics/historics-2.mjs');
+const { GRACE_CHAIN, GRACE_ORIGIN_WORDS } = await import('../../src/grace.mjs');
+const { CHAINS, FLAVOR, MINOR, PACK1_ORIGIN_WORDS, flavorNews, flavorText } = await import('../../src/events/event-pack-1.mjs');
+const { PACK2_ORIGIN_WORDS } = await import('../../src/events/event-pack-2.mjs');
+const { PACK3_ORIGIN_WORDS, PACK3_SEASON } = await import('../../src/events/event-pack-3.mjs');
+const { PACK4_ORIGIN_WORDS } = await import('../../src/events/event-pack-4.mjs');
+const { COVENANT_ORIGIN_WORDS } = await import('../../src/events/rival-covenant.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+const { CHAIN_FOLLOWUPS, FOLLOWUP_ORIGIN_WORDS, followupKicker } = await import('../../src/events/followups.mjs');
+const { INCIDENT_EXTRA_ORIGIN_WORDS } = await import('../../src/events/incidents-extra.mjs');
+const { INCIDENTS, INCIDENT_ORIGIN_WORDS, leakPage } = await import('../../src/incidents.mjs');
+const { DAWN_ORIGIN_WORDS, dawnReportPage } = await import('../../src/storylines/dawn.mjs');
+const { SECRETS, SECRET_ORIGIN_WORDS } = await import('../../src/storylines/secret.mjs');
+const { MILESTONES, MILESTONE_ORIGIN_WORDS, milestonePage } = await import('../../src/milestones.mjs');
 const { OPINION_ORIGIN_WORDS, PUBLIC_EVENTS, STAGE_BODY, checkStage, levelBody, publicEvent, publicTitle, stagePage } =
-  await load('opinion.mjs');
-const { OS_EXTRA, OS_PAGES, openSourceEvent, openSourcePage } = await load('opensource.mjs');
-const { choiceEvent, decideItems, optionItems, runPending } = await load('events.mjs');
-const { bodyOf, logRows, newsRows } = await load('screens.mjs');
-const { header, statusStrip } = await load('dashboard.mjs');
-const { actionMenu } = await load('loop.mjs');
-const { ORACLE_ORIGIN_PARA, oracleEvent } = await load('oracle.mjs');
-const { taipeiPreProof } = await load('roster.mjs');
+  await import('../../src/opinion.mjs');
+const { OS_EXTRA, OS_PAGES, openSourceEvent, openSourcePage } = await import('../../src/storylines/opensource.mjs');
+const { choiceEvent, decideItems, optionItems, runPending } = await import('../../src/events.mjs');
+const { bodyOf, logRows, newsRows } = await import('../../src/screens.mjs');
+const { header, statusStrip } = await import('../../src/dashboard.mjs');
+const { actionMenu } = await import('../../src/loop.mjs');
+const { ORACLE_ORIGIN_PARA, oracleEvent } = await import('../../src/storylines/oracle.mjs');
+const { taipeiPreProof } = await import('../../src/roster.mjs');
 
 /* 全球算力普查那一則決定型抉擇第一項的說明（T5a、T5b）：開源那一格與台北讀自己的兩句，第二行接同一個句尾 */
 const CENSUS = HISTORICS.find((one) => one.id === 'computeCensus');

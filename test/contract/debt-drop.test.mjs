@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { SRC_DIR, fixTerm, load, makeState as makeBare, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, fixTerm, makeState as makeBare, srcFiles } from '../helpers.mjs';
 
 /*
  * 結算句的安全債印實際減掉的量。扣款是 state.debt = Math.max(0, state.debt - N)，扣之前不夠減時
@@ -32,26 +32,26 @@ import { SRC_DIR, fixTerm, load, makeState as makeBare, srcFiles } from '../help
  * 這一檔不能 enableAuto()：要收畫面（AUTO 下 out() 是空操作），也要從外面按數字鍵挑選項。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { round1, seedRng, strip, unseedRng, usd } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { debtDropText } = await load('derive.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { checkSafetyChain } = await load('safety.mjs');
-const { rollPlayerIncident } = await load('economy.mjs');
-const { oracleEvent } = await load('oracle.mjs');
-const { HISTORICS, dawnContactEvent, opaquePlanEvent } = await load('historics-1.mjs');
-const { MINOR_EXTRA2 } = await load('event-pack-2.mjs');
-const { LEGENDS_EXTRA } = await load('legends-extra.mjs');
-const { LEGENDS } = await load('legends.mjs');
-const { DEAN_FOLLOWUPS, REAL_LEGENDS } = await load('real-people.mjs');
-const { ACCORD_STAGES, PACT_EVENTS } = await load('accord.mjs');
-const { LEDGER_ZERO, effect } = await load('events.mjs');
-const { GIFT_CHAINS, GIFT_FOLLOWUPS } = await load('fate.mjs');
-const { openSourceEvent } = await load('opensource.mjs');
-const { checkLegend, reidReady } = await load('reid.mjs');
-const { SECRETS } = await load('secret.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { debtDropText } = await import('../../src/derive.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { checkSafetyChain } = await import('../../src/safety.mjs');
+const { rollPlayerIncident } = await import('../../src/economy.mjs');
+const { oracleEvent } = await import('../../src/storylines/oracle.mjs');
+const { HISTORICS, dawnContactEvent, opaquePlanEvent } = await import('../../src/historics/historics-1.mjs');
+const { MINOR_EXTRA2 } = await import('../../src/events/event-pack-2.mjs');
+const { LEGENDS_EXTRA } = await import('../../src/legends/legends-extra.mjs');
+const { LEGENDS } = await import('../../src/legends/legends.mjs');
+const { DEAN_FOLLOWUPS, REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
+const { ACCORD_STAGES, PACT_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { LEDGER_ZERO, effect } = await import('../../src/events.mjs');
+const { GIFT_CHAINS, GIFT_FOLLOWUPS } = await import('../../src/storylines/fate.mjs');
+const { openSourceEvent } = await import('../../src/storylines/opensource.mjs');
+const { checkLegend, reidReady } = await import('../../src/storylines/reid.mjs');
+const { SECRETS } = await import('../../src/storylines/secret.mjs');
 
 T.setNoPause(true);
 fixTerm(98, 44);

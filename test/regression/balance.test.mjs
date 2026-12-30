@@ -32,12 +32,12 @@
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { enableAuto, load, playBatch, tenNumbers } from '../helpers.mjs';
+import { enableAuto, playBatch, tenNumbers } from '../helpers.mjs';
 
 enableAuto();                       // 必須早於任何 src 的 import
 
-await load('registry.mjs');
-const { RECKLESS_FROM, actCount } = await load('memory.mjs');
+await import('../../src/registry.mjs');
+const { RECKLESS_FROM, actCount } = await import('../../src/memory.mjs');
 
 const SEEDS = [1, 301, 601];        // 三段的起始種子
 const N = 300;                      // 一段的場數；三段約二十五秒

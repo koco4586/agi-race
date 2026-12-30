@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 玩家的事故機率（economy.mjs 的 rollPlayerIncident）的形狀。
@@ -19,9 +19,9 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-await load('registry.mjs');
-const { rollPlayerIncident } = await load('economy.mjs');
-const { seedRng, unseedRng } = await load('util.mjs');
+await import('../../src/registry.mjs');
+const { rollPlayerIncident } = await import('../../src/economy.mjs');
+const { seedRng, unseedRng } = await import('../../src/core/util.mjs');
 
 /* 固定種子 11 跑 n 次，回傳擲中的比例。 */
 async function rate(over, n = 300) {

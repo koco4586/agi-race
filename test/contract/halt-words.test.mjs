@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 第 41 條兩份授權單的結果頁第一句點明送回前花了幾分鐘；轉了而通報是真的那一頁不寫十一億，瑞德那一則不寫年份，四天工作制第三項不寫十一次。
@@ -12,10 +12,10 @@ import { load, makeState } from '../helpers.mjs';
  * 新換上的那幾句的字是設計定的，這一檔不逐字比那幾句，只守 G1～G3 列的那幾件。
  */
 
-await load('registry.mjs');
-const { haltHoldPage, haltPressPage, selfResultPage } = await load('accord.mjs');
-const { REID } = await load('reid.mjs');
-const { MINOR_EXTRA3 } = await load('event-pack-3.mjs');
+await import('../../src/registry.mjs');
+const { haltHoldPage, haltPressPage, selfResultPage } = await import('../../src/storylines/accord.mjs');
+const { REID } = await import('../../src/storylines/reid.mjs');
+const { MINOR_EXTRA3 } = await import('../../src/events/event-pack-3.mjs');
 
 const HALT_OLD = '三點二十六分，授權單送回值班室';
 const SELF_OLD = '四點十五分，授權單送回值班室';

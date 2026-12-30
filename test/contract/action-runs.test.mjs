@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 行動的 run 真的跑得起來，而且往它說的方向動。
@@ -17,10 +17,10 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-const U = await load('util.mjs');
-await load('registry.mjs');
-const { ACTIONS, UNLOCK_LOBBY_REG } = await load('actions.mjs');
-const { actionItems } = await load('loop.mjs');
+const U = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS, UNLOCK_LOBBY_REG } = await import('../../src/actions.mjs');
+const { actionItems } = await import('../../src/loop.mjs');
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const RUNNABLE = ACTIONS.filter((one) => typeof one.run === 'function');

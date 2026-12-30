@@ -17,15 +17,14 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
-await load('registry.mjs');          // ACTIONS 要併完，出口管制那一項的說明梯子才讀得到
-const { CAP_SYSTEMS, capAxisLines, capIssues, capLevels, capMarks } = await load('cap-axis.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { LEVELS } = await load('levels.mjs');
-const { MILESTONES } = await load('milestones.mjs');
-const { TEMPO_PTS } = await load('derive.mjs');
-const U = await load('util.mjs');
+await import('../../src/registry.mjs');          // ACTIONS 要併完，出口管制那一項的說明梯子才讀得到
+const { CAP_SYSTEMS, capAxisLines, capIssues, capLevels, capMarks } = await import('../../src/cap-axis.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { LEVELS } = await import('../../src/core/levels.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
+const { TEMPO_PTS } = await import('../../src/derive.mjs');
+const U = await import('../../src/core/util.mjs');
 
 const marks = capMarks();
 const rungs = marks.filter((m) => m.key === 'says').map((m) => m.at);
@@ -133,7 +132,7 @@ describe('印出來的那張表', () => {
   });
 
   test('四種對帳都說得出「為什麼這值得看」', async () => {
-    const { CAP_ISSUE_KINDS } = await load('cap-axis.mjs');
+    const { CAP_ISSUE_KINDS } = await import('../../src/cap-axis.mjs');
     const kinds = new Set(capIssues().map((i) => i.kind));
     for (const k of kinds) {
       assert.ok(CAP_ISSUE_KINDS.some(([key]) => key === k), `${k} 沒有解釋`);

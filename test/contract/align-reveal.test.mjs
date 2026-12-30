@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { allFxSources, fixTerm, load, makeState } from '../helpers.mjs';
+import { allFxSources, fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 對齊那一欄的兩個數字，什麼時候才第一次出現在畫面上。
@@ -36,14 +36,14 @@ import { allFxSources, fixTerm, load, makeState } from '../helpers.mjs';
  * 與 fx 的回傳字串，不靠 term.mjs 把畫面印出來。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { strip } = U;
-const T = await load('term.mjs');
-const { header, statusStrip } = await load('dashboard.mjs');
-const { alignShown, readinessShown } = await load('derive.mjs');
-const { effect } = await load('events.mjs');
-const { checkAlignUnlock } = await load('safety.mjs');
-const { ACTIONS } = await load('actions.mjs');
+const T = await import('../../src/core/term.mjs');
+const { header, statusStrip } = await import('../../src/dashboard.mjs');
+const { alignShown, readinessShown } = await import('../../src/derive.mjs');
+const { effect } = await import('../../src/events.mjs');
+const { checkAlignUnlock } = await import('../../src/safety.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
 const { sources: SOURCES } = await allFxSources();
 
 /* 兩個尺寸的儀表板全文 —— 一格藏起來要兩邊一起藏，不然事件頁還看得到。 */
@@ -192,7 +192,7 @@ describe('那一頁之前，結算句不印對齊的加減', () => {
 
 /* ── 對手那幾行 ── */
 
-const { rivalPages } = await load('rivals.mjs');
+const { rivalPages } = await import('../../src/rivals.mjs');
 const RIVAL_NAMES = ['Heliacal Dynamics', '長明智算', 'Antecessor Labs', 'Signatory Research'];
 /* 在 cols × rows 的終端畫：儀表板完整清單裡活著的對手那幾行、對手頁裡每一家能力那一行（縮排四格）。畫完還原終端大小 */
 function rivalRowsAt(cols, rows, state) {

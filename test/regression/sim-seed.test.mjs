@@ -18,14 +18,14 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ROOT, enableAuto, load, playBatch, tenNumbers } from '../helpers.mjs';
+import { ROOT, enableAuto, playBatch, tenNumbers } from '../helpers.mjs';
 
 enableAuto(1);                      // 必須早於任何 src 的 import
 process.argv.push('--seed', '7');   // SIM_SEED 也是那一刻凍結的
 
-const U = await load('util.mjs');
-await load('registry.mjs');         // 內容要先接線，否則跑的是殘缺版本
-const { playSeeded, simGames, simSeed } = await load('sim.mjs');
+const U = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');         // 內容要先接線，否則跑的是殘缺版本
+const { playSeeded, simGames, simSeed } = await import('../../src/sim.mjs');
 
 /** 一場的指紋。只取跟亂數強相關的幾欄，夠分辨「是不是同一場」。 */
 const sig = (d) => [d.endKey, d.endTurn, Math.round(d.cap * 1000),

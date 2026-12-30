@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { enableAuto, fixTerm, load, makeState } from '../helpers.mjs';
+import { enableAuto, fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 第 41 條第二刀：談判那一則國防豁免必出，頂回去曙光計畫進聯合監測、鑰匙轉得到它；紅隊報告第 41 頁那一句讀演練之後的風險，
@@ -38,16 +38,16 @@ import { enableAuto, fixTerm, load, makeState } from '../helpers.mjs';
 
 enableAuto();
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, rand, seedRng, strip, unseedRng } = U;
 const { PACT_EVENTS, PUSH_NEWS, TALK_EVENTS, haltAskPage, haltPressPage, jointHaltEvent, pactTick, selfAskPage,
-  selfHaltEvent, selfResultPage, talkEvent } = await load('accord.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { dawnCell, header } = await load('dashboard.mjs');
-const { dawnRisk, dawnWatched, recomputeRisk, riskOf, riskWord } = await load('derive.mjs');
-const { checkEnd } = await load('endings.mjs');
-const { rivalPages } = await load('rivals.mjs');
-const { eventLines } = await load('screens.mjs');
+  selfHaltEvent, selfResultPage, talkEvent } = await import('../../src/storylines/accord.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { dawnCell, header } = await import('../../src/dashboard.mjs');
+const { dawnRisk, dawnWatched, recomputeRisk, riskOf, riskWord } = await import('../../src/derive.mjs');
+const { checkEnd } = await import('../../src/endings.mjs');
+const { rivalPages } = await import('../../src/rivals.mjs');
+const { eventLines } = await import('../../src/screens.mjs');
 
 /* 跑 fn，GOOD 照 good 設（true 是 '1'、false 是拿掉），跑完還原 */
 async function withGood(good, fn) {
@@ -477,7 +477,7 @@ describe('N11 對手沒凍住', () => {
     const pushed = state.rivals.filter((rival, i) => rival.agg > before[i]);
     assert.equal(pushed.length, 1, '推回的不是剛好一家');
     assert.ok(state.news.some((line) => strip(line).startsWith(pushed[0].name + ' ')), '沒有推那一家的新聞');
-    const { accordTick } = await load('accord.mjs');
+    const { accordTick } = await import('../../src/storylines/accord.mjs');
     const plain = await makeState({ turn: 30, accord: 0 });
     const was = plain.rivals.map((rival) => rival.agg);
     await seeded(seed, () => accordTick(plain));

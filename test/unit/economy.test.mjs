@@ -1,12 +1,12 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 const { eraInflation, gainDecay, spendInflation, revenueInflation, giftInflation,
         smallSpendInflation, wageInflation, valuation, trainCost, price, recomputeRisk } =
-  await load('derive.mjs');
-const { usd } = await load('util.mjs');
-const { patronMcap, patronSign, patronQuarter } = await load('patron.mjs');
+  await import('../../src/derive.mjs');
+const { usd } = await import('../../src/core/util.mjs');
+const { patronMcap, patronSign, patronQuarter } = await import('../../src/storylines/patron.mjs');
 
 /* 一個固定的參照狀態，讓金額斷言可重現。compute/talent 會影響 spendInflation，
    所以這裡把它們釘死，不要用 makeState 的預設值。估值的營收那一塊讀授權收入的近四季平均（licQ），一起釘死。 */

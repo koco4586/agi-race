@@ -19,14 +19,14 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC_DIR, load, makeState, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, makeState, srcFiles } from '../helpers.mjs';
 
 const FILES = srcFiles();
 const read = (f) => fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
 
-const { C, strip } = await load('util.mjs');
-const T = await load('term.mjs');
-const { eventLines } = await load('screens.mjs');
+const { C, strip } = await import('../../src/core/util.mjs');
+const T = await import('../../src/core/term.mjs');
+const { eventLines } = await import('../../src/screens.mjs');
 T.setNoPause(true);
 
 const render = async (fn) => {
@@ -69,8 +69,8 @@ describe('渲染層自己吃得下函式 body', () => {
   });
 
   test('一個真的渲染點：里程碑的 body 寫成函式也印得出來', async () => {
-    await load('registry.mjs');
-    const { MILESTONES, checkMilestones } = await load('milestones.mjs');
+    await import('../../src/registry.mjs');
+    const { MILESTONES, checkMilestones } = await import('../../src/milestones.mjs');
     const m = MILESTONES[0];
     const keep = { good: m.good.body, bad: m.bad.body };
     m.good.body = (st) => ['能力 ' + Math.round(st.cap) + ' 的那一頁'];
@@ -89,7 +89,7 @@ describe('渲染層自己吃得下函式 body', () => {
   });
 
   test('小事件的 b 也走同一支 —— 兩種欄位名，一個解法', async () => {
-    const { bodyOf } = await load('screens.mjs');
+    const { bodyOf } = await import('../../src/screens.mjs');
     assert.deepEqual(bodyOf(['一'], {}, {}), ['一']);
     assert.deepEqual(bodyOf((state, d) => [state.turn + '/' + d.k], { turn: 3 }, { k: 'x' }), ['3/x']);
     assert.deepEqual(bodyOf(undefined, {}, {}), []);

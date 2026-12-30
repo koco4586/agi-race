@@ -18,9 +18,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { load, ROOT, SRC_DIR } from '../helpers.mjs';
+import { ROOT, SRC_DIR } from '../helpers.mjs';
 
-const { eraInflation, gainDecay } = await load('derive.mjs');
+const { eraInflation, gainDecay } = await import('../../src/derive.mjs');
 const SRC = fs.readFileSync(path.join(SRC_DIR, 'derive.mjs'), 'utf8');
 const MD = fs.readFileSync(path.join(fileURLToPath(ROOT), 'MAINTENANCE.md'), 'utf8');
 

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 開源那一家（key hangzhou）在無人值守下的兩件事：
@@ -15,11 +15,11 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-await load('registry.mjs');
-const { SG_ROUTE, stargateOffer, stargatePhase2 } = await load('stargate.mjs');
-const { OS_GATED_OPEN, openSourceEvent, openSourcePage } = await load('opensource.mjs');
-const { COMPANIES } = await load('state.mjs');
-const { rand, seedRng, unseedRng } = await load('util.mjs');
+await import('../../src/registry.mjs');
+const { SG_ROUTE, stargateOffer, stargatePhase2 } = await import('../../src/storylines/stargate.mjs');
+const { OS_GATED_OPEN, openSourceEvent, openSourcePage } = await import('../../src/storylines/opensource.mjs');
+const { COMPANIES } = await import('../../src/state.mjs');
+const { rand, seedRng, unseedRng } = await import('../../src/core/util.mjs');
 
 const HZ = 'hangzhou';
 /* 另外三格 */

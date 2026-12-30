@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load } from '../helpers.mjs';
+import { fixTerm } from '../helpers.mjs';
 
 /*
  * 估值只算每季都會進來的授權收入：推出產品的一次性進帳不算，算進去的話估值會在進帳那一季暴漲、滑出平均那一季又掉一截。
@@ -13,13 +13,13 @@ import { fixTerm, load } from '../helpers.mjs';
  * 推出產品跑 actions.mjs 那一項的 run 本身。亂數用 seedRng 釘住，跑完 unseedRng。
  */
 
-const U = await load('util.mjs');
-await load('registry.mjs');
-const { COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
-const { licenseRevenue, valuation } = await load('derive.mjs');
-const { tickEconomy } = await load('economy.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { REV_LABEL, header } = await load('dashboard.mjs');
+const U = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');
+const { COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
+const { licenseRevenue, valuation } = await import('../../src/derive.mjs');
+const { tickEconomy } = await import('../../src/economy.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { REV_LABEL, header } = await import('../../src/dashboard.mjs');
 
 const deploy = ACTIONS.find((a) => a.id === 'deploy');
 const mean = (list) => list.reduce((a, v) => a + v, 0) / list.length;

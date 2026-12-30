@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { FX_FIELDS, fixTerm, load, makeState } from '../helpers.mjs';
+import { FX_FIELDS, fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 人物到來是一個抉擇，人物給的能力有上限。
@@ -24,15 +24,15 @@ import { FX_FIELDS, fixTerm, load, makeState } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, rand, seedRng, strip, unseedRng, wrap } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { LEGENDS, checkOtherLegends, grantLegend, legendCap, legendReady } = await load('legends.mjs');
-const { DEAN_FOLLOWUPS, REAL_LEGENDS } = await load('real-people.mjs');
-const { REID, checkLegend, reidReady } = await load('reid.mjs');
-const { runPending } = await load('events.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { LEGENDS, checkOtherLegends, grantLegend, legendCap, legendReady } = await import('../../src/legends/legends.mjs');
+const { DEAN_FOLLOWUPS, REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
+const { REID, checkLegend, reidReady } = await import('../../src/storylines/reid.mjs');
+const { runPending } = await import('../../src/events.mjs');
 
 T.setNoPause(true);
 

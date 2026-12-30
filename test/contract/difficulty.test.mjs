@@ -1,6 +1,5 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
 /*
  * 「這一局玩的是哪個難度」這件事，在遊戲裡只有一份存活紀錄。
@@ -14,14 +13,14 @@ import { load } from '../helpers.mjs';
  * 開局選單上四句說明各是那個難度的顏色（穩健亮綠、標準終端預設、軍備亮黃、最後六年亮紅），這四個顏色是設計定的。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, strip } = U;
-await load('registry.mjs');
-const { DIFFS, COMPANY_BY_KEY, newGame, newRivals } = await load('state.mjs');
-const { showEnding } = await load('endings.mjs');
-const { capBegin, capEnd, setNoPause } = await load('term.mjs');
-const { diffKeys, tvd } = await load('sim.mjs');
-const { difficultyItems } = await load('intro.mjs');
+await import('../../src/registry.mjs');
+const { DIFFS, COMPANY_BY_KEY, newGame, newRivals } = await import('../../src/state.mjs');
+const { showEnding } = await import('../../src/endings.mjs');
+const { capBegin, capEnd, setNoPause } = await import('../../src/core/term.mjs');
+const { diffKeys, tvd } = await import('../../src/sim.mjs');
+const { difficultyItems } = await import('../../src/intro.mjs');
 
 setNoPause(true);
 const KEYS = Object.keys(DIFFS);

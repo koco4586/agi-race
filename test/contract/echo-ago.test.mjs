@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 回聲裡的時間詞照那一次選擇實際離現在多久印。
@@ -11,9 +11,9 @@ import { load, makeState } from '../helpers.mjs';
  *       ledger 裡沒有那一筆印原字「上一季」
  */
 
-await load('registry.mjs');
-const { agoIn, agoOf } = await load('memory.mjs');
-const { MINOR_EXTRA3 } = await load('event-pack-3.mjs');
+await import('../../src/registry.mjs');
+const { agoIn, agoOf } = await import('../../src/memory.mjs');
+const { MINOR_EXTRA3 } = await import('../../src/events/event-pack-3.mjs');
 
 const at = (year, q, ledger) => ({ year, q, ledger });
 const ONE = [{ id: 'poach_war', y: 2030, q: 2 }];

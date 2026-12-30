@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, report } from '../helpers.mjs';
+import { makeState, report } from '../helpers.mjs';
 
 /*
  * 曙光線與公約線的旁白只述說、寫成中性（不帶政治色彩與立場），角色台詞的通用版一字不動；只改旁白這一點是設計定的。
@@ -26,15 +26,15 @@ import { load, makeState, report } from '../helpers.mjs';
  * 揭露頁共管推不動那一行（能力沒到 L4 併成一行）由 accord-gate.test.mjs 的 R2 守。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, rand, seedRng, strip, unseedRng } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { appealPage } = await load('actions.mjs');
-const { ENDING_AUTHORITARIAN, dawnReportPage } = await load('dawn.mjs');
-const { ACCORD_STAGES, ACTION_ACCORD, ENDING_UNITED, PACT_EVENTS, TALK_EVENTS } = await load('accord.mjs');
-const { opaquePlanEvent } = await load('historics-1.mjs');
-const { collectEnding } = await load('audit.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { appealPage } = await import('../../src/actions.mjs');
+const { ENDING_AUTHORITARIAN, dawnReportPage } = await import('../../src/storylines/dawn.mjs');
+const { ACCORD_STAGES, ACTION_ACCORD, ENDING_UNITED, PACT_EVENTS, TALK_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { opaquePlanEvent } = await import('../../src/historics/historics-1.mjs');
+const { collectEnding } = await import('../../src/audit.mjs');
 
 async function atCols(cols, fn) {
   process.env.COLS = String(cols);

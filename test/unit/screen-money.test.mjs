@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, report } from '../helpers.mjs';
+import { makeState, report } from '../helpers.mjs';
 
 /*
  * 「畫面上印的那個金額，要等於程式真的做的那件事。」
@@ -29,10 +29,10 @@ import { load, makeState, report } from '../helpers.mjs';
  * 開了無人值守模式就什麼都收集不到，測試會安靜地通過。
  */
 
-const { eraInflation, gainDecay } = await load('derive.mjs');
-const { strip, usd, usdUp } = await load('util.mjs');
-const T = await load('term.mjs');
-const { rulesScreen } = await load('rules.mjs');
+const { eraInflation, gainDecay } = await import('../../src/derive.mjs');
+const { strip, usd, usdUp } = await import('../../src/core/util.mjs');
+const T = await import('../../src/core/term.mjs');
+const { rulesScreen } = await import('../../src/rules.mjs');
 
 T.setNoPause(true);
 
@@ -82,18 +82,18 @@ const RAW_MILLIONS = /\$\s?(?:\d{4,}|\d+\.\d+)\s?M/;
 
 /** 掃描的畫面清單。新增會印金額的畫面時加進來。 */
 async function screens() {
-  await load('registry.mjs');
-  const { ACT_TAG_ROWS } = await load('actions.mjs');
-  const { actionItems } = await load('loop.mjs');
-  const { header, statusStrip } = await load('dashboard.mjs');
-  const { menuBudget, menuLines } = await load('term.mjs');
-  const { optionItems } = await load('events.mjs');
-  const { MINOR } = await load('event-pack-1.mjs');
-  const { collectEnding, collectNews } = await load('audit.mjs');
-  const { newsRows } = await load('screens.mjs');
-  const { ENDINGS } = await load('endings.mjs');
-  const { rosterScreen } = await load('roster.mjs');
-  const U = await load('util.mjs');
+  await import('../../src/registry.mjs');
+  const { ACT_TAG_ROWS } = await import('../../src/actions.mjs');
+  const { actionItems } = await import('../../src/loop.mjs');
+  const { header, statusStrip } = await import('../../src/dashboard.mjs');
+  const { menuBudget, menuLines } = await import('../../src/core/term.mjs');
+  const { optionItems } = await import('../../src/events.mjs');
+  const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+  const { collectEnding, collectNews } = await import('../../src/audit.mjs');
+  const { newsRows } = await import('../../src/screens.mjs');
+  const { ENDINGS } = await import('../../src/endings.mjs');
+  const { rosterScreen } = await import('../../src/roster.mjs');
+  const U = await import('../../src/core/util.mjs');
 
   const out = [];
   const add = (name, lines) => out.push({ name, text: lines.map(strip).join('\n') });
@@ -163,9 +163,9 @@ describe('掃描式：畫面上的金額一律走 usd()', () => {
    * 另外 usd() 換單位的邊界：999.5～999.99 印 $1.0B、999,500～999,999 印 $1.00T，不是 $1000M、$1000B。
    */
   test('季度結算頁：行動的結算句一律走 usd()；usd() 換單位的邊界照四捨五入之後判', async () => {
-    await load('registry.mjs');
-    const { ACTIONS } = await load('actions.mjs');
-    const { seedRng, unseedRng } = await load('util.mjs');
+    await import('../../src/registry.mjs');
+    const { ACTIONS } = await import('../../src/actions.mjs');
+    const { seedRng, unseedRng } = await import('../../src/core/util.mjs');
     const IDS = ['train', 'compute', 'align', 'redteam', 'deploy', 'raise', 'lobby', 'treaty', 'espionage'];
     const bad = [];
     /* 一項跑到一半丟錯，各自接住、記下是哪一項，其餘照跑：結算句收不到的那一項是前提沒成立，
@@ -206,10 +206,10 @@ describe('掃描式：畫面上的金額一律走 usd()', () => {
   });
 
   test('行動選單的「資金不足」印的是換算後的金額', async () => {
-    await load('registry.mjs');
-    const { ACTIONS } = await load('actions.mjs');
-    const { actionItems } = await load('loop.mjs');
-    const { costOf } = await load('derive.mjs');
+    await import('../../src/registry.mjs');
+    const { ACTIONS } = await import('../../src/actions.mjs');
+    const { actionItems } = await import('../../src/loop.mjs');
+    const { costOf } = await import('../../src/derive.mjs');
     const bad = [];
     let seen = 0;
     for (const cap of [20, 45, 75, 95]) {
@@ -267,7 +267,7 @@ describe('出口管制：選單顯示的價碼就是實扣的金額', () => {
   };
 
   test('每一個能力水位上，costOf 與實扣一致', async () => {
-    const { ACTION_EXPORT } = await load('takeoff.mjs');
+    const { ACTION_EXPORT } = await import('../../src/storylines/takeoff.mjs');
     const bad = [];
     for (const cap of [20, 40, 60, 80, 95]) {
       const state = await at(cap);
@@ -283,7 +283,7 @@ describe('出口管制：選單顯示的價碼就是實扣的金額', () => {
   });
 
   test('實扣跟著紀元長大 —— 不是一個寫死的絕對金額', async () => {
-    const { ACTION_EXPORT } = await load('takeoff.mjs');
+    const { ACTION_EXPORT } = await import('../../src/storylines/takeoff.mjs');
     const paidAt = async (cap) => {
       const state = await at(cap);
       const before = state.money;
@@ -303,7 +303,7 @@ describe('開源提案：選項上的金額、擋門檻與實扣是同一條曲�
 
   /** 反覆觸發開源提案直到它真的跑起來（它有冷卻與 40% 的出場機率）。 */
   async function fire(cap, money) {
-    const { openSourceEvent } = await load('opensource.mjs');
+    const { openSourceEvent } = await import('../../src/storylines/opensource.mjs');
     const state = await makeState({ cap, compute: 30 + cap, money, turn: 20 });
     for (let i = 0; i < 200; i++) {
       state.osCd = 0;
@@ -340,8 +340,8 @@ describe('開源提案：選項上的金額、擋門檻與實扣是同一條曲�
   });
 
   test('擋門檻跟選項上的金額一致 —— 付得起就不該被標成資金不足', async () => {
-    const { openSourceEvent } = await load('opensource.mjs');
-    const { price } = await load('derive.mjs');
+    const { openSourceEvent } = await import('../../src/storylines/opensource.mjs');
+    const { price } = await import('../../src/derive.mjs');
     const bad = [];
     for (const cap of [30, 50, 75]) {
       /* 手上的錢正好等於選項印的價碼：應該選得到 */
@@ -385,7 +385,7 @@ async function goldGift(state, fn, n) {
 
 describe('星際之門：金框上的資金 = 真的入帳的資金', () => {
   test('第一期與第二期，兩個 cap 各量一次', async () => {
-    const SG = await load('stargate.mjs');
+    const SG = await import('../../src/storylines/stargate.mjs');
     const bad = [];
     const firstBy = {};
     for (const cap of [20, 55]) {
@@ -421,7 +421,7 @@ describe('Χρησμός：三條發表路線的資金都要寫實話', () => {
   };
 
   test('名副其實、留著那半句、只講能力 —— 三條都對帳', async () => {
-    const { oracleEvent } = await load('oracle.mjs');
+    const { oracleEvent } = await import('../../src/storylines/oracle.mjs');
     const bad = [];
     const cases = [
       ['名副其實', true, 1],
@@ -448,8 +448,8 @@ describe('隱藏事件：效果也要走 repriceRun', () => {
    */
   /** 把 quiet_good 以外的都標成看過，逼它一定抽到這一則。 */
   async function fireQuietGood(cap) {
-    const { SECRETS } = await load('secret.mjs');
-    const { secretEvent } = await load('opensource.mjs');
+    const { SECRETS } = await import('../../src/storylines/secret.mjs');
+    const { secretEvent } = await import('../../src/storylines/opensource.mjs');
     const state = await makeState({ cap, compute: 30 + cap, money: 1e6, trust: 60, turn: 30 });
     for (const e of SECRETS) if (e.id !== 'quiet_good') state.seen[e.id] = true;
     for (let i = 0; i < 400; i++) {
@@ -481,7 +481,7 @@ describe('隱藏事件：效果也要走 repriceRun', () => {
 
 /** 真正入帳的那一筆：tickEconomy 的「團隊」欄只有這一行在寫。 */
 async function realIncome(cap, m) {
-  const { tickEconomy } = await load('economy.mjs');
+  const { tickEconomy } = await import('../../src/economy.mjs');
   const state = await makeState({ cap, compute: 30 + cap, money: 1e7 });
   state.staff = [{ ...m }];
   state.acct = {};
@@ -491,7 +491,7 @@ async function realIncome(cap, m) {
 
 /** 名冊那一頁，隊上只放那一個人。 */
 async function rosterText(cap, m) {
-  const { rosterScreen } = await load('roster.mjs');
+  const { rosterScreen } = await import('../../src/roster.mjs');
   const state = await makeState({ cap, compute: 30 + cap, money: 1e7 });
   state.staff = [{ ...m }];
   return render(() => rosterScreen(state));
@@ -502,7 +502,7 @@ describe('研究員的季度貢獻：名冊、招募與帳上是同一筆錢', (
 
   /** 招募畫面只替「被選中」的那一列畫說明，所以要先按一次 ↓。 */
   async function hireText(cap, m) {
-    const { ROSTER, hireMenu } = await load('roster.mjs');
+    const { ROSTER, hireMenu } = await import('../../src/roster.mjs');
     const state = await makeState({ cap, compute: 30 + cap, money: 1e7, stage: 4, trust: 90 });
     state.lostStaff = ROSTER.filter((x) => x.id !== m.id).map((x) => ({ ...x }));
     const { text } = await drive(() => hireMenu(state), ['down', 3]);
@@ -510,8 +510,8 @@ describe('研究員的季度貢獻：名冊、招募與帳上是同一筆錢', (
   }
 
   test('兩個畫面印的都是換算後的值，而且就是帳上那一筆', async () => {
-    await load('registry.mjs');
-    const { ROSTER } = await load('roster.mjs');
+    await import('../../src/registry.mjs');
+    const { ROSTER } = await import('../../src/roster.mjs');
     const m = ROSTER.find((x) => x.id === WHO);
     assert.ok(m && m.money, `名冊裡找不到帶 money 的 ${WHO}`);
     const bad = [];
@@ -543,15 +543,15 @@ describe('傳奇人物的每季津貼：傳奇頁、名冊與帳上是同一筆�
 
   /** 傳奇到來那一頁在抉擇頁按 1 收下，畫出來的成品（含抉擇頁），以及畫完的能力（fx 可能動了 cap）。 */
   async function legendPage(cap, L) {
-    const { grantLegend } = await load('legends.mjs');
+    const { grantLegend } = await import('../../src/legends/legends.mjs');
     const state = await makeState({ cap, compute: 30 + cap, money: 1e7 });
     const { text } = await choose(() => grantLegend(state, L), 1);
     return { text, cap: state.cap, asked: text.split('\n').some((l) => l.trim() === '你要怎麼做？') };
   }
 
   test('每一位帶 m.money 的傳奇，兩個畫面與帳上是同一個數', async () => {
-    await load('registry.mjs');
-    const { LEGENDS } = await load('legends.mjs');
+    await import('../../src/registry.mjs');
+    const { LEGENDS } = await import('../../src/legends/legends.mjs');
     const paid = LEGENDS.filter((L) => L.m && L.m.money);
     assert.ok(paid.length >= 4, `只找到 ${paid.length} 位帶津貼的傳奇，探針壞了`);
     const bad = [];
@@ -583,7 +583,7 @@ describe('團隊道德壓力：括號裡要交代 strainOf 全部五項', () => 
   const BASE = { cap: 60, compute: 90, sins: 4, coverups: 0, heat: 0, risk: 20 };
 
   async function rows(over) {
-    const { rosterScreen } = await load('roster.mjs');
+    const { rosterScreen } = await import('../../src/roster.mjs');
     const state = await makeState({ ...BASE, ...over });
     state.staff = [];
     state.risk = (over && over.risk) ?? BASE.risk;
@@ -595,7 +595,7 @@ describe('團隊道德壓力：括號裡要交代 strainOf 全部五項', () => 
   }
 
   test('五項輸入各動一次，那一段都要跟著變', async () => {
-    const { strainOf } = await load('derive.mjs');
+    const { strainOf } = await import('../../src/derive.mjs');
     const base = await rows({});
     const probes = [
       ['掩蓋', { coverups: 1 }],

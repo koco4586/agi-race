@@ -11,10 +11,10 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, makeState, srcFiles, SRC_DIR } from '../helpers.mjs';
+import { makeState, srcFiles, SRC_DIR } from '../helpers.mjs';
 
-await load('registry.mjs');
-const { ACTIONS, visibleActions } = await load('actions.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS, visibleActions } = await import('../../src/actions.mjs');
 
 const read = (f) => fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
 

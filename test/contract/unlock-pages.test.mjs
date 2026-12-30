@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 兩頁解說：跨進 L1 拿到「對齊研究」、跨進 L2 拿到「紅隊演練」的那一季，
@@ -17,11 +17,11 @@ import { load, makeState } from '../helpers.mjs';
  * 畫面一行都收不到，測試會安靜地通過（見 risk-reveal.test.mjs 的同一段）。
  */
 
-const U = await load('util.mjs');
-const T = await load('term.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { eventLines } = await load('screens.mjs');
-const S = await load('safety.mjs');
+const U = await import('../../src/core/util.mjs');
+const T = await import('../../src/core/term.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { eventLines } = await import('../../src/screens.mjs');
+const S = await import('../../src/safety.mjs');
 
 T.setNoPause(true);
 

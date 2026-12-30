@@ -1,6 +1,6 @@
 import { test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, fixTerm } from '../helpers.mjs';
+import { fixTerm } from '../helpers.mjs';
 
 /*
  * 灰項：游標停得上、選不到，停在上面照畫說明。
@@ -13,9 +13,9 @@ import { load, fixTerm } from '../helpers.mjs';
  * out() 是空操作，兩件事都會讓這裡什麼都量不到。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, strip } = U;
-const T = await load('term.mjs');
+const T = await import('../../src/core/term.mjs');
 
 T.setNoPause(true);
 fixTerm(100, 44);

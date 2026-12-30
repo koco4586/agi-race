@@ -15,17 +15,17 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 enableAuto();                                     // 抽到的那一則由 select() 自己選；要在任何東西載入 util.mjs 之前
-await load('registry.mjs');                       // 擴充包要先併進 MINOR、CHAINS、HISTORICS 與 CHAIN_FOLLOWUPS
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { chainEvent, inPool, minorEvent } = await load('events.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { HISTORICS } = await load('historics-1.mjs');
-const { PACT_EVENTS, TALK_EVENTS } = await load('accord.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('events/rival-events.mjs');
-const { seedRng, unseedRng } = await load('util.mjs');
+await import('../../src/registry.mjs');                       // 擴充包要先併進 MINOR、CHAINS、HISTORICS 與 CHAIN_FOLLOWUPS
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { chainEvent, inPool, minorEvent } = await import('../../src/events.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
+const { PACT_EVENTS, TALK_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+const { seedRng, unseedRng } = await import('../../src/core/util.mjs');
 
 const find = (id) => CHAINS.find((e) => e.id === id);
 const findAny = (id) => [...MINOR, ...CHAINS].find((e) => e.id === id);

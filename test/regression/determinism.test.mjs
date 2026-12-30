@@ -4,7 +4,7 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, playSeeded } from '../helpers.mjs';
+import { enableAuto, playSeeded } from '../helpers.mjs';
 
 enableAuto();                       // 必須早於任何 src 的 import
 
@@ -76,7 +76,7 @@ describe('亂數插座', () => {
   test('seedRng 之後遊戲不再讀 Math.random', async () => {
     /* 只要還有人直接呼叫 Math.random，可重現性就是假的。
        這裡把 Math.random 換成會計數的版本，跑完整一場之後斷言次數是 0。 */
-    const { seedRng } = await load('util.mjs');
+    const { seedRng } = await import('../../src/core/util.mjs');
     const real = Math.random;
     let leaked = 0;
     Math.random = () => { leaked++; return real(); };

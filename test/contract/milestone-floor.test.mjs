@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 能力里程碑判好壞的那一刻（milestones.mjs 的 checkMilestones）：判好壞那一行的落差地板（MILESTONE_GAP_FLOOR），
@@ -22,9 +22,9 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-const { randFloat, seedRng, unseedRng } = await load('util.mjs');
-await load('registry.mjs');
-const { MILESTONES, MILESTONE_GAP_FLOOR, checkMilestones } = await load('milestones.mjs');
+const { randFloat, seedRng, unseedRng } = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');
+const { MILESTONES, MILESTONE_GAP_FLOOR, checkMilestones } = await import('../../src/milestones.mjs');
 
 const SEEDS = [3, 17, 29];      // 三顆種子：那一次的亂數各落在不同的地方
 const EDGE = 0.25;              // 落差離門檻多遠

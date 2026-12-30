@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { fixTerm, load, makeState, report, srcFiles, SRC_DIR } from '../helpers.mjs';
+import { fixTerm, makeState, report, srcFiles, SRC_DIR } from '../helpers.mjs';
 
 /*
  * 寫玩家做過什麼的句子，要讀得到那件事。
@@ -418,14 +418,14 @@ const covers = (entry, hit) => entry[0] === hit.file && hit.sentence.includes(en
 /* ── AR3 的局：離職頁照名冊上的人擲骰，畫面收進 capBegin／capEnd ── */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { rand, seedRng, strip, unseedRng } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { ROSTER, checkDefection } = await load('roster.mjs');
-const { strainOf, strainParts, trainCost } = await load('derive.mjs');
-const { actionItems, gameLoop } = await load('loop.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { ROSTER, checkDefection } = await import('../../src/roster.mjs');
+const { strainOf, strainParts, trainCost } = await import('../../src/derive.mjs');
+const { actionItems, gameLoop } = await import('../../src/loop.mjs');
 
 T.setNoPause(true);
 
@@ -579,9 +579,9 @@ describe('寫玩家做過什麼的句子要讀得到那件事', () => {
   });
 
   test('AR2 did() 每一個鍵讀遊戲裡真的有人寫的 state：開局是假、做過那件事是真', async () => {
-    await load('registry.mjs');
-    const { newGame, COMPANY_BY_KEY, DIFFS } = await load('state.mjs');
-    const { DID, did } = await load('memory.mjs');
+    await import('../../src/registry.mjs');
+    const { newGame, COMPANY_BY_KEY, DIFFS } = await import('../../src/state.mjs');
+    const { DID, did } = await import('../../src/memory.mjs');
     const fresh = () => newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
 
     /* 做過那件事的局：照 memory.mjs 那一列的註解造 */
@@ -632,9 +632,9 @@ describe('寫玩家做過什麼的句子要讀得到那件事', () => {
     assert.deepEqual(Object.keys(DID).sort(), Object.keys(MADE).sort(), 'DID 的鍵與這裡造局的表逐鍵對上');
     for (const key of ['沒有這件事', 'toString', 'constructor']) assert.throws(() => did(fresh(), key), /did/, key);
 
-    const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
-    const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-    const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
+    const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+    const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+    const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
     const events = [...RIVAL_EVENTS, ...RIVAL_VISITS, ...CHAINS, ...MINOR, ...Object.entries(CHAIN_FOLLOWUPS).map(([id, e]) => ({ id, ...e }))];
     const code = (file) => {
       const src = fs.readFileSync(path.join(SRC_DIR, file), 'utf8');
@@ -663,10 +663,10 @@ describe('寫玩家做過什麼的句子要讀得到那件事', () => {
 
   test('AR2b 四家結算段落的函式格照局面各印各的那一支，渲染不寫 state、不抽亂數', async () => {
     /* 結局段落的函式格：兩種局各印各的那一支 */
-    const { strip, rand, seedRng, unseedRng } = await load('util.mjs');
-    const { RIVAL_AFTERMATH } = await load('rival-events.mjs');
-    const { aftermathLines } = await load('aftermath.mjs');
-    const { aftermathProbe } = await load('audit.mjs');
+    const { strip, rand, seedRng, unseedRng } = await import('../../src/core/util.mjs');
+    const { RIVAL_AFTERMATH } = await import('../../src/events/rival-events.mjs');
+    const { aftermathLines } = await import('../../src/aftermath.mjs');
+    const { aftermathProbe } = await import('../../src/audit.mjs');
     const END = { halt: ['UNITED', true], united: ['UNITED', false], common: ['ALIGNED', false], unreached: ['BANKRUPT', false] };
     const flat = (lines) => lines.map((line) => strip(line)).join('').replace(/\s+/g, '');
     let cells = 0;
@@ -706,7 +706,7 @@ describe('寫玩家做過什麼的句子要讀得到那件事', () => {
   });
 
   test('AR2c 真的在玩的局也記資金緊繃：錢不夠的一季選了行動，記一季，ranTight 就是真', async () => {
-    const { did } = await load('memory.mjs');
+    const { did } = await import('../../src/memory.mjs');
     const cost = trainCost(await makeState());
     const [tight, ample] = [await playQuarter(cost * 1.5, 'deploy'), await playQuarter(cost * 3, 'deploy')];
     for (const [name, { state, lost }] of [['錢只夠 1.5 次訓練的局', tight], ['錢夠 3 次訓練的局', ample]]) {

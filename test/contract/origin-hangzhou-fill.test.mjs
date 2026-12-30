@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { SRC_DIR, fixTerm, load, makeState, report, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
 
 /*
  * 開源那一格（key hangzhou）補上的字接的線：公司地位七階的名字、升階那一頁、開源提案頁的通用字、
@@ -38,26 +38,26 @@ import { SRC_DIR, fixTerm, load, makeState, report, srcFiles } from '../helpers.
  */
 
 fixTerm(100, 60);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, round1, seedRng, strip, syncW, unseedRng, wrap } = U;
 syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { STAGES, STAGE_NAMES, accordPhase, moodWord, stageName, stageOpened } = await load('tables.mjs');
-const { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
-const { header, statusStrip } = await load('dashboard.mjs');
-const { ACTIONS, COMPUTE_BY_ORIGIN } = await load('actions.mjs');
-const { actionItems } = await load('loop.mjs');
-const { optionItems } = await load('events.mjs');
-const { STAGE_BODY, STAGE_EVENTS, checkStage, stageBody, stagePage } = await load('opinion.mjs');
-const { OS_BARRED, OS_EXTRA, OS_GATED_OPEN, OS_PAGES, openSourcePage } = await load('opensource.mjs');
-const { CHAINS, FLAVOR, MINOR, flavorText } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { ENDING_TIER, aftermathLines } = await load('aftermath.mjs');
-const { aftermathProbe } = await load('audit.mjs');
-const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS, accordStageBody, phaseLine } = await load('accord.mjs');
-const { HISTORICS, checkHistorics } = await load('historics-1.mjs');
-const { bodyOf } = await load('screens.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { STAGES, STAGE_NAMES, accordPhase, moodWord, stageName, stageOpened } = await import('../../src/core/tables.mjs');
+const { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
+const { header, statusStrip } = await import('../../src/dashboard.mjs');
+const { ACTIONS, COMPUTE_BY_ORIGIN } = await import('../../src/actions.mjs');
+const { actionItems } = await import('../../src/loop.mjs');
+const { optionItems } = await import('../../src/events.mjs');
+const { STAGE_BODY, STAGE_EVENTS, checkStage, stageBody, stagePage } = await import('../../src/opinion.mjs');
+const { OS_BARRED, OS_EXTRA, OS_GATED_OPEN, OS_PAGES, openSourcePage } = await import('../../src/storylines/opensource.mjs');
+const { CHAINS, FLAVOR, MINOR, flavorText } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { ENDING_TIER, aftermathLines } = await import('../../src/aftermath.mjs');
+const { aftermathProbe } = await import('../../src/audit.mjs');
+const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS, accordStageBody, phaseLine } = await import('../../src/storylines/accord.mjs');
+const { HISTORICS, checkHistorics } = await import('../../src/historics/historics-1.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
 
 T.setNoPause(true);
 

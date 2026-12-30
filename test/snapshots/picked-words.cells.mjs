@@ -23,41 +23,41 @@
  * 長明第三級那一則第 1 項的提示前面一段綠字、後面一段灰字，只取灰字那一段（挑定的是灰字那一段）。
  * 結局頁的評語是一整句，字一長會折成好幾行：取的時候把折開的幾行接回來（折行處被吃掉的那一個半形空白接不回來）。
  */
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 U.syncW();
-await load('registry.mjs');
+await import('../../src/registry.mjs');
 const { strip, seedRng, unseedRng } = U;
-const T = await load('term.mjs');
-const { ACTIONS, appealPage, shapeOf, TREATY_SKIP, testifyLine } = await load('actions.mjs');
-const { RULE_SECTIONS, RULE_TITLE_HINT } = await load('rules.mjs');
-const { LEDGER_ZERO, optionItems, refOf } = await load('events.mjs');
-const { CHAINS, FLAVOR, MINOR, flavorText } = await load('event-pack-1.mjs');
-const { MINOR_EXTRA2 } = await load('event-pack-2.mjs');
-const { MINOR_EXTRA3 } = await load('event-pack-3.mjs');
-const { MINOR_EXTRA4 } = await load('event-pack-4.mjs');
-const { SECRETS } = await load('secret.mjs');
-const { ACTION_EXPORT } = await load('takeoff.mjs');
-const { taipeiAskPage, taipeiGoldPage } = await load('taipei.mjs');
-const { bodyOf } = await load('screens.mjs');
-const { REV_LABEL } = await load('dashboard.mjs');
-const A = await load('accord.mjs');
-const { patronStory } = await load('patron.mjs');
-const { ENDING_AUTHORITARIAN, dawnReportPage } = await load('dawn.mjs');
-const { dawnContactEvent } = await load('historics-1.mjs');
-const { HISTORICS_EXTRA } = await load('historics-2.mjs');
-const { collectEnding } = await load('audit.mjs');
-const { CM_EFF_NOTE, CM_LABEL, RIVAL_LEGEND, SIG_NOTE } = await load('rivals.mjs');
-const { CHANGMING_EVENTS, CHANGMING_VISITS } = await load('rival-changming.mjs');
-const { LEGENDS, aheadPage } = await load('legends.mjs');
-const { LEGENDS_EXTRA } = await load('legends-extra.mjs');
-const { checkSafetyChain, riskRevealPage } = await load('safety.mjs');
-const { stagePage } = await load('opinion.mjs');
-const { MILESTONES, milestonePage } = await load('milestones.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { TAIPEI_ROSTER, hirePage } = await load('roster.mjs');
+const T = await import('../../src/core/term.mjs');
+const { ACTIONS, appealPage, shapeOf, TREATY_SKIP, testifyLine } = await import('../../src/actions.mjs');
+const { RULE_SECTIONS, RULE_TITLE_HINT } = await import('../../src/rules.mjs');
+const { LEDGER_ZERO, optionItems, refOf } = await import('../../src/events.mjs');
+const { CHAINS, FLAVOR, MINOR, flavorText } = await import('../../src/events/event-pack-1.mjs');
+const { MINOR_EXTRA2 } = await import('../../src/events/event-pack-2.mjs');
+const { MINOR_EXTRA3 } = await import('../../src/events/event-pack-3.mjs');
+const { MINOR_EXTRA4 } = await import('../../src/events/event-pack-4.mjs');
+const { SECRETS } = await import('../../src/storylines/secret.mjs');
+const { ACTION_EXPORT } = await import('../../src/storylines/takeoff.mjs');
+const { taipeiAskPage, taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
+const { REV_LABEL } = await import('../../src/dashboard.mjs');
+const A = await import('../../src/storylines/accord.mjs');
+const { patronStory } = await import('../../src/storylines/patron.mjs');
+const { ENDING_AUTHORITARIAN, dawnReportPage } = await import('../../src/storylines/dawn.mjs');
+const { dawnContactEvent } = await import('../../src/historics/historics-1.mjs');
+const { HISTORICS_EXTRA } = await import('../../src/historics/historics-2.mjs');
+const { collectEnding } = await import('../../src/audit.mjs');
+const { CM_EFF_NOTE, CM_LABEL, RIVAL_LEGEND, SIG_NOTE } = await import('../../src/rivals.mjs');
+const { CHANGMING_EVENTS, CHANGMING_VISITS } = await import('../../src/events/rival-changming.mjs');
+const { LEGENDS, aheadPage } = await import('../../src/legends/legends.mjs');
+const { LEGENDS_EXTRA } = await import('../../src/legends/legends-extra.mjs');
+const { checkSafetyChain, riskRevealPage } = await import('../../src/safety.mjs');
+const { stagePage } = await import('../../src/opinion.mjs');
+const { MILESTONES, milestonePage } = await import('../../src/milestones.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { TAIPEI_ROSTER, hirePage } = await import('../../src/roster.mjs');
 
 const tp = await makeState({ origin: 'taipei' });
 const find = (pool, id) => {

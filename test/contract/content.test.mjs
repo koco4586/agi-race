@@ -1,12 +1,12 @@
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, allTagRows } from '../helpers.mjs';
+import { allTagRows } from '../helpers.mjs';
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, strip } = U;
-await load('registry.mjs');
-const { ACTIONS, ACT_TAG_ROWS } = await load('actions.mjs');
-const { LEVELS, levelOf } = await load('levels.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS, ACT_TAG_ROWS } = await import('../../src/actions.mjs');
+const { LEVELS, levelOf } = await import('../../src/core/levels.mjs');
 
 let rows;
 before(async () => { rows = await allTagRows(); });
@@ -390,12 +390,12 @@ describe('文獻資料庫', () => {
    * t 標題（就是連結）· by 作者（條約與機構文件沒有）· at 年份與出處 · d 簡介
    */
   const flat = async () => {
-    const { REFS } = await load('refs.mjs');
+    const { REFS } = await import('../../src/refs.mjs');
     return REFS.flatMap((g) => g.items.map((it) => ({ group: g.g, ...it })));
   };
 
   test('每一組都有組名與導言', async () => {
-    const { REFS } = await load('refs.mjs');
+    const { REFS } = await import('../../src/refs.mjs');
     for (const g of REFS) {
       assert.ok(g.g && g.g.length, '有分組沒有名字');
       assert.ok(Array.isArray(g.items) && g.items.length, `${g.g} 沒有收錄任何文獻`);

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 公信力把共管關在門外的那一頁（storylines/dawn.mjs 的 credDoorsEvent 與 credDoorsPage，loop.mjs 季末叫）。
@@ -17,12 +17,12 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-const { rand, seedRng, unseedRng } = await load('util.mjs');
-await load('registry.mjs');
-const { ACTION_ACCORD } = await load('accord.mjs');
-const { credDoorsEvent, credDoorsPage } = await load('dawn.mjs');
-const { clampAll, credibility } = await load('derive.mjs');
-const { playSeeded } = await load('sim.mjs');
+const { rand, seedRng, unseedRng } = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');
+const { ACTION_ACCORD } = await import('../../src/storylines/accord.mjs');
+const { credDoorsEvent, credDoorsPage } = await import('../../src/storylines/dawn.mjs');
+const { clampAll, credibility } = await import('../../src/derive.mjs');
+const { playSeeded } = await import('../../src/sim.mjs');
 
 /* 共管只差公信力的一局：揭露了、能力 45（L4）、共管 50、沒拒簽；信任 0、沒有事故，公信力是對齊的一半（25） */
 async function shut(over = {}) {

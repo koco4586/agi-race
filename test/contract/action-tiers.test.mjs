@@ -19,18 +19,18 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, fixTerm } from '../helpers.mjs';
+import { makeState, fixTerm } from '../helpers.mjs';
 
 fixTerm(100, 44);
 
-await load('registry.mjs');
-const { ACTIONS, visibleActions, UNLOCK_LOBBY_REG } = await load('actions.mjs');
-const U = await load('util.mjs');
-const { menuLines, menuBudget } = await load('term.mjs');
-const { header } = await load('dashboard.mjs');
-const { actionHint } = await load('derive.mjs');
-const { ACT_TAG_ROWS } = await load('actions.mjs');
-const { newGame, COMPANY_BY_KEY, DIFFS } = await load('state.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS, visibleActions, UNLOCK_LOBBY_REG } = await import('../../src/actions.mjs');
+const U = await import('../../src/core/util.mjs');
+const { menuLines, menuBudget } = await import('../../src/core/term.mjs');
+const { header } = await import('../../src/dashboard.mjs');
+const { actionHint } = await import('../../src/derive.mjs');
+const { ACT_TAG_ROWS } = await import('../../src/actions.mjs');
+const { newGame, COMPANY_BY_KEY, DIFFS } = await import('../../src/state.mjs');
 
 /* 開局那一張選單上該有的五項，以及它們的順序無關 */
 const OPENING = ['train', 'compute', 'hire', 'raise', 'espionage'];

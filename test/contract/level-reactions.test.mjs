@@ -1,6 +1,5 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from '../helpers.mjs';
 
 /*
  * 跨能力等級那一頁，同時印三段字：LEVELS[lvl].n、LEVELS[lvl].d，
@@ -10,8 +9,8 @@ import { load } from '../helpers.mjs';
  * 兩份資料各自手寫、沒有任何程式把它們綁在一起，所以它們會漂開 ——
  * 漂開之後玩家在同一頁上讀到兩句互相矛盾的話，而且不會有任何錯誤訊息。
  */
-const { LEVEL_REACTIONS } = await load('opinion.mjs');
-const { LEVELS } = await load('levels.mjs');
+const { LEVEL_REACTIONS } = await import('../../src/opinion.mjs');
+const { LEVELS } = await import('../../src/core/levels.mjs');
 
 describe('等級反應要跟能力分級對得上', () => {
   /*

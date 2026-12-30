@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, load, makeState } from '../helpers.mjs';
+import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
  * 沒有選項、直接結算的錢：同一個基準數，扣的跟送的是同一筆。
@@ -24,12 +24,12 @@ import { enableAuto, load, makeState } from '../helpers.mjs';
  */
 enableAuto();
 
-await load('registry.mjs');
-const { eraInflation, giftInflation, repriceRun } = await load('derive.mjs');
-const { MILESTONES, checkMilestones } = await load('milestones.mjs');
-const { HISTORICS } = await load('historics-1.mjs');
-const { PUBLIC_EVENTS } = await load('opinion.mjs');
-const { tickEconomy } = await load('economy.mjs');
+await import('../../src/registry.mjs');
+const { eraInflation, giftInflation, repriceRun } = await import('../../src/derive.mjs');
+const { MILESTONES, checkMilestones } = await import('../../src/milestones.mjs');
+const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
+const { PUBLIC_EVENTS } = await import('../../src/opinion.mjs');
+const { tickEconomy } = await import('../../src/economy.mjs');
 
 const CAPS = [20, 50, 80];
 

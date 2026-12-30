@@ -36,17 +36,17 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { allTagRows, load, makeState } from '../helpers.mjs';
+import { allTagRows, makeState } from '../helpers.mjs';
 
-await load('registry.mjs');
-const U = await load('util.mjs');
+await import('../../src/registry.mjs');
+const U = await import('../../src/core/util.mjs');
 const { strip } = U;
-const { ACTIONS, TREATY_BREAKS, TREATY_SKIP, signOdds, treatyDraw, treatyExit, treatyOdds } = await load('actions.mjs');
-const { newRivals } = await load('state.mjs');
-const { CARE_MAX } = await load('agg.mjs');
-const { credibility } = await load('derive.mjs');
-const { actionItems, unlockTick } = await load('loop.mjs');
-const { tickEconomy } = await load('economy.mjs');
+const { ACTIONS, TREATY_BREAKS, TREATY_SKIP, signOdds, treatyDraw, treatyExit, treatyOdds } = await import('../../src/actions.mjs');
+const { newRivals } = await import('../../src/state.mjs');
+const { CARE_MAX } = await import('../../src/core/agg.mjs');
+const { credibility } = await import('../../src/derive.mjs');
+const { actionItems, unlockTick } = await import('../../src/loop.mjs');
+const { tickEconomy } = await import('../../src/economy.mjs');
 
 const TREATY = ACTIONS.find((a) => a.id === 'treaty');
 

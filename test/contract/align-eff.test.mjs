@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { SRC_DIR, enableAuto, fixTerm, load, makeState, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, enableAuto, fixTerm, makeState, srcFiles } from '../helpers.mjs';
 
 /*
  * 對齊效率：答應長明的交易是派人、給做法過去，扣的是對齊效率，不是對齊的面額。
@@ -27,13 +27,13 @@ enableAuto();
 
 const RULED = { L2: 0.1, V1: 0.06, V2: 0.04, L3: 0.18, FLOOR: 0.62 };
 
-const D = await load('derive.mjs');
+const D = await import('../../src/derive.mjs');
 const { ALIGN_EFF_FLOOR, ALIGN_EFF_FLOOR_WORD, ALIGN_EFF_LABEL, alignDecay, alignEff, gainDecay } = D;
-const { effect } = await load('events.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { CHANGMING_EVENTS, CHANGMING_VISITS } = await load('rival-changming.mjs');
-const { CM_EFF_NOTE, rivalPages } = await load('rivals.mjs');
-const { displayWidth, round0, seedRng, strip, syncW, unseedRng } = await load('util.mjs');
+const { effect } = await import('../../src/events.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { CHANGMING_EVENTS, CHANGMING_VISITS } = await import('../../src/events/rival-changming.mjs');
+const { CM_EFF_NOTE, rivalPages } = await import('../../src/rivals.mjs');
+const { displayWidth, round0, seedRng, strip, syncW, unseedRng } = await import('../../src/core/util.mjs');
 
 const near = (got, want, what) => assert.ok(Math.abs(got - want) < 1e-9, what + '：' + got + '，應該是 ' + want);
 const cell = (id) => [...CHANGMING_EVENTS, ...CHANGMING_VISITS].find((one) => one.id === id);

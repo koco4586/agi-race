@@ -38,13 +38,13 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { load, makeState } from '../helpers.mjs';
 
-await load('registry.mjs');                      // 併完擴充包才是遊戲真正跑的那份
-const { seedRng, unseedRng, usd } = await load('util.mjs');
-const { repriceRun, smallSpendInflation } = await load('derive.mjs');
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { optionCurve, optionItems } = await load('events.mjs');
-const { bodyOf } = await load('screens.mjs');
+await import('../../src/registry.mjs');                      // 併完擴充包才是遊戲真正跑的那份
+const { seedRng, unseedRng, usd } = await import('../../src/core/util.mjs');
+const { repriceRun, smallSpendInflation } = await import('../../src/derive.mjs');
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { optionCurve, optionItems } = await import('../../src/events.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
 
 /** 一段文字裡所有印出來的金額（usd() 的輸出形狀）。 */
 const shownIn = (t) => String(t ?? '').match(/\$[\d.]+[MBT]/g) || [];
@@ -378,7 +378,7 @@ describe('內容池裡不准再有寫死的中文金額', () => {
     assert.ok(seen.size >= 5000, `只掃到 ${seen.size} 句，掃描壞了`);
 
     /* 分層的池子要走到底：RIVAL_NEWS 的句子在深度 2，walk 的深度上限壓得比它淺，整池就安靜地掃不到 */
-    const { RIVAL_GONE3, RIVAL_NEWS, RIVAL_OS_REPLY } = await load('rival-events.mjs');
+    const { RIVAL_GONE3, RIVAL_NEWS, RIVAL_OS_REPLY } = await import('../../src/events/rival-events.mjs');
     const unwalked = [...Object.values(RIVAL_NEWS).flat(2), ...Object.values(RIVAL_GONE3),
       ...Object.values(RIVAL_OS_REPLY).flat()]
       .filter((said) => !seen.has(said));

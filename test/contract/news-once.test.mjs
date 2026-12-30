@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { SRC_DIR, enableAuto, load, makeState, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, enableAuto, makeState, srcFiles } from '../helpers.mjs';
 
 /*
  * 會重複的句子記得用過。
@@ -32,18 +32,18 @@ import { SRC_DIR, enableAuto, load, makeState, srcFiles } from '../helpers.mjs';
  */
 
 enableAuto();
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { pick, rand, seedRng, strip, unseedRng } = U;
-await load('registry.mjs');
-const D = await load('derive.mjs');
+await import('../../src/registry.mjs');
+const D = await import('../../src/derive.mjs');
 const { PERIODIC } = D;
-const { RIVAL_INCIDENTS, tickEconomy, tickRivals } = await load('economy.mjs');
-const { takeoffTick } = await load('storylines/takeoff.mjs');
-const { tickDawn } = await load('storylines/dawn.mjs');
-const { INCIDENTS, fireIncident } = await load('incidents.mjs');
-const { levelOf } = await load('levels.mjs');
-const { COMPANIES, DIFFS, newGame } = await load('state.mjs');
-const { gameLoop } = await load('loop.mjs');
+const { RIVAL_INCIDENTS, tickEconomy, tickRivals } = await import('../../src/economy.mjs');
+const { takeoffTick } = await import('../../src/storylines/takeoff.mjs');
+const { tickDawn } = await import('../../src/storylines/dawn.mjs');
+const { INCIDENTS, fireIncident } = await import('../../src/incidents.mjs');
+const { levelOf } = await import('../../src/core/levels.mjs');
+const { COMPANIES, DIFFS, newGame } = await import('../../src/state.mjs');
+const { gameLoop } = await import('../../src/loop.mjs');
 
 const NL = String.fromCharCode(10);
 const LINES = ['甲', '乙', '丙', '丁', '戊'];

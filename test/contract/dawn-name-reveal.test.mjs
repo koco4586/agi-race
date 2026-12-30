@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /*
  * 曙光計畫的名字，等第一份簡報演過才出現在業界動態裡。
@@ -16,9 +16,9 @@ import { load, makeState } from '../helpers.mjs';
  * 讀的是 tickDawn 推進 state.news 的字，不畫畫面。兩條共用同一份兩局（第一次跑完記住，唯讀）。
  */
 
-const { rand, seedRng, strip, unseedRng } = await load('util.mjs');
-await load('registry.mjs');
-const { tickDawn } = await load('storylines/dawn.mjs');
+const { rand, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');
+const { tickDawn } = await import('../../src/storylines/dawn.mjs');
 
 const NL = String.fromCharCode(10);
 

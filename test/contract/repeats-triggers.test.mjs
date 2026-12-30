@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { ROOT, SRC_DIR, fixTerm, load, makeState, report, srcFiles } from '../helpers.mjs';
+import { ROOT, SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
 
 /*
  * 同一頁不再一字不差重播；字裡的前提照這一局的狀態寫；獎項只掛遊戲年。
@@ -50,32 +50,32 @@ import { ROOT, SRC_DIR, fixTerm, load, makeState, report, srcFiles } from '../he
  * 暫停關掉（setNoPause(true)）：內文頁一次畫完就返回，選項頁照樣等鍵。版面固定 100 欄。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, rand, seedRng, strip, unseedRng, wrap } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
-const { ACTIONS, ACTION_ORIGIN_WORDS, testifyLine } = await load('actions.mjs');
-const { credibility } = await load('derive.mjs');
-const { PUBLIC_EVENTS, publicEvent } = await load('opinion.mjs');
-const { MILESTONES, checkMilestones } = await load('milestones.mjs');
-const { oracleEvent } = await load('oracle.mjs');
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { MINOR_EXTRA2 } = await load('event-pack-2.mjs');
-const { HISTORICS } = await load('historics-1.mjs');
-const { AUDIT_40PB } = await load('tables.mjs');
-const { decideApply } = await load('events.mjs');
-const { logRows } = await load('screens.mjs');
-const { takeoffTick } = await load('takeoff.mjs');
-const { haltAskPage } = await load('accord.mjs');
-const { INCIDENTS } = await load('incidents.mjs');
-const { RIVAL_EVENTS } = await load('rival-events.mjs');
-const { patronStory } = await load('patron.mjs');
-const { ROSTER, honorOf, hirePage, recruitPage, rosterScreen } = await load('roster.mjs');
-const { LEGENDS } = await load('legends.mjs');
-const { REAL_LEGENDS } = await load('real-people.mjs');
-const { REID } = await load('reid.mjs');
-const { missedLines } = await load('missed.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
+const { ACTIONS, ACTION_ORIGIN_WORDS, testifyLine } = await import('../../src/actions.mjs');
+const { credibility } = await import('../../src/derive.mjs');
+const { PUBLIC_EVENTS, publicEvent } = await import('../../src/opinion.mjs');
+const { MILESTONES, checkMilestones } = await import('../../src/milestones.mjs');
+const { oracleEvent } = await import('../../src/storylines/oracle.mjs');
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { MINOR_EXTRA2 } = await import('../../src/events/event-pack-2.mjs');
+const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
+const { AUDIT_40PB } = await import('../../src/core/tables.mjs');
+const { decideApply } = await import('../../src/events.mjs');
+const { logRows } = await import('../../src/screens.mjs');
+const { takeoffTick } = await import('../../src/storylines/takeoff.mjs');
+const { haltAskPage } = await import('../../src/storylines/accord.mjs');
+const { INCIDENTS } = await import('../../src/incidents.mjs');
+const { RIVAL_EVENTS } = await import('../../src/events/rival-events.mjs');
+const { patronStory } = await import('../../src/storylines/patron.mjs');
+const { ROSTER, honorOf, hirePage, recruitPage, rosterScreen } = await import('../../src/roster.mjs');
+const { LEGENDS } = await import('../../src/legends/legends.mjs');
+const { REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
+const { REID } = await import('../../src/storylines/reid.mjs');
+const { missedLines } = await import('../../src/missed.mjs');
 
 T.setNoPause(true);
 fixTerm(100, 44);

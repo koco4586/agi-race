@@ -14,13 +14,13 @@ process.env.COLS = '80';          // 必須早於任何會呼叫 syncW() 的東�
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
 /* screenW 是 export let，syncW() 會重新指派它 —— 抓整個 namespace，不要解構。 */
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, strip, syncW } = U;
-const { statusStrip, header } = await load('dashboard.mjs');
-const { readinessShown } = await load('derive.mjs');
+const { statusStrip, header } = await import('../../src/dashboard.mjs');
+const { readinessShown } = await import('../../src/derive.mjs');
 
 /* 從開局到滿能力，每一檔都配一組「那個時候真的會有」的錢與營收。 */
 const RUNGS = [

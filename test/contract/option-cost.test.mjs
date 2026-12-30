@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, report } from '../helpers.mjs';
+import { makeState, report } from '../helpers.mjs';
 import { compare, draw, explain, readSnap } from '../../tools/snapshot.mjs';
 
 /*
@@ -29,16 +29,16 @@ import { compare, draw, explain, readSnap } from '../../tools/snapshot.mjs';
  *   選項的基準 —— cost 只寫整數或 .5；BASES_37 那 37 個選項（頭兩個是獎金）cost 照那張表；SAME_PAGE_8 那 8 頁，基準小的選單價不比基準大的貴
  */
 
-await load('registry.mjs');                      // 併完擴充包才是遊戲真正跑的那份
-const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS } = await load('accord.mjs');
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
+await import('../../src/registry.mjs');                      // 併完擴充包才是遊戲真正跑的那份
+const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
 const { giftInflation, repriceRun, smallSpendInflation, trainCost, wageInflation } =
-  await load('derive.mjs');
-const { optionCurve, optionItems } = await load('events.mjs');
-const { bodyOf } = await load('screens.mjs');
-const { usd, usdUp } = await load('util.mjs');
+  await import('../../src/derive.mjs');
+const { optionCurve, optionItems } = await import('../../src/events.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
+const { usd, usdUp } = await import('../../src/core/util.mjs');
 
 const OPTIONS = [];
 const collect = (pool, key, e) => {

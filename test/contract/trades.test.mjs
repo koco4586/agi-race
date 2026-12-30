@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { enableAuto, load, makeState, SRC_DIR } from '../helpers.mjs';
+import { enableAuto, makeState, SRC_DIR } from '../helpers.mjs';
 
 /*
  * 四家對手的交易：升級格三格與拜訪格兩格，一家十五項、四家六十項（events/rival-*.mjs）。
@@ -20,11 +20,11 @@ import { enableAuto, load, makeState, SRC_DIR } from '../helpers.mjs';
  */
 enableAuto();
 
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
-const { gainDecay } = await load('derive.mjs');
-const { AGG_MAX, CARE_MAX, pushAgg, pushCare } = await load('agg.mjs');
-const { checkSafetyChain } = await load('safety.mjs');
-const { C, displayWidth, strip } = await load('util.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+const { gainDecay } = await import('../../src/derive.mjs');
+const { AGG_MAX, CARE_MAX, pushAgg, pushCare } = await import('../../src/core/agg.mjs');
+const { checkSafetyChain } = await import('../../src/safety.mjs');
+const { C, displayWidth, strip } = await import('../../src/core/util.mjs');
 
 const CELLS = [...RIVAL_EVENTS, ...RIVAL_VISITS];
 const cell = (id) => CELLS.find((one) => one.id === id);

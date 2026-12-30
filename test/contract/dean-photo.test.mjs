@@ -16,15 +16,15 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState } from '../helpers.mjs';
+import { makeState } from '../helpers.mjs';
 
-const T = await load('term.mjs');
-const { seedRng, unseedRng } = await load('util.mjs');
-const { newGame, COMPANY_BY_KEY, DIFFS } = await load('state.mjs');
-await load('registry.mjs');
-const { REAL_LEGENDS } = await load('real-people.mjs');
-const { CANCER_FOLLOWUPS } = await load('cancer.mjs');
-const { checkOtherLegends } = await load('legends.mjs');
+const T = await import('../../src/core/term.mjs');
+const { seedRng, unseedRng } = await import('../../src/core/util.mjs');
+const { newGame, COMPANY_BY_KEY, DIFFS } = await import('../../src/state.mjs');
+await import('../../src/registry.mjs');
+const { REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
+const { CANCER_FOLLOWUPS } = await import('../../src/storylines/cancer.mjs');
+const { checkOtherLegends } = await import('../../src/legends/legends.mjs');
 
 T.setNoPause(true);
 

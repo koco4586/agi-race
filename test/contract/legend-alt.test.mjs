@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 傳奇的另一版（alt，以 state.origin 為鍵）可以帶自己的考據（ref）與收下跑的效果（fx）。
@@ -26,14 +26,14 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, rand, round1, seedRng, strip, unseedRng, wrap } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { LEGENDS, grantLegend } = await load('legends.mjs');
-const { REAL_LEGENDS } = await load('real-people.mjs');
-const { ROSTER, ROSTER_EXTRA, hirePage, lineOf, recruitPage } = await load('roster.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { LEGENDS, grantLegend } = await import('../../src/legends/legends.mjs');
+const { REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
+const { ROSTER, ROSTER_EXTRA, hirePage, lineOf, recruitPage } = await import('../../src/roster.mjs');
 
 T.setNoPause(true);
 

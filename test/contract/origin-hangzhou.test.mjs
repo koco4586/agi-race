@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 開源那一家（COMPANIES 第 0 格，key hangzhou）：這一格帶什麼、閘掉什麼，另外三格照舊（出口管制台北也灰掉，
@@ -25,24 +25,24 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  */
 
 fixTerm(100, 60);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, rand, seedRng, strip, syncW, unseedRng, wrap } = U;
 syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { ACT_TAG_ROWS } = await load('actions.mjs');
-const { actionItems, unlockTick } = await load('loop.mjs');
-const { COMPANIES, COMPANY_BY_KEY } = await load('state.mjs');
-const { optionItems } = await load('events.mjs');
-const { MINOR } = await load('event-pack-1.mjs');
-const { OS_BARRED, OS_BARRED_WHY, OS_EXTRA, OS_GATED_OPEN, OS_GATED_TAG, openSourceEvent, openSourcePage } = await load('opensource.mjs');
-const { ACTION_EXPORT } = await load('takeoff.mjs');
-const { ACTION_ACCORD } = await load('accord.mjs');
-const { dawnReportPage } = await load('dawn.mjs');
-const { rulesScreen } = await load('rules.mjs');
-const { LEGENDS, checkOtherLegends, grantLegend } = await load('legends.mjs');
-const { missOf } = await load('missed.mjs');
-const { STAGES } = await load('tables.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { ACT_TAG_ROWS } = await import('../../src/actions.mjs');
+const { actionItems, unlockTick } = await import('../../src/loop.mjs');
+const { COMPANIES, COMPANY_BY_KEY } = await import('../../src/state.mjs');
+const { optionItems } = await import('../../src/events.mjs');
+const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { OS_BARRED, OS_BARRED_WHY, OS_EXTRA, OS_GATED_OPEN, OS_GATED_TAG, openSourceEvent, openSourcePage } = await import('../../src/storylines/opensource.mjs');
+const { ACTION_EXPORT } = await import('../../src/storylines/takeoff.mjs');
+const { ACTION_ACCORD } = await import('../../src/storylines/accord.mjs');
+const { dawnReportPage } = await import('../../src/storylines/dawn.mjs');
+const { rulesScreen } = await import('../../src/rules.mjs');
+const { LEGENDS, checkOtherLegends, grantLegend } = await import('../../src/legends/legends.mjs');
+const { missOf } = await import('../../src/missed.mjs');
+const { STAGES } = await import('../../src/core/tables.mjs');
 
 T.setNoPause(true);
 

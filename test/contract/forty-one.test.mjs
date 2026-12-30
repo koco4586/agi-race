@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { SRC_DIR, load, report, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, report, srcFiles } from '../helpers.mjs';
 
 /*
  * 41 是彩蛋，只留在要緊的地方：第 41 條與提到它的每一頁、全員大會第四十一分鐘與它的回呼、第 41 輪、紅隊報告第 41 頁、
@@ -113,7 +113,7 @@ for (const rel of srcFiles()) LITERALS[rel] = literalsOf(fs.readFileSync(path.jo
 /* 一個檔裡照正規式抓到的每一個數 */
 const numbersIn = (rel, pattern) => (LITERALS[rel] || []).flatMap(({ text }) => [...text.matchAll(pattern)].map((m) => numberOf(m[1])));
 
-const { FLAVOR, PACK1_ORIGIN_WORDS } = await load('events/event-pack-1.mjs');
+const { FLAVOR, PACK1_ORIGIN_WORDS } = await import('../../src/events/event-pack-1.mjs');
 
 describe('41 只留在要緊的地方，換掉的幾處同一件事同一個數', () => {
   test('FO1 換掉的同一件事每一處同一個數、不是 41 也不是 31（叢集用掉的電三版也是）', () => {

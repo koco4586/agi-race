@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 開源提案那一頁：遊戲裡畫出來的，就是 openSourcePage 組的那一份。
@@ -14,10 +14,10 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  * 注意：這一檔不能 enableAuto()。AUTO 下 select() 自己選、out() 是空操作，畫面收不到。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { round1, seedRng, strip, syncW, unseedRng } = U;
-const T = await load('term.mjs');
-const { openSourceEvent, openSourcePage } = await load('opensource.mjs');
+const T = await import('../../src/core/term.mjs');
+const { openSourceEvent, openSourcePage } = await import('../../src/storylines/opensource.mjs');
 
 T.setNoPause(true);
 

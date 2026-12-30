@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 產品定調：公司從第一季就有授權收入，推出產品是把它推向大眾；這個定調是設計定的。
@@ -16,14 +16,14 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  * 沒推過那兩行與欄名逐字等於快照，由 picked-words.test.mjs 的 PW1 守；這一檔守畫面讀的就是那一層與那一個常數。
  */
 
-const U = await load('util.mjs');
-await load('registry.mjs');
-const { ACTIONS } = await load('actions.mjs');
-const { actionItems } = await load('loop.mjs');
-const { capMarks } = await load('cap-axis.mjs');
-const { REV_LABEL, header } = await load('dashboard.mjs');
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { MILESTONES } = await load('milestones.mjs');
+const U = await import('../../src/core/util.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS } = await import('../../src/actions.mjs');
+const { actionItems } = await import('../../src/loop.mjs');
+const { capMarks } = await import('../../src/cap-axis.mjs');
+const { REV_LABEL, header } = await import('../../src/dashboard.mjs');
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
 
 const deploy = ACTIONS.find((a) => a.id === 'deploy');
 const LEVEL_CAPS = [10, 20, 30, 40, 50, 60, 70, 80, 90];   // L1～L9 的邊界：推出產品 L1 解鎖

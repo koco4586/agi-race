@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, SRC_DIR } from '../helpers.mjs';
+import { SRC_DIR } from '../helpers.mjs';
 
 /*
  * 公司地位：它衡量的是「世界有多在乎你」，不是「你戶頭裡有多少錢」。
@@ -13,9 +13,9 @@ import { load, SRC_DIR } from '../helpers.mjs';
  *
  * 所以地位 = 能力 + 信任 + 人才，三項都是 0~100 的屬性，沒有金額。
  */
-const { STAGES } = await load('tables.mjs');
-const { statureOf } = await load('opinion.mjs');
-const { newGame, COMPANIES, DIFFS } = await load('state.mjs');
+const { STAGES } = await import('../../src/core/tables.mjs');
+const { statureOf } = await import('../../src/opinion.mjs');
+const { newGame, COMPANIES, DIFFS } = await import('../../src/state.mjs');
 
 /** checkStage 的判定規則，抄同一條 —— 測的是玩家真的會落在哪一階。 */
 const stageOf = (v) => {

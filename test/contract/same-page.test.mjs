@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState, report } from '../helpers.mjs';
+import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
  * 同一頁不重講同一件事；講到那一級的字不比等級表說得更滿。
@@ -32,29 +32,29 @@ import { fixTerm, load, makeState, report } from '../helpers.mjs';
  */
 
 fixTerm(100, 80);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { seedRng, strip, syncW, unseedRng } = U;
 syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
 T.setNoPause(true);
 
-const { LEVELS } = await load('levels.mjs');
-const { LEVEL_REACTIONS, levelBody } = await load('opinion.mjs');
-const { header } = await load('dashboard.mjs');
-const { recapLines } = await load('derive.mjs');
-const { TAKEOFF, checkTakeoff } = await load('takeoff.mjs');
-const { ORACLE, oracleEvent } = await load('oracle.mjs');
+const { LEVELS } = await import('../../src/core/levels.mjs');
+const { LEVEL_REACTIONS, levelBody } = await import('../../src/opinion.mjs');
+const { header } = await import('../../src/dashboard.mjs');
+const { recapLines } = await import('../../src/derive.mjs');
+const { TAKEOFF, checkTakeoff } = await import('../../src/storylines/takeoff.mjs');
+const { ORACLE, oracleEvent } = await import('../../src/storylines/oracle.mjs');
 /* registry 已經把 historics-2 的十二則併進 HISTORICS */
-const { HISTORICS, checkHistorics } = await load('historics-1.mjs');
-const { MILESTONES } = await load('milestones.mjs');
-const { missedLines } = await load('missed.mjs');
-const { ACCORD_PHASES, AUDIT_40PB } = await load('tables.mjs');
-const { ACTION_ACCORD, PACT_EVENTS, accordStageEvent, pactEvent, pactTick } = await load('accord.mjs');
-const { GIFT_FOLLOWUPS } = await load('fate.mjs');
-const { CHAINS } = await load('event-pack-1.mjs');
-const { MINOR_EXTRA2 } = await load('event-pack-2.mjs');
-const { bodyOf } = await load('screens.mjs');
+const { HISTORICS, checkHistorics } = await import('../../src/historics/historics-1.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
+const { missedLines } = await import('../../src/missed.mjs');
+const { ACCORD_PHASES, AUDIT_40PB } = await import('../../src/core/tables.mjs');
+const { ACTION_ACCORD, PACT_EVENTS, accordStageEvent, pactEvent, pactTick } = await import('../../src/storylines/accord.mjs');
+const { GIFT_FOLLOWUPS } = await import('../../src/storylines/fate.mjs');
+const { CHAINS } = await import('../../src/events/event-pack-1.mjs');
+const { MINOR_EXTRA2 } = await import('../../src/events/event-pack-2.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
 
 /* 跑 run()，每一次停在選單上就按 key，收畫面（去色碼） */
 async function pages(run, key) {

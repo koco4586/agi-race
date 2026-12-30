@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, allFxSources, makeState, runFx, claimsOf } from '../helpers.mjs';
+import { allFxSources, makeState, runFx, claimsOf } from '../helpers.mjs';
 
 /*
  * 「結算那一行說的，要等於實際發生的事。」
@@ -56,8 +56,8 @@ describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
   });
 
   test('每一個 fx 都至少宣稱了一件事 —— 沒有沉默的效果', async () => {
-    const { MILESTONES } = await load('milestones.mjs');
-    const { PUBLIC_EVENTS, STAGE_EVENTS } = await load('opinion.mjs');
+    const { MILESTONES } = await import('../../src/milestones.mjs');
+    const { PUBLIC_EVENTS, STAGE_EVENTS } = await import('../../src/opinion.mjs');
     const core = [
       ...MILESTONES.flatMap((m) => ['good', 'bad'].map((k) => ({ where: `里程碑 ${m.key}/${k}`, fx: m[k].fx }))),
       ...PUBLIC_EVENTS.map((e, i) => ({ where: `輿論事件 #${i}「${e.t}」`, fx: e.fx })),
@@ -77,7 +77,7 @@ describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
      * 只有 good 那條寫「並解鎖……」的話，走到壞結局的玩家會在接下來幾十季
      * 被一個他不知道存在的常駐效果影響。
      */
-    const { MILESTONES } = await load('milestones.mjs');
+    const { MILESTONES } = await import('../../src/milestones.mjs');
     const bad = [];
     for (const m of MILESTONES.filter((x) => x.flag)) {
       for (const k of ['good', 'bad']) {
@@ -91,9 +91,9 @@ describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
 
 describe('交易選項的說明寫出它動到的欄位', () => {
   test('FX5 四家對手的交易：fx 動到的信任、對齊、安全債、人才、資金，hint 都提到，或那一項的 silent 列了它', async () => {
-    const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
-    const { FIELDS } = await load('events.mjs');
-    const { strip } = await load('util.mjs');
+    const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+    const { FIELDS } = await import('../../src/events.mjs');
+    const { strip } = await import('../../src/core/util.mjs');
     const FIVE = ['trust', 'align', 'debt', 'talent', 'money'];
     /* 那一欄在 hint 上的名字：FIELDS 的 label；選單那一行地方小，信任寫「信任」、資金寫金額（$） */
     const NAMES = Object.assign(Object.create(null), {

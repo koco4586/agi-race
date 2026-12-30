@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC_DIR, fixTerm, load, makeState, report } from '../helpers.mjs';
+import { SRC_DIR, fixTerm, makeState, report } from '../helpers.mjs';
 
 fixTerm(100, 44);
 
@@ -27,13 +27,13 @@ fixTerm(100, 44);
  * 這一檔不能 enableAuto()：AUTO 下 out() 是空操作，畫面一行都收不到。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, strip, syncW } = U;
-const { capBegin, capEnd, setNoPause } = await load('term.mjs');
-await load('registry.mjs');
-const { RULE_SECTIONS, rulesScreen, rulesSections } = await load('rules.mjs');
-const { readinessShown } = await load('derive.mjs');
-const { checkEnd } = await load('endings.mjs');
+const { capBegin, capEnd, setNoPause } = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { RULE_SECTIONS, rulesScreen, rulesSections } = await import('../../src/rules.mjs');
+const { readinessShown } = await import('../../src/derive.mjs');
+const { checkEnd } = await import('../../src/endings.mjs');
 /* R2 造「那一年」與「前一年」的底：makeState 的預設局（董事會、錢、監管都在中段，不會因為別的理由結束） */
 const plain = await makeState();
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 跨進 L2 那一段的訓練效果是斜坡；律師費、和解金那一類人與法律的錢走人的曲線（wageInflation）。
@@ -22,19 +22,19 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
 T.setNoPause(true);
 
-const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS } = await load('accord.mjs');
-const { CHAINS, MINOR } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
-const { TEMPO, repriceRun, wageInflation } = await load('derive.mjs');
-const { optionCurve, optionItems, runPending } = await load('events.mjs');
-const { bodyOf } = await load('screens.mjs');
+const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+const { TEMPO, repriceRun, wageInflation } = await import('../../src/derive.mjs');
+const { optionCurve, optionItems, runPending } = await import('../../src/events.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
 const { usd } = U;
 
 /* 人與法律那一類（律師費、和解金、違約金；lawsuit 的公開全部資料來源也在，跟和解同一條曲線）：選項是事件 id → 選項的 label，後續是 id */

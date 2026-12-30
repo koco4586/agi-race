@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { enableAuto, fixTerm, load, makeState, playSeeded } from '../helpers.mjs';
+import { enableAuto, fixTerm, makeState, playSeeded } from '../helpers.mjs';
 
 /*
  * 魯莽玩家的旗標 state.reckless，與 Signatory 的關係分數讀「對齊與可解釋性研究」按過的次數。
@@ -17,14 +17,14 @@ import { enableAuto, fixTerm, load, makeState, playSeeded } from '../helpers.mjs
  */
 enableAuto();
 
-await load('registry.mjs');
-const U = await load('util.mjs');
+await import('../../src/registry.mjs');
+const U = await import('../../src/core/util.mjs');
 const { displayWidth, syncW, wrap } = U;
-const { RECKLESS_FROM, actCount, recomputeReckless } = await load('memory.mjs');
-const { RIVAL_EVENTS, RIVAL_VISITS } = await load('rival-events.mjs');
-const { relScore } = await load('rivals.mjs');
-const { bodyOf } = await load('screens.mjs');
-const { COMPANY_BY_KEY, DIFFS, newGame } = await load('state.mjs');
+const { RECKLESS_FROM, actCount, recomputeReckless } = await import('../../src/memory.mjs');
+const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
+const { relScore } = await import('../../src/rivals.mjs');
+const { bodyOf } = await import('../../src/screens.mjs');
+const { COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
 
 /* 一局的狀態，turn 與 acts 換成指定的；alignInvest 給 6，跟次數對不上，讀錯欄位就分得出來。 */
 const at = (turn, acts) => Object.assign(newGame(COMPANY_BY_KEY.garage, DIFFS.normal), { turn, acts, alignInvest: 6 });

@@ -15,15 +15,15 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { enableAuto, load, makeState, SRC_DIR } from '../helpers.mjs';
+import { enableAuto, makeState, SRC_DIR } from '../helpers.mjs';
 
 enableAuto();                       // loop.mjs 會拉進整棵樹，必須早於任何 src 的 import
 
-await load('registry.mjs');
-const { ACTIONS, visibleActions } = await load('actions.mjs');
-const { unlockTick } = await load('loop.mjs');
-const { newGame, COMPANY_BY_KEY, DIFFS } = await load('state.mjs');
-const { strip } = await load('util.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS, visibleActions } = await import('../../src/actions.mjs');
+const { unlockTick } = await import('../../src/loop.mjs');
+const { newGame, COMPANY_BY_KEY, DIFFS } = await import('../../src/state.mjs');
+const { strip } = await import('../../src/core/util.mjs');
 
 const LOCKED = ACTIONS.filter((a) => a.unlock);
 

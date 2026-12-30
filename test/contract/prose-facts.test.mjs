@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC_DIR, fixTerm, load, makeState, report, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
 
 /*
  * 字裡的事實：玩家讀到的一句話講的是現實或這一局的事，那件事要成立。家數跟著還在的對手、虛構人物不掛真實的獎、
@@ -29,21 +29,21 @@ import { SRC_DIR, fixTerm, load, makeState, report, srcFiles } from '../helpers.
  * （無人值守下 out() 不收字），關掉暫停、選單停住時送一個數字鍵。
  */
 
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { round0, round1, seedRng, strip, unseedRng } = U;
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { rivalEcho, tickEconomy } = await load('economy.mjs');
-const { appealPage } = await load('actions.mjs');
-const { COMPANIES } = await load('state.mjs');
-const { PACT_EVENTS } = await load('accord.mjs');
-const { MILESTONES, milestonePage } = await load('milestones.mjs');
-const { optionItems } = await load('events.mjs');
-const { bodyOf, reportScreen } = await load('screens.mjs');
-const { readiness, recomputeRisk, riskOf, riskWord, trainCost } = await load('derive.mjs');
-const { patronEvent, patronSign } = await load('patron.mjs');
-const { respondToIncident } = await load('incidents.mjs');
-const { checkRiskReveal } = await load('safety.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { rivalEcho, tickEconomy } = await import('../../src/economy.mjs');
+const { appealPage } = await import('../../src/actions.mjs');
+const { COMPANIES } = await import('../../src/state.mjs');
+const { PACT_EVENTS } = await import('../../src/storylines/accord.mjs');
+const { MILESTONES, milestonePage } = await import('../../src/milestones.mjs');
+const { optionItems } = await import('../../src/events.mjs');
+const { bodyOf, reportScreen } = await import('../../src/screens.mjs');
+const { readiness, recomputeRisk, riskOf, riskWord, trainCost } = await import('../../src/derive.mjs');
+const { patronEvent, patronSign } = await import('../../src/storylines/patron.mjs');
+const { respondToIncident } = await import('../../src/incidents.mjs');
+const { checkRiskReveal } = await import('../../src/safety.mjs');
 
 /* 家數的寫法，索引是家數 */
 const WORD = ['〇', '一', '兩', '三', '四', '五'];

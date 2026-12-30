@@ -15,13 +15,13 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, fixTerm } from '../helpers.mjs';
+import { makeState, fixTerm } from '../helpers.mjs';
 
 fixTerm(100, 44);
 
-await load('registry.mjs');
-const { ACTIONS, espionageGain, espionageTarget } = await load('actions.mjs');
-const U = await load('util.mjs');
+await import('../../src/registry.mjs');
+const { ACTIONS, espionageGain, espionageTarget } = await import('../../src/actions.mjs');
+const U = await import('../../src/core/util.mjs');
 
 const LF = String.fromCharCode(10);
 const ESP = ACTIONS.find((a) => a.id === 'espionage');

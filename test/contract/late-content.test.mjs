@@ -20,14 +20,14 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, makeState, report } from '../helpers.mjs';
+import { makeState, report } from '../helpers.mjs';
 
-await load('registry.mjs');                       // 擴充包要先併進 HISTORICS 與 MINOR
-const { HISTORICS } = await load('historics-1.mjs');
-const { MINOR } = await load('event-pack-1.mjs');
-const { CHAIN_FOLLOWUPS } = await load('followups.mjs');
-const { MILESTONES } = await load('milestones.mjs');
-const { displayWidth, strip } = await load('util.mjs');
+await import('../../src/registry.mjs');                       // 擴充包要先併進 HISTORICS 與 MINOR
+const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
+const { MINOR } = await import('../../src/events/event-pack-1.mjs');
+const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
+const { MILESTONES } = await import('../../src/milestones.mjs');
+const { displayWidth, strip } = await import('../../src/core/util.mjs');
 
 /*
  * 晚期金框的門檻與它排的那一則後續。

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTerm, load, makeState } from '../helpers.mjs';
+import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 台北那一格（key taipei）證明之前的招募：第一期那一頁演完之前（taipeiPhase 與 taipeiDeclined 都是 0），
@@ -27,21 +27,21 @@ import { fixTerm, load, makeState } from '../helpers.mjs';
  */
 
 fixTerm(100, 44);
-const U = await load('util.mjs');
+const U = await import('../../src/core/util.mjs');
 const { C, displayWidth, rand, seedRng, strip, unseedRng } = U;
 U.syncW();
-const T = await load('term.mjs');
-await load('registry.mjs');
-const { COMPANIES } = await load('state.mjs');
-const { SG1_TURN } = await load('stargate.mjs');
-const { ACTIONS, ACT_TAG_ROWS } = await load('actions.mjs');
-const { dateStr, wage } = await load('derive.mjs');
-const { header, statusStrip } = await load('dashboard.mjs');
-const { actionItems } = await load('loop.mjs');
-const RS = await load('roster.mjs');
+const T = await import('../../src/core/term.mjs');
+await import('../../src/registry.mjs');
+const { COMPANIES } = await import('../../src/state.mjs');
+const { SG1_TURN } = await import('../../src/storylines/stargate.mjs');
+const { ACTIONS, ACT_TAG_ROWS } = await import('../../src/actions.mjs');
+const { dateStr, wage } = await import('../../src/derive.mjs');
+const { header, statusStrip } = await import('../../src/dashboard.mjs');
+const { actionItems } = await import('../../src/loop.mjs');
+const RS = await import('../../src/roster.mjs');
 const { ROSTER, candidates, hireMenu, hirePage, recruitOffer } = RS;
-const { taipeiLine } = await load('taipei.mjs');
-const { moodWord, stageName, stageOpened } = await load('tables.mjs');
+const { taipeiLine } = await import('../../src/storylines/taipei.mjs');
+const { moodWord, stageName, stageOpened } = await import('../../src/core/tables.mjs');
 
 T.setNoPause(true);
 

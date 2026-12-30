@@ -145,7 +145,7 @@ export const MINOR = [
         fx: (state) => {
           const was = { trust: state.trust, reg: state.reg, talent: state.talent };
           state.trust += 7; state.reg += 4; state.talent += 3;
-          for (const r of state.rivals) if (r.alive) r.cap += 0.5;
+          for (const rival of state.rivals) if (rival.alive) rival.cap += 0.5;
           return measuredLedger(state, Object.keys(was), was) + '（對手能力小幅上升）';
         } },
       { label: '只給同業與監管機關', wage: true, hint: '$1M　對齊 +',
@@ -405,7 +405,7 @@ export const MINOR = [
         fx: (state) => {
           const was = { trust: state.trust, reg: state.reg, board: state.board, sins: state.sins };
           state.trust -= 3; state.reg += 5; state.board += 4; state.sins += 1;
-          for (const r of state.rivals) if (r.alive) r.agg *= 1.04;
+          for (const rival of state.rivals) if (rival.alive) rival.agg *= 1.04;
           return measuredLedger(state, Object.keys(was), was) + '（對手更激進）';
         } },
     ],
@@ -485,8 +485,8 @@ export const MINOR = [
         fx: (state) => {
           const was = { board: state.board, trust: state.trust, mood: state.mood };
           state.board -= 8; state.trust += 6; state.mood += 2;
-          const a = aliveRivals(state);
-          if (a.length) { const r = a[Math.floor(rand() * a.length)]; r.cap += 0.8; }
+          const alive = aliveRivals(state);
+          if (alive.length) { const rival = alive[Math.floor(rand() * alive.length)]; rival.cap += 0.8; }
           return measuredLedger(state, Object.keys(was), was) + '（訂單被對手接走）';
         } },
     ],
@@ -1107,7 +1107,7 @@ export const MINOR = [
         fx: (state) => {
           const was = { trust: state.trust, mood: state.mood, talent: state.talent, reg: state.reg, debt: state.debt };
           state.trust += 9; state.mood += 4; state.talent += 5; state.reg += 4; state.debt += 6; state.dawn.base *= 1.04;
-          for (const r of state.rivals) if (r.alive) r.cap += 0.6;
+          for (const rival of state.rivals) if (rival.alive) rival.cap += 0.6;
           return measuredLedger(state, Object.keys(was), was) + '（所有人都變強了）';
         } },
       { label: '只開放給通過審查的機構', hint: '$10M　對齊 +',
@@ -1436,7 +1436,7 @@ export const MINOR = [
 
   {
     id: 'rival_incident_offer',
-    when: (state) => state.turn >= 11 && state.rivals.some((r) => r.alive),
+    when: (state) => state.turn >= 11 && state.rivals.some((rival) => rival.alive),
     w: 2,
     after: ['rival_podcast'],
     kicker: '小事件 · 媒體',
@@ -1460,14 +1460,14 @@ export const MINOR = [
         fx: (state) => {
           const was = { trust: state.trust, board: state.board, reg: state.reg, sins: state.sins };
           state.trust += 6; state.board += 5; state.reg += 4; state.sins += 1;
-          for (const r of state.rivals) if (r.alive) r.agg *= 1.05;
+          for (const rival of state.rivals) if (rival.alive) rival.agg *= 1.05;
           return measuredLedger(state, Object.keys(was), was) + '（對手更激進）';
         } },
       { label: '私下把分析寄給他們', hint: '無成本　對手更謹慎',
         tag: '沒有人會知道這件事，除了他們。',
         fx: (state) => {
           const was = { trust: state.trust };
-          for (const r of state.rivals) if (r.alive) { r.care *= 1.10; r.agg *= 0.97; }
+          for (const rival of state.rivals) if (rival.alive) { rival.care *= 1.10; rival.agg *= 0.97; }
           state.trust += 1;
           return measuredLedger(state, Object.keys(was), was) + '（業界整體更謹慎了一點）';
         } },
@@ -1476,7 +1476,7 @@ export const MINOR = [
         fx: (state) => {
           const was = { trust: state.trust, reg: state.reg, mood: state.mood };
           state.trust += 5; state.reg += 5; state.mood -= 2;
-          for (const r of state.rivals) if (r.alive) r.care *= 1.06;
+          for (const rival of state.rivals) if (rival.alive) rival.care *= 1.06;
           return measuredLedger(state, Object.keys(was), was);
         } },
     ],
@@ -1544,9 +1544,9 @@ export const MINOR = [
       { label: '承認，並主動給出全部細節', hint: '信任 +　監管 +',
         tag: '未爆彈清空。頭版會痛一個禮拜。',
         fx: (state) => {
-          const n = state.coverups;
-          const was = { coverups: n, trust: state.trust, reg: state.reg, board: state.board, debt: state.debt };
-          state.coverups = 0; state.trust += 4 + n * 2; state.reg += 5; state.board -= 8;
+          const coverups = state.coverups;
+          const was = { coverups: coverups, trust: state.trust, reg: state.reg, board: state.board, debt: state.debt };
+          state.coverups = 0; state.trust += 4 + coverups * 2; state.reg += 5; state.board -= 8;
           state.debt = Math.max(0, state.debt - 5);
           return measuredLedger(state, Object.keys(was), was);
         } },
@@ -1580,7 +1580,7 @@ function hangzhouBad(state) { return hangzhouOnly(state) && (state.mood <= 45 ||
 function taipeiBefore(state) { return state.origin === 'taipei' && !state.taipeiPhase && !state.taipeiDeclined; }
 function taipeiAfter(state) { return state.origin === 'taipei' && !taipeiBefore(state); }
 /* 兩家都還在：四家之間那四則業界動態的 when（寫的是現在式，任一家解散就不講；長明不解散） */
-function bothAlive(state, a, b) { return [a, b].every((key) => state.rivals.some((rival) => rival.key === key && rival.alive)); }
+function bothAlive(state, firstKey, secondKey) { return [firstKey, secondKey].every((key) => state.rivals.some((rival) => rival.key === key && rival.alive)); }
 
 /*
  * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
@@ -1944,10 +1944,10 @@ export function flavorText(state, entry) {
  */
 
 /* 時間感：告訴玩家這件事是什麼時候種下的 */
-export const chainDate = (d) => (d && d.y ? d.y + ' 年 Q' + d.q : '那一季');
-export const chainAgo = (state, d) => {
-  const n = (d && typeof d.t0 === 'number') ? Math.max(1, state.turn - d.t0) : 4;
-  return n + ' 個季度以前';
+export const chainDate = (data) => (data && data.y ? data.y + ' 年 Q' + data.q : '那一季');
+export const chainAgo = (state, data) => {
+  const turns = (data && typeof data.t0 === 'number') ? Math.max(1, state.turn - data.t0) : 4;
+  return turns + ' 個季度以前';
 };
 /*
  * 蓋在後續事件 data 上的時間戳。金額（paid）不在這裡 ——

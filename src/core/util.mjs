@@ -21,8 +21,8 @@ export const SIM_DIFF = (() => { const i = ARGV.indexOf('--diff'); return i >= 0
    跟 AUTO / SIM_N 一樣，是載入那一刻就凍結的常數。 */
 export const SIM_SEED = (() => {
   const i = ARGV.indexOf('--seed');
-  const v = i >= 0 ? parseInt(ARGV[i + 1], 10) : NaN;
-  return Number.isFinite(v) ? v : 1;
+  const seed = i >= 0 ? parseInt(ARGV[i + 1], 10) : NaN;
+  return Number.isFinite(seed) ? seed : 1;
 })();
 
 export const C = {
@@ -34,7 +34,7 @@ export const C = {
 };
 
 C.gold = String.fromCharCode(27) + '[38;5;220m';
-export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 /* ── 親和度用的兩個小工具（傳奇人物的 want 在用）──
  * ramp(x, lo, hi, w)：x 從 lo 走到 hi，貢獻從 0 線性走到 w。x 在範圍外就夾住。
@@ -42,8 +42,8 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
  *   上限給到 1.6 是因為「你做的事剛好就是他一輩子在做的事」應該比「符合」更強；
  *   下限夾在 0 是為了讓負分（例如掩蓋）可以抵銷，但不會變成負權重。
  */
-export const ramp = (x, lo, hi, w) => clamp((x - lo) / (hi - lo || 1), 0, 1) * w;
-export const aff = (...parts) => clamp(parts.reduce((a, b) => a + b, 0), 0, 1.6);
+export const ramp = (value, lo, hi, weight) => clamp((value - lo) / (hi - lo || 1), 0, 1) * weight;
+export const aff = (...parts) => clamp(parts.reduce((total, part) => total + part, 0), 0, 1.6);
 /*
  * ═══ 亂數：全遊戲唯一的出口 ═══
  *
@@ -58,30 +58,30 @@ export const aff = (...parts) => clamp(parts.reduce((a, b) => a + b, 0), 0, 1.6)
 let _rand = Math.random;
 export const rand = () => _rand();
 export function seedRng(seed) {
-  let a = 0x9e3779b9, b = seed >>> 0, c = 0x6d2b79f5, d = 1;
+  let first = 0x9e3779b9, second = seed >>> 0, third = 0x6d2b79f5, counter = 1;
   _rand = () => {
-    a |= 0; b |= 0; c |= 0; d |= 0;
-    const t = (((a + b) | 0) + d) | 0;
-    d = (d + 1) | 0;
-    a = b ^ (b >>> 9);
-    b = (c + (c << 3)) | 0;
-    c = (c << 21) | (c >>> 11);
-    c = (c + t) | 0;
-    return (t >>> 0) / 4294967296;
+    first |= 0; second |= 0; third |= 0; counter |= 0;
+    const mixed = (((first + second) | 0) + counter) | 0;
+    counter = (counter + 1) | 0;
+    first = second ^ (second >>> 9);
+    second = (third + (third << 3)) | 0;
+    third = (third << 21) | (third >>> 11);
+    third = (third + mixed) | 0;
+    return (mixed >>> 0) / 4294967296;
   };
   for (let i = 0; i < 12; i++) _rand();   // 暖機：讓種子的低位也擴散開
 }
 export const unseedRng = () => { _rand = Math.random; };
 
-export const randFloat = (a, b) => a + rand() * (b - a);
-export const randInt = (a, b) => Math.floor(randFloat(a, b + 1));
-export const pick = (a) => a[Math.floor(rand() * a.length)];
+export const randFloat = (low, high) => low + rand() * (high - low);
+export const randInt = (low, high) => Math.floor(randFloat(low, high + 1));
+export const pick = (list) => list[Math.floor(rand() * list.length)];
 /** 一份清單裡 field 那一欄最大的那一筆；一樣大取排在前面的，空的清單回傳 null。 */
 export const maxBy = (list, field) =>
   list.reduce((top, one) => (one[field] > top[field] ? one : top), list[0] ?? null);
-export const chance = (p) => rand() < p;
-export const round0 = (v) => Math.round(v);
-export const round1 = (v) => Math.round(v * 10) / 10;
+export const chance = (odds) => rand() < odds;
+export const round0 = (value) => Math.round(value);
+export const round1 = (value) => Math.round(value * 10) / 10;
 /*
  * 金額顯示。內部一律以「百萬美元」為單位，只在輸出的時候換算 ——
  * 因為前沿實驗室的帳從幾千萬一路跑到幾千億，同一個單位讀不下去。
@@ -90,13 +90,13 @@ export const round1 = (v) => Math.round(v * 10) / 10;
  *   145000   → $145B
  *   1200000  → $1.20T
  */
-export const usd = (v) => {
-  const sgn = v < 0 ? '-' : '';
-  const a = Math.abs(v);
+export const usd = (value) => {
+  const sgn = value < 0 ? '-' : '';
+  const size = Math.abs(value);
   /* 換單位的邊界照四捨五入之後判：999.5 印 $1.0B 不是 $1000M，999,500 印 $1.00T 不是 $1000B */
-  if (a >= 999500) return sgn + '$' + (a / 1e6).toFixed(a >= 1e7 ? 0 : 2) + 'T';
-  if (a >= 999.5) return sgn + '$' + (a / 1000).toFixed(a >= 1e4 ? 0 : 1) + 'B';
-  return sgn + '$' + Math.round(a) + 'M';
+  if (size >= 999500) return sgn + '$' + (size / 1e6).toFixed(size >= 1e7 ? 0 : 2) + 'T';
+  if (size >= 999.5) return sgn + '$' + (size / 1000).toFixed(size >= 1e4 ? 0 : 1) + 'B';
+  return sgn + '$' + Math.round(size) + 'M';
 };
 /* usd() 顯示的最後一位，以百萬計：$NM 是 1、$N.NB 是 100、$NB 是 1000、$N.NNT 是 1e4、$NT 是 1e6 */
 const usdStep = (size) => (size < 1000 ? 1 : size < 1e4 ? 100 : size < 1e6 ? 1000 : size < 1e7 ? 1e4 : 1e6);
@@ -113,46 +113,46 @@ export const usdDown = (have) => (have < 0 ? '-' + usdUp(-have)
  *   \x1b]8;;URL\x07   超連結（OSC 8）—— 不吃掉的話 displayWidth() 會把整條網址算進寬度，
  *                     --audit 會報一堆假的超寬行。
  */
-export const strip = (s) => String(s)
+export const strip = (text) => String(text)
   .replace(/\x1b\]8;;[^\x07\x1b]*(?:\x07|\x1b\\)/g, '')
   .replace(/\x1b\[[0-9;]*m/g, '');
-export function displayWidth(s) {
-  let n = 0;
-  for (const ch of strip(s)) {
-    const c = ch.codePointAt(0);
+export function displayWidth(text) {
+  let width = 0;
+  for (const ch of strip(text)) {
+    const codePoint = ch.codePointAt(0);
     const wide =
-      (c >= 0x1100 && c <= 0x115f) || c === 0x2329 || c === 0x232a ||
-      (c >= 0x2e80 && c <= 0xa4cf && c !== 0x303f) ||
-      (c >= 0xac00 && c <= 0xd7a3) || (c >= 0xf900 && c <= 0xfaff) ||
-      (c >= 0xfe10 && c <= 0xfe19) || (c >= 0xfe30 && c <= 0xfe6f) ||
-      (c >= 0xff00 && c <= 0xff60) || (c >= 0xffe0 && c <= 0xffe6) ||
-      (c >= 0x1f300 && c <= 0x1faff);
-    n += wide ? 2 : 1;
+      (codePoint >= 0x1100 && codePoint <= 0x115f) || codePoint === 0x2329 || codePoint === 0x232a ||
+      (codePoint >= 0x2e80 && codePoint <= 0xa4cf && codePoint !== 0x303f) ||
+      (codePoint >= 0xac00 && codePoint <= 0xd7a3) || (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
+      (codePoint >= 0xfe10 && codePoint <= 0xfe19) || (codePoint >= 0xfe30 && codePoint <= 0xfe6f) ||
+      (codePoint >= 0xff00 && codePoint <= 0xff60) || (codePoint >= 0xffe0 && codePoint <= 0xffe6) ||
+      (codePoint >= 0x1f300 && codePoint <= 0x1faff);
+    width += wide ? 2 : 1;
   }
-  return n;
+  return width;
 }
-export const pad = (s, n) => s + ' '.repeat(Math.max(0, n - displayWidth(s)));
+export const pad = (text, width) => text + ' '.repeat(Math.max(0, width - displayWidth(text)));
 /* 依顯示寬度截斷，超出時補上省略號。會完整跳過 ANSI 色碼序列 */
-export function fit(str, n) {
-  const t = String(str ?? '');
-  if (displayWidth(t) <= n) return t;
-  let o = '', w = 0, i = 0;
-  while (i < t.length) {
-    if (t[i] === ESC) {
+export function fit(str, width) {
+  const text = String(str ?? '');
+  if (displayWidth(text) <= width) return text;
+  let built = '', used = 0, i = 0;
+  while (i < text.length) {
+    if (text[i] === ESC) {
       let j = i + 1;
-      while (j < t.length && !/[A-Za-z]/.test(t[j])) j++;
-      o += t.slice(i, j + 1); i = j + 1; continue;
+      while (j < text.length && !/[A-Za-z]/.test(text[j])) j++;
+      built += text.slice(i, j + 1); i = j + 1; continue;
     }
-    const cp = t.codePointAt(i);
+    const cp = text.codePointAt(i);
     const ch = String.fromCodePoint(cp);
     const cw = displayWidth(ch);
-    if (w + cw > n - 1) break;
-    o += ch; w += cw; i += ch.length;
+    if (used + cw > width - 1) break;
+    built += ch; used += cw; i += ch.length;
   }
-  return o + '…' + C.reset;
+  return built + '…' + C.reset;
 }
 export const labelWidth = () => Math.max(12, Math.min(24, screenW - 38));
-export const padL = (s, n) => ' '.repeat(Math.max(0, n - displayWidth(s))) + s;
+export const padL = (text, width) => ' '.repeat(Math.max(0, width - displayWidth(text))) + text;
 
 const colsArg = (() => { const i = ARGV.indexOf('--cols'); return i >= 0 ? +ARGV[i + 1] : 0; })();
 const termCols = () => (colsArg || +process.env.COLS || process.stdout.columns || 80);
@@ -161,22 +161,22 @@ export let screenW = 74;
 export const barWidth = () => (screenW >= 72 ? 22 : screenW >= 62 ? 16 : 11);   // 長條圖也要跟著終端縮
 export const shortBarWidth = () => (screenW >= 72 ? 12 : screenW >= 62 ? 9 : 6);
 export function syncW() {
-  const c = termCols() - 2;
-  screenW = c < 44 ? 44 : c > 96 ? 96 : c;
+  const usableWidth = termCols() - 2;
+  screenW = usableWidth < 44 ? 44 : usableWidth > 96 ? 96 : usableWidth;
 }
 const rowsArg = (() => { const i = ARGV.indexOf('--rows'); return i >= 0 ? +ARGV[i + 1] : 0; })();
 export const termRows = () => (rowsArg || +process.env.ROWS || process.stdout.rows || 30);
 export const isShortTerminal = () => termRows() < 42;
-export function bar(v, max, len, color) {
-  const f = clamp(Math.round((v / max) * len), 0, len);
+export function bar(value, max, len, color) {
+  const f = clamp(Math.round((value / max) * len), 0, len);
   return color + '█'.repeat(f) + C.gray + '░'.repeat(len - f) + C.reset;
 }
 export function rule(ch = '─', color = C.gray) { return color + ch.repeat(screenW) + C.reset; }
 export function titleRule(text, color = C.gray) {
-  const t = ' ' + text + ' ';
+  const padded = ' ' + text + ' ';
   const left = 2;
-  const right = Math.max(0, screenW - left - displayWidth(t));
-  return color + '─'.repeat(left) + C.reset + C.bold + t + C.reset + color + '─'.repeat(right) + C.reset;
+  const right = Math.max(0, screenW - left - displayWidth(padded));
+  return color + '─'.repeat(left) + C.reset + C.bold + padded + C.reset + color + '─'.repeat(right) + C.reset;
 }
 
 /* 中日文逐字斷行，但不把英文單字或數字從中間切開 */
@@ -199,8 +199,8 @@ function wrapPlain(text, width) {
     if (displayWidth(cur + ch) > width) {
       let br = cur.length;
       if (/[A-Za-z0-9]/.test(ch)) {
-        const m = cur.match(/[A-Za-z0-9._:/-]+$/);
-        if (m && displayWidth(m[0]) < width * 0.45) br = cur.length - m[0].length;
+        const matched = cur.match(/[A-Za-z0-9._:/-]+$/);
+        if (matched && displayWidth(matched[0]) < width * 0.45) br = cur.length - matched[0].length;
       } else if (NO_LINE_START.indexOf(ch) >= 0) {
         br = Math.max(1, cur.length - 1);   // 標點不落在行首：往前多斷一個字
         /* 退到的字自己也是收尾標點，例「）、」連著，就再往前退 */
@@ -240,31 +240,31 @@ export function wrap(text, width) {
 
   const codes = [];                 // { at: 純文字裡的第幾個字, seq: 色碼 }
   let plain = '', last = 0;
-  for (const m of src.matchAll(SGR)) {
-    plain += src.slice(last, m.index);
-    codes.push({ at: Array.from(plain).length, seq: m[0] });
-    last = m.index + m[0].length;
+  for (const matched of src.matchAll(SGR)) {
+    plain += src.slice(last, matched.index);
+    codes.push({ at: Array.from(plain).length, seq: matched[0] });
+    last = matched.index + matched[0].length;
   }
   plain += src.slice(last);
   if (!codes.length) return wrapPlain(plain, width);
 
   const chars = Array.from(plain);
   const lines = [];
-  let p = 0, active = '';
+  let pos = 0, active = '';
   for (const line of wrapPlain(plain, width)) {
     let row = active;
     const tint = () => {
-      for (const c of codes) {
-        if (c.at !== p) continue;
-        active = c.seq === C.reset ? '' : active + c.seq;
-        row += c.seq;
+      for (const code of codes) {
+        if (code.at !== pos) continue;
+        active = code.seq === C.reset ? '' : active + code.seq;
+        row += code.seq;
       }
     };
     for (const ch of Array.from(line)) {
       /* wrapPlain 會丟掉斷行處的半形空白 —— 跳過去，不然色碼的位置會整串錯開 */
-      while (p < chars.length && chars[p] === ' ' && ch !== ' ') { tint(); p++; }
+      while (pos < chars.length && chars[pos] === ' ' && ch !== ' ') { tint(); pos++; }
       tint();
-      row += ch; p++;
+      row += ch; pos++;
     }
     lines.push(row + C.reset);
   }

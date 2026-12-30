@@ -4,26 +4,6 @@
       "count": 15
     }
   },
-  "src/core/levels.mjs": {
-    "id-length": {
-      "count": 1
-    }
-  },
-  "src/core/tables.mjs": {
-    "id-length": {
-      "count": 3
-    }
-  },
-  "src/core/term.mjs": {
-    "id-length": {
-      "count": 38
-    }
-  },
-  "src/core/util.mjs": {
-    "id-length": {
-      "count": 42
-    }
-  },
   "src/dashboard.mjs": {
     "id-length": {
       "count": 9
@@ -47,21 +27,6 @@
   "src/events.mjs": {
     "id-length": {
       "count": 22
-    }
-  },
-  "src/events/event-pack-1.mjs": {
-    "id-length": {
-      "count": 15
-    }
-  },
-  "src/events/event-pack-2.mjs": {
-    "id-length": {
-      "count": 4
-    }
-  },
-  "src/events/followups.mjs": {
-    "id-length": {
-      "count": 72
     }
   },
   "src/grace.mjs": {

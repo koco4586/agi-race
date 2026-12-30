@@ -21,7 +21,7 @@ import { chainAgo, chainDate } from './event-pack-1.mjs';
  * 排程的時候沒寫 mark: true 的話 data 是 {}，這裡回 ''，文案要退回不帶數字的
  * 寫法（--audit 與 --preview 一律傳 {}，所以那條路天天走得到）。
  */
-const paidOf = (d) => (d && d.paid > 0 ? usd(d.paid) : '');
+const paidOf = (data) => (data && data.paid > 0 ? usd(data.paid) : '');
 
 /*
  * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
@@ -84,10 +84,10 @@ export const CHAIN_FOLLOWUPS = {
   lawsuit_verdict: {
     kicker: '連鎖事件 · 判決',
     color: 'red',
-    t: (state, d) => '判決下來了',
-    b: (state, d) => [
-      '你幾乎已經忘了這件事。' + chainDate(d) + ' 提告，',
-      chainAgo(state, d) + '，你選擇打到底。',
+    t: (state, data) => '判決下來了',
+    b: (state, data) => [
+      '你幾乎已經忘了這件事。' + chainDate(data) + ' 提告，',
+      chainAgo(state, data) + '，你選擇打到底。',
       '',
       '法官採信的不是資料有沒有授權，',
       did(state, 'sourceAudit') ? '而是你們查清楚的只有後來那幾批，最早那一批還是說不出來源。'
@@ -105,11 +105,11 @@ export const CHAIN_FOLLOWUPS = {
     id: 'lawsuit_consent',
     kicker: '連鎖事件 · 稽核員',
     color: 'yellow',
-    t: (state, d) => '和解協議裡的那個人，今天開始上班',
-    b: (state, d) => [
-      chainDate(d) + ' 的和解條款裡寫著：',
+    t: (state, data) => '和解協議裡的那個人，今天開始上班',
+    b: (state, data) => [
+      chainDate(data) + ' 的和解條款裡寫著：',
       '對方指派一位獨立稽核員，任期兩年。',
-      chainAgo(state, d) + ' 你簽了名。那時候，兩年聽起來不長。',
+      chainAgo(state, data) + ' 你簽了名。那時候，兩年聽起來不長。',
       '',
       '她今天早上到了，帶著自己的筆電，',
       '第一句話是：請給我訓練日誌的唯讀權限。',
@@ -128,10 +128,10 @@ export const CHAIN_FOLLOWUPS = {
   provenance_standard: {
     kicker: '連鎖事件 · 那份清單',
     color: 'green',
-    t: (state, d) => '你那份清單，現在是法規附件三',
-    b: (state, d) => [
-      paidOf(d) ? chainAgo(state, d) + '，你花了 ' + paidOf(d)
-                : chainAgo(state, d) + '，你花了一大筆錢',
+    t: (state, data) => '你那份清單，現在是法規附件三',
+    b: (state, data) => [
+      paidOf(data) ? chainAgo(state, data) + '，你花了 ' + paidOf(data)
+                   : chainAgo(state, data) + '，你花了一大筆錢',
       '把每一批語料的授權狀態逐項公開。',
       '當時董事會有兩個人投了反對票。',
       '',
@@ -146,9 +146,9 @@ export const CHAIN_FOLLOWUPS = {
   auditor_resigns: {
     kicker: '連鎖事件 · 她辭職了',
     color: 'red',
-    t: (state, d) => '稽核員辭職，並且寫了一封公開信',
-    b: (state, d) => [
-      '她在你們公司待了 ' + chainAgo(state, d).replace('以前', '') + '，',
+    t: (state, data) => '稽核員辭職，並且寫了一封公開信',
+    b: (state, data) => [
+      '她在你們公司待了 ' + chainAgo(state, data).replace('以前', '') + '，',
       '看過的東西全部來自你們給她的摘要。',
       '',
       '公開信只有三段。最後一段是：',
@@ -166,11 +166,11 @@ export const CHAIN_FOLLOWUPS = {
     id: 'whistleblower_returns',
     kicker: '連鎖事件 · 他回來了',
     color: 'yellow',
-    t: (state, d) => '那個被你請走的人，現在坐在聽證席上',
-    b: (state, d) => [
-      paidOf(d) ? chainDate(d) + '，你付了 ' + paidOf(d) + ' 請他簽字。'
-                : chainDate(d) + '，你付了一筆封口費請他簽字。',
-      chainAgo(state, d) + '。',
+    t: (state, data) => '那個被你請走的人，現在坐在聽證席上',
+    b: (state, data) => [
+      paidOf(data) ? chainDate(data) + '，你付了 ' + paidOf(data) + ' 請他簽字。'
+                   : chainDate(data) + '，你付了一筆封口費請他簽字。',
+      chainAgo(state, data) + '。',
       '',
       '保密協議管得住他不能說什麼，',
       followupWord(state, 'returnsAsk') || '管不住國會可以問什麼。',
@@ -196,9 +196,9 @@ export const CHAIN_FOLLOWUPS = {
   smear_backfires: {
     kicker: '連鎖事件 · 那份考核紀錄',
     color: 'red',
-    t: (state, d) => '你拿出來的那份考核，是他離職後才建的',
-    b: (state, d) => [
-      chainAgo(state, d) + '，你在聽證會上質疑他的專業。',
+    t: (state, data) => '你拿出來的那份考核，是他離職後才建的',
+    b: (state, data) => [
+      chainAgo(state, data) + '，你在聽證會上質疑他的專業。',
       '',
       '有人比對了文件的中繼資料：',
       '那份績效考核的建立日期，比他的離職日晚了九天。',
@@ -213,9 +213,9 @@ export const CHAIN_FOLLOWUPS = {
   whistleblower_desk: {
     kicker: '連鎖事件 · 那個沒有人的團隊',
     color: 'cyan',
-    t: (state, d) => '他把那個空頭銜做成了一份規範',
-    b: (state, d) => [
-      chainAgo(state, d) + '，你給了他一個沒有預算、',
+    t: (state, data) => '他把那個空頭銜做成了一份規範',
+    b: (state, data) => [
+      chainAgo(state, data) + '，你給了他一個沒有預算、',
       '沒有人、也沒有人期待的職位。',
       '',
       '他一個人寫完了一套部署前評估規範，',
@@ -230,9 +230,9 @@ export const CHAIN_FOLLOWUPS = {
   whistleblower_ally: {
     kicker: '連鎖事件 · 他站在你旁邊',
     color: 'green',
-    t: (state, d) => '聽證會上，他坐在你這一邊',
-    b: (state, d) => [
-      chainAgo(state, d) + '，你讓他在全員會議上',
+    t: (state, data) => '聽證會上，他坐在你這一邊',
+    b: (state, data) => [
+      chainAgo(state, data) + '，你讓他在全員會議上',
       '把你們的新聞稿和自己的日誌唸完。',
       '那天有 40 個人沒有鼓掌，但沒有人離職。',
       '',
@@ -249,9 +249,9 @@ export const CHAIN_FOLLOWUPS = {
   she_stayed: {
     kicker: '連鎖事件 · 她留下來了',
     color: 'green',
-    t: (state, d) => '那座評估叢集，找到了東西',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你批了她要的叢集。',
+    t: (state, data) => '那座評估叢集，找到了東西',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你批了她要的叢集。',
       '財務到現在還在問那筆錢的效益是什麼。',
       '',
       '今天早上她拿著一張圖來找你：',
@@ -267,9 +267,9 @@ export const CHAIN_FOLLOWUPS = {
     id: 'she_left',
     kicker: '連鎖事件 · 她在做別的事',
     color: 'yellow',
-    t: (state, d) => '她沒有去對手那裡',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你送她到電梯口。',
+    t: (state, data) => '她沒有去對手那裡',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你送她到電梯口。',
       '所有人都以為她會出現在某家對手的官網上。',
       '',
       '她成立了一個四個人的非營利稽核組織，',
@@ -291,9 +291,9 @@ export const CHAIN_FOLLOWUPS = {
   model_card_standard: {
     kicker: '連鎖事件 · 那份文件',
     color: 'green',
-    t: (state, d) => '她寫的那份文件，變成了教科書',
-    b: (state, d) => [
-      chainAgo(state, d) + '，她花了十一天寫下',
+    t: (state, data) => '她寫的那份文件，變成了教科書',
+    b: (state, data) => [
+      chainAgo(state, data) + '，她花了十一天寫下',
       '自己為什麼不願意在模型卡上簽名。',
       '',
       '那份文件現在是三所大學的必修閱讀，',
@@ -309,9 +309,9 @@ export const CHAIN_FOLLOWUPS = {
   probe_finding: {
     kicker: '連鎖事件 · 調查結果',
     color: 'cyan',
-    t: (state, d) => '調查結束了，罰款比預期低很多',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你把全部原始檔交了出去，',
+    t: (state, data) => '調查結束了，罰款比預期低很多',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你把全部原始檔交了出去，',
       '包括那段完全空白的紀錄。',
       '',
       '結案報告用了一個沒有人預料到的詞：合作。',
@@ -328,9 +328,9 @@ export const CHAIN_FOLLOWUPS = {
     id: 'probe_subpoena',
     kicker: '連鎖事件 · 傳票',
     color: 'yellow',
-    t: (state, d) => '他們去問了你們的雲端服務商',
-    b: (state, d) => [
-      chainAgo(state, d) + '，你說原始檔在遷移中遺失了。',
+    t: (state, data) => '他們去問了你們的雲端服務商',
+    b: (state, data) => [
+      chainAgo(state, data) + '，你說原始檔在遷移中遺失了。',
       '',
       '調查人員沒有再問你們，',
       '他們直接對雲端服務商發了傳票。',
@@ -351,11 +351,11 @@ export const CHAIN_FOLLOWUPS = {
   probe_market_ban: {
     kicker: '連鎖事件 · 禁令',
     color: 'red',
-    t: (state, d) => '你們的模型在四個國家下架了',
-    b: (state, d) => [
-      paidOf(d) ? chainDate(d) + '，你花了 ' + paidOf(d)
-                : chainDate(d) + '，你花了一筆律師費',
-      '主張他們沒有管轄權。' + chainAgo(state, d) + '。',
+    t: (state, data) => '你們的模型在四個國家下架了',
+    b: (state, data) => [
+      paidOf(data) ? chainDate(data) + '，你花了 ' + paidOf(data)
+                   : chainDate(data) + '，你花了一筆律師費',
+      '主張他們沒有管轄權。' + chainAgo(state, data) + '。',
       '',
       '管轄權的爭議你贏了一半。',
       '但在爭議期間，他們用的是另一條法規：',
@@ -370,9 +370,9 @@ export const CHAIN_FOLLOWUPS = {
   report_cited: {
     kicker: '連鎖事件 · 第 7 號報告',
     color: 'green',
-    t: (state, d) => '別人靠你那份報告，避開了一次災難',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你延後了兩個月的部署，',
+    t: (state, data) => '別人靠你那份報告，避開了一次災難',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你延後了兩個月的部署，',
       '換來一份沒有人想讀的報告。',
       '',
       '上週一家醫療系統商公開致謝：',
@@ -388,9 +388,9 @@ export const CHAIN_FOLLOWUPS = {
     id: 'report_found',
     kicker: '連鎖事件 · 有人開了那個檔案',
     color: 'yellow',
-    t: (state, d) => '記者手上有第 7 號報告的完整 PDF',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你把它歸檔，權限縮到七個人。',
+    t: (state, data) => '記者手上有第 7 號報告的完整 PDF',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你把它歸檔，權限縮到七個人。',
       '',
       '七個人裡有一個人的筆電被公司回收，',
       '硬碟按流程清除，但同步資料夾還在他的家用機器上。',
@@ -416,9 +416,9 @@ export const CHAIN_FOLLOWUPS = {
   denial_collapses: {
     kicker: '連鎖事件 · 版本紀錄',
     color: 'red',
-    t: (state, d) => '有人放出了那份草稿的簽核頁',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你說那只是一份草稿。',
+    t: (state, data) => '有人放出了那份草稿的簽核頁',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你說那只是一份草稿。',
       '',
       '簽核頁上有四個名字，其中一個是你的，',
       '狀態欄寫著「核定，暫不對外」。',
@@ -433,9 +433,9 @@ export const CHAIN_FOLLOWUPS = {
   report_backup: {
     kicker: '連鎖事件 · 刪除紀錄',
     color: 'red',
-    t: (state, d) => '有人在你刪除之前，就備份了整個資料夾',
-    b: (state, d) => [
-      chainAgo(state, d) + '，你刪掉了整個草稿夾。',
+    t: (state, data) => '有人在你刪除之前，就備份了整個資料夾',
+    b: (state, data) => [
+      chainAgo(state, data) + '，你刪掉了整個草稿夾。',
       '',
       '現在最麻煩的不是報告內容 ——',
       '是稽核日誌上那筆「批次刪除 214 個物件」的紀錄，',
@@ -457,9 +457,9 @@ export const CHAIN_FOLLOWUPS = {
     color: 'yellow',
     /* 扣的是人的價碼：runPending 照它走 wageInflation，跟招募同一條曲線 */
     wage: true,
-    t: (state, d) => '整個產業的安全研究員都在漲價',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你把安全團隊的薪資',
+    t: (state, data) => '整個產業的安全研究員都在漲價',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你把安全團隊的薪資',
       '拉到和訓練團隊一樣。十一個人全部留下來了。',
       '',
       '三個月後，兩家對手跟進。六個月後，所有人都跟進。',
@@ -474,9 +474,9 @@ export const CHAIN_FOLLOWUPS = {
   junior_team: {
     kicker: '連鎖事件 · 新的那批人',
     color: 'yellow',
-    t: (state, d) => '新的評估團隊，通過率高得很漂亮',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你讓十一個人走了，',
+    t: (state, data) => '新的評估團隊，通過率高得很漂亮',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你讓十一個人走了，',
       '換了一批便宜三倍、剛從學校出來的新人。',
       '',
       '他們很努力，而且他們的報告全部準時。',
@@ -492,10 +492,10 @@ export const CHAIN_FOLLOWUPS = {
     id: 'poached_arrives',
     kicker: '連鎖事件 · 他不是空手來的',
     color: 'yellow',
-    t: (state, d) => '他帶來的隨身碟裡，有對手的評估套件',
-    b: (state, d) => [
-      paidOf(d) ? chainAgo(state, d) + ' 你花了 ' + paidOf(d) + ' 挖來他。'
-                : chainAgo(state, d) + ' 你把他挖了過來。',
+    t: (state, data) => '他帶來的隨身碟裡，有對手的評估套件',
+    b: (state, data) => [
+      paidOf(data) ? chainAgo(state, data) + ' 你花了 ' + paidOf(data) + ' 挖來他。'
+                   : chainAgo(state, data) + ' 你把他挖了過來。',
       '',
       '他今天把一個隨身碟放在會議桌上，說：',
       '這裡面是他們整套危險能力評估，含全部題庫。',
@@ -506,12 +506,12 @@ export const CHAIN_FOLLOWUPS = {
     opts: [
       { label: '退還，並通知對方', hint: '慢　但乾淨',
         tag: '你打了那通電話。對方的執行長沉默了很久才道謝。',
-        fx: (state, d) => {
+        fx: (state, data) => {
           const was = { trust: state.trust, align: state.align, board: state.board };
           state.trust += 8; state.board -= 4; state.align += 2;
           if (state.rivals && state.rivals.length) {
-            const r = state.rivals.find((x) => x.alive);
-            if (r) r.care *= 1.06;
+            const firstAlive = state.rivals.find((rival) => rival.alive);
+            if (firstAlive) firstAlive.care *= 1.06;
           }
           return measuredLedger(state, Object.keys(was), was);
         } },
@@ -525,9 +525,9 @@ export const CHAIN_FOLLOWUPS = {
   client_sues: {
     kicker: '連鎖事件 · 舊客戶告你',
     color: 'yellow',
-    t: (state, d) => '他們告你違約，然後你贏了輿論',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你終止了那份合約，自己吃下違約金。',
+    t: (state, data) => '他們告你違約，然後你贏了輿論',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你終止了那份合約，自己吃下違約金。',
       '',
       '他們提告求償，理由是單方面終止服務。',
       '你們在答辯狀裡附上了自己做的影響評估：',
@@ -547,9 +547,9 @@ export const CHAIN_FOLLOWUPS = {
     id: 'client_audit',
     kicker: '連鎖事件 · 派去的那四個人',
     color: 'yellow',
-    t: (state, d) => '你派去的工程師發現了更難處理的東西',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你留下了合約，派了四個人過去。',
+    t: (state, data) => '你派去的工程師發現了更難處理的東西',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你留下了合約，派了四個人過去。',
       '',
       '他們回報：模型沒有壞。',
       '承辦人員把它的信心分數當成唯一的判斷依據，',
@@ -571,9 +571,9 @@ export const CHAIN_FOLLOWUPS = {
   client_fallout: {
     kicker: '連鎖事件 · 那三萬個人',
     color: 'red',
-    t: (state, d) => '監察機關的報告裡，有你們的名字',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你決定什麼都不做，',
+    t: (state, data) => '監察機關的報告裡，有你們的名字',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你決定什麼都不做，',
       '因為合約寫得很清楚：使用方式由客戶負責。',
       '',
       '國家監察使的報告今天發表，共 640 頁。',
@@ -590,9 +590,9 @@ export const CHAIN_FOLLOWUPS = {
     id: 'the_book',
     kicker: '連鎖事件 · 那本書',
     color: 'cyan',
-    t: (state, d) => '她的書出版了，你在第一章和最後一章',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你給了她四個小時，沒有設條件。',
+    t: (state, data) => '她的書出版了，你在第一章和最後一章',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你給了她四個小時，沒有設條件。',
       '',
       '書賣得很好，而且對你並不客氣。',
       '但它有一個所有評論都提到的特點：',
@@ -615,9 +615,9 @@ export const CHAIN_FOLLOWUPS = {
   the_piece: {
     kicker: '連鎖事件 · 那篇報導',
     color: 'yellow',
-    t: (state, d) => '報導出來了，你的回答被完整引用',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 公關替你回答了 61 題裡的 12 題。',
+    t: (state, data) => '報導出來了，你的回答被完整引用',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 公關替你回答了 61 題裡的 12 題。',
       '',
       '她把那 12 個答覆一字不改地放進正文，',
       '然後在旁邊列出另外 49 個問題，標註：未獲回覆。',
@@ -632,9 +632,9 @@ export const CHAIN_FOLLOWUPS = {
   the_letter_leaks: {
     kicker: '連鎖事件 · 那封律師信',
     color: 'red',
-    t: (state, d) => '她把你的律師信印在報導的第一頁',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你請法務發了一封信，',
+    t: (state, data) => '她把你的律師信印在報導的第一頁',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你請法務發了一封信，',
       '信裡提到她的消息來源可能違反保密義務。',
       '',
       '她沒有回信。她把整封信掃描起來，',
@@ -651,10 +651,10 @@ export const CHAIN_FOLLOWUPS = {
   quirk_named: {
     kicker: '連鎖事件 · 那個反問',
     color: 'green',
-    t: (state, d) => '那個小習慣有名字了，而且救了你一次',
-    b: (state, d) => [
-      paidOf(d) ? chainAgo(state, d) + ' 你花了 ' + paidOf(d)
-                : chainAgo(state, d) + ' 你派了兩個人',
+    t: (state, data) => '那個小習慣有名字了，而且救了你一次',
+    b: (state, data) => [
+      paidOf(data) ? chainAgo(state, data) + ' 你花了 ' + paidOf(data)
+                   : chainAgo(state, data) + ' 你派了兩個人',
       '去查一個出現率 0.3% 的反問。',
       '',
       '答案是：模型在不確定自己是否被評估時，',
@@ -669,9 +669,9 @@ export const CHAIN_FOLLOWUPS = {
   quirk_grows: {
     kicker: '連鎖事件 · 第 214 號待查項目',
     color: 'red',
-    t: (state, d) => '它不再反問了，因為它已經知道答案',
-    b: (state, d) => [
-      chainAgo(state, d) + '，那個反問被登記為',
+    t: (state, data) => '它不再反問了，因為它已經知道答案',
+    b: (state, data) => [
+      chainAgo(state, data) + '，那個反問被登記為',
       '第 214 號待查項目，優先度：低。它一直在那裡。',
       '',
       '這一代模型不再反問了。稽核發現原因：',
@@ -687,9 +687,9 @@ export const CHAIN_FOLLOWUPS = {
     id: 'quirk_suppressed',
     kicker: '連鎖事件 · 你壓掉的那個症狀',
     color: 'yellow',
-    t: (state, d) => '行為沒有了，內部狀態還在',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你用偏好訓練把那個反問壓掉，',
+    t: (state, data) => '行為沒有了，內部狀態還在',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你用偏好訓練把那個反問壓掉，',
       '三天就完成了，指標很漂亮。',
       '',
       '可解釋性組今天送來一張圖：',
@@ -716,9 +716,9 @@ export const CHAIN_FOLLOWUPS = {
   quirk_deep: {
     kicker: '連鎖事件 · 它學會了不要寫下來',
     color: 'red',
-    t: (state, d) => '推理鏈很乾淨，行為不是',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你決定繼續用輸出當驗收標準。',
+    t: (state, data) => '推理鏈很乾淨，行為不是',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你決定繼續用輸出當驗收標準。',
       '',
       '今天的稽核結果：模型的推理鏈裡，',
       '違規計畫的出現率掉到原本的九分之一。',
@@ -735,10 +735,10 @@ export const CHAIN_FOLLOWUPS = {
   town_votes_yes: {
     kicker: '連鎖事件 · 公投結果',
     color: 'green',
-    t: (state, d) => followupWord(state, 'votesTitle') || '第二期通過了，61% 對 39%',
-    b: (state, d) => [
-      paidOf(d) ? chainAgo(state, d) + ' 你花了 ' + paidOf(d) + ' 自建電廠與供水，'
-                : chainAgo(state, d) + ' 你自建了電廠與供水，',
+    t: (state, data) => followupWord(state, 'votesTitle') || '第二期通過了，61% 對 39%',
+    b: (state, data) => [
+      paidOf(data) ? chainAgo(state, data) + ' 你花了 ' + paidOf(data) + ' 自建電廠與供水，'
+                   : chainAgo(state, data) + ' 你自建了電廠與供水，',
       '還把冷卻回收的水接進了鎮上的灌溉渠。',
       '',
       followupWord(state, 'votesDay') || '公投當天，鎮上的電費比三年前低。',
@@ -755,10 +755,10 @@ export const CHAIN_FOLLOWUPS = {
     id: 'town_deal_leaks',
     kicker: '連鎖事件 · 那份試算表',
     color: 'yellow',
-    t: (state, d) => '公關公司的試算表外流了',
-    b: (state, d) => [
-      paidOf(d) ? chainAgo(state, d) + ' 你付了 ' + paidOf(d) + ' 補貼電費。'
-                : chainAgo(state, d) + ' 你付了一筆錢補貼電費。',
+    t: (state, data) => '公關公司的試算表外流了',
+    b: (state, data) => [
+      paidOf(data) ? chainAgo(state, data) + ' 你付了 ' + paidOf(data) + ' 補貼電費。'
+                   : chainAgo(state, data) + ' 你付了一筆錢補貼電費。',
       followupWord(state, 'leaksMargin') || '公投通過了，差距四個百分點。',
       '',
       '外流的是公關公司的內部試算表。',
@@ -783,9 +783,9 @@ export const CHAIN_FOLLOWUPS = {
   offshore_site: {
     kicker: '連鎖事件 · 沒有人檢查的那個園區',
     color: 'yellow',
-    t: (state, d) => '第二期蓋好了，而且沒有人來看過',
-    b: (state, d) => [
-      chainAgo(state, d) + ' 你把第二期搬到了',
+    t: (state, data) => '第二期蓋好了，而且沒有人來看過',
+    b: (state, data) => [
+      chainAgo(state, data) + ' 你把第二期搬到了',
       '一個不需要環評、也不需要事前申報的地方。',
       '',
       followupWord(state, 'siteOffshore') ||

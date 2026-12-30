@@ -52,12 +52,12 @@ export const FICTION_LINE = '本遊戲中現實人物的對白與情節均屬虛
  * 民意分數 → [顏色, 兩個字的形容詞]。六段，18 / 36 / 52 / 68 / 84 是邊界。
  * 回傳的是一組 [色碼, 詞]，呼叫端自己決定要不要上色。
  */
-export function moodWord(m) {
-  if (m < 18) return [C.Red + C.bold, '恐慌'];
-  if (m < 36) return [C.Red, '敵意'];
-  if (m < 52) return [C.Yel, '焦慮'];
-  if (m < 68) return [C.yel, '分歧'];
-  if (m < 84) return [C.grn, '期待'];
+export function moodWord(mood) {
+  if (mood < 18) return [C.Red + C.bold, '恐慌'];
+  if (mood < 36) return [C.Red, '敵意'];
+  if (mood < 52) return [C.Yel, '焦慮'];
+  if (mood < 68) return [C.yel, '分歧'];
+  if (mood < 84) return [C.grn, '期待'];
   return [C.Grn + C.bold, '狂熱'];
 }
 
@@ -196,8 +196,8 @@ export const ACCORD_PHASES = [
 ];
 
 /* 進度 → 那個進度落在哪一階。表是降冪的，取第一個符合的。 */
-export function accordPhase(v) {
-  return ACCORD_PHASES.find((p) => v >= p.at) || ACCORD_PHASES[ACCORD_PHASES.length - 1];
+export function accordPhase(accord) {
+  return ACCORD_PHASES.find((phase) => accord >= phase.at) || ACCORD_PHASES[ACCORD_PHASES.length - 1];
 }
 
 /*

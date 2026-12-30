@@ -323,7 +323,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | 棘輪（`style.test.mjs`） | 上限（`BASE`） | 實測 |
 |---|---:|---:|
 | 沒有緊鄰說明的頂層匯出 | 122 | 122 |
-| 超過 120 欄的程式碼行 | 38 | 38 |
+| 超過 120 欄的程式碼行 | 37 | 37 |
 <!-- /gen:ratchets -->
 
 `eslint.config.mjs` 的第一塊另外開了一批四區（`src/`、`test/`、`tools/`、`agi-race.mjs`）都掃的：寫錯了不一定會當掉的那一類

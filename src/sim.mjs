@@ -65,6 +65,12 @@ export function diffKeys(arg) {
   return DIFFS[v] ? [v] : ['normal'];
 }
 
+/* 一份計數（每一個鍵幾次）或一串數，值全部加起來 */
+const sumValues = (counts) => Object.values(counts).reduce((sum, count) => sum + count, 0);
+/* games 是一場一筆的診斷資料：每一場的 field 那一欄加起來、取平均 */
+const sumBy = (games, field) => games.reduce((sum, game) => sum + game[field], 0);
+const averageBy = (games, field) => sumBy(games, field) / games.length;
+
 /*
  * 分歧度：兩份分佈的總變異距離，0（一模一樣）到 100（完全不重疊）。
  *
@@ -75,8 +81,7 @@ export function diffKeys(arg) {
  * 有一邊沒有資料的時候回 0，不是 100 —— 那是取樣不足，不是分歧。
  */
 export function tvd(a, b) {
-  const total = (o) => Object.keys(o).reduce((x, k) => x + o[k], 0);
-  const sa = total(a || {}), sb = total(b || {});
+  const sa = sumValues(a || {}), sb = sumValues(b || {});
   if (!sa || !sb) return 0;
   let d = 0;
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
@@ -109,10 +114,9 @@ const optionDist = (diag) => {
 function optionDiverge(a, b, min = 20) {
   const A = optionDist(a), B = optionDist(b);
   let wsum = 0, acc = 0, pages = 0;
-  const cnt = (m) => Object.keys(m).reduce((x, k) => x + m[k], 0);
   for (const id of Object.keys(A)) {
     if (!B[id]) continue;
-    const na = cnt(A[id]), nb = cnt(B[id]);
+    const na = sumValues(A[id]), nb = sumValues(B[id]);
     if (na < min || nb < min) continue;
     const w = Math.min(na, nb);
     acc += tvd(A[id], B[id]) * w; wsum += w; pages++;
@@ -123,7 +127,7 @@ function optionDiverge(a, b, min = 20) {
 /** 九個側寫詞彙各佔幾 %，照佔比排序 */
 function traitShare(diag) {
   const m = pool(diag, (d) => d.marks);
-  const tot = Object.keys(m).reduce((x, k) => x + m[k], 0) || 1;
+  const tot = sumValues(m) || 1;
   return Object.keys(m).sort((x, y) => m[y] - m[x])
     .map((k) => ({ k, n: TRAIT_N[k] || k, pct: m[k] / tot * 100 }));
 }
@@ -151,7 +155,6 @@ export async function runSims() {
  */
 function reportDiffs(runs) {
   const base = runs.find((r) => r.dk === 'normal') || runs[0];
-  const avg = (diag, f) => diag.reduce((a, d) => a + f(d), 0) / diag.length;
   console.log('');
   console.log('═══ 難度對照（基準：' + DIFFS[base.dk].name + '）═══');
   console.log('  分歧度＝選擇分佈的總變異距離：0% 兩邊一模一樣，100% 完全不重疊。');
@@ -161,11 +164,11 @@ function reportDiffs(runs) {
   for (const r of runs) {
     const n = r.diag.length;
     const bankrupt = r.diag.filter((d) => d.endKey === 'BANKRUPT').length / n * 100;
-    const picks = avg(r.diag, (d) => d.picks + d.actN);
+    const picks = (sumBy(r.diag, 'picks') + sumBy(r.diag, 'actN')) / n;
     const self = r.dk === base.dk;
     const op = self ? null : optionDiverge(base.diag, r.diag);
     console.log('  ' + pad(DIFFS[r.dk].name + ' ' + r.dk, 18) +
-      pad(avg(r.diag, (d) => d.endTurn).toFixed(1), 6) +
+      pad(averageBy(r.diag, 'endTurn').toFixed(1), 6) +
       pad(round0(bankrupt) + '%', 6) + pad(picks.toFixed(1), 10) +
       pad(self ? '基準' : tvd(pool(base.diag, (d) => d.marks), pool(r.diag, (d) => d.marks)) + '%', 10) +
       pad(self ? '基準' : tvd(pool(base.diag, (d) => d.acts), pool(r.diag, (d) => d.acts)) + '%', 10) +
@@ -205,7 +208,7 @@ export async function simGames(dkey, n) {
   const diag = [];
   for (let i = 0; i < n; i++) {
     const { ending: key, s: state } = await playSeeded(simSeed(i), dkey);
-    const tot = Object.keys(state.acct).reduce((a, k) => a + state.acct[k], 0);
+    const tot = sumValues(state.acct);
     state.acct['其他'] = (state.money - state.acctBase) - tot;
     diag.push({ doomPath: state.doomPath || '?',
                 united: !!state.united, broke: !!state.pactBroken, refused: !!state.accordRefused,
@@ -226,7 +229,7 @@ export async function simGames(dkey, n) {
                    chose 精確到「哪一個事件按了哪一個鍵」。難度的對照全靠這三個。 */
                 marks: state.marks || {}, acts: state.acts || {}, chose: state.chose || {},
                 picks: (state.ledger || []).length,
-                actN: Object.keys(state.acts || {}).reduce((a, k) => a + state.acts[k], 0) });
+                actN: sumValues(state.acts || {}) });
   }
   return diag;
 }
@@ -235,12 +238,12 @@ export async function simGames(dkey, n) {
 const endingName = (key) => key + '（' + ENDINGS[key].title + '）';
 
 /* 結局分布：鍵、標題、幾場。DOOM_SELF 的鍵後面接 doomPath（怎麼走到的），欄寬照這一批最長的那一個 */
-function tallyLines(tally, games) {
+function tallyLines(tally, gameCount) {
   const rows = Object.keys(tally).sort((a, b) => tally[b] - tally[a])
     .map((key) => ({ key, title: ENDINGS[key.split('/')[0]].title, hits: tally[key] }));
   const wide = (col) => Math.max(...rows.map((row) => displayWidth(row[col])));
   return rows.map((row) => '  ' + pad(row.key, wide('key')) + '  ' + pad(row.title, wide('title')) +
-    padL(String(row.hits), 6) + ' 場  (' + (row.hits / games * 100).toFixed(0) + '%)');
+    padL(String(row.hits), 6) + ' 場  (' + (row.hits / gameCount * 100).toFixed(0) + '%)');
 }
 
 async function simOne(dkey) {
@@ -265,25 +268,25 @@ async function simOne(dkey) {
   const parts = [];
   for (let i = 1; i <= 10; i++) {
     const a = dwell[i];
-    parts.push('L' + (i - 1) + '→L' + i + ' ' + (a && a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '-'));
+    parts.push('L' + (i - 1) + '→L' + i + ' ' + (a && a.length ? (sumValues(a) / a.length).toFixed(1) : '-'));
   }
   const ch = diag.filter((d) => d.oracle > 0).length;
   const che = diag.filter((d) => d.oracle === 2).length;
   console.log('  Χρησμός 發表： ' + ch + ' / ' + diag.length + ' 場（其中名副其實 ' + che + ' 場）');
-  const gAvg = (diag.reduce((a, d) => a + d.grace, 0) / diag.length).toFixed(1);
+  const gAvg = averageBy(diag, 'grace').toFixed(1);
   console.log('  善意累積： 平均 ' + gAvg + ' 次　　回報事件觸發：第一階 ' +
     diag.filter((d) => d.gdone >= 1).length + ' / 第二階 ' + diag.filter((d) => d.gdone >= 2).length +
     ' / 第三階 ' + diag.filter((d) => d.gdone >= 3).length + '　（共 ' + diag.length + ' 場）');
   const os = diag.filter((d) => d.os > 0).length;
   console.log('  開源提案出現： ' + os + ' / ' + diag.length + ' 場，平均每場 ' +
-    (diag.reduce((a, d) => a + d.os, 0) / diag.length).toFixed(1) + ' 次');
+    averageBy(diag, 'os').toFixed(1) + ' 次');
   const gift2 = diag.filter((d) => d.gift === 2).length;
   const jd = diag.filter((d) => d.jdean).length;
   const _dj = diag.filter((d) => d.dturn);
   const sj = diag.filter((d) => d.sanjay).length;
   console.log('  選了無償 ' + gift2 + ' 場，其中 Jeff Dean 加入 ' + jd + ' 場（' +
     (gift2 ? Math.round(jd / gift2 * 100) : 0) + '%），平均第 ' +
-    (_dj.length ? (_dj.reduce((a, d) => a + d.dturn, 0) / _dj.length).toFixed(1) : '-') + ' 季');
+    (_dj.length ? averageBy(_dj, 'dturn').toFixed(1) : '-') + ' 季');
   console.log('    Sanjay 後續到齊 ' + sj + ' 場　結束時 Dean 還在名冊上 ' +
     _dj.filter((d) => d.deanStay).length + ' 場（掩蓋兩次就會走）');
   const rc = diag.filter((d) => d.realLeg > 0).length;
@@ -291,10 +294,10 @@ async function simOne(dkey) {
     diag.filter((d) => d.gift === 2).length + ' 全力 / ' + diag.filter((d) => d.gift === 1).length +
     ' 成本價 / ' + diag.filter((d) => d.gift === 0).length + ' 商業定價');
   console.log('  磐石集團資助： ' + diag.filter((d) => d.patron).length + ' / ' + diag.length +
-    ' 場　　傳奇科學家平均 ' + (diag.reduce((a, d) => a + d.legends, 0) / diag.length).toFixed(2) + ' 位/場');
+    ' 場　　傳奇科學家平均 ' + averageBy(diag, 'legends').toFixed(2) + ' 位/場');
   const bk = diag.filter((d) => d.endKey === 'BANKRUPT');
   if (bk.length) console.log('  破產 ' + bk.length + ' 場，平均發生在第 ' +
-    (bk.reduce((a, d) => a + d.endTurn, 0) / bk.length).toFixed(1) + ' 季');
+    averageBy(bk, 'endTurn').toFixed(1) + ' 季');
   const AC = {};
   for (const d of diag) for (const k of Object.keys(d.acct || {})) AC[k] = (AC[k] || 0) + d.acct[k];
   const LA = {};
@@ -308,55 +311,55 @@ async function simOne(dkey) {
     console.log('      ' + pad(one.id, 11) + one.label);
   }
   for (const lv of Object.keys(LA).sort((a, b) => Number(a) - Number(b))) {
-    const t = Object.values(LA[lv]).reduce((a, b) => a + b, 0);
+    const t = sumValues(LA[lv]);
     const top = Object.keys(LA[lv]).sort((a, b) => LA[lv][b] - LA[lv][a]).slice(0, 5)
       .map((k) => k + ' ' + round0(LA[lv][k] / t * 100) + '%').join('  ');
     console.log('    L' + lv + ' 行動分佈：' + top);
   }
-  const tq = diag.reduce((a, d) => a + d.qT, 0);
+  const tq = sumBy(diag, 'qT');
   const LQ = {}, LT = {};
   for (const d of diag) { for (const k of Object.keys(d.lvQ)) LQ[k] = (LQ[k] || 0) + d.lvQ[k];
                           for (const k of Object.keys(d.lvT)) LT[k] = (LT[k] || 0) + d.lvT[k]; }
   console.log('    各級緊繃比例：' + Object.keys(LQ).sort((a, b) => Number(a) - Number(b))
     .map((k) => 'L' + k + ' ' + round0((LT[k] || 0) / LQ[k] * 100) + '%').join('  '));
-  console.log('  資金緊繃度： 有 ' + round0(diag.reduce((a, d) => a + d.qTight, 0) / tq * 100) +
+  console.log('  資金緊繃度： 有 ' + round0(sumBy(diag, 'qTight') / tq * 100) +
     '% 的季度帳上的錢不到一次訓練的 ' + TIGHT_LINE + ' 倍，' +
-    round0(diag.reduce((a, d) => a + d.qBroke, 0) / tq * 100) +
+    round0(sumBy(diag, 'qBroke') / tq * 100) +
     '% 的季度連一次訓練都付不出來');
   console.log('  現金流（每場平均）： ' + Object.keys(AC).sort((a, b) => Math.abs(AC[b]) - Math.abs(AC[a]))
     .map((k) => k + ' ' + (AC[k] >= 0 ? '+' : '') + usd(AC[k] / diag.length)).join('　'));
   console.log('  歷史級金框（新）： 每場平均 ' +
-    (diag.reduce((a, d) => a + d.hist, 0) / diag.length).toFixed(2) +
+    averageBy(diag, 'hist').toFixed(2) +
     ' 個（全部 ' + HISTORICS.length + ' 個）　不透明方案 ' + diag.filter((d) => d.opaque).length + ' 場　曙光接觸 ' +
     diag.filter((d) => d.dawn).length + ' 場（共 ' + diag.length + ' 場）');
   const SG = diag.filter((d) => d.united || d.broke);
   console.log('  全球共管： 簽成 ' + SG.length + ' / ' + diag.length + ' 場，平均第 ' +
-    (SG.length ? (SG.reduce((a, d) => a + d.uTurn, 0) / SG.length).toFixed(1) : '-') +
+    (SG.length ? averageBy(SG, 'uTurn').toFixed(1) : '-') +
     ' 季簽署、之後還有 ' +
-    (SG.length ? (SG.reduce((a, d) => a + (d.endTurn - d.uTurn), 0) / SG.length).toFixed(1) : '-') +
+    (SG.length ? ((sumBy(SG, 'endTurn') - sumBy(SG, 'uTurn')) / SG.length).toFixed(1) : '-') +
     ' 季　　簽成後拿到 ' + endingName('UNITED') +
     SG.filter((d) => d.endKey === 'UNITED').length + ' 場　公約失效 ' +
     diag.filter((d) => d.broke).length + ' 場　不簽 ' + diag.filter((d) => d.refused).length +
     ' 場，其中 ' + endingName('RIVAL_DOOM') +
     diag.filter((d) => d.refused && d.endKey === 'RIVAL_DOOM').length + ' 場');
-  console.log('  共管內容量： 談判階段戲每場平均 ' + (diag.reduce((a, d) => a + d.astg, 0) / diag.length).toFixed(2) +
+  console.log('  共管內容量： 談判階段戲每場平均 ' + averageBy(diag, 'astg').toFixed(2) +
     ' 段（全部 ' + ACCORD_STAGES.length + ' 段）　簽成的場次每場平均演簽後事件 ' +
-    (SG.length ? (SG.reduce((a, d) => a + d.pev, 0) / SG.length).toFixed(2) : '-') +
-    ' 則（全部 ' + PACT_EVENTS.length + ' 則）　第 41 條啟動 ' + diag.reduce((a, d) => a + d.halts, 0) +
+    (SG.length ? averageBy(SG, 'pev').toFixed(2) : '-') +
+    ' 則（全部 ' + PACT_EVENTS.length + ' 則）　第 41 條啟動 ' + sumBy(diag, 'halts') +
     ' 次（' + diag.filter((d) => d.halts > 0).length + ' 場）　終局履約度 ' +
     (diag.filter((d) => d.united).length
-      ? round0(diag.filter((d) => d.united).reduce((a, d) => a + d.pact, 0) / diag.filter((d) => d.united).length)
+      ? round0(averageBy(diag.filter((d) => d.united), 'pact'))
       : '-'));
   console.log('  每級停留季數： ' + parts.join('  '));
-  const avg = (k) => (diag.reduce((a, d) => a + d[k], 0) / diag.length).toFixed(1);
+  const avg = (field) => averageBy(diag, field).toFixed(1);
   console.log('  平均終局 能力 ' + avg('cap') + ' / 對齊 ' + avg('align') + ' / 對手最強 ' + avg('rival') +
               ' / 監管 ' + avg('reg') + ' / 民意 ' + avg('mood') +
-              ' / 資金 ' + usd(diag.reduce((a, d) => a + d.money, 0) / diag.length) +
-              ' / 估值 ' + usd(diag.reduce((a, d) => a + d.val, 0) / diag.length) +
+              ' / 資金 ' + usd(averageBy(diag, 'money')) +
+              ' / 估值 ' + usd(averageBy(diag, 'val')) +
               ' / 董事會 ' + avg('board') + ' / 事故 ' + avg('inc'));
   /* 選擇側寫。它自己就有用（這一批玩家是哪一種人），也是難度對照的原料。 */
-  const picks = diag.reduce((a, d) => a + d.picks, 0) / diag.length;
-  const actN = diag.reduce((a, d) => a + d.actN, 0) / diag.length;
+  const picks = averageBy(diag, 'picks');
+  const actN = averageBy(diag, 'actN');
   console.log('  每場決定： ' + (picks + actN).toFixed(1) + ' 個（事件 ' + picks.toFixed(1) +
     ' / 行動 ' + actN.toFixed(1) + '）');
   console.log('  選擇側寫： ' + traitShare(diag).map((t) => t.n + ' ' + round0(t.pct) + '%').join('　'));

@@ -212,7 +212,7 @@ describe('程式碼行不超過 120 顯示欄', () => {
    * 所以跨行 import 會讓它判成這個檔沒有檔頭。兩條規則互卡。
    * 往同一個模組多開一行 `import` 是可行的解，但中間不能夾註解。
    */
-  const BASE = 38;
+  const BASE = 37;
   test('超過 120 欄的程式碼行只准變少', (t) => {
     const over = [];
     for (const f of FILES) {

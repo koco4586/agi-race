@@ -1,6 +1,7 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { SAME } from '../core/tables.mjs';
 import { goldBox, storySelect } from '../core/term.mjs';
-import { bodyRows, C, chance, clamp, rand, randInt, round0, round1 } from '../core/util.mjs';
+import { bodyRows, C, chance, clamp, maxBy, rand, randInt, round0, round1 } from '../core/util.mjs';
 import { usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { accordPart, clampAll, debtDropText, gainDecay, giftInflation, readiness, repriceRun } from '../derive.mjs';
@@ -830,8 +831,7 @@ export async function opaquePlanEvent(state) {
     state.reg = clamp(state.reg + 2, 0, 100);
     state.mood = clamp(state.mood + 7, 0, 100);
     grace(state, '把一份自己看不懂、但價值極高的方案整份公開');
-    const alive = state.rivals.filter((r) => r.alive);
-    const r = alive.length ? alive.reduce((a2, b) => (b.cap > a2.cap ? b : a2)) : null;
+    const r = maxBy(aliveRivals(state), 'cap');
     if (r) { r.cap += 5; r.agg *= 1.12; }
     state.dawn.cap += 2;
     clampAll(state);

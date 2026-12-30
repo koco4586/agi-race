@@ -76,6 +76,9 @@ export const unseedRng = () => { _rand = Math.random; };
 export const randFloat = (a, b) => a + rand() * (b - a);
 export const randInt = (a, b) => Math.floor(randFloat(a, b + 1));
 export const pick = (a) => a[Math.floor(rand() * a.length)];
+/** 一份清單裡 field 那一欄最大的那一筆；一樣大取排在前面的，空的清單回傳 null。 */
+export const maxBy = (list, field) =>
+  list.reduce((top, one) => (one[field] > top[field] ? one : top), list[0] ?? null);
 export const chance = (p) => rand() < p;
 export const round0 = (v) => Math.round(v);
 export const round1 = (v) => Math.round(v * 10) / 10;

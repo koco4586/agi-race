@@ -1,5 +1,6 @@
+import { aliveRivals } from './core/levels.mjs';
 import { capBegin, capEnd, flush, out, paged, select } from './core/term.mjs';
-import { bodyRows, C, chance, clamp, displayWidth, fit, pad, pick, randFloat, randInt } from './core/util.mjs';
+import { bodyRows, C, chance, clamp, displayWidth, fit, maxBy, pad, pick, randFloat, randInt } from './core/util.mjs';
 import { round0, round1, screenW, syncW, usd } from './core/util.mjs';
 import { statusStrip, strainTier } from './dashboard.mjs';
 import { acct, advisors, clampAll, credibility, debtShown, hireCost, payWage } from './derive.mjs';
@@ -195,7 +196,7 @@ export async function hireMenu(state) {
     const g = pre ? randInt(6, 11) : randInt(9, 15);
     state.talent += g;
     say(state, '▸ 招募成功：人才 +' + g, C.Blu);
-    const alive = state.rivals.filter((x) => x.alive);
+    const alive = aliveRivals(state);
     if (alive.length && !pre && chance(0.5)) {
       const r = pick(alive);
       r.cap -= randFloat(0.8, 2.0);
@@ -297,7 +298,7 @@ export async function checkDefection(state) {
   }
   if (!leaving.length) return;
 
-  const alive = state.rivals.filter((r) => r.alive);
+  const alive = aliveRivals(state);
   for (const m of leaving) {
     state.staff = state.staff.filter((x) => x.id !== m.id);
     state.lostStaff = state.lostStaff || [];
@@ -310,9 +311,7 @@ export async function checkDefection(state) {
     if (!state.deanSiphon) state.deanQuip = null;
     if (alive.length) {
       /* 道德敏感度 3 以上或帶對齊研究（align）的人去最在乎安全（care 最高）的那一家，其餘去能力（cap）最高的 */
-      const r = m.ethic >= 3 || m.align
-        ? alive.reduce((a, b) => (b.care > a.care ? b : a))
-        : alive.reduce((a, b) => (b.cap > a.cap ? b : a));
+      const r = maxBy(alive, m.ethic >= 3 || m.align ? 'care' : 'cap');
       r.cap += (m.cap || 0) * 22;
       r.care *= 1 + (m.align || 0) * 1.6;
       m.wentTo = r.name;

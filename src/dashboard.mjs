@@ -1,4 +1,4 @@
-import { levelOf, LEVELS } from './core/levels.mjs';
+import { aliveRivals, levelOf, LEVELS } from './core/levels.mjs';
 import { accordPhase, AGI, moodWord, stageName, stageOpened } from './core/tables.mjs';
 import { bar, BARW, BARW2, C, displayWidth, fit, pad, padL, round0, round1, rule, TIGHT } from './core/util.mjs';
 import { screenW, strip, syncW, titleRule, usd, usdDown } from './core/util.mjs';
@@ -170,7 +170,7 @@ function pactRow(state) {
  */
 function compactRivals(state) {
   const ld = leader(state);
-  const parts = state.rivals.filter((r) => r.alive).map((r) => {
+  const parts = aliveRivals(state).map((r) => {
     const name = (riskShown(state) ? gapTint(r.cap - r.align) : C.reset) + r.name.split(' ')[0];
     return (ld.name === r.name ? C.Yel + '★' : '') + name + ' ' + round1(r.cap) + C.reset;
   });

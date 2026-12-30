@@ -1,3 +1,4 @@
+import { aliveRivals } from './core/levels.mjs';
 import { C, pick, strip } from './core/util.mjs';
 import { clampAll } from './derive.mjs';
 import { eventScreen } from './screens.mjs';
@@ -77,7 +78,7 @@ export const GRACE_CHAIN = [
     fx: (state, measure) => {
       const was = { trust: state.trust, mood: state.mood, board: state.board, reg: state.reg };
       state.trust += 14; state.mood += 8; state.board += 6; state.reg -= 3;
-      const alive = state.rivals.filter((r) => r.alive);
+      const alive = aliveRivals(state);
       if (alive.length) { const r = pick(alive); r.care *= 1.12; }
       return measure(state, Object.keys(was), was);
     },

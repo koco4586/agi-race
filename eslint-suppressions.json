@@ -16,7 +16,7 @@
   },
   "src/core/levels.mjs": {
     "id-length": {
-      "count": 2
+      "count": 1
     }
   },
   "src/core/tables.mjs": {
@@ -39,7 +39,7 @@
   },
   "src/dashboard.mjs": {
     "id-length": {
-      "count": 10
+      "count": 9
     }
   },
   "src/derive.mjs": {
@@ -67,7 +67,7 @@
   },
   "src/events/event-pack-1.mjs": {
     "id-length": {
-      "count": 16
+      "count": 15
     }
   },
   "src/events/event-pack-2.mjs": {
@@ -82,12 +82,12 @@
   },
   "src/grace.mjs": {
     "id-length": {
-      "count": 7
+      "count": 6
     }
   },
   "src/historics/historics-1.mjs": {
     "id-length": {
-      "count": 21
+      "count": 19
     }
   },
   "src/historics/historics-2.mjs": {
@@ -107,7 +107,7 @@
   },
   "src/legends/legends-extra.mjs": {
     "id-length": {
-      "count": 10
+      "count": 9
     }
   },
   "src/legends/legends.mjs": {
@@ -157,7 +157,7 @@
   },
   "src/roster.mjs": {
     "id-length": {
-      "count": 26
+      "count": 20
     }
   },
   "src/rules.mjs": {
@@ -182,7 +182,7 @@
   },
   "src/storylines/accord.mjs": {
     "id-length": {
-      "count": 25
+      "count": 16
     }
   },
   "src/storylines/dawn.mjs": {
@@ -192,12 +192,12 @@
   },
   "src/storylines/fate.mjs": {
     "id-length": {
-      "count": 6
+      "count": 3
     }
   },
   "src/storylines/opensource.mjs": {
     "id-length": {
-      "count": 19
+      "count": 15
     }
   },
   "src/storylines/oracle.mjs": {
@@ -222,12 +222,12 @@
   },
   "src/storylines/stargate.mjs": {
     "id-length": {
-      "count": 6
+      "count": 3
     }
   },
   "src/storylines/takeoff.mjs": {
     "id-length": {
-      "count": 3
+      "count": 2
     }
   },
   "src/timeline.mjs": {

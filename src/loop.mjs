@@ -1,5 +1,5 @@
 import { ACT_TAG_ROWS, ACTIONS, shapeOf, visibleActions, worldPeak } from './actions.mjs';
-import { levelOf } from './core/levels.mjs';
+import { aliveRivals, levelOf } from './core/levels.mjs';
 import { moodWord, stageName, stageOpened } from './core/tables.mjs';
 import { menuBudget, select } from './core/term.mjs';
 import { AUTO, C, chance, padL, round0, round1, usdUp } from './core/util.mjs';
@@ -201,7 +201,7 @@ async function infoMenu(state) {
       allowQuit: false,
       items: [
         { label: '對手', value: 'rivals',
-          hint: C.gray + state.rivals.filter((rival) => rival.alive).length + ' 家' +
+          hint: C.gray + aliveRivals(state).length + ' 家' +
                 alliedTag(state) + C.reset,
           tag: '他們是誰、他們現在怎麼看你，以及你在他們眼裡累積了什麼。' },
         { label: '團隊名冊', hint: C.gray + researchers(state).length + ' 位具名研究員' + C.reset, value: 'roster' },

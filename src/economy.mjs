@@ -1,6 +1,6 @@
 import { ACTIONS } from './actions.mjs';
 import { CARE_MAX } from './core/agg.mjs';
-import { levelOf } from './core/levels.mjs';
+import { aliveRivals, levelOf } from './core/levels.mjs';
 import { C, chance, clamp, pick, randFloat, randInt, round0, round1 } from './core/util.mjs';
 import { acct, clampAll, DEAN_LORE, debtDropText, debtQuietTail, eraInflation, gainDecay, GROWTH_PACE, leader, licenseRevenue, pickFresh, readiness, regDrag, staffIncome, sum, taipeiPhaseOf, TEMPO, trainCost } from './derive.mjs';
 import { periodic } from './derive.mjs';
@@ -361,7 +361,7 @@ export function rivalEcho(state) {
   if (state.rivalEcho === tag) return;
   state.rivalEcho = tag;
   /* 往下那一句的家數讀狀態：還在的對手加你們；一家都不在了就不講 */
-  const firms = state.rivals.filter((rival) => rival.alive).length + 1;
+  const firms = aliveRivals(state).length + 1;
   if (step < 0 && firms < 2) return;
   /* 家數接量詞「家」：二寫成兩。索引是家數（還在的對手加你們，最多五家） */
   const CN = '〇一兩三四五六';

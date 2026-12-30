@@ -1,5 +1,6 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { AUDIT_40PB } from '../core/tables.mjs';
-import { chance, clamp, randFloat, round1 } from '../core/util.mjs';
+import { chance, clamp, maxBy, randFloat, round1 } from '../core/util.mjs';
 import { alignDecay, debtDropText, gainDecay, giftInflation, price, repriceTxt, wageInflation } from '../derive.mjs';
 import { effect, later, measuredLedger } from '../events.mjs';
 import { grace } from '../grace.mjs';
@@ -391,9 +392,9 @@ export const GIFT_FOLLOWUPS = {
     fx: (state) => {
       const was = { trust: state.trust, talent: state.talent, board: state.board };
       state.trust -= 10; state.talent -= 8; state.board -= 8;
-      const alive = state.rivals.filter((r) => r.alive);
+      const alive = aliveRivals(state);
       if (alive.length) {
-        const r = alive.reduce((a, b) => (b.cap > a.cap ? b : a));
+        const r = maxBy(alive, 'cap');
         r.cap += randFloat(3, 6);
         return measuredLedger(state, Object.keys(was), was) + '　／　' + r.name + ' 的能力上升';
       }

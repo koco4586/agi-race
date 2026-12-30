@@ -1,6 +1,7 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { stageName, stageOpened } from '../core/tables.mjs';
 import { paged, select } from '../core/term.mjs';
-import { bodyRows, C, chance, clamp, padL, pick, round1, screenW } from '../core/util.mjs';
+import { bodyRows, C, chance, clamp, maxBy, padL, pick, round1, screenW } from '../core/util.mjs';
 import { strip, termRows, usd, wrapRows } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { acct, alignDecay, BARRED_WHY, clampAll, debtDropText, price, repriceRun, say } from '../derive.mjs';
@@ -39,7 +40,7 @@ const OS_FULL_PULL = 0.4;
  */
 function lastGenRank(state) {
   const lastGen = lastGenOf(state);
-  const others = state.rivals.filter((r) => r.alive).map((r) => r.cap);
+  const others = aliveRivals(state).map((r) => r.cap);
   if (state.dawn.revealed) others.push(state.dawn.cap);
   const all = [state.cap, ...others].sort((a, b) => b - a);
   let rank = 1;
@@ -221,7 +222,7 @@ export function openSourcePage(state, n) {
   const picks = state.osPicks;
   const last = items.find((it) => it.value === picks[picks.length - 1]);
   const fact = { lastGen: gen.lastGen, ordinal, lead: gen.lead, dominant, narrow, picked: last ? last.label : '',
-    leader: (state.rivals.filter((r) => r.alive).sort((a, b) => b.cap - a.cap)[0] || { name: '任何對手' }).name };
+    leader: (maxBy(aliveRivals(state), 'cap') || { name: '任何對手' }).name };
   const page = OS_PAGES[n - 1];
   const title = page.title();
   const story = ['', '  ' + C.Cyn + C.bold + '◆ 開源提案 · 第 ' + n + ' 次' + C.reset, '',

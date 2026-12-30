@@ -1,6 +1,7 @@
 import { pushAgg } from '../core/agg.mjs';
+import { aliveRivals } from '../core/levels.mjs';
 import { select } from '../core/term.mjs';
-import { C, randInt } from '../core/util.mjs';
+import { C, maxBy, randInt } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { clampAll, say } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
@@ -163,8 +164,7 @@ async function firstPhase(state) {
     state.taipeiDeclined = 1;
     const was = { trust: state.trust, mood: state.mood, board: state.board };
     state.trust += 10; state.mood += 6; state.board -= 12;
-    const alive = state.rivals.filter((rival) => rival.alive);
-    const fastest = alive.length ? alive.reduce((best, rival) => (rival.agg > best.agg ? rival : best)) : null;
+    const fastest = maxBy(aliveRivals(state), 'agg');
     if (fastest) { fastest.agg *= 1.22; fastest.cap += 4; }
     clampAll(state);
     tl(state, 'policy', '那一批機櫃沒有收');

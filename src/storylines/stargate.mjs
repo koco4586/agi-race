@@ -1,5 +1,6 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { select } from '../core/term.mjs';
-import { C, randInt, round0, usd } from '../core/util.mjs';
+import { C, maxBy, randInt, round0, usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { acct, clampAll, giftInflation, price, say } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
@@ -63,8 +64,7 @@ export async function stargateOffer(state) {
     const was = { trust: state.trust, mood: state.mood, board: state.board };
     state.trust += 10; state.mood += 6; state.board -= 12;
     grace(state, '拒絕了一座兆元級的園區，因為還解釋不了它在想什麼');
-    const alive = state.rivals.filter((r) => r.alive);
-    const r = alive.length ? alive.reduce((a, b) => (b.agg > a.agg ? b : a)) : null;
+    const r = maxBy(aliveRivals(state), 'agg');
     if (r) { r.agg *= 1.22; r.cap += 4; }
     tl(state, 'policy', '拒絕了星際之門計畫', r ? '該案最後由 ' + r.name + ' 承接' : '');
     await eventScreen(state, {

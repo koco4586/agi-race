@@ -1,3 +1,4 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { AUDIT_40PB } from '../core/tables.mjs';
 import { SAME } from '../core/tables.mjs';
 import { chance, pick, rand } from '../core/util.mjs';
@@ -484,7 +485,7 @@ export const MINOR = [
         fx: (state) => {
           const was = { board: state.board, trust: state.trust, mood: state.mood };
           state.board -= 8; state.trust += 6; state.mood += 2;
-          const a = state.rivals.filter((r) => r.alive);
+          const a = aliveRivals(state);
           if (a.length) { const r = a[Math.floor(rand() * a.length)]; r.cap += 0.8; }
           return measuredLedger(state, Object.keys(was), was) + '（訂單被對手接走）';
         } },

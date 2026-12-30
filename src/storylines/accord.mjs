@@ -1,9 +1,9 @@
 import { pushAgg } from '../core/agg.mjs';
-import { levelOf, worldCap } from '../core/levels.mjs';
+import { aliveRivals, levelOf, worldCap } from '../core/levels.mjs';
 import { accordPhase } from '../core/tables.mjs';
 import { SAME } from '../core/tables.mjs';
 import { goldBox, paged, select } from '../core/term.mjs';
-import { bodyRows, C, chance, clamp, pick, randFloat, randInt } from '../core/util.mjs';
+import { bodyRows, C, chance, clamp, maxBy, pick, randFloat, randInt } from '../core/util.mjs';
 import { refRows, round0, round1, termRows, usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { alignDecay, clampAll, credibility, dawnRisk, dawnWatched, gapOf, pay, price, say } from '../derive.mjs';
@@ -1137,7 +1137,7 @@ export const PUSH_NEWS = periodic(Object.assign(Object.create(null), {
 }));
 function pushRival(state) {
   if (!chance(RIVAL_PUSH)) return;
-  const alive = state.rivals.filter((one) => one.alive);
+  const alive = aliveRivals(state);
   if (!alive.length) return;
   const rival = pick(alive);
   pushAgg(rival, PUSH_AGG);
@@ -1840,9 +1840,9 @@ export const PACT_EVENTS = [
     id: 'pactExit', w: 4,
     when: (state) => state.rivals.some((r) => r.alive) && state.turn >= (state.unitedTurn || 0) + 2,
     kicker: '共管公約 · 退出條款',
-    t: (state) => (state.rivals.filter((r) => r.alive).sort((a, b) => b.cap - a.cap)[0] || { name: '一家對手' }).name + ' 通知秘書處，他們要退出',
+    t: (state) => (maxBy(aliveRivals(state), 'cap') || { name: '一家對手' }).name + ' 通知秘書處，他們要退出',
     b: (state) => {
-      const r = state.rivals.filter((x) => x.alive).sort((a, b) => b.cap - a.cap)[0] || { name: '一家對手' };
+      const r = maxBy(aliveRivals(state), 'cap') || { name: '一家對手' };
       return [
         '通知書只有一頁，理由寫在最後一段：',
         '',
@@ -1876,7 +1876,7 @@ export const PACT_EVENTS = [
         tag: '六個月後他們正式退出。第七個月，另外兩家開始問同樣的問題。',
         fx: (state, d) => { const was = { pact: state.pact };
                             state.pact = clamp(state.pact - 13, ...BOUNDS.pact);
-                            const r = state.rivals.filter((x) => x.alive).sort((a, b) => b.cap - a.cap)[0];
+                            const r = maxBy(aliveRivals(state), 'cap');
                             if (r) { r.agg *= 1.20; r.care *= 0.80; }
                             return measuredLedger(state, Object.keys(was), was)
                               + '　／　退出方的激進度回升、安全投入下降'; } },

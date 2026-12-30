@@ -1,6 +1,6 @@
 import { levelOf } from './core/levels.mjs';
 import { flush, menuLines, NOPAUSE, out, select } from './core/term.mjs';
-import { AUTO, bar, BARW2, C, displayWidth, pad, round0, screenW, wrapRows } from './core/util.mjs';
+import { AUTO, bar, BARW2, C, displayWidth, maxBy, pad, round0, screenW, wrapRows } from './core/util.mjs';
 import { strip, syncW, termRows, titleRule } from './core/util.mjs';
 import { dawnCell, dawnGauge, monitorCell, rivalGauge, statusStrip } from './dashboard.mjs';
 import { ALIGN_EFF_LABEL, alignEff, alignShown, clampAll, leader, valuation } from './derive.mjs';
@@ -153,9 +153,6 @@ function visitFor(state, key, visits) {
   return e ? { e, key, over: relScore(state, key) - THRESH[key][1], up: false } : null;
 }
 
-/* 候選裡分數超出門檻最多的那一個；同分留先進來的，也就是 state.rivals 裡排前面的那一家。沒有候選是 undefined。 */
-const best = (cands) => cands.reduce((top, cand) => (cand.over > top.over ? cand : top), cands[0]);
-
 /* 帳記的欄位。往上是它給你的（relGot）、往下是你付出去的（relGave）；安全債反過來，往下才是它給你的。 */
 const BOOK_FIELDS = ['money', 'compute', 'cap', 'align', 'talent', 'trust', 'board', 'debt'];
 
@@ -218,7 +215,8 @@ export async function rivalEvent(state, pools = DEFAULT_POOLS) {
   const keys = readyKeys(state);
   const ups = keys.map((key) => upgradeFor(state, key, pools.events)).filter(Boolean);
   const visits = ups.length ? [] : keys.map((key) => visitFor(state, key, pools.visits)).filter(Boolean);
-  const cand = best(ups.length ? ups : visits);
+  /* 同分留先進來的，也就是 state.rivals 裡排前面的那一家；沒有候選是 null */
+  const cand = maxBy(ups.length ? ups : visits, 'over');
   if (cand) await play(state, cand);
 }
 

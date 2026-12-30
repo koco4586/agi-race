@@ -1,3 +1,4 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { C, chance, clamp, randFloat, round0, round1 } from '../core/util.mjs';
 import { alignDecay, GROWTH_PACE, pay, periodic, pickFresh, price, say } from '../derive.mjs';
 import { says } from '../memory.mjs';
@@ -104,7 +105,7 @@ const TK_NEWS_HOT = [
 export async function checkTakeoff(state) {
   const entities = [
     { n: state.company, cap: state.cap, me: true },
-    ...state.rivals.filter((r) => r.alive).map((r) => ({ n: r.name, cap: r.cap })),
+    ...aliveRivals(state).map((r) => ({ n: r.name, cap: r.cap })),
     { n: state.dawn.name, cap: state.dawn.cap },
   ];
   const first = entities.find((e) => e.cap >= TAKEOFF);

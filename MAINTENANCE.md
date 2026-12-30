@@ -323,7 +323,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | 棘輪（`style.test.mjs`） | 上限（`BASE`） | 實測 |
 |---|---:|---:|
 | 沒有緊鄰說明的頂層匯出 | 122 | 122 |
-| 超過 120 欄的程式碼行 | 39 | 39 |
+| 超過 120 欄的程式碼行 | 38 | 38 |
 <!-- /gen:ratchets -->
 
 `eslint.config.mjs` 的第一塊另外開了一批四區（`src/`、`test/`、`tools/`、`agi-race.mjs`）都掃的：寫錯了不一定會當掉的那一類
@@ -394,10 +394,10 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 
 | 檔案 | 職責 |
 |---|---|
-| `core/util.mjs` | `C` 色碼、`clamp`/`randFloat`/`randInt`/`pick`/`chance`、`ramp`/`aff`、亂數插座 `seedRng`/`unseedRng`/`rand`、全形寬度 `displayWidth`/`pad`/`padL`/`fit`、`LABEL_W`、折行 `wrap`（中日文逐字斷行：不切開英數；收尾標點不落在行首，連著兩個也一直往前退到不是為止，`wrap-alnum.test.mjs` (c)）、折好的每一行接上縮排與顏色的 `wrapRows`（畫一頁的內文用 `bodyRows`、考據行用 `refRows`，縮排與寬度寫在這兩支裡）、`strip`、`usd`、`screenW` 與 `syncW`、`termRows`、載入時凍結的 `ARGV`/`AUTO`/`SIM_N`/`SIM_DIFF`/`SIM_SEED`。**這個檔案 import 數 = 0，請維持** |
+| `core/util.mjs` | `C` 色碼、`clamp`/`randFloat`/`randInt`/`pick`/`chance`、一份清單裡某一欄最大的那一筆 `maxBy`、`ramp`/`aff`、亂數插座 `seedRng`/`unseedRng`/`rand`、全形寬度 `displayWidth`/`pad`/`padL`/`fit`、`LABEL_W`、折行 `wrap`（中日文逐字斷行：不切開英數；收尾標點不落在行首，連著兩個也一直往前退到不是為止，`wrap-alnum.test.mjs` (c)）、折好的每一行接上縮排與顏色的 `wrapRows`（畫一頁的內文用 `bodyRows`、考據行用 `refRows`，縮排與寬度寫在這兩支裡）、`strip`、`usd`、`screenW` 與 `syncW`、`termRows`、載入時凍結的 `ARGV`/`AUTO`/`SIM_N`/`SIM_DIFF`/`SIM_SEED`。**這個檔案 import 數 = 0，請維持** |
 | `core/term.mjs` | 輸出緩衝 `out`/`flush`（內部的 `paint`）、鍵盤 `select`（游標停著的那一項放不下的字由右往左滾：三個時間 `SCROLL_DELAY_MS`/`SCROLL_STEP_MS`/`SCROLL_HOLD_MS`，一幀畫什麼的純函式 `sliceCols`/`scrollPlan`/`scrollAt`，測試換時鐘用 `setScrollClock`；全遊戲唯一的計時器在這裡）、分頁 `paged`、有內文的抉擇頁 `storySelect`、畫面收集 `capBegin`/`capEnd`、`goldBox`/`crimsonBox`/`rainbowBox`、`menuLines`（第四個參數是滾動的那一幀，不帶就是沒滾的樣子）/`menuBodyH`/`menuBudget`、`SAFE`/`setSafe`、`NOPAUSE`/`setNoPause`、超連結 `link`、`bye` |
 | `core/tables.mjs` | 七個查表：`AGI` 能力終點、`TL_STYLE` 時間線樣式、`STAGES` 公司地位門檻與共用那一組名字、`STAGE_NAMES`／`STAGE_NAMES_UNOPENED`／`stageName`（按開局換的地位名字，查不到回共用那一組；還沒答過開源提案時某幾階換一個名字，`stageName` 的第三個參數決定；`src/` 讀地位名字一律走 `stageName`，傳 `stageOpened(state)`）、`ACCORD_PHASES`／`accordPhase`、`moodWord`、`AUDIT_40PB`（那份 40PB 資料集來源稽核的頁數、結論、來歷三句：稽核結果頁、集體訴訟、布魯塞爾、創作者訴訟四頁讀同一份，一句自己一個內文元素，`same-page.test.mjs` S4；兩場訴訟後演的那一則，來歷那一句換成回指上一場，`repeats-triggers.test.mjs` R22）；另有兩個常數：`FICTION_LINE`（真實人物的虛構聲明，全遊戲只有這一句：整頁的畫面印成一行白字，時間線的一頁有帶 `real` 的條目時頂上、季報的業界動態在第一則帶 `real` 的那一則前面印成一行灰字）、`SAME`（開局變體表台北那一格讀通用版是有意的就寫它，值是 `null`）。讀 `state` 的只有 `stageOpened`（`state.osPicks` 有一筆以上） |
-| `core/levels.mjs` | `LEVELS` L0~L10、`levelOf`、`worldCap` |
+| `core/levels.mjs` | `LEVELS` L0~L10、`levelOf`、還在的對手 `aliveRivals`、你與還在的對手裡最高的能力 `worldCap` |
 | `core/agg.mjs` | `AGG_MAX`、`AGG_FLOOR` 與 `pushAgg`：對手 `agg` 加減一筆，推高時上限取 `max(AGG_MAX, 現值)`，往下推下限取 `min(現值, max(AGG_FLOOR, 推完))`，已經越界的一家不拉回；`CARE_MAX`：對手 `care` 的上界，`economy.mjs` 的 `rivalEcho` 夾到它，業界安全協定第一次簽成乘上去的那一筆不超過它；`pushCare`：對手 `care` 加一筆（只收加法），推高時上限取 `max(CARE_MAX, 現值)`，Heliacal 與長明兩家的交易用（`rival-helion.mjs`、`rival-changming.mjs`） |
 
 ### 規則層

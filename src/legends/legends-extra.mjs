@@ -1,3 +1,4 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { aff, ramp, randFloat, randInt, round1 } from '../core/util.mjs';
 import { credibility, debtDropText, readiness } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
@@ -342,8 +343,7 @@ export const LEGENDS_EXTRA = [
          line: '「我在那邊簽過四次上線核准。其中兩次我知道不該簽。」' },
     /* 前提：他那家公司得先垮掉，或者你已經把所有人甩開到他待不下去 */
     needs: (state) => state.rivals.some((r) => !r.alive) ||
-                  (state.stage >= 4 && state.rivals.filter((r) => r.alive)
-                    .every((r) => state.cap - r.cap >= 15)),
+                  (state.stage >= 4 && aliveRivals(state).every((r) => state.cap - r.cap >= 15)),
     /* 他來是為了把四份沒公開的評估交出去，所以他不會交給一個會蓋的人 */
     want: (state) => aff(0.45,
                          ramp(state.cap, 35, 70, 0.25),

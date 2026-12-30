@@ -1,7 +1,7 @@
 import { CARE_MAX, pushAgg } from './core/agg.mjs';
-import { levelOf, worldCap } from './core/levels.mjs';
+import { aliveRivals, levelOf, worldCap } from './core/levels.mjs';
 import { select } from './core/term.mjs';
-import { C, chance, clamp, randFloat, randInt, round0, round1, usd } from './core/util.mjs';
+import { C, chance, clamp, maxBy, randFloat, randInt, round0, round1, usd } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
 import { acct, AGILITY, credibility, gainDecay, gapOf, GROWTH_PACE, pay, price, regDrag, revenueInflation, say, TEMPO } from './derive.mjs';
 import { debtDropText, staffAlign, staffCap, sum, taipeiEarly, taipeiPhaseOf, talentMul, trainPrice } from './derive.mjs';
@@ -1112,10 +1112,10 @@ export const signOdds = (rival) => (rival.hostile ? SIGN_ODDS_HOSTILE
    其餘一家擲一次 chance(signOdds(那一家))。一家都沒簽而且還有還在的家：
    care 最高的那一家簽，同值取排前面的（最審慎的那一家保底，這一點是設計定的）。回傳簽的家，不寫 state。 */
 export function treatyDraw(state) {
-  const alive = state.rivals.filter((rival) => rival.alive);
+  const alive = aliveRivals(state);
   const signers = alive.filter((rival) => state.rel[rival.key] === 3 || chance(signOdds(rival)));
   if (signers.length || !alive.length) return signers;
-  return [alive.reduce((best, rival) => (rival.care > best.care ? rival : best))];
+  return [maxBy(alive, 'care')];
 }
 
 /* 破局時退出的那一家：還在、關係不是第三級、agg 最高，同值取排前面的（最魯莽的那一家退出，這一點是設計定的）；
@@ -1126,7 +1126,7 @@ export function treatyExit(state) {
   const signed = state.treatySigned ? state.treatyMembers || [] : [];
   const members = pool.filter((rival) => signed.includes(rival.key));
   const from = members.length ? members : pool;
-  return from.length ? from.reduce((top, rival) => (rival.agg > top.agg ? rival : top)) : null;
+  return maxBy(from, 'agg');
 }
 
 /* 協商破局的失敗句梯子，一整場一條：第 k 次破局（兩種形狀都算，state.treatyFails）讀第 k 格，
@@ -1360,7 +1360,7 @@ export function paperLine(state) {
  * 作證那一項的名字照開局換字，時間線讀同一個名字。appealMenu 與 --audit 共用。只讀 state。
  */
 /* 還活著的對手有幾家（全面揭露那一句讀） */
-const rivalsLeft = (state) => state.rivals.filter((rival) => rival.alive).length;
+const rivalsLeft = (state) => aliveRivals(state).length;
 
 /*
  * 說明裡那一行紅字。曙光計畫揭露了、還沒簽成全球共管公約（state.united）讀 named；揭露之前讀 unnamed

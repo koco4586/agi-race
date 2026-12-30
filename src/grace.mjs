@@ -28,9 +28,9 @@ export const GRACE_ORIGIN_WORDS = Object.assign(Object.create(null), {
 const graceWord = (state, key) => (GRACE_ORIGIN_WORDS[state.origin] || {})[key];
 
 /* 善行紀錄裡最後 n 件不同的事，照發生的先後：同一句記過幾次只留最後那一次（第三頁那封信一件事只列一次） */
-function lastDistinct(deeds, n) {
+function lastDistinct(deeds, maxDeeds) {
   const out = [];
-  for (let i = deeds.length - 1; i >= 0 && out.length < n; i--) {
+  for (let i = deeds.length - 1; i >= 0 && out.length < maxDeeds; i--) {
     if (!out.some((one) => one.deed === deeds[i].deed)) out.unshift(deeds[i]);
   }
   return out;
@@ -79,7 +79,7 @@ export const GRACE_CHAIN = [
       const was = { trust: state.trust, mood: state.mood, board: state.board, reg: state.reg };
       state.trust += 14; state.mood += 8; state.board += 6; state.reg -= 3;
       const alive = aliveRivals(state);
-      if (alive.length) { const r = pick(alive); r.care *= 1.12; }
+      if (alive.length) { const rival = pick(alive); rival.care *= 1.12; }
       return measure(state, Object.keys(was), was);
     },
   },
@@ -88,8 +88,8 @@ export const GRACE_CHAIN = [
     kicker: '回報 · 他們記得是為了什麼',
     title: '在你最需要的那一天，他們一個一個出現了',
     body: (state) => {
-      const d = lastDistinct(state.goodDeeds || [], 3);
-      const L = [
+      const deeds = lastDistinct(state.goodDeeds || [], 3);
+      const lines = [
         '這件事沒有人組織，也沒有人發起。',
         '',
         '公開信在四十八小時內累積了兩萬三千個署名：研究者、醫師、',
@@ -98,13 +98,13 @@ export const GRACE_CHAIN = [
         '信的正文只有一段，列的是你做過而且對你自己不利的那些事。',
         '',
       ];
-      for (const x of d) L.push('　　' + x.y + ' 年 Q' + x.q + '　' + x.deed + '。');
-      L.push('');
-      L.push('署名的人大多沒有親眼看過其中任何一件。');
-      L.push('但每一件都有人在場，而他們記得。');
-      L.push('');
-      L.push('從今天起，如果你們出了事，這個世界願意先聽你解釋。');
-      return L;
+      for (const deed of deeds) lines.push('　　' + deed.y + ' 年 Q' + deed.q + '　' + deed.deed + '。');
+      lines.push('');
+      lines.push('署名的人大多沒有親眼看過其中任何一件。');
+      lines.push('但每一件都有人在場，而他們記得。');
+      lines.push('');
+      lines.push('從今天起，如果你們出了事，這個世界願意先聽你解釋。');
+      return lines;
     },
     fx: (state, measure) => {
       const was = { trust: state.trust, mood: state.mood, board: state.board, talent: state.talent };
@@ -117,17 +117,17 @@ export const GRACE_CHAIN = [
 ];
 
 export async function checkGrace(state, measure) {
-  const g = state.grace || 0;
+  const goodwill = state.grace || 0;
   for (const st of GRACE_CHAIN) {
     if (state.graceDone && state.graceDone[st.key]) continue;
-    if (g < st.at) continue;
+    if (goodwill < st.at) continue;
     state.graceDone = state.graceDone || {};
     state.graceDone[st.key] = true;
     /* measure 是 events.mjs 的 measuredLedger，loop.mjs 傳進來，三格的結算句都用它量帳。這一檔不 import events.mjs：
        events.mjs 已經 import 這一檔（effect() 的 grace 動詞），反過來循環群組會多一個模組 */
     const fx = st.fx(state, measure);
     clampAll(state);
-    tl(state, 'grace', st.title, '善意累積 ' + g + '　→　' + strip(fx).split('　／　')[0]);
+    tl(state, 'grace', st.title, '善意累積 ' + goodwill + '　→　' + strip(fx).split('　／　')[0]);
     await eventScreen(state, {
       kicker: st.kicker,
       title: st.title,

@@ -245,7 +245,7 @@ COMPUTE_TAG.axis = 'cap';
 COMPUTE_TAG.ladders = { solo: COMPUTE_SOLO, p1: COMPUTE_P1, p2: COMPUTE_P2, declined: COMPUTE_DECLINED,
   hangzhou: COMPUTE_HZ, ...Object.fromEntries(Object.entries(COMPUTE_TP).map(([key, fn]) => ['taipei-' + key, fn])) };
 COMPUTE_TAG.tiers = [...new Set(Object.values(COMPUTE_TAG.ladders)
-  .flatMap((f) => f.tiers))].sort((a, b) => a - b);
+  .flatMap((f) => f.tiers))].sort((left, right) => left - right);
 
 /* 招募研究員在台北那一格證明之前的說明：四層（能力 0／10／20／30），第 4 級以上讀第 3 級那一層 */
 const HIRE_TAIPEI = says([
@@ -451,15 +451,16 @@ export const ACTIONS = [
       state.money -= tc; acct(state, '訓練', -tc);
       const raw = (3.1 + Math.pow(state.compute, 0.42) * 0.92) *
                   talentMul(state) * staffCap(state) * randFloat(0.85, 1.15);
-      const g = raw * (1 - regDrag(state.reg, state.cap, state.align, state.takeoff)) *
-                gainDecay(state.cap) * GROWTH_PACE * trainBoost(state) * tempoAt(state.cap);
+      const capGain = raw * (1 - regDrag(state.reg, state.cap, state.align, state.takeoff)) *
+                      gainDecay(state.cap) * GROWTH_PACE * trainBoost(state) * tempoAt(state.cap);
       /* 上一代：這一次訓練之前的那一版（state.mjs 的 lastGenOf 讀） */
       state.lastGenCap = state.cap;
-      state.cap += g; state.lastCapGain += g;
-      const d = 6 + Math.sqrt(state.compute) * 0.95;
-      state.debt += d;
+      state.cap += capGain; state.lastCapGain += capGain;
+      const debtGain = 6 + Math.sqrt(state.compute) * 0.95;
+      state.debt += debtGain;
       /* 安全債那一段跟結算句同一道閘：風險揭露頁演過之前不印（數照加） */
-      say(state, '▸ 訓練完成：能力 +' + round1(g) + (debtShown(state) ? '，安全債 +' + round1(d) : ''), C.Mag);
+      say(state, '▸ 訓練完成：能力 +' + round1(capGain) +
+                 (debtShown(state) ? '，安全債 +' + round1(debtGain) : ''), C.Mag);
       if (state.reg > 35) say(state, '  合規審查吃掉了 ' +
                               round0(regDrag(state.reg, state.cap, state.align) * 100) + '% 的進度。', C.gray);
       if (chance(0.3)) say(state, '  ' + pickFresh(state, 'train', [
@@ -477,10 +478,10 @@ export const ACTIONS = [
     tag: COMPUTE_TAG,
     run(state) {
       pay(state, 25 * TAIPEI_BUILD_MUL[taipeiPhaseOf(state)]);
-      const g = randInt(5, 8);
-      state.compute += g;
+      const computeGain = randInt(5, 8);
+      state.compute += computeGain;
       state.board += 3;
-      say(state, '▸ 新叢集上線：算力 +' + g + '（維運成本同步上升）', C.Blu);
+      say(state, '▸ 新叢集上線：算力 +' + computeGain + '（維運成本同步上升）', C.Blu);
       if (chance(0.25)) {
         const was = { trust: state.trust };
         state.trust -= 3;
@@ -524,17 +525,17 @@ export const ACTIONS = [
     unlockNews: '外面開始有人真的在用它了，而它說的話有一半不能信。從現在起，那件事有代價。',
     run(state) {
       pay(state, 14);
-      const g = (4.0 + state.talent * 0.07 + state.compute * 0.045 + state.cap * 0.095) * staffAlign(state) *
-                (1 + (state.safetyTech || 0) * 0.04) * alignDecay(state) *
-                randFloat(0.85, 1.2) * GROWTH_PACE * tempoAt(state.align);
-      state.align += g;
+      const alignGain = (4.0 + state.talent * 0.07 + state.compute * 0.045 + state.cap * 0.095) * staffAlign(state) *
+                        (1 + (state.safetyTech || 0) * 0.04) * alignDecay(state) *
+                        randFloat(0.85, 1.2) * GROWTH_PACE * tempoAt(state.align);
+      state.align += alignGain;
       const debtWas = state.debt;
       state.debt = Math.max(0, state.debt - 6);
       state.cap += 0.8;
       state.board -= 4;
       state.alignInvest = (state.alignInvest || 0) + 1;
       const debtPart = debtDropText(debtWas, state.debt, state);
-      say(state, '▸ 對齊研究：對齊 +' + round1(g) + (debtPart ? '，' + debtPart : ''), C.Cyn);
+      say(state, '▸ 對齊研究：對齊 +' + round1(alignGain) + (debtPart ? '，' + debtPart : ''), C.Cyn);
       /* 揭露頁演過之前那一段不印：減了 1 以上的那一季，下一行一句不帶數的話（derive.mjs 的 debtQuiet，不抽亂數） */
       const quiet = debtQuiet(state, debtWas, state.debt);
       if (quiet) say(state, '  ' + quiet, C.gray);
@@ -662,8 +663,8 @@ export const ACTIONS = [
       state.board += 9;
       state.deployedThisQ = true;
       state.mood += 2;
-      const g = Math.max(0, gapOf(state));
-      state.trust += g > 22 ? -4 : 2;
+      const gap = Math.max(0, gapOf(state));
+      state.trust += gap > 22 ? -4 : 2;
       say(state, '▸ 產品上線：資金 +' + usd(rev) + '，' + measuredLedger(state, Object.keys(was), was), C.Grn);
       say(state, '  任何一個尾端事件都會被放大。', C.gray);
     },
@@ -770,9 +771,9 @@ export const ACTIONS = [
     unlockNews: '監管機器真的開始轉了，而且第一份問卷寄到了你的法務部。',
     run(state) {
       pay(state, 11);
-      const d = randInt(6, 11);
+      const regLoss = randInt(6, 11);
       const was = { reg: state.reg, trust: state.trust };
-      state.reg = clamp(state.reg - d, 0, 100);
+      state.reg = clamp(state.reg - regLoss, 0, 100);
       state.trust -= 5;
       state.board += 4;
       state.sins += 0.6;
@@ -1232,7 +1233,7 @@ function treatyBreak(state) {
  * lockReason 是 unlock 那一側的說明。整項消失，所以玩家讀不到它 ——
  * 但它是那個門檻唯一的文字說明，改門檻的時候要跟著改。
  */
-export const visibleActions = (state) => ACTIONS.filter((a) => !a.unlock || a.unlock(state));
+export const visibleActions = (state) => ACTIONS.filter((action) => !action.unlock || action.unlock(state));
 
 /*
  * 同一個 id 的第二種形狀：那一項有 second，而且 second.when(state) 成立時，回傳那一項的淺拷貝，
@@ -1403,27 +1404,27 @@ export function appealPage(state) {
 async function appealMenu(state) {
   const cred = credibility(state);
   const page = appealPage(state);
-  const v = await select({ header: () => statusStrip(state), ...page });
+  const picked = await select({ header: () => statusStrip(state), ...page });
 
-  if (v === 'cancel' || v === '__QUIT__') { say(state, '▸ 你把演講稿放回抽屜。', C.gray); return; }
+  if (picked === 'cancel' || picked === '__QUIT__') { say(state, '▸ 你把演講稿放回抽屜。', C.gray); return; }
 
   const eff = (0.5 + cred / 100) * (1 + state.stage * 0.13) * (1 + sum(state, 'voice'));
-  if (v === 'paper') {
+  if (picked === 'paper') {
     pay(state, 5);
-    const d = round0(randFloat(3, 6) * eff);
+    const regGain = round0(randFloat(3, 6) * eff);
     const was = { reg: state.reg, trust: state.trust };
-    state.reg += d; state.trust += 4; state.mood -= 3; state.appealCooldown = 1;
+    state.reg += regGain; state.trust += 4; state.mood -= 3; state.appealCooldown = 1;
     say(state, '▸ 白皮書發布：' + measuredLedger(state, ['reg'], was) + '，' +
                measuredLedger(state, ['trust'], was), C.Cyn);
     state.dawn.base *= 1.02;
     say(state, paperLine(state), C.gray);
-  } else if (v === 'testify') {
+  } else if (picked === 'testify') {
     pay(state, 9);
-    const d = round0(randFloat(8, 14) * eff);
+    const regGain = round0(randFloat(8, 14) * eff);
     const was = { reg: state.reg, board: state.board };
-    state.reg += d; state.board -= 10; state.mood -= 9; state.trust += cred > 45 ? 6 : -4;
+    state.reg += regGain; state.board -= 10; state.mood -= 9; state.trust += cred > 45 ? 6 : -4;
     state.appealCooldown = 3; state.hardAppeals++; state.testified++;
-    for (const r of state.rivals) if (r.alive) r.agg *= 0.96;
+    for (const rival of state.rivals) if (rival.alive) rival.agg *= 0.96;
     say(state, '▸ 你作證了：' + measuredLedger(state, ['reg'], was) + '，' +
                measuredLedger(state, ['board'], was), C.Cyn);
     /* 第一次作證那一季多一行：憲章頁（events/rival-covenant.mjs 的 cov_l1）後來引的那一句，在這一頁先讓玩家讀到。
@@ -1439,18 +1440,18 @@ async function appealMenu(state) {
       state.seen.testifyDawn = true;
       say(state, '  ⬢ 曙光計畫的預算在你作證後的第三週獲得追加。他們不受這些規則拘束。', C.Red);
     }
-  } else if (v === 'blow') {
+  } else if (picked === 'blow') {
     pay(state, 7);
-    const d = round0(randFloat(17, 26) * eff);
+    const regGain = round0(randFloat(17, 26) * eff);
     const was = { reg: state.reg, board: state.board };
-    state.reg += d;
+    state.reg += regGain;
     state.talent -= randInt(8, 16); state.mood -= 18;
     state.board -= 22;
     state.trust += cred > 55 ? 10 : -12;
     state.coverups = 0;
     state.appealCooldown = 5; state.hardAppeals += 2;
     grace(state, '把包括自己在內的內部評估報告，全部交給了記者');
-    for (const r of state.rivals) if (r.alive) { r.agg *= 0.86; r.care *= 1.15; r.hostile = true; }
+    for (const rival of state.rivals) if (rival.alive) { rival.agg *= 0.86; rival.care *= 1.15; rival.hostile = true; }
     say(state, '▸ 全面揭露：' + measuredLedger(state, ['reg'], was) + '，' +
                measuredLedger(state, ['board'], was) + '，人才流失', C.Yel);
     say(state, '  ' + (cred > 55
@@ -1462,6 +1463,6 @@ async function appealMenu(state) {
       : '  ⬢ 你揭露的技術細節，有一份完整的副本出現在了某個國家級計畫的內部簡報裡。', C.Red);   // 揭露前不點名
   }
   state.appeals++;
-  tl(state, 'policy', page.items.find((it) => it.value === v).label);
+  tl(state, 'policy', page.items.find((it) => it.value === picked).label);
   state.reg = clamp(state.reg, 0, 100);
 }

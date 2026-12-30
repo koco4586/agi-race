@@ -170,9 +170,9 @@ function pactRow(state) {
  */
 function compactRivals(state) {
   const ld = leader(state);
-  const parts = aliveRivals(state).map((r) => {
-    const name = (riskShown(state) ? gapTint(r.cap - r.align) : C.reset) + r.name.split(' ')[0];
-    return (ld.name === r.name ? C.Yel + '★' : '') + name + ' ' + round1(r.cap) + C.reset;
+  const parts = aliveRivals(state).map((rival) => {
+    const name = (riskShown(state) ? gapTint(rival.cap - rival.align) : C.reset) + rival.name.split(' ')[0];
+    return (ld.name === rival.name ? C.Yel + '★' : '') + name + ' ' + round1(rival.cap) + C.reset;
   });
   if (state.dawn.revealed) parts.push(C.Red + '⬢曙光 ' + round1(state.dawn.cap) + C.reset);
   return '  ' + C.gray + '對手 ' + C.reset + fit(parts.join(C.gray + ' · ' + C.reset), screenW - 8);
@@ -229,11 +229,13 @@ export function dawnCell(state) {
 function rivalRows(state) {
   const ld = leader(state);
   const rows = [];
-  for (const r of state.rivals) {
-    if (!r.alive) { rows.push({ p: 5, l: '   ' + C.gray + pad('· ' + r.name, 22) + '已解散' + C.reset }); continue; }
-    const cell = monitorCell(state, r);
-    rows.push({ p: 5, rivals: true, l: '   ' + (ld.name === r.name ? C.Yel + '★' : C.gray + '·') + C.reset + ' ' +
-           pad(r.name, 20) + rivalGauge(r, state) + (cell ? '  ' + cell : '') });
+  for (const rival of state.rivals) {
+    if (!rival.alive) {
+      rows.push({ p: 5, l: '   ' + C.gray + pad('· ' + rival.name, 22) + '已解散' + C.reset }); continue;
+    }
+    const cell = monitorCell(state, rival);
+    rows.push({ p: 5, rivals: true, l: '   ' + (ld.name === rival.name ? C.Yel + '★' : C.gray + '·') + C.reset + ' ' +
+           pad(rival.name, 20) + rivalGauge(rival, state) + (cell ? '  ' + cell : '') });
   }
   if (state.dawn.revealed) {
     const gauge = dawnGauge(state.dawn, dawnCell(state));
@@ -299,8 +301,8 @@ export function statusStrip(state) {
  */
 export function header(state, budget) {
   syncW();
-  const P = [];
-  const add = (p, l) => P.push({ p, l: fit(l, screenW) });   // 儀表板每一行都保證不溢出
+  const rows = [];
+  const add = (priority, line) => rows.push({ p: priority, l: fit(line, screenW) });   // 儀表板每一行都保證不溢出
 
   add(6, '');
   add(1, titleRow(state));
@@ -323,28 +325,28 @@ export function header(state, budget) {
   const roomy = !isShortTerminal() && (!budget || budget >= 25);
   if (roomy) {
     add(6, '');
-    for (const row of rivalRows(state)) P.push({ ...row, l: fit(row.l, screenW) });
+    for (const row of rivalRows(state)) rows.push({ ...row, l: fit(row.l, screenW) });
   } else {
-    P.push({ p: 0, rivals: true, l: fit(compactRivals(state), screenW) });   // 對手進度是核心資訊
+    rows.push({ p: 0, rivals: true, l: fit(compactRivals(state), screenW) });   // 對手進度是核心資訊
   }
 
   // recap：0=╌線(p3) 1=現在的它(p2) 2=這帶來(p1) 3=Dean說(p4) 4=上一季(p4)
   // Dean 說那一行沒有虹吸、或這一季的寬度放不下整句加出處就不在，少一行走後一支
   const rl = recapLines(state);
   const pri = rl.length === 5 ? [3, 2, 1, 4, 4] : [3, 2, 1, 4];
-  rl.forEach((l, i) => P.push({ p: pri[i], recap: true, l: fit(l, screenW) }));
+  rl.forEach((line, i) => rows.push({ p: pri[i], recap: true, l: fit(line, screenW) }));
   add(0, rule());
 
-  if (budget && P.length > budget) {
-    for (let pr = 6; pr >= 1 && P.length > budget; pr--) {
-      for (let i = P.length - 1; i >= 0 && P.length > budget; i--) if (P[i].p === pr) P.splice(i, 1);
+  if (budget && rows.length > budget) {
+    for (let pr = 6; pr >= 1 && rows.length > budget; pr--) {
+      for (let i = rows.length - 1; i >= 0 && rows.length > budget; i--) if (rows[i].p === pr) rows.splice(i, 1);
     }
     // 完整對手清單被裁掉時，補回一行壓縮版 —— 對手進度不能完全消失
-    if (roomy && !P.some((x) => x.rivals)) {
-      const idx = P.findIndex((x) => x.recap);
+    if (roomy && !rows.some((row) => row.rivals)) {
+      const idx = rows.findIndex((row) => row.recap);
       const line = { p: 1, l: fit(compactRivals(state), screenW), rivals: true };
-      if (idx >= 0) P.splice(idx, 0, line); else P.push(line);
+      if (idx >= 0) rows.splice(idx, 0, line); else rows.push(line);
     }
   }
-  return P.map((x) => x.l);
+  return rows.map((row) => row.l);
 }

@@ -405,14 +405,14 @@ export async function refsScreen() {
   let shelf = null;   // null 是第一層，否則是正在看的那個大類
   let at;             // 下一張選單的游標停在哪一項（select 的 start）
   for (;;) {
-    const v = await select({ ...refsMenu(shelf), start: at });
-    if (v === '__QUIT__' || v === -1) {
+    const picked = await select({ ...refsMenu(shelf), start: at });
+    if (picked === '__QUIT__' || picked === -1) {
       if (!shelf) return;
       at = shelf; shelf = null; continue;
     }
-    if (typeof v === 'string') { shelf = v; at = undefined; continue; }
-    at = v;
-    const grp = REFS[v];
+    if (typeof picked === 'string') { shelf = picked; at = undefined; continue; }
+    at = picked;
+    const grp = REFS[picked];
     const _prev = capBegin();
     out();
     out(titleRule(grp.g));

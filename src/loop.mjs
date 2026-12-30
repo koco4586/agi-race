@@ -61,13 +61,13 @@ const ACTION_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=',
  */
 export function actionItems(state) {
   /** @type {any[]} */
-  const items = visibleActions(state).map((a) => {
-    const shape = shapeOf(a, state);
-    const c = costOf(state, a);
-    const poor = c > 0 && state.money < c;
-    const blocked = a.can && !a.can(state);
-    const bar = a.barred && a.barred[state.origin];
-    const why = a.barredWhy && a.barredWhy[state.origin];
+  const items = visibleActions(state).map((action) => {
+    const shape = shapeOf(action, state);
+    const cost = costOf(state, action);
+    const poor = cost > 0 && state.money < cost;
+    const blocked = action.can && !action.can(state);
+    const bar = action.barred && action.barred[state.origin];
+    const why = action.barredWhy && action.barredWhy[state.origin];
     return {
       label: shape.label,
       hint: actionHint(shape, state),
@@ -75,9 +75,9 @@ export function actionItems(state) {
       disabled: !!bar || poor || blocked,
       /* c 已經是換算後的當期價碼，顯示走 usdUp()：在顯示的那一位進位，儀表板的資金走 usdDown() 捨去，
          付不起的時候兩個數一定不同（不會是「資金 $183M」配「需 $183M」）。串一個 'M' 上去印的是內部單位。 */
-      reason: bar ? why || BARRED_WHY : poor ? '資金不足（需 ' + usdUp(c) + '）' : blocked ? a.reason : '',
-      value: a.id,
-      hotkey: ACTION_KEYS[ACTIONS.indexOf(a)],
+      reason: bar ? why || BARRED_WHY : poor ? '資金不足（需 ' + usdUp(cost) + '）' : blocked ? action.reason : '',
+      value: action.id,
+      hotkey: ACTION_KEYS[ACTIONS.indexOf(action)],
     };
   });
   items.push({ label: '查看資訊', hint: padL('', 5) + '  ' + C.gray + '對手 · 團隊 · 時間線 · 說明 · 考據（不消耗時間）' + C.reset,
@@ -120,7 +120,7 @@ export function actionItems(state) {
  * 選單上根本沒有這一項，那樣寫會讓整棵樹在那些季度短路成第一個可選項。
  */
 function safeChoice(state, av, tc) {
-  const want = (id) => av.find((o) => o.it.value === id);
+  const want = (id) => av.find((slot) => slot.it.value === id);
   if (state.money < tc * 2.2) return want('deploy') || want('raise') || av[0];
   const accord = process.env.SAFE === '2' && state.money > tc * 2 ? want('accord') : null;
   if (accord) return accord;
@@ -147,16 +147,16 @@ export const TIGHT_LINE = 1.6;
 function tightTrain(state, av, tc) {
   if (levelOf(state.cap) < 3 || readiness(state) < readyTarget(state)) return null;
   if (state.debt > 30 || state.money < tc * TIGHT_LINE) return null;
-  return av.find((o) => o.it.value === 'train') || null;
+  return av.find((slot) => slot.it.value === 'train') || null;
 }
 
 function autoChoice(state, av) {
-  const want = (id) => av.find((o) => o.it.value === id);
+  const want = (id) => av.find((slot) => slot.it.value === id);
   const tc = trainCost(state);
   if (process.env.SAFE) return safeChoice(state, av, tc);
   if (state.money < tc * 2.2) {
-    const t = tightTrain(state, av, tc);
-    if (t) return t;
+    const trainSlot = tightTrain(state, av, tc);
+    if (trainSlot) return trainSlot;
     if (state.debt < 26 && chance(0.55)) return want('deploy') || want('raise') || av[0];
     return want('raise') || want('deploy') || av[0];
   }
@@ -195,7 +195,7 @@ export function actionMenu(state) {
 
 async function infoMenu(state) {
   for (;;) {
-    const v = await select({
+    const picked = await select({
       header: () => statusStrip(state),
       title: '查看資訊　' + C.gray + '（不消耗時間）' + C.reset,
       allowQuit: false,
@@ -213,12 +213,12 @@ async function infoMenu(state) {
         { label: '返回', value: 'back' },
       ],
     });
-    if (v === 'rivals') await rivalScreen(state);
-    else if (v === 'roster') await rosterScreen(state);
-    else if (v === 'memory') await memoryScreen(state);
-    else if (v === 'timeline') await timelineScreen(state);
-    else if (v === 'rules') await rulesScreen(state);
-    else if (v === 'refs') await refsScreen();
+    if (picked === 'rivals') await rivalScreen(state);
+    else if (picked === 'roster') await rosterScreen(state);
+    else if (picked === 'memory') await memoryScreen(state);
+    else if (picked === 'timeline') await timelineScreen(state);
+    else if (picked === 'rules') await rulesScreen(state);
+    else if (picked === 'refs') await refsScreen();
     else return;
   }
 }
@@ -245,11 +245,11 @@ async function infoMenu(state) {
 export function unlockTick(state) {
   state.unlocked = state.unlocked || {};
   state.worldPeak = worldPeak(state);   // 通知之前也記一次：通知過的那兩項不再消失
-  for (const a of ACTIONS) {
-    if (a.barred && a.barred[state.origin]) continue;
-    if (!a.unlock || state.unlocked[a.id] || !a.unlock(state)) continue;
-    state.unlocked[a.id] = true;
-    state.news.push(C.Cyn + '◈ 新的選項：' + a.label + C.reset + '　' + a.unlockNews);
+  for (const action of ACTIONS) {
+    if (action.barred && action.barred[state.origin]) continue;
+    if (!action.unlock || state.unlocked[action.id] || !action.unlock(state)) continue;
+    state.unlocked[action.id] = true;
+    state.news.push(C.Cyn + '◈ 新的選項：' + action.label + C.reset + '　' + action.unlockNews);
   }
 }
 
@@ -274,28 +274,28 @@ export async function gameLoop(state) {
     }
     state.boardAtMenu = state.board;   // 這一季董事會掉多少從這一刻算（economy.mjs 的 boardLine；模擬不讀）
     state.strainMenu = strainOf(state);   // 離職的骰子要這一刻與季尾都有警告才擲（roster.mjs 的 checkDefection）
-    const a = await actionMenu(state);
-    if (a === '__QUIT__') {
-      const c = await select({
+    const picked = await actionMenu(state);
+    if (picked === '__QUIT__') {
+      const answer = await select({
         header: () => statusStrip(state),
         title: '確定要離開嗎？進度不會保存。',
         allowQuit: false,
         items: [{ label: '繼續玩', value: 'no' }, { label: '離開遊戲', value: 'yes' }],
       });
-      if (c === 'yes') return ['__QUIT__'];
+      if (answer === 'yes') return ['__QUIT__'];
       continue;
     }
-    if (a === 'info') { await infoMenu(state); continue; }
+    if (picked === 'info') { await infoMenu(state); continue; }
 
-    const act = ACTIONS.find((x) => x.id === a);
-    state.lastAction = a;
-    rememberAction(state, a);          // 一場約 47 次，比所有事件選擇加起來還多
+    const act = ACTIONS.find((action) => action.id === picked);
+    state.lastAction = picked;
+    rememberAction(state, picked);          // 一場約 47 次，比所有事件選擇加起來還多
     /* 每一局都記，不看 state.acct：遊戲的字也讀它（memory.mjs 的 ranTight）。
        查看資訊與取消離開會回到迴圈開頭，選了行動才記，一季才只算一次 */
     if (tight) state.qTight = (state.qTight || 0) + 1;
     if (state.acct) { const lv = levelOf(state.cap);
       state.lvAct = state.lvAct || {};
-      (state.lvAct[lv] = state.lvAct[lv] || {})[a] = (state.lvAct[lv][a] || 0) + 1; }
+      (state.lvAct[lv] = state.lvAct[lv] || {})[picked] = (state.lvAct[lv][picked] || 0) + 1; }
     await act.run(state);
     clampAll(state);
     recomputeReckless(state);          // 這一季按了對齊研究，這一季之後的格就讀一般版

@@ -166,9 +166,9 @@ export async function rulesScreen(state) {
   out('  ' + C.bold + '能力等級' + C.reset);
   out();
   const cur = levelOf(state ? state.cap : 0);
-  LEVELS.forEach((l, i) => {
+  LEVELS.forEach((level, i) => {
     const on = state && i === cur;
-    out('   ' + (on ? C.Cyn + '❯ ' : '  ') + (on ? C.bold : C.gray) + l.n + C.reset);
+    out('   ' + (on ? C.Cyn + '❯ ' : '  ') + (on ? C.bold : C.gray) + level.n + C.reset);
   });
   out();
   flush();

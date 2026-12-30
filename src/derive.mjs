@@ -21,7 +21,7 @@ export const gapOf = (state) => state.cap - state.align;
  * 效果行裡共管那一段（含後面的頓號）：曙光計畫揭露之前，進度照加、字不提共管協議，那一段整段不印；這幾點是設計定的。
  * 揭露前加得到的四個來源（Bengio、Yoon、全球算力普查、隱藏事件那一通電話）讀它。
  */
-export const accordPart = (state, n) => (state.dawn.revealed ? '共管協議 +' + n + '、' : '');
+export const accordPart = (state, accordGain) => (state.dawn.revealed ? '共管協議 +' + accordGain + '、' : '');
 /*
  * 畫面上印的對齊、落差與能力，一個數一支（儀表板、狀態條、結局頁、風險揭露頁都讀這三支）：
  *   alignPrinted  對齊夾在 100 以下
@@ -67,8 +67,8 @@ export const capPrinted = (state) => Math.floor(state.cap * 10 + 1e-9) / 10;
  */
 /* 轉折點。整個專案在 cap 軸上的七個切點之一（`--levels` 印得出來） */
 export const GAIN_DECAY_KNEE = 50;
-export const gainDecay = (v) => Math.pow(0.5,
-  Math.min(Math.max(0, v), GAIN_DECAY_KNEE) / 40 + Math.max(0, v - GAIN_DECAY_KNEE) / 26);
+export const gainDecay = (capOrAlign) => Math.pow(0.5,
+  Math.min(Math.max(0, capOrAlign), GAIN_DECAY_KNEE) / 40 + Math.max(0, capOrAlign - GAIN_DECAY_KNEE) / 26);
 /*
  * 對齊效率：答應長明的交易（兩種：把人或做法給出去、把評估給出去）扣的是這個，不直接扣對齊值 state.align（設計定的）。會遞減的對齊加法都乘它
  * —— 對齊研究、紅隊、安全研究鏈、事件裡照 gainDecay 給的、effect() 往上加的那一種 —— 一律寫成 alignDecay(state)，
@@ -119,11 +119,11 @@ export const trainBoost = (state) => 1 + Math.max(0, 24 - state.cap) * 0.030
 export const TEMPO_PTS = [[0, 1.00], [9, 1.00], [12, 1.36], [16, 1.36], [26, 0.57], [32, 0.62],
                    [50, 0.68], [58, 0.95], [74, 1.00], [82, 1.00], [88, 1.25],
                    [94, 0.62], [100, 0.62]];
-export function tempoAt(v) {
-  v = Math.max(0, v);
+export function tempoAt(capOrAlign) {
+  capOrAlign = Math.max(0, capOrAlign);
   for (let i = 1; i < TEMPO_PTS.length; i++) {
-    const a = TEMPO_PTS[i - 1], b = TEMPO_PTS[i];
-    if (v <= b[0]) return a[1] + (b[1] - a[1]) * ((v - a[0]) / (b[0] - a[0]));
+    const from = TEMPO_PTS[i - 1], to = TEMPO_PTS[i];
+    if (capOrAlign <= to[0]) return from[1] + (to[1] - from[1]) * ((capOrAlign - from[0]) / (to[0] - from[0]));
   }
   return TEMPO_PTS[TEMPO_PTS.length - 1][1];
 }
@@ -254,7 +254,7 @@ export function debtQuietTail(state, txt, debtWas, debtNow) {
  * repriceRun 讓內容裡兩百多處寫死的金額也跟著換算 —— 比例是不變的。
  * 唯一真的改變的是「存下來的錢貶值得更快」，那正好是這件事該有的感覺。
  */
-export const eraInflation = (v) => Math.exp(Math.max(0, Math.min(100, v) - 5) / 9.5);
+export const eraInflation = (cap) => Math.exp(Math.max(0, Math.min(100, cap) - 5) / 9.5);
 /*
  * MARGIN：營收對成本的比。
  * 新創有餘裕，前沿實驗室沒有 —— OpenAI 2025 年營收 $13.1B、
@@ -265,10 +265,10 @@ export const eraInflation = (v) => Math.exp(Math.max(0, Math.min(100, v) - 5) / 
  * sin 項（0.42）撐的是中段的隆起，t² 項（0.46）收的是終局的尾巴。
  * 前沿端的現實錨是 MARGIN(92) = 0.54，跟 OpenAI 2025 那組數字同一個量級。
  */
-const MARGIN = (c) => {
-  const t = clamp((c - 5) / 87, 0, 1);
+const MARGIN = (cap) => {
+  const progress = clamp((cap - 5) / 87, 0, 1);
   // 新創有餘裕（中段最寬），越靠近前沿越薄 —— 而且薄得越來越快。
-  return 1 + 0.42 * Math.sin(Math.PI * t) - 0.46 * Math.pow(t, 2.0);
+  return 1 + 0.42 * Math.sin(Math.PI * progress) - 0.46 * Math.pow(progress, 2.0);
 };
 /*
  * BASE：基準幣值。
@@ -322,7 +322,10 @@ export const valuation = (state) => {
   return arr * mult + tech;
 };
 /* 現金流分類帳（只給平衡測試用） */
-export const acct = (state, k, v) => { if (state.acct) state.acct[k] = (state.acct[k] || 0) + v; return v; };
+export const acct = (state, k, amount) => {
+  if (state.acct) state.acct[k] = (state.acct[k] || 0) + amount;
+  return amount;
+};
 export const price = (state, base) => round0(base * spendInflation(state));
 /* 一次訓練的價碼。很多地方拿它當「這一季有沒有錢」的尺度。 */
 export const trainCost = (state) => price(state, 15);
@@ -355,22 +358,22 @@ export const trainPrice = (state) => {
   return off === 1 ? trainCost(state) : round0(trainCost(state) * off);
 };
 /* 行動的當期價碼：有 costOf() 的走它，否則用寫死的 cost */
-export const costOf = (state, a) => (a.costOf ? a.costOf(state) : a.cost) || 0;
+export const costOf = (state, action) => (action.costOf ? action.costOf(state) : action.cost) || 0;
 /*
  * 灰項那一列「✗」後面的預設句：開局閘掉的那一項查不到自己那一句（行動與事件選項的 barredWhy、開源提案的 OS_BARRED_WHY）
  * 就印它。loop.mjs 的 actionItems、events.mjs 的 optionItems、storylines/opensource.mjs 的 openSourcePage 三處讀這一個。
  */
 export const BARRED_WHY = '（佔位）';
 /* 行動選單那一項的價與短說明。hint 可以是 (state) => 字（招募研究員在台北那一格證明之前換一句） */
-export const actionHint = (a, state) => {
-  const c = costOf(state, a);
-  const hint = typeof a.hint === 'function' ? a.hint(state) : a.hint;
-  return C.gray + padL(c ? usd(c) : '', 7) + '  ' + C.reset + hint;
+export const actionHint = (action, state) => {
+  const cost = costOf(state, action);
+  const hint = typeof action.hint === 'function' ? action.hint(state) : action.hint;
+  return C.gray + padL(cost ? usd(cost) : '', 7) + '  ' + C.reset + hint;
 };
 /* 人才對訓練效率的乘數 */
 export const talentMul = (state) => 0.70 + (state.talent / 100) * 0.65;
-export const pay = (state, base) => { const c = price(state, base); state.money -= c; acct(state, '行動', -c);
-                                      return c; };
+export const pay = (state, base) => { const cost = price(state, base); state.money -= cost; acct(state, '行動', -cost);
+                                      return cost; };
 /*
  * 連鎖的蓋章。chainMark() 是在 fn() 裡面跑的，那一刻 money 還是基準幣值 ——
  * 所以「玩家實際付了多少」只有換算完才知道，金額是回頭蓋上去的。
@@ -380,9 +383,9 @@ export const pay = (state, base) => { const c = price(state, base); state.money 
  * 沒蓋到的連鎖 data 就是 {}，文案那一端要有不帶數字的寫法。
  */
 function stampPaid(state, from, paid) {
-  const q = state.pending || [];
-  for (let i = from; i < q.length; i++) {
-    if (q[i].data && typeof q[i].data.t0 === 'number') q[i].data.paid = paid;
+  const pending = state.pending || [];
+  for (let i = from; i < pending.length; i++) {
+    if (pending[i].data && typeof pending[i].data.t0 === 'number') pending[i].data.paid = paid;
   }
 }
 /*
@@ -404,13 +407,13 @@ export function repriceRun(state, fn, tag, mild) {
   delete state.debtQuietDue;
   const times0 = state.debtQuietN || 0;
   const out = fn();
-  const d = state.money - m0;
+  const moneyShift = state.money - m0;
   // 進帳打折跟漲 —— 所以你越大，同一筆禮物就越不算什麼。這是故意的。
-  const kk = d < 0 ? k : giftInflation(state);
-  state.money = m0 + d * kk;
-  if (d < 0) stampPaid(state, q0, -d * kk);
+  const kk = moneyShift < 0 ? k : giftInflation(state);
+  state.money = m0 + moneyShift * kk;
+  if (moneyShift < 0) stampPaid(state, q0, -moneyShift * kk);
   acct(state, tag || '事件', state.money - m0);
-  return withQuiet(state, Array.isArray(out) ? out.map((x) => repriceTxt(x, kk)) : repriceTxt(out, kk), times0);
+  return withQuiet(state, Array.isArray(out) ? out.map((text) => repriceTxt(text, kk)) : repriceTxt(out, kk), times0);
 }
 /*
  * wageInflation：人的價碼。它走的是跟 spendInflation 不一樣的曲線。
@@ -436,9 +439,11 @@ export function repriceRun(state, fn, tag, mild) {
  */
 export const wageInflation = (state) => BASE * Math.pow(eraInflation(state.cap), 0.30);
 export const wage = (state, base) => round0(base * wageInflation(state));
-export const payWage = (state, base) => { const c = wage(state, base); state.money -= c; acct(state, '招募', -c);
-                                          return c; };
-export const hireCost = (state, c, mul) => wage(state, c.cost * (mul || 1) * (state.deanSiphon ? 0.7 : 1));
+export const payWage = (state, base) => { const cost = wage(state, base); state.money -= cost;
+                                          acct(state, '招募', -cost);
+                                          return cost; };
+export const hireCost = (state, candidate, mul) =>
+  wage(state, candidate.cost * (mul || 1) * (state.deanSiphon ? 0.7 : 1));
 /*
  * smallSpendInflation：事件選項沒掛 wage 的那種花費 —— 罰款、禁令的損失、算力、電力、整間公司的事；
  * 自動結算的後續帳單（events.mjs 的 runPending，金框排出去的也是；掛 wage: true 的那幾則走 wageInflation）也走它。
@@ -460,8 +465,8 @@ export const smallSpendInflation = (state) => BASE * Math.pow(eraInflation(state
  * --sim 300 現金流那一行的「金框」是 +$198B，金框站在餽贈那一側。
  */
 export const giftInflation = (state) => BASE * Math.pow(eraInflation(state.cap) * MARGIN(state.cap), 0.79);
-export const repriceTxt = (t, k) => (typeof t !== 'string' || k === 1) ? t :
-  t.replace(/\$(\d+(?:\.\d+)?)M/g, (_, x) => usd(+x * k));
+export const repriceTxt = (text, k) => (typeof text !== 'string' || k === 1) ? text :
+  text.replace(/\$(\d+(?:\.\d+)?)M/g, (match, amount) => usd(+amount * k));
 
 /*
  * 風險組 —— 風險、安全債、落差這三個數字，在 L2 之前不給看，也只累積一半。
@@ -500,8 +505,8 @@ export function settleDebt(state, before) {
  * 紅隊演練判第 41 頁那一個發現讀它（actions.mjs），拿的是演練減了安全債、加了對齊之後的值。
  */
 export function riskOf(state) {
-  const g = Math.max(-10, gapOf(state));
-  return clamp(g * 1.35 + state.debt * 0.90, 0, 100);
+  const gap = Math.max(-10, gapOf(state));
+  return clamp(gap * 1.35 + state.debt * 0.90, 0, 100);
 }
 
 /** 風險是衍生值，不要直接寫 state.risk —— 它由落差與安全債算出來：這一支把這一刻的 riskOf 寫進 state.risk。 */
@@ -509,12 +514,12 @@ export function recomputeRisk(state) {
   state.risk = riskOf(state);
   return state.risk;
 }
-export function riskWord(r) {
-  if (r < 15) return [C.Grn, '穩定'];
-  if (r < 32) return [C.grn, '可控'];
-  if (r < 50) return [C.Yel, '緊繃'];
-  if (r < 68) return [C.yel, '危險'];
-  if (r < 84) return [C.Red, '臨界'];
+export function riskWord(risk) {
+  if (risk < 15) return [C.Grn, '穩定'];
+  if (risk < 32) return [C.grn, '可控'];
+  if (risk < 50) return [C.Yel, '緊繃'];
+  if (risk < 68) return [C.yel, '危險'];
+  if (risk < 84) return [C.Red, '臨界'];
   return [C.Red + C.bold, '失控邊緣'];
 }
 /*
@@ -528,9 +533,9 @@ export function dawnRisk(dawn) {
 export const dawnWatched = (state) => !!state.united && !!state.dawnWatch;
 /* 監管拖慢每一家，但對「能力遠超過對齊」的公司拖得更狠 */
 export function regDrag(reg, cap, align, takeoff) {
-  const g = Math.max(0, cap - align);
-  const d = clamp((reg / 100) * (0.38 + g / 120), 0, 0.70);
-  return takeoff ? d * 0.30 : d;   // 法案還在處理上一個等級的問題
+  const gap = Math.max(0, cap - align);
+  const drag = clamp((reg / 100) * (0.38 + gap / 120), 0, 0.70);
+  return takeoff ? drag * 0.30 : drag;   // 法案還在處理上一個等級的問題
 }
 /*
  * 公信力：你說的話有多少份量。低於 38（或能力還沒到 L4），「推動全球共管協議」會整個從選單上消失，
@@ -558,7 +563,8 @@ export function credibility(state) {
 }
 export function leader(state) {
   let best = { name: state.company, cap: state.cap, me: true };
-  for (const r of state.rivals) if (r.alive && r.cap > best.cap) best = { name: r.name, cap: r.cap, me: false };
+  for (const rival of state.rivals)
+    if (rival.alive && rival.cap > best.cap) best = { name: rival.name, cap: rival.cap, me: false };
   return best;
 }
 export const gameDate = (state) => state.year + ' 年 Q' + state.q;
@@ -570,7 +576,7 @@ export const lastPlayedDate = (state) => (!state.turn ? gameDate(state)
   : state.q === 1 ? (state.year - 1) + ' 年 Q4' : state.year + ' 年 Q' + (state.q - 1));
 
 /* 名冊的加總：sum 是整隊某一欄的和，staffCap / staffAlign 是訓練與對齊研究的乘數。顧問照算，跟研究員一樣 */
-export const sum = (state, k) => state.staff.reduce((a, x) => a + (x[k] || 0), 0);
+export const sum = (state, k) => state.staff.reduce((total, member) => total + (member[k] || 0), 0);
 export const staffCap = (state) => 1 + sum(state, 'cap');
 export const staffAlign = (state) => 1 + sum(state, 'align');
 /* 名冊裡的研究員：沒有 advisor 的那幾位，照名冊順序。畫面上的研究員清單與人數讀它 */
@@ -605,11 +611,11 @@ const trainEst = (state) => (3.1 + Math.pow(state.compute, 0.42) * 0.92) * talen
                         (1 - regDrag(state.reg, state.cap, state.align, state.takeoff)) *
                         gainDecay(state.cap) * GROWTH_PACE * trainBoost(state) * tempoAt(state.cap);
 const deployEst = (state) => 27 * revenueInflation(state) * (0.55 + state.trust / 130) * (1 + state.stage * 0.13);
-const dstr = (v, unit, good) => {
-  if (v === undefined || Math.abs(v) < 0.05) return C.gray + '±0' + (unit || '') + C.reset;
-  const up = v > 0;
-  const c = (good === false ? !up : up) ? C.Grn : C.Red;
-  return c + (up ? '+' : '') + round1(v) + (unit || '') + C.reset;
+const dstr = (value, unit, good) => {
+  if (value === undefined || Math.abs(value) < 0.05) return C.gray + '±0' + (unit || '') + C.reset;
+  const up = value > 0;
+  const tint = (good === false ? !up : up) ? C.Grn : C.Red;
+  return tint + (up ? '+' : '') + round1(value) + (unit || '') + C.reset;
 };
 
 /* 玩家自己的模型現在在 L7 以上、起飛已經開始；L7 跟 takeoff.mjs 的 TAKEOFF 是同一條線 */
@@ -620,32 +626,32 @@ export const loopClosed = (state) => state.takeoff && levelOf(state.cap) >= 7;
  * 「我的 AI 現在做得到什麼」以及「這一季的投資換到了什麼」。
  */
 export function recapLines(state) {
-  const L = [];
+  const lines = [];
   const lv = levelOf(state.cap);
-  const d = state.deltaQ;
+  const delta = state.deltaQ;
   const toNext = Math.max(0, (lv + 1) * 10 - state.cap);
-  L.push(rule('╌'));
+  lines.push(rule('╌'));
   const nameBit = state.modelName ? C.gold + C.bold + state.modelName + C.reset + C.gray + ' · ' + C.reset : '';
   const lvBit = C.Mag + C.bold + LEVELS[lv].n + C.reset;
   const room = screenW - 11 - displayWidth(strip(nameBit)) - displayWidth(strip(lvBit)) - 2;
   const desc = displayWidth(LEVELS[lv].d) > room ? LEVELS[lv].d.slice(0, Math.max(0, Math.floor(room / 2) - 1)) + '…' : LEVELS[lv].d;
-  L.push('  ' + C.gray + '現在的它 ' + C.reset + nameBit + lvBit + C.gray + '  ' + desc + C.reset);
+  lines.push('  ' + C.gray + '現在的它 ' + C.reset + nameBit + lvBit + C.gray + '  ' + desc + C.reset);
   /*
    * 自己的模型在 L7 以上、起飛已經開始才印這一句；能力掉回 L6 走訓練那一支。
    * 成長率有多少已經不是你的，由同一個畫面上 dashboard.mjs 迴圈閉合那一行講（有一部分，比例在上升）
    */
   if (loopClosed(state)) {
-    L.push('  ' + C.gray + '這帶來   ' + C.reset + C.Mag + C.bold +
-           '⚡ 它正在讓自己變強。' + C.reset);
+    lines.push('  ' + C.gray + '這帶來   ' + C.reset + C.Mag + C.bold +
+               '⚡ 它正在讓自己變強。' + C.reset);
   } else {
     /* 推出產品那一段 L1 起才印，跟選單的推出產品同一個門檻；估算不含那一次的亂數，寫成約數 */
     const sell = lv >= 1 ? C.gray + '　推出產品一次約可換 ' + C.reset + C.Grn + usd(deployEst(state)) + C.reset : '';
-    L.push('  ' + C.gray + '這帶來   ' + C.reset +
-           '訓練一次約 ' + C.Mag + '+' + round1(trainEst(state)) + C.reset +
-           C.gray + '（' + usd(trainPrice(state)) + '）' + C.reset +
-           sell +
-           C.gray + '　距 L' + (lv + 1) + ' 約 ' + Math.max(1, Math.ceil(toNext / Math.max(0.5, trainEst(state)))) +
-           ' 次訓練' + C.reset);
+    lines.push('  ' + C.gray + '這帶來   ' + C.reset +
+               '訓練一次約 ' + C.Mag + '+' + round1(trainEst(state)) + C.reset +
+               C.gray + '（' + usd(trainPrice(state)) + '）' + C.reset +
+               sell +
+               C.gray + '　距 L' + (lv + 1) + ' 約 ' + Math.max(1, Math.ceil(toNext / Math.max(0.5, trainEst(state)))) +
+               ' 次訓練' + C.reset);
   }
   /* 「上一季」那一欄只印上一季記下的那一筆：時間線最後一筆不是上一季的（連著幾季沒事）就不印。
      時間線只記年季（timeline.mjs 的 tl），比年季 */
@@ -653,15 +659,15 @@ export function recapLines(state) {
   const recent = last && last.y * 4 + last.q === state.year * 4 + state.q - 1 ? last : null;
   const st = recent ? (TL_STYLE[recent.kind] || TL_STYLE.milestone) : null;
   const dean = state.deanSiphon && state.deanQuip ? deanLine(state.deanQuip) : '';
-  if (dean) L.push(dean);
+  if (dean) lines.push(dean);
   /* 對齊還沒揭開的季度連它的差額都不印 —— 那一欄空著，這裡卻在報它動了多少 */
-  const alignDelta = alignShown(state) ? C.gray + '  對齊 ' + C.reset + dstr(d && d.align) : '';
-  L.push('  ' + C.gray + '上一季   ' + C.reset +
-         C.gray + '能力 ' + C.reset + dstr(d && d.cap) + alignDelta +
-         C.gray + '  信任 ' + C.reset + dstr(d && d.trust) +
-         (recent ? C.gray + '　│　' + st.c + st.m + ' ' + C.reset + C.gray +
-                   (displayWidth(recent.text) > 30 ? recent.text.slice(0, 15) + '…' : recent.text) + C.reset : ''));
-  return L;
+  const alignDelta = alignShown(state) ? C.gray + '  對齊 ' + C.reset + dstr(delta && delta.align) : '';
+  lines.push('  ' + C.gray + '上一季   ' + C.reset +
+             C.gray + '能力 ' + C.reset + dstr(delta && delta.cap) + alignDelta +
+             C.gray + '  信任 ' + C.reset + dstr(delta && delta.trust) +
+             (recent ? C.gray + '　│　' + st.c + st.m + ' ' + C.reset + C.gray +
+                       (displayWidth(recent.text) > 30 ? recent.text.slice(0, 15) + '…' : recent.text) + C.reset : ''));
+  return lines;
 }
 
 /*
@@ -814,7 +820,7 @@ export function pickDeanQuip(state) {
 export function pickFresh(state, pool, lines, opts = {}) {
   const { key = (line) => line, ok = () => true, reuse = false, cycle = false, at } = opts;
   const seen = state.lineSeen || (state.lineSeen = Object.create(null));
-  const start = at === undefined ? pick(lines.map((_, i) => i)) : at % lines.length;
+  const start = at === undefined ? pick(lines.map((line, i) => i)) : at % lines.length;
   let first;
   for (let k = 0; k < lines.length; k++) {
     const line = lines[(start + k) % lines.length];

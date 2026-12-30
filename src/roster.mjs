@@ -132,10 +132,10 @@ const TAIPEI_BULK_BASE = 14;
  */
 export function candidates(state) {
   const cred = credibility(state);
-  return (state.origin === 'taipei' ? ROSTER.concat(TAIPEI_ROSTER) : ROSTER).filter((x) =>
-    !state.staff.some((y) => y.id === x.id) &&
-    !(state.lostStaff || []).some((y) => y.id === x.id) &&
-    state.stage >= x.stage && cred >= x.cred);
+  return (state.origin === 'taipei' ? ROSTER.concat(TAIPEI_ROSTER) : ROSTER).filter((candidate) =>
+    !state.staff.some((other) => other.id === candidate.id) &&
+    !(state.lostStaff || []).some((other) => other.id === candidate.id) &&
+    state.stage >= candidate.stage && cred >= candidate.cred);
 }
 
 /* 招募選單與主動來信那一頁名單上方的第二行（desc 第二格）：招募價怎麼算。四個開局、台北證明前後都是這一句 */
@@ -151,27 +151,28 @@ const HIRE_PRICE_NOTE = '價碼是總帳：把人留住的那些年，加在一�
 export function hirePage(state) {
   const pre = taipeiPreProof(state);
   const pool = candidates(state).filter((member) => !pre || TAIPEI_ROSTER.includes(member))
-    .sort((a, b) => b.tier - a.tier).slice(0, 4);
+    .sort((left, right) => right.tier - left.tier).slice(0, 4);
   const bulk = wage(state, pre ? TAIPEI_BULK_BASE : 16);
   /** @type {any[]} */
   const items = [{
     label: '大量招募一般研究員', hint: C.gray + usd(bulk) + '  ' + C.reset + '人才 ++',
     tag: pre ? TAIPEI_HIRE.bulk : '一次進十幾個人。沒有明星，但整體水準會往上抬。', value: 'bulk',
   }];
-  for (const c of pool) {
+  for (const candidate of pool) {
     const bits = [];
-    if (c.cap) bits.push('訓練效率 +' + round0(c.cap * 100) + '%');
-    if (c.align) bits.push('對齊效率 +' + round0(c.align * 100) + '%');
-    if (c.debtCut && debtShown(state)) bits.push('每季安全債 -' + c.debtCut);
-    if (c.money) bits.push('每季 +' + usd(staffIncome(state, c.money)));
-    if (c.voice) bits.push('公開呼籲 +' + round0(c.voice * 100) + '%');
+    if (candidate.cap) bits.push('訓練效率 +' + round0(candidate.cap * 100) + '%');
+    if (candidate.align) bits.push('對齊效率 +' + round0(candidate.align * 100) + '%');
+    if (candidate.debtCut && debtShown(state)) bits.push('每季安全債 -' + candidate.debtCut);
+    if (candidate.money) bits.push('每季 +' + usd(staffIncome(state, candidate.money)));
+    if (candidate.voice) bits.push('公開呼籲 +' + round0(candidate.voice * 100) + '%');
     items.push({
-      label: c.name, value: c.id,
-      hint: C.gray + usd(hireCost(state, c)) + '  ' + C.reset + honorOf(state, c),
-      tag: [lineOf(state, c),
-            C.Cyn + bits.join('・') + C.reset + C.gray + '　道德敏感度 ' + C.Yel + '★'.repeat(c.ethic || 0) + C.reset],
-      disabled: state.money < hireCost(state, c),
-      reason: '資金不足（需 ' + usd(hireCost(state, c)) + '）',
+      label: candidate.name, value: candidate.id,
+      hint: C.gray + usd(hireCost(state, candidate)) + '  ' + C.reset + honorOf(state, candidate),
+      tag: [lineOf(state, candidate),
+            C.Cyn + bits.join('・') + C.reset +
+            C.gray + '　道德敏感度 ' + C.Yel + '★'.repeat(candidate.ethic || 0) + C.reset],
+      disabled: state.money < hireCost(state, candidate),
+      reason: '資金不足（需 ' + usd(hireCost(state, candidate)) + '）',
     });
   }
   items.push({ label: '這季先不招人', value: 'none' });
@@ -188,31 +189,31 @@ export function hirePage(state) {
 
 export async function hireMenu(state) {
   const pre = taipeiPreProof(state);
-  const v = await select({ header: () => statusStrip(state), ...hirePage(state) });
+  const picked = await select({ header: () => statusStrip(state), ...hirePage(state) });
 
-  if (v === 'none' || v === '__QUIT__') { say(state, '▸ 你把名單收了起來。', C.gray); return; }
-  if (v === 'bulk') {
+  if (picked === 'none' || picked === '__QUIT__') { say(state, '▸ 你把名單收了起來。', C.gray); return; }
+  if (picked === 'bulk') {
     payWage(state, pre ? TAIPEI_BULK_BASE : 16);
-    const g = pre ? randInt(6, 11) : randInt(9, 15);
-    state.talent += g;
-    say(state, '▸ 招募成功：人才 +' + g, C.Blu);
+    const talentGain = pre ? randInt(6, 11) : randInt(9, 15);
+    state.talent += talentGain;
+    say(state, '▸ 招募成功：人才 +' + talentGain, C.Blu);
     const alive = aliveRivals(state);
     if (alive.length && !pre && chance(0.5)) {
-      const r = pick(alive);
-      r.cap -= randFloat(0.8, 2.0);
-      say(state, '  這一批新人裡，有幾個來自 ' + r.name + '。', C.gray);
+      const rival = pick(alive);
+      rival.cap -= randFloat(0.8, 2.0);
+      say(state, '  這一批新人裡，有幾個來自 ' + rival.name + '。', C.gray);
     }
     return;
   }
-  const c = ROSTER.concat(TAIPEI_ROSTER).find((x) => x.id === v);
-  state.money -= hireCost(state, c); acct(state, '招募', -hireCost(state, c));
-  state.staff.push({ ...c, hiredAt: state.turn });
-  state.talent += c.talent || 0;
-  state.trust += c.ethic >= 3 ? 4 : 1;
-  state.board += c.tier * 2;
-  tl(state, 'staff', c.name + ' 加入 Prophecy', honorOf(state, c));
-  say(state, '▸ ' + c.name + '（' + honorOf(state, c) + '）加入了 Prophecy。', C.Grn);
-  say(state, '  ' + lineOf(state, c), C.gray);
+  const candidate = ROSTER.concat(TAIPEI_ROSTER).find((person) => person.id === picked);
+  state.money -= hireCost(state, candidate); acct(state, '招募', -hireCost(state, candidate));
+  state.staff.push({ ...candidate, hiredAt: state.turn });
+  state.talent += candidate.talent || 0;
+  state.trust += candidate.ethic >= 3 ? 4 : 1;
+  state.board += candidate.tier * 2;
+  tl(state, 'staff', candidate.name + ' 加入 Prophecy', honorOf(state, candidate));
+  say(state, '▸ ' + candidate.name + '（' + honorOf(state, candidate) + '）加入了 Prophecy。', C.Grn);
+  say(state, '  ' + lineOf(state, candidate), C.gray);
 }
 
 /* 主動來信那一頁的 title、desc、allowQuit、confirm 與 items（recruitOffer 的 select 再加頁首的狀態條；--audit 也畫它），頭銜走 honorOf；
@@ -236,26 +237,26 @@ export function recruitPage(state, member) {
 export async function recruitOffer(state) {
   if (state.turn < 5 || chance(0.86)) return;
   const pre = taipeiPreProof(state);
-  const pool = candidates(state).filter((c) => (pre ? TAIPEI_ROSTER.includes(c) : c.tier >= 2)
-    && state.money >= hireCost(state, c, 0.8));
+  const pool = candidates(state).filter((person) => (pre ? TAIPEI_ROSTER.includes(person) : person.tier >= 2)
+    && state.money >= hireCost(state, person, 0.8));
   if (!pool.length) return;
-  const c = pick(pool);
-  const v = await select({ header: () => statusStrip(state), ...recruitPage(state, c) });
+  const candidate = pick(pool);
+  const picked = await select({ header: () => statusStrip(state), ...recruitPage(state, candidate) });
   /* 婉拒的那一位記進 state.declined（只記 id）：Dean 在的時候的人才虹吸不會不經玩家同意把他帶進名冊
      （economy.mjs 的 runSiphon）；招募選單與之後的來信照舊列得到他，改變心意的話玩家還可以自己去招 */
-  if (v !== 'yes') state.declined = (state.declined || []).concat(c.id);
-  if (v === 'yes') {
-    state.money -= hireCost(state, c, 0.8); acct(state, '招募', -hireCost(state, c, 0.8));
-    state.staff.push({ ...c, hiredAt: state.turn });
+  if (picked !== 'yes') state.declined = (state.declined || []).concat(candidate.id);
+  if (picked === 'yes') {
+    state.money -= hireCost(state, candidate, 0.8); acct(state, '招募', -hireCost(state, candidate, 0.8));
+    state.staff.push({ ...candidate, hiredAt: state.turn });
     const was = { talent: state.talent, trust: state.trust, board: state.board };
-    state.talent += c.talent || 0;
-    state.trust += c.ethic >= 3 ? 4 : 1;
-    state.board += c.tier * 2;
-    tl(state, 'staff', c.name + ' 加入 Prophecy', honorOf(state, c));
+    state.talent += candidate.talent || 0;
+    state.trust += candidate.ethic >= 3 ? 4 : 1;
+    state.board += candidate.tier * 2;
+    tl(state, 'staff', candidate.name + ' 加入 Prophecy', honorOf(state, candidate));
     await eventScreen(state, {
       kicker: '人才 · 加入',
-      title: c.name + ' 加入了 Prophecy',
-      body: [lineOf(state, c), '', '你們的頂尖研究員名單上，現在有 ' + researchers(state).length + ' 個名字。'],
+      title: candidate.name + ' 加入了 Prophecy',
+      body: [lineOf(state, candidate), '', '你們的頂尖研究員名單上，現在有 ' + researchers(state).length + ' 個名字。'],
       fx: [measuredLedger(state, Object.keys(was), was) + '，研究效率提升'],
       color: C.Grn,
     });
@@ -287,34 +288,34 @@ export async function checkDefection(state) {
    * 會趕走他們的只有一件事：你開始隱瞞。那是一條線，不擲骰子 ——
    * 第一次他當作沒看到，第二次他就走了。
    */
-  const loyalGone = state.staff.filter((m) => m.loyal && state.coverups - (m.sinceCoverups || 0) >= 2);
+  const loyalGone = state.staff.filter((member) => member.loyal && state.coverups - (member.sinceCoverups || 0) >= 2);
   if (calm && !loyalGone.length) return;
   const leaving = loyalGone.slice();
-  for (const m of state.staff) {
-    if (m.loyal || calm) continue;
-    if (m.hiredAt !== undefined && state.turn - m.hiredAt < PROTECT_Q) continue;
-    const p = clamp((strain - 1.4) * 0.055 * (m.ethic || 0), 0, 0.42);
-    if (chance(p)) leaving.push(m);
+  for (const member of state.staff) {
+    if (member.loyal || calm) continue;
+    if (member.hiredAt !== undefined && state.turn - member.hiredAt < PROTECT_Q) continue;
+    const odds = clamp((strain - 1.4) * 0.055 * (member.ethic || 0), 0, 0.42);
+    if (chance(odds)) leaving.push(member);
   }
   if (!leaving.length) return;
 
   const alive = aliveRivals(state);
-  for (const m of leaving) {
-    state.staff = state.staff.filter((x) => x.id !== m.id);
+  for (const member of leaving) {
+    state.staff = state.staff.filter((other) => other.id !== member.id);
     state.lostStaff = state.lostStaff || [];
-    state.lostStaff.push(m);
-    state.talent -= m.talent || 0;
+    state.lostStaff.push(member);
+    state.talent -= member.talent || 0;
     state.trust -= 3;
     state.board -= 2;
     /* 他在的時候給你的那些常駐效果（m.grants 列的旗標），跟著他一起走。 */
-    for (const k of (m.grants || [])) state[k] = false;
+    for (const k of (member.grants || [])) state[k] = false;
     if (!state.deanSiphon) state.deanQuip = null;
     if (alive.length) {
       /* 道德敏感度 3 以上或帶對齊研究（align）的人去最在乎安全（care 最高）的那一家，其餘去能力（cap）最高的 */
-      const r = maxBy(alive, m.ethic >= 3 || m.align ? 'care' : 'cap');
-      r.cap += (m.cap || 0) * 22;
-      r.care *= 1 + (m.align || 0) * 1.6;
-      m.wentTo = r.name;
+      const rival = maxBy(alive, member.ethic >= 3 || member.align ? 'care' : 'cap');
+      rival.cap += (member.cap || 0) * 22;
+      rival.care *= 1 + (member.align || 0) * 1.6;
+      member.wentTo = rival.name;
     }
   }
   /*

@@ -25,17 +25,17 @@ import { REID, reidReady } from './storylines/reid.mjs';
  *   3. 念兩個沒有發生過的歷史時刻的標題，只有標題
  */
 
-const titleOf = (x) => x.title || x.t || '';
+const titleOf = (historic) => historic.title || historic.t || '';
 
 /*
  * 金框跟里程碑講同一件事的那兩對（金框 id → 里程碑 key）。里程碑好的那一版演過（時間線上有那一格 good 或
  * again 標題的 milestone 那一筆，checkMilestones 記的），那一則金框就不算「這一局沒有發生」。只讀
  */
 const TWINS = Object.assign(Object.create(null), { tenDays: 'earth', ignition: 'mars' });
-function twinPlayed(state, h) {
-  const m = TWINS[h.id] && MILESTONES.find((one) => one.key === TWINS[h.id]);
-  if (!m || !(state.milestones && state.milestones[m.key])) return false;
-  const titles = [m.good.title, m.good.again && m.good.again.title];
+function twinPlayed(state, historic) {
+  const milestone = TWINS[historic.id] && MILESTONES.find((one) => one.key === TWINS[historic.id]);
+  if (!milestone || !(state.milestones && state.milestones[milestone.key])) return false;
+  const titles = [milestone.good.title, milestone.good.again && milestone.good.again.title];
   return (state.timeline || []).some((one) => one.kind === 'milestone' && titles.includes(one.text));
 }
 
@@ -43,9 +43,9 @@ function twinPlayed(state, h) {
  * 錯過的理由。miss 可以是字串，也可以是 (state) => 字串 —— 有些人的理由帶著這一局的數字。
  * 這個開局有那一位的 alt、而且 alt 寫了 miss，就用 alt 的。
  */
-export const missOf = (state, L) => {
-  const alt = L.alt && L.alt[state.origin];
-  const miss = alt && alt.miss ? alt.miss : L.miss;
+export const missOf = (state, legend) => {
+  const alt = legend.alt && legend.alt[state.origin];
+  const miss = alt && alt.miss ? alt.miss : legend.miss;
   return (typeof miss === 'function' ? miss(state) : miss) || '';
 };
 
@@ -63,21 +63,21 @@ export const missOf = (state, L) => {
  * 給了 state，頭銜走 roster.mjs 的 honorOf、照那一局結束時的年份（年份還沒到的獎那一段不印）；
  * 沒給就印完整的頭銜。
  */
-export function nameplateLines(m, indent = '   ', state) {
-  const honor = state ? honorOf(state, m) : m.honor;
-  const one = indent + C.Cyn + m.name + C.reset + C.gray + '　' + honor + C.reset;
+export function nameplateLines(member, indent = '   ', state) {
+  const honor = state ? honorOf(state, member) : member.honor;
+  const one = indent + C.Cyn + member.name + C.reset + C.gray + '　' + honor + C.reset;
   if (displayWidth(strip(one)) <= screenW) return [one];
-  return [indent + C.Cyn + m.name + C.reset,
+  return [indent + C.Cyn + member.name + C.reset,
     ...wrapRows(honor, screenW - displayWidth(indent) - 2, indent + '  ', C.gray)];
 }
 
-function shuffle(a) {
-  const b = a.slice();
-  for (let i = b.length - 1; i > 0; i--) {
+function shuffle(list) {
+  const shuffled = list.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [b[i], b[j]] = [b[j], b[i]];
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return b;
+  return shuffled;
 }
 
 /*
@@ -91,48 +91,51 @@ export const historicCount = (state) => state.timeline
  * 回傳要印出來的行（已經含縮排與顏色）。沒有東西可講的時候回空陣列。
  */
 export function missedLines(state) {
-  const L = [];
+  const lines = [];
   const evPool = [...MINOR, ...CHAINS];
   const evSeen = evPool.filter((e) => state.seen[e.id]).length;
 
   const legPool = [...LEGENDS, REID];
-  const met = legPool.filter((x) => (state.legends && state.legends[x.id]) || (x.id === 'reid' && state.reid));
+  const met = legPool.filter((legend) => (state.legends && state.legends[legend.id])
+    || (legend.id === 'reid' && state.reid));
   /* 條件在這一局成立過：季中記過，或終局成立 */
   const wasReady = (who) => state.legendReady[who.id] || (who === REID ? reidReady(state) : legendReady(state, who));
-  const missedLeg = shuffle(legPool.filter((x) => !met.includes(x) && !wasReady(x) && missOf(state, x)));
+  const missedLeg = shuffle(legPool
+    .filter((legend) => !met.includes(legend) && !wasReady(legend) && missOf(state, legend)));
   /* 洗牌照舊整份洗（亂數抽的次數不變），洗完才拿掉雙胞胎已經演過的 */
-  const missedHist = shuffle(HISTORICS.filter((h) => !state.seen[h.id])).filter((h) => !twinPlayed(state, h));
+  const missedHist = shuffle(HISTORICS.filter((historic) => !state.seen[historic.id]))
+    .filter((historic) => !twinPlayed(state, historic));
 
-  if (!missedLeg.length && !missedHist.length) return L;
+  if (!missedLeg.length && !missedHist.length) return lines;
 
   /* 上限：名額（兩位，Jeff Dean 在的話三位）加上不佔名額的他自己 */
   const most = legendCap(state) + (state.legends.jdean ? 1 : 0);
-  L.push('  ' + C.bold + C.Wht + '你沒有走到的那些' + C.reset);
-  L.push('');
-  L.push(...bodyRows(['這一局你經歷了 ' + evSeen + ' 則小事件與連鎖事件，全部有 ' + evPool.length + ' 則。' +
+  lines.push('  ' + C.bold + C.Wht + '你沒有走到的那些' + C.reset);
+  lines.push('');
+  lines.push(...bodyRows(['這一局你經歷了 ' + evSeen + ' 則小事件與連鎖事件，全部有 ' + evPool.length + ' 則。' +
       '歷史級的時刻你走到 ' + historicCount(state) + ' 個。' +
       (missedLeg.length ? '傳奇的人來了 ' + met.length + ' 位 —— 一局最多就是 ' + most + ' 位，' +
         '其餘那 ' + missedLeg.length + ' 位要走別的路才遇得到。' : '')], C.gray));
 
   if (missedLeg.length) {
-    L.push('');
+    lines.push('');
     const named = missedLeg.slice(0, 2);
-    for (const x of named) {
-      const m = x.m || x;
-      for (const l of nameplateLines(m, '   ', state)) L.push(l);
-      L.push(...wrapRows(missOf(state, x), screenW - 10, '     ', C.gray));
-      L.push('');
+    for (const legend of named) {
+      const member = legend.m || legend;
+      for (const line of nameplateLines(member, '   ', state)) lines.push(line);
+      lines.push(...wrapRows(missOf(state, legend), screenW - 10, '     ', C.gray));
+      lines.push('');
     }
     /* 念到的兩位裡有真實人物（顧問）：兩位念完之後一行白字聲明，一頁一次 */
-    if (named.some((who) => who.m && who.m.advisor)) L.push(fictionRow(), '');
+    if (named.some((who) => who.m && who.m.advisor)) lines.push(fictionRow(), '');
   }
 
   if (missedHist.length) {
-    if (!missedLeg.length) L.push('');
-    L.push(...bodyRows(['還有 ' + missedHist.length + ' 件事，這一局沒有發生。例如：'], C.gray));
-    for (const h of missedHist.slice(0, 2)) {
-      L.push('     ' + C.gold + '★ ' + C.reset + C.gray + titleOf(h) + C.reset);
+    if (!missedLeg.length) lines.push('');
+    lines.push(...bodyRows(['還有 ' + missedHist.length + ' 件事，這一局沒有發生。例如：'], C.gray));
+    for (const historic of missedHist.slice(0, 2)) {
+      lines.push('     ' + C.gold + '★ ' + C.reset + C.gray + titleOf(historic) + C.reset);
     }
   }
-  return L;
+  return lines;
 }

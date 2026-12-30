@@ -35,7 +35,7 @@ const TRAITS = [
   { key: 'quiet',  n: '按兵不動',   d: '什麼都沒做。那也是一個決定' },
 ];
 
-export const TRAIT_N = Object.fromEntries(TRAITS.map((t) => [t.key, t.n]));
+export const TRAIT_N = Object.fromEntries(TRAITS.map((trait) => [trait.key, trait.n]));
 
 /* ── 從原始碼讀出這個選項到底做了什麼 ──
  * 內容裡實際出現過的四種寫法都要吃得下：
@@ -82,7 +82,7 @@ export function marksOf(opt) {
   const src = decl ? '' : String(opt.fx.decl ? opt.fx.decl.raw : opt.fx);
   const up = decl ? (k) => signOf(decl, k) > 0 : (k) => upIn(src, k);
   const dn = decl ? (k) => signOf(decl, k) < 0 : (k) => dnIn(src, k);
-  const m = [];
+  const marks = [];
   const trustUp = up('trust'), trustDn = dn('trust');
   const boardUp = up('board'), boardDn = dn('board');
   const talentUp = up('talent'), talentDn = dn('talent');
@@ -90,20 +90,20 @@ export function marksOf(opt) {
   const debtUp = up('debt'), debtDn = dn('debt');
   const dirty = up('sins') || up('coverups');
 
-  if (trustUp && (boardDn || up('reg'))) m.push('open');
-  if (dirty || (boardUp && trustDn)) m.push('cover');
-  if (moneyDn && (debtDn || trustUp || talentUp)) m.push('pay');
-  if (debtDn) m.push('mend');
-  if (debtUp) m.push('defer');
-  if (talentUp && boardDn) m.push('people');
-  if (talentDn) m.push('spend');
-  if (up('reg')) m.push('invite');
+  if (trustUp && (boardDn || up('reg'))) marks.push('open');
+  if (dirty || (boardUp && trustDn)) marks.push('cover');
+  if (moneyDn && (debtDn || trustUp || talentUp)) marks.push('pay');
+  if (debtDn) marks.push('mend');
+  if (debtUp) marks.push('defer');
+  if (talentUp && boardDn) marks.push('people');
+  if (talentDn) marks.push('spend');
+  if (up('reg')) marks.push('invite');
   /* 「什麼都不做」「一個字都不回應」「拒絕」——這些推不出任何動作，
      但它們不是沒有性格，它們就是那個性格。 */
-  if (!m.length) m.push('quiet');
+  if (!marks.length) marks.push('quiet');
 
-  CACHE.set(opt, m);
-  return m;
+  CACHE.set(opt, marks);
+  return marks;
 }
 
 /* ── 記下來 ──
@@ -114,11 +114,11 @@ export function marksOf(opt) {
 export function remember(state, kind, id, idx, opt, title) {
   if (!state.chose) { state.chose = {}; state.marks = {}; state.ledger = []; }
   state.chose[id] = idx;
-  const m = marksOf(opt);
-  for (const k of m) state.marks[k] = (state.marks[k] || 0) + 1;
+  const marks = marksOf(opt);
+  for (const k of marks) state.marks[k] = (state.marks[k] || 0) + 1;
   state.ledger.push({ y: state.year, q: state.q, kind, id, t: title || id,
-                      l: (opt && opt.label) || '', m });
-  return m;
+                      l: (opt && opt.label) || '', m: marks });
+  return marks;
 }
 
 /* 每一季的行動也是選擇 —— 一場 47 個，比所有事件加起來還多 */
@@ -132,24 +132,24 @@ export function remember(state, kind, id, idx, opt, title) {
  * 否則當下這一個選擇會把自己算進去。
  */
 const SNAP = ['trust', 'board', 'talent', 'debt'];
-export const snapshot = (state) => { const o = {}; for (const k of SNAP) o[k] = state[k]; return o; };
+export const snapshot = (state) => { const copy = {}; for (const k of SNAP) copy[k] = state[k]; return copy; };
 /* 那四欄在 clampAll 的定義域：bend 推出界的值，choiceEvent 隨後的那一次 clampAll 會收回這裡 */
 const DOMAIN = { trust: [0, 100], board: [0, 100], talent: [0, 100], debt: [0, Infinity] };
 
 export function weighOutcome(state, opt, prof, before) {
   if (!opt || !before) return null;
-  const m = marksOf(opt);
-  const has = (k) => m.indexOf(k) >= 0;
-  const n = (k) => (prof && prof[k]) || 0;
+  const marks = marksOf(opt);
+  const has = (k) => marks.indexOf(k) >= 0;
+  const timesOf = (k) => (prof && prof[k]) || 0;
 
   /* key 這一欄的變化量乘上 mul。方向不變、差距太小就不吵。 */
   const bend = (key, mul, want) => {
-    const d = state[key] - before[key];
-    if (!d || (want > 0 ? d <= 0 : d >= 0)) return null;
-    const nd = d * mul;
-    if (Math.abs(nd - d) < 0.6) return null;
+    const shift = state[key] - before[key];
+    if (!shift || (want > 0 ? shift <= 0 : shift >= 0)) return null;
+    const nd = shift * mul;
+    if (Math.abs(nd - shift) < 0.6) return null;
     state[key] = before[key] + nd;
-    return { d, nd };
+    return { d: shift, nd };
   };
   const NM = { trust: '公眾信任', board: '董事會信心', talent: '人才', debt: '安全債' };
   /*
@@ -157,31 +157,32 @@ export function weighOutcome(state, opt, prof, before) {
    * 放大整個被定義域吃掉（落地的差跟 d 印出來一樣）就不印這一行 —— 回 null，也不往下一支判，
    * state 跟印的時候一樣（bend 已經寫回去，clampAll 照收）。
    */
-  const said = (key, r, why) => {
-    const nd = Math.min(DOMAIN[key][1], Math.max(DOMAIN[key][0], before[key] + r.nd)) - before[key];
-    if (round1(nd) === round1(r.d)) return null;
-    const fx = NM[key] + ' ' + (r.d > 0 ? '+' : '') + round1(r.d) + ' → ' + (nd > 0 ? '+' : '') + round1(nd);
+  const said = (key, oldAndNewShift, why) => {
+    const nd = Math.min(DOMAIN[key][1], Math.max(DOMAIN[key][0], before[key] + oldAndNewShift.nd)) - before[key];
+    if (round1(nd) === round1(oldAndNewShift.d)) return null;
+    const fx = NM[key] + ' ' + (oldAndNewShift.d > 0 ? '+' : '') + round1(oldAndNewShift.d) +
+      ' → ' + (nd > 0 ? '+' : '') + round1(nd);
     return { fx, why };
   };
 
-  let r;
-  if (has('open') && n('cover') >= 5 &&
-      (r = bend('trust', 1 - Math.min(0.45, (n('cover') - 4) * 0.07), 1))) {
-    return said('trust', r, '你蓋過 ' + n('cover') + ' 次。這一次說實話，沒有人會第一時間相信。');
+  let oldAndNewShift;
+  if (has('open') && timesOf('cover') >= 5 &&
+      (oldAndNewShift = bend('trust', 1 - Math.min(0.45, (timesOf('cover') - 4) * 0.07), 1))) {
+    return said('trust', oldAndNewShift, '你蓋過 ' + timesOf('cover') + ' 次。這一次說實話，沒有人會第一時間相信。');
   }
-  if (has('open') && n('open') >= 8 && n('cover') <= 2 &&
-      (r = bend('trust', 1.25, 1))) {
-    return said('trust', r, '你一次都沒有蓋過。這種紀錄只能累積，買不到。');
+  if (has('open') && timesOf('open') >= 8 && timesOf('cover') <= 2 &&
+      (oldAndNewShift = bend('trust', 1.25, 1))) {
+    return said('trust', oldAndNewShift, '你一次都沒有蓋過。這種紀錄只能累積，買不到。');
   }
-  if (has('cover') && n('cover') >= 4 && (r = bend('board', 0.75, 1))) {
+  if (has('cover') && timesOf('cover') >= 4 && (oldAndNewShift = bend('board', 0.75, 1))) {
     state.sins += 0.3;
-    return said('board', r, '董事會也開始算你蓋過幾次了。');
+    return said('board', oldAndNewShift, '董事會也開始算你蓋過幾次了。');
   }
-  if (has('spend') && n('spend') >= 1 && (r = bend('talent', 1.45, -1))) {
-    return said('talent', r, '這不是第一次拿人去換進度，而且他們彼此會講。');
+  if (has('spend') && timesOf('spend') >= 1 && (oldAndNewShift = bend('talent', 1.45, -1))) {
+    return said('talent', oldAndNewShift, '這不是第一次拿人去換進度，而且他們彼此會講。');
   }
-  if (has('mend') && n('mend') >= 5 && (r = bend('debt', 1.3, -1))) {
-    return said('debt', r, '你們現在真的會回頭補，所以補得比以前快。');
+  if (has('mend') && timesOf('mend') >= 5 && (oldAndNewShift = bend('debt', 1.3, -1))) {
+    return said('debt', oldAndNewShift, '你們現在真的會回頭補，所以補得比以前快。');
   }
   return null;
 }
@@ -244,13 +245,13 @@ export const MARK_FLOOR = 26;
  * 突變驗過：季數放前面、或者補雪崩，各自都足以修好它。兩個都做，
  * 因為下一個往這個鹽後面接東西的人不會知道順序有差。
  */
-function mixHash(s) {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  h ^= h >>> 16; h = Math.imul(h, 2246822507);
-  h ^= h >>> 13; h = Math.imul(h, 3266489909);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
+function mixHash(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+  hash ^= hash >>> 16; hash = Math.imul(hash, 2246822507);
+  hash ^= hash >>> 13; hash = Math.imul(hash, 3266489909);
+  hash ^= hash >>> 16;
+  return (hash >>> 0) / 4294967296;
 }
 
 export function says(tiers, marks) {
@@ -263,8 +264,8 @@ export function says(tiers, marks) {
       return line;
     };
     if (!marks || state.cap < MARK_FLOOR) return rung();
-    for (const [k, n, txt, when] of marks) {
-      if (markCount(state, k) < n || (when && !when(state))) continue;
+    for (const [k, times, txt, when] of marks) {
+      if (markCount(state, k) < times || (when && !when(state))) continue;
       if (mixHash((state.turn || 0) + '#' + salt) >= 0.5) return rung();
       return typeof txt === 'function' ? txt(state, markCount(state, k)) : txt;
     }
@@ -294,9 +295,9 @@ export function says(tiers, marks) {
  */
 export function saysOn(key, tiers) {
   const fn = (state) => {
-    const v = state[key] || 0;
+    const value = state[key] || 0;
     let line = tiers[0][1];
-    for (const [at, txt] of tiers) if (v >= at) line = txt;
+    for (const [at, txt] of tiers) if (value >= at) line = txt;
     return line;
   };
   fn.axis = key;
@@ -348,10 +349,10 @@ export function recomputeReckless(state) {
 }
 
 /* 你最像哪幾種人。回傳 [{key, n, v}]，由多到少 */
-export function leaning(state, n) {
-  const rows = TRAITS.map((t) => ({ key: t.key, n: t.n, d: t.d, v: markCount(state, t.key) }))
-    .filter((r) => r.v > 0).sort((a, b) => b.v - a.v);
-  return n ? rows.slice(0, n) : rows;
+export function leaning(state, maxTraits) {
+  const rows = TRAITS.map((trait) => ({ key: trait.key, n: trait.n, d: trait.d, v: markCount(state, trait.key) }))
+    .filter((trait) => trait.v > 0).sort((left, right) => right.v - left.v);
+  return maxTraits ? rows.slice(0, maxTraits) : rows;
 }
 
 /* 在敘事裡插一段「因為你當初那樣選」的條件段落。
@@ -413,18 +414,18 @@ export function did(state, key) {
 /* 結局要念出來的那幾次。
  * 不是挑最戲劇化的，是挑最像你的 —— 帶著你主要性格的那些選擇，
  * 而且刻意攤在整條時間軸上，讓它讀起來是一條線，不是三件擠在一起的事。 */
-export function recall(state, n) {
+export function recall(state, maxEntries) {
   const led = state.ledger || [];
   if (!led.length) return [];
-  const top = leaning(state, 2).map((t) => t.key);
+  const top = leaning(state, 2).map((trait) => trait.key);
   let pool = led.filter((e) => e.m.some((k) => top.indexOf(k) >= 0));
-  if (pool.length < n) pool = led;
+  if (pool.length < maxEntries) pool = led;
   const picked = [];
-  const step = pool.length / n;
-  for (let i = 0; i < n && i * step < pool.length; i++) {
+  const step = pool.length / maxEntries;
+  for (let i = 0; i < maxEntries && i * step < pool.length; i++) {
     const seg = pool.slice(Math.floor(i * step), Math.max(Math.floor((i + 1) * step), Math.floor(i * step) + 1));
     /* 同一段裡挑標記最多的那個 —— 標記越多代表那一次的代價越具體 */
-    picked.push(seg.reduce((a, b) => (b.m.length > a.m.length ? b : a), seg[0]));
+    picked.push(seg.reduce((best, one) => (one.m.length > best.m.length ? one : best), seg[0]));
   }
   return picked;
 }
@@ -439,38 +440,38 @@ export async function memoryScreen(state) {
   let page = 0;
 
   const render = () => {
-    const L = ['', titleRule('你做過的事　' + C.gray + '2026 Q1 — ' + gameDate(state) + C.reset), ''];
+    const lines = ['', titleRule('你做過的事　' + C.gray + '2026 Q1 — ' + gameDate(state) + C.reset), ''];
     const lean = leaning(state);
     if (!lean.length) {
-      L.push('   ' + C.gray + '還沒有任何選擇被記下來。' + C.reset);
+      lines.push('   ' + C.gray + '還沒有任何選擇被記下來。' + C.reset);
     } else {
       const max = lean[0].v;
-      L.push('  ' + C.bold + C.Wht + '他們會記得你是哪一種人' + C.reset);
-      L.push('');
-      for (const t of lean) {
-        L.push('   ' + C.Cyn + pad(t.n, 14) + C.reset + bar(t.v, max, 16, C.Cyn) +
-               C.gray + '  ' + t.v + ' 次' + C.reset);
+      lines.push('  ' + C.bold + C.Wht + '他們會記得你是哪一種人' + C.reset);
+      lines.push('');
+      for (const trait of lean) {
+        lines.push('   ' + C.Cyn + pad(trait.n, 14) + C.reset + bar(trait.v, max, 16, C.Cyn) +
+                   C.gray + '  ' + trait.v + ' 次' + C.reset);
       }
-      L.push('');
-      L.push(...bodyRows(['這不是你說的，是你每一次按下去的那個鍵加起來的。'], C.gray));
+      lines.push('');
+      lines.push(...bodyRows(['這不是你說的，是你每一次按下去的那個鍵加起來的。'], C.gray));
     }
-    L.push('');
-    L.push('  ' + C.bold + C.Wht + '具體是哪幾次' + C.reset);
-    L.push('');
-    if (!rows.length) L.push('   ' + C.gray + '（還沒有）' + C.reset);
+    lines.push('');
+    lines.push('  ' + C.bold + C.Wht + '具體是哪幾次' + C.reset);
+    lines.push('');
+    if (!rows.length) lines.push('   ' + C.gray + '（還沒有）' + C.reset);
     const tw = Math.max(16, Math.floor((screenW - 26) * 0.52));
     const lw = Math.max(12, screenW - 26 - tw);
     for (const e of rows.slice(page * PAGE, page * PAGE + PAGE)) {
-      L.push('   ' + C.gray + pad(e.y + ' Q' + e.q, 9) + C.reset + pad(fit(e.t, tw - 1), tw) +
-             C.Grn + fit(e.l, lw) + C.reset);
+      lines.push('   ' + C.gray + pad(e.y + ' Q' + e.q, 9) + C.reset + pad(fit(e.t, tw - 1), tw) +
+                 C.Grn + fit(e.l, lw) + C.reset);
       if (e.m.length) {
-        L.push('              ' + C.gray + e.m.map((k) => TRAIT_N[k]).join(' · ') + C.reset);
+        lines.push('              ' + C.gray + e.m.map((k) => TRAIT_N[k]).join(' · ') + C.reset);
       }
     }
-    L.push('');
-    L.push('  ' + C.gray + '第 ' + (page + 1) + ' / ' + pages + ' 頁　共 ' + rows.length +
-           ' 個選擇　（新的在前）' + C.reset);
-    return L;
+    lines.push('');
+    lines.push('  ' + C.gray + '第 ' + (page + 1) + ' / ' + pages + ' 頁　共 ' + rows.length +
+               ' 個選擇　（新的在前）' + C.reset);
+    return lines;
   };
 
   for (;;) {
@@ -481,10 +482,10 @@ export async function memoryScreen(state) {
       { label: '返回', value: 'back' },
     ];
     /* 游標停在「更早以前」，最後一頁停在返回（不然每翻一頁都要先按方向鍵再 Enter） */
-    const v = await select({ header: () => statusStrip(state).concat(render()), items, allowQuit: false,
+    const picked = await select({ header: () => statusStrip(state).concat(render()), items, allowQuit: false,
       start: page < pages - 1 ? 'next' : 'back' });
-    if (v === 'prev') page--;
-    else if (v === 'next') page++;
+    if (picked === 'prev') page--;
+    else if (picked === 'next') page++;
     else return;
   }
 }

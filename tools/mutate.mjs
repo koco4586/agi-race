@@ -41,7 +41,7 @@ const MUTATIONS = [
   { name: '行動選單不再隱藏未解鎖的項目',
     claim: '選單隨能力分級長出來',
     file: 'src/actions.mjs',
-    from: 'ACTIONS.filter((a) => !a.unlock || a.unlock(state))',
+    from: 'ACTIONS.filter((action) => !action.unlock || action.unlock(state))',
     to: 'ACTIONS.slice()' },
 
   { name: '公司地位把現金項加回去',
@@ -113,8 +113,8 @@ const MUTATIONS = [
   { name: '側寫的靜默地帶放大十倍',
     claim: '側寫改寫變化量，差距太小才不吵',
     file: 'src/memory.mjs',
-    from: 'Math.abs(nd - d) < 0.6',
-    to: 'Math.abs(nd - d) < 6' },
+    from: 'Math.abs(nd - shift) < 0.6',
+    to: 'Math.abs(nd - shift) < 6' },
 
   { name: '遊說一按就丟例外',
     claim: '每一個行動按下去都跑得完',

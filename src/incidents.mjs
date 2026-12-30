@@ -18,8 +18,8 @@ import { tl } from './timeline.mjs';
  */
 /* 次數的中文：一、兩、三……十、十一……二十、二十一（兩位數裡的 2 寫「二」）。重大災難那一則讀紅隊演練幾次，九十九次以內 */
 const DIGIT_WORDS = '〇一二三四五六七八九';
-const timesWord = (n) => (n === 2 ? '兩' : n < 10 ? DIGIT_WORDS[n]
-  : (n >= 20 ? DIGIT_WORDS[Math.floor(n / 10) % 10] : '') + '十' + (n % 10 ? DIGIT_WORDS[n % 10] : ''));
+const timesWord = (times) => (times === 2 ? '兩' : times < 10 ? DIGIT_WORDS[times]
+  : (times >= 20 ? DIGIT_WORDS[Math.floor(times / 10) % 10] : '') + '十' + (times % 10 ? DIGIT_WORDS[times % 10] : ''));
 
 export const INCIDENTS = {
   1: [
@@ -142,7 +142,7 @@ export async function respondToIncident(state, tier, story, shown) {
   if (pageFirst) await paged(statusStrip(state), pageFirst);
   const lines = story ? () => eventLines(story, state)
     : shown ? () => eventLines(shown, state, undefined, true) : null;
-  const v = await select({
+  const picked = await select({
     header: head,
     title: '你要怎麼處理？',
     desc: ['媒體在門口。你的法務、公關與安全主管給了三種完全不同的建議。'],
@@ -158,13 +158,13 @@ export async function respondToIncident(state, tier, story, shown) {
         tag: '技術上站得住腳。道德上你知道不是。' },
     ],
   });
-  if (v === 'open') {
+  if (picked === 'open') {
     state.trust += 8 + tier * 2; state.reg += 4 + tier; state.debt = Math.max(0, state.debt - 8); state.board -= 5;
     state.openReports++;
     grace(state, '公開了一份大可以不公開的完整事故報告');
     say(state, '▸ 你公開了完整報告：公眾信任回升，監管介入加深。', C.Cyn);
     say(state, '  兩家對手被迫跟進公開他們的評估流程。', C.gray);
-  } else if (v === 'hide') {
+  } else if (picked === 'hide') {
     const was = { coverups: state.coverups };
     state.coverups++; state.board += 3; state.sins += 1;
     say(state, '▸ 你壓下了這件事。' + measuredLedger(state, Object.keys(was), was), C.Yel);
@@ -214,13 +214,13 @@ export function leakPage(state, count, was) {
 export async function rollLeak(state) {
   if (state.coverups <= 0) return;
   if (!chance(0.09 * state.coverups)) return;
-  const n = state.coverups;
+  const coverups = state.coverups;
   state.coverups = 0;
   const was = { trust: state.trust, reg: state.reg, board: state.board };
-  state.trust -= 12 + n * 6;
-  state.reg += 8 + n * 3;
+  state.trust -= 12 + coverups * 6;
+  state.reg += 8 + coverups * 3;
   state.board -= 12;
   state.incidents++;
-  await eventScreen(state, leakPage(state, n, was));
+  await eventScreen(state, leakPage(state, coverups, was));
   clampAll(state);
 }

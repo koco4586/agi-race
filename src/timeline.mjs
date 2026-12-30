@@ -94,10 +94,10 @@ export function tlEntryLines(entry) {
   if (entry.kind === 'crimson') return ['', ...crimsonBox(boxRows(when + '　⬢ ' + entry.text, entry, 7)), ''];
   const st = TL_STYLE[entry.kind] || TL_STYLE.milestone;
   const tw = Math.max(18, screenW - 28);
-  const L = ['   ' + C.gray + pad(when, 9) + C.reset + st.c + st.m + ' ' + C.reset +
-             pad(fit(entry.text, tw), tw) + C.gray + fit(st.n, 12) + C.reset];
-  if (entry.note) L.push('              ' + C.gray + fit(entry.note, screenW - 14) + C.reset);
-  return L;
+  const lines = ['   ' + C.gray + pad(when, 9) + C.reset + st.c + st.m + ' ' + C.reset +
+                 pad(fit(entry.text, tw), tw) + C.gray + fit(st.n, 12) + C.reset];
+  if (entry.note) lines.push('              ' + C.gray + fit(entry.note, screenW - 14) + C.reset);
+  return lines;
 }
 
 /*
@@ -107,13 +107,13 @@ export function tlEntryLines(entry) {
  */
 export function tlPageLines(state, pageRows, page, pageCount, total, final) {
   const until = final ? lastPlayedDate(state) : gameDate(state);
-  const L = ['', titleRule('Prophecy 發展時間線　' + C.gray + '2026 Q1 — ' + until + C.reset), ''];
-  if (!total) L.push('   ' + C.gray + '還沒有任何值得寫進歷史的事。' + C.reset);
-  L.push(...noticeRows(pageRows));
-  for (const entry of pageRows) L.push(...tlEntryLines(entry));
-  L.push('');
-  L.push('  ' + C.gray + '第 ' + (page + 1) + ' / ' + pageCount + ' 頁　共 ' + total + ' 項紀錄' + C.reset);
-  return L;
+  const lines = ['', titleRule('Prophecy 發展時間線　' + C.gray + '2026 Q1 — ' + until + C.reset), ''];
+  if (!total) lines.push('   ' + C.gray + '還沒有任何值得寫進歷史的事。' + C.reset);
+  lines.push(...noticeRows(pageRows));
+  for (const entry of pageRows) lines.push(...tlEntryLines(entry));
+  lines.push('');
+  lines.push('  ' + C.gray + '第 ' + (page + 1) + ' / ' + pageCount + ' 頁　共 ' + total + ' 項紀錄' + C.reset);
+  return lines;
 }
 
 export async function timelineScreen(state, final) {
@@ -142,9 +142,9 @@ export async function timelineScreen(state, final) {
     ];
     /* 游標停在「下一頁」，最後一頁停在離開那一項：第二頁起翻頁不用先按 ↓ */
     const start = page < pages.length - 1 ? 'next' : 'back';
-    const v = await select({ header: render, items, allowQuit: false, start });
-    if (v === 'prev') page--;
-    else if (v === 'next') page++;
+    const picked = await select({ header: render, items, allowQuit: false, start });
+    if (picked === 'prev') page--;
+    else if (picked === 'next') page++;
     else return;
   }
 }
@@ -152,7 +152,7 @@ export async function timelineScreen(state, final) {
 /* 結束選單。back 是 intro.mjs 的 main() 給的結算頁重看，這一局有結算頁才有；沒給就不接 ←。 */
 export async function postEnding(state, back) {
   for (;;) {
-    const v = await select({
+    const picked = await select({
       header: () => ['', titleRule('這一局結束了'), ''],
       title: '接下來？',
       allowQuit: false,
@@ -164,8 +164,8 @@ export async function postEnding(state, back) {
         { label: '回到主選單', value: 'back' },
       ],
     });
-    if (v === 'tl') await timelineScreen(state, true);
-    else if (v === 'refs') await refsScreen();
+    if (picked === 'tl') await timelineScreen(state, true);
+    else if (picked === 'refs') await refsScreen();
     else return;
   }
 }

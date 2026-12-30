@@ -903,17 +903,17 @@ export function milestonePage(state, milestone, bad) {
 export const MILESTONE_GAP_FLOOR = 7;
 
 export async function checkMilestones(state) {
-  for (const m of MILESTONES) {
-    if (state.cap < m.at || state.milestones[m.key]) continue;
-    state.milestones[m.key] = true;
+  for (const milestone of MILESTONES) {
+    if (state.cap < milestone.at || state.milestones[milestone.key]) continue;
+    state.milestones[milestone.key] = true;
     const gap = gapOf(state);
     // 落差跟能力的三成比，讓前期的壞結局也真的可能發生；不低於 MILESTONE_GAP_FLOOR，前期才不是一面倒
     const bad = (gap > Math.max(MILESTONE_GAP_FLOOR, state.cap * 0.30) + randFloat(-2, 4))
       || state.risk > 58 || state.debt > 34;
-    const e = bad ? m.bad : m.good;
-    if (m.flag) state[m.flag] = true;
+    const e = bad ? milestone.bad : milestone.good;
+    if (milestone.flag) state[milestone.flag] = true;
     /* 好的那一版演過記 state.seen['<key>:good']：只給字讀、不進門檻與機率（金框 ignition 讀 mars 那一格換版） */
-    if (!bad) state.seen[m.key + ':good'] = true;
+    if (!bad) state.seen[milestone.key + ':good'] = true;
     if (!bad) state.goodMilestones = (state.goodMilestones || 0) + 1;
     state.mood = clamp(state.mood + (bad ? -12 : 9), 0, 100);
     /*
@@ -935,10 +935,10 @@ export async function checkMilestones(state) {
     const mk = giftInflation(state);
     state.money = m0 + (state.money - m0) * mk;
     acct(state, '里程碑', state.money - m0);
-    const fxLines = state.log.map((l) => repriceTxt(l, mk));
+    const fxLines = state.log.map((line) => repriceTxt(line, mk));
     state.log = keep;
     /* 好結局而同類突破已經演過：標題與內文換成 again 的（milestonePage）；考據、效果、顏色與 kicker 照 e */
-    const page = milestonePage(state, m, bad);
+    const page = milestonePage(state, milestone, bad);
     tl(state, bad ? 'dark' : 'milestone', page.title);
     await eventScreen(state, {
       /* 壞的那一版分兩種 kicker（設計定的）：這一頁自帶事故的（fx 把 incidents 往上加）一種、不帶的一種 */

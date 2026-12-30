@@ -44,9 +44,9 @@ export const COMPANIES = [
     hint: '有挑戰性的起源', tone: 'Yel',
     fx: (state) => {
       state.compute += 4; state.money += 9; state.talent -= 4;
-      for (const r of state.rivals) if (r.key === 'helion' || r.key === 'covenant') {
-        r.cap *= TAIPEI_US_HEAD;
-        r.align *= TAIPEI_US_HEAD;
+      for (const rival of state.rivals) if (rival.key === 'helion' || rival.key === 'covenant') {
+        rival.cap *= TAIPEI_US_HEAD;
+        rival.align *= TAIPEI_US_HEAD;
       }
     } },
   { key: 'defense', name: 'Prophecy', label: '國防部的承包商',
@@ -59,7 +59,8 @@ export const COMPANIES = [
  * 按 key 查 COMPANIES，鍵就是 state.origin 存的那個字。
  * 表沒有原型：查 toString / constructor 得到 undefined，不是 Object.prototype 上的函式。
  */
-export const COMPANY_BY_KEY = Object.assign(Object.create(null), Object.fromEntries(COMPANIES.map((c) => [c.key, c])));
+export const COMPANY_BY_KEY = Object.assign(Object.create(null),
+  Object.fromEntries(COMPANIES.map((company) => [company.key, company])));
 
 /* 開場那一頁印的那一句：tag 是兩行的陣列時回第一行，一行的字串照回。intro.mjs 的開場那一頁與 audit.mjs 讀它。 */
 export const openingLine = (company) => (Array.isArray(company.tag) ? company.tag[0] : company.tag);

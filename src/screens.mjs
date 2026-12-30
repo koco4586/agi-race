@@ -17,9 +17,9 @@ import { gameDate, readiness } from './derive.mjs';
  * 結算頁與 --audit 共用這一份。同一段版面邏輯兩邊各寫一次是這個專案被咬過的
  * 傷（refs.mjs 與 audit.mjs 那一對），結果是量到的不是玩家看到的。
  */
-export function newsRows(n, width) {
-  const ls = wrap(n, width);
-  return [('   ' + C.gray + '· ' + C.reset + ls[0])].concat(ls.slice(1).map((l) => '     ' + l));
+export function newsRows(newsItem, width) {
+  const ls = wrap(newsItem, width);
+  return [('   ' + C.gray + '· ' + C.reset + ls[0])].concat(ls.slice(1).map((line) => '     ' + line));
 }
 
 /*
@@ -71,33 +71,33 @@ export const bodyOf = (body, state, data) =>
 export function eventLines(e, state, data, infoPage) {
   syncW();
   const dim = infoPage && !(e.rainbow || e.gold || e.crimson);
-  const L = [];
-  L.push('');
-  if (dim) L.push('  ' + C.reset + e.kicker);
-  else L.push('  ' + e.color + (e.crimson ? '' : C.bold) + '◆ ' + e.kicker + C.reset);
-  L.push('');
-  if (e.rainbow) rainbowBox(['✦  ' + e.title + '  ✦'], '  ').forEach((l) => L.push(l));
-  else if (e.gold) goldBox(['★  ' + e.title], '  ').forEach((l) => L.push(l));
-  else if (e.crimson) L.push(...crimsonBox(['⬢  ' + e.title], '  '));
-  else L.push('  ' + (dim ? '' : C.bold) + C.Wht + e.title + C.reset);
-  L.push('');
+  const lines = [];
+  lines.push('');
+  if (dim) lines.push('  ' + C.reset + e.kicker);
+  else lines.push('  ' + e.color + (e.crimson ? '' : C.bold) + '◆ ' + e.kicker + C.reset);
+  lines.push('');
+  if (e.rainbow) rainbowBox(['✦  ' + e.title + '  ✦'], '  ').forEach((line) => lines.push(line));
+  else if (e.gold) goldBox(['★  ' + e.title], '  ').forEach((line) => lines.push(line));
+  else if (e.crimson) lines.push(...crimsonBox(['⬢  ' + e.title], '  '));
+  else lines.push('  ' + (dim ? '' : C.bold) + C.Wht + e.title + C.reset);
+  lines.push('');
   const body = bodyOf(e.body, state, data);
-  for (const para of body) L.push(...wrapRows(para, screenW - 6, '   ' + C.reset));
+  for (const para of body) lines.push(...wrapRows(para, screenW - 6, '   ' + C.reset));
   if (e.fx && e.fx.length) {
     /* 內文空的頁（結果頁沒有 after 的那種）：標題底下那一行空行已經隔開效果行，不再多推一行 */
-    if (body.length) L.push('');
-    L.push(...bodyRows(e.fx, e.color));
+    if (body.length) lines.push('');
+    lines.push(...bodyRows(e.fx, e.color));
   }
   /* 真實人物的頁（real: true）：考據行上面一行白字，跟灰色的出處分開 */
   if (e.real) {
-    L.push('');
-    L.push(fictionRow());
+    lines.push('');
+    lines.push(fictionRow());
   }
   if (e.ref) {
-    if (!e.real) L.push('');
-    L.push(...refRows(e.ref));
+    if (!e.real) lines.push('');
+    lines.push(...refRows(e.ref));
   }
-  return L;
+  return lines;
 }
 
 export async function eventScreen(state, e, data) {
@@ -170,9 +170,9 @@ export async function reportScreen(state, title) {
     /* 這一季有寫到真實人物的新聞（推進時帶 real，見 economy.mjs 的 realNews）：
        第一則帶 real 的那一則前面一行灰字聲明 */
     const firstReal = state.news.findIndex((item) => item.real);
-    state.news.forEach((n, i) => {
+    state.news.forEach((newsItem, i) => {
       if (i === firstReal) out(fictionRow(C.gray));
-      for (const l of newsRows(n, screenW - 8)) out(l);
+      for (const line of newsRows(newsItem, screenW - 8)) out(line);
     });
   }
   flush();

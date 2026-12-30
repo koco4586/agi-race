@@ -5,11 +5,8 @@
     }
   },
   "src/audit.mjs": {
-    "complexity": {
-      "count": 1
-    },
     "id-length": {
-      "count": 73
+      "count": 72
     }
   },
   "src/cap-axis.mjs": {

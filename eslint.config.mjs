@@ -9,7 +9,7 @@
  *   二、只掃 src/：風格規則裡 ESLint 守得了的那幾條，範圍跟留在 style.test.mjs 的手寫規則一樣。
  * R 開頭的是風格規則的編號；哪一條在這裡、哪一條留在手寫，對照在 MAINTENANCE.md。
  *
- * 帶上限的（id-length、no-restricted-syntax、complexity）記在 eslint-suppressions.json：
+ * 帶上限的（id-length、no-restricted-syntax）記在 eslint-suppressions.json：
  * 每個檔、每條規則一個數。任何一個檔多一處，結束碼 1；清掉了而記數檔沒跟著改，結束碼 2，
  * 照 ESLint 印的那一句跑 npm run lint -- --prune-suppressions。規則一律是 error：記數檔只記 error。
  * 規則用 ESLint 內建的，只多一個外掛：import 的順序交給 eslint-plugin-simple-import-sort。
@@ -93,7 +93,7 @@ export default [
       'id-length': ['error', { min: 2, exceptions: ['i', 'j', 'k', 'e', 'f', 'C'], properties: 'never' }],
       /* R7 內層的名字不准蓋掉外層同名的，import 進來的與外層的區域名字都算 */
       'no-shadow': 'error',
-      /* R12 一個函式的判斷點不超過 40：ESLint 從 1 起算，所以 max 是 41；巢狀的函式各算各的；上限在記數檔 */
+      /* R12 一個函式的判斷點不超過 40：ESLint 從 1 起算，所以 max 是 41；巢狀的函式各算各的 */
       complexity: ['error', { max: 41 }],
       /* R18 import 的路徑與大括號內的名字都照字母排、不分大小寫，node: 與 src/ 的模組之間空一行。用外掛的預設、
          不給選項；順序錯了跑 npm run lint -- --fix。排序不只是整齊：ESM 的模組照 import 的書寫順序求值，而 src/ 有一個

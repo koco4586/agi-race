@@ -273,13 +273,13 @@ export async function aftermathSweep(check) {
  * Signatory 好感底下印對齊研究上選單之前那一句（rivals.mjs 的 SIG_NOTE.before）。第五份是第三份加上
  * 對齊效率扣過（長明好感底下那一行，rivals.mjs 的 cmEffRows）。
  * 四份都帶 Heliacal 的最近一則新聞；Signatory 的那一則第一、三、四份是動態，第二份是解散那句。
- * 曙光在 base（runAudit 的那個中局狀態）裡已經揭露。
+ * 曙光在 sampleGame（runAudit 的那個中局狀態）裡已經揭露。
  */
-function rivalProbes(base) {
+function rivalProbes(sampleGame) {
   const last = { helion: { turn: 29, text: RIVAL_NEWS.helion[0][2] },
                  covenant: { turn: 30, text: RIVAL_NEWS.covenant[0][0] } };
-  const tiers = { ...base, rel: { helion: 3, covenant: 2, aurelian: 1, changming: 0 }, rivalLast: last };
-  const gone = { ...tiers, rivals: base.rivals.map((rival) => ({ ...rival, alive: rival.key !== 'covenant' })),
+  const tiers = { ...sampleGame, rel: { helion: 3, covenant: 2, aurelian: 1, changming: 0 }, rivalLast: last };
+  const gone = { ...tiers, rivals: sampleGame.rivals.map((rival) => ({ ...rival, alive: rival.key !== 'covenant' })),
                  rivalLast: { ...last, covenant: { turn: 30, text: GONE_NEWS } } };
   const two = { ...tiers, rel: { helion: 3, covenant: 3, aurelian: 1, changming: 2 } };
   const early = { ...tiers, cap: 5 };
@@ -325,22 +325,22 @@ function choiceHead(state, e) {
 }
 
 /*
- * 開源提案那一頁的探針，從 base 複製：四家對手與曙光的能力壓低造出領先很大那一支（dominant；跑最快的是長明，
+ * 開源提案那一頁的探針，從 sampleGame 複製：四家對手與曙光的能力壓低造出領先很大那一支（dominant；跑最快的是長明，
  * 四家裡名字最寬）；同樣壓低、只讓長明停在上一代減 2 造出小幅領先那一支（narrow）；拉高造出不領先那一支。
  * 三支各配上一次選擇的四個值（第一頁不讀它）。造完讀 openSourcePage 回傳的事實，三支對不上就丟例外 ——
  * 少一支，那一支超寬就量不到。
  */
-function osProbes(base) {
-  const low = (changming) => ({ ...base, dawn: { ...base.dawn, cap: 40 },
-    rivals: base.rivals.map((rival) => ({ ...rival, cap: rival.key === 'changming' ? changming : 30 })) });
+function osProbes(sampleGame) {
+  const low = (changming) => ({ ...sampleGame, dawn: { ...sampleGame.dawn, cap: 40 },
+    rivals: sampleGame.rivals.map((rival) => ({ ...rival, cap: rival.key === 'changming' ? changming : 30 })) });
   const lead = low(44);
-  const narrow = low(base.cap - 13);
-  const trail = { ...base, rivals: base.rivals.map((rival) => ({ ...rival, cap: 60 })) };
+  const narrow = low(sampleGame.cap - 13);
+  const trail = { ...sampleGame, rivals: sampleGame.rivals.map((rival) => ({ ...rival, cap: 60 })) };
   const facts = [lead, narrow, trail].map((probe) => openSourcePage(probe, 1).fact);
   if (!facts[0].dominant || !facts[1].narrow || facts[2].dominant || facts[2].narrow) {
     throw new Error('開源提案的探針沒有造出領先很大、小幅領先與不領先三支');
   }
-  const values = openSourcePage(base, 1).items.map((it) => it.value);
+  const values = openSourcePage(sampleGame, 1).items.map((it) => it.value);
   return [lead, narrow, trail].flatMap((probe) => values.map((value) => ({ ...probe, osPicks: [value] })));
 }
 
@@ -422,13 +422,13 @@ async function haltSweep(probe, check) {
  * 收下之後那一頁（標題是原標題、內文是 after）、婉拒頁（passPage）。選項走 askItems(personItems(…))，跟遊戲同一支。
  * 三頁共用同一個 kicker 與框（帶 choiceTitle 的那一位抉擇頁與婉拒頁共用），同一行只量一次。
  */
-function personPages(base, check, where, ask, taken, who) {
+function personPages(sampleGame, check, where, ask, taken, who) {
   const menu = { title: '你要怎麼做？', allowQuit: false, confirm: 'number', back: noBack };
   const items = askItems(personItems(who));
-  const lines = [...eventLines(ask, base, {}),
+  const lines = [...eventLines(ask, sampleGame, {}),
     ...menuLines(menu, items, 0), ...menuLines(menu, items, 1),
-    ...eventLines({ ...ask, ...taken }, base, {}, true),
-    ...eventLines(passPage(ask, who), base, {}, true)];
+    ...eventLines({ ...ask, ...taken }, sampleGame, {}, true),
+    ...eventLines(passPage(ask, who), sampleGame, {}, true)];
   check([...new Set(lines)], where + '@' + screenW);
 }
 
@@ -438,9 +438,9 @@ function personPages(base, check, where, ask, taken, who) {
  * 抉擇頁的物件照 grantLegend、checkLegend 與 dean_sanjay 的 arrive 組（考據行讀那一版的 ref，沒帶讀原本的）；
  * 收下之後那一頁照 grantLegend 與 runPending 組。
  */
-function personSweep(base, check) {
+function personSweep(sampleGame, check) {
   /* 帶 swap 的那幾位換那一句的局（現在只有 Dean：名冊上有 Halvorsen） */
-  const met = { ...base, staff: [...base.staff, { id: 'halvorsen' }] };
+  const met = { ...sampleGame, staff: [...sampleGame.staff, { id: 'halvorsen' }] };
   const versions = [...LEGENDS.map((legend) => [legend.id, legend, legend]),
     ...LEGENDS.filter((legend) => legend.alt && legend.alt.hangzhou)
       .map((legend) => [legend.id + ' 開源那一格', legend, legend.alt.hangzhou]),
@@ -454,14 +454,15 @@ function personSweep(base, check) {
       color: legend.always ? C.Mag : C.Grn };
     const who = { take: page.take || legend.take, pass: page.pass || legend.pass,
       declined: page.declined || legend.declined };
-    personPages(base, check, '人物 ' + id, ask, { title: page.title, body: page.after }, who);
+    personPages(sampleGame, check, '人物 ' + id, ask, { title: page.title, body: page.after }, who);
   }
   const reid = { kicker: REID.kicker, gold: true, title: REID.title, body: REID.body, ref: REID.ref, color: C.Grn };
-  personPages(base, check, '人物 reid', reid, { body: REID.after }, REID);
+  personPages(sampleGame, check, '人物 reid', reid, { body: REID.after }, REID);
   const sanjay = DEAN_FOLLOWUPS.dean_sanjay;
   const ask = { kicker: sanjay.kicker, gold: sanjay.gold, title: sanjay.t, body: sanjay.b, real: sanjay.real,
     ref: sanjay.ref, color: EC[sanjay.color] };
-  personPages(base, check, '人物 sanjay', ask, { kicker: followupKicker(base, sanjay), body: sanjay.after }, sanjay);
+  personPages(sampleGame, check, '人物 sanjay', ask,
+    { kicker: followupKicker(sampleGame, sanjay), body: sanjay.after }, sanjay);
 }
 
 /* 開源提案三頁的寬度：46 與 98 欄 × 第 1~3 次 × 每一份探針，story 每一行與選單（游標在每一項各一次）交給 check。 */
@@ -912,37 +913,37 @@ async function taipeiSweep(tp, check) {
 
 /*
  * 業界安全協定的結算句。除了失敗句梯子（匯出的，每一格 × 四家的短名直接叫），字只寫在 actions.mjs 裡，
- * 所以在 base 的拋棄式副本上真的跑一次 run()，收那一次 say 的每一句。四家都在第三級：簽的是四家（不擲骰），
+ * 所以在 sampleGame 的拋棄式副本上真的跑一次 run()，收那一次 say 的每一句。四家都在第三級：簽的是四家（不擲骰），
  * 破局時沒有家可以退出（印不點名的那一句）。談成與破局只差 chance(成功率) 那一次：種子 1 的第一個 rand()
  * 是 0.1767，低於成功率的底 0.22，一定談成；種子 30 的是 0.9321，高於上限 0.85，一定破局。
  */
-function treatySays(base) {
+function treatySays(sampleGame) {
   const treaty = ACTIONS.find((action) => action.id === 'treaty');
   const runOnce = (seed, over) => {
-    const probe = { ...JSON.parse(JSON.stringify(base)), rel: { helion: 3, changming: 3, aurelian: 3, covenant: 3 },
-      log: [], ...over };
+    const probe = { ...JSON.parse(JSON.stringify(sampleGame)),
+      rel: { helion: 3, changming: 3, aurelian: 3, covenant: 3 }, log: [], ...over };
     seedRng(seed);
     try { treaty.run(probe); } finally { unseedRng(); }
     return probe.log;
   };
-  const shorts = base.rivals.map((rival) => rival.name.split(' ')[0]);
+  const shorts = sampleGame.rivals.map((rival) => rival.name.split(' ')[0]);
   return [...TREATY_BREAKS.flatMap((grid) => shorts.map((who) => grid(who))),
     ...runOnce(30, {}), ...runOnce(1, { treatySigned: true }), ...runOnce(1, {})];
 }
 
 /*
- * 業界安全協定，46 與 98 欄各量一次；base 是 runAudit 那個中局狀態（世界 L2 以上，那一項在選單上）。
+ * 業界安全協定，46 與 98 欄各量一次；sampleGame 是 runAudit 那個中局狀態（世界 L2 以上，那一項在選單上）。
  * 兩張行動選單的游標都停在那一項上，錢都給足：破局冷卻中那一份灰的理由要是冷卻、不是資金不足，
  * 簽成之後那一份是同一項的第二種形狀（名字、短說明與兩行說明；付不起的話短說明畫不出來）。
  * 結算句見 treatySays，每一句走 logRows。
  */
-async function treatySweep(base, menuAt, check) {
-  const cooling = { ...base, money: 9e9, treatyCd: 3 };
+async function treatySweep(sampleGame, menuAt, check) {
+  const cooling = { ...sampleGame, money: 9e9, treatyCd: 3 };
   const coolItems = actionItems(cooling);
-  const signed = { ...base, money: 9e9, treatySigned: true };
+  const signed = { ...sampleGame, money: 9e9, treatySigned: true };
   const keepItems = actionItems(signed);
   const treatyAt = (items) => items.findIndex((it) => it.value === 'treaty');
-  const lines = treatySays(base);
+  const lines = treatySays(sampleGame);
   for (const cols of [46, 98]) {
     await atCols(cols, async () => {
       check(menuAt(cooling, coolItems, treatyAt(coolItems)), '協定冷卻選單@' + screenW);
@@ -976,7 +977,7 @@ function endingWithAdvisors() {
 }
 
 /*
- * 真實人物（顧問）的那幾個畫面，在目前的欄數量一次，各自用一份 base 的複本（不動 base）：
+ * 真實人物（顧問）的那幾個畫面，在目前的欄數量一次，各自用一份 sampleGame 的複本（不動 sampleGame）：
  * 名冊頁（一位研究員、兩位顧問、一位已結束合作的顧問、一位已離職的研究員；同一份拿掉兩位現任顧問，
  * 顧問那一段只剩結束合作的那一位）、三種離職頁（只有研究員、只有顧問、
  * 兩種都有）、「Dean 說」那一行在的儀表板（語錄池每一句各畫一次）、結局頁念到兩位真人的那一段，
@@ -984,11 +985,11 @@ function endingWithAdvisors() {
  * 這幾筆排成的一頁（頂上一行聲明），與人才虹吸推的那幾則（帶 real）的季報業界動態（頂上一行聲明）。
  * 會抽亂數的那幾支先上種子、跑完還原。
  */
-async function advisorSweep(base, check) {
-  const copy = () => JSON.parse(JSON.stringify(base));
+async function advisorSweep(sampleGame, check) {
+  const copy = () => JSON.parse(JSON.stringify(sampleGame));
   const rows = [];
-  const lostStaff = [{ ...advisorOf('hinton'), wentTo: base.rivals[0].name },
-                     { ...ROSTER[1], wentTo: base.rivals[1].name }];
+  const lostStaff = [{ ...advisorOf('hinton'), wentTo: sampleGame.rivals[0].name },
+                     { ...ROSTER[1], wentTo: sampleGame.rivals[1].name }];
   const rosters = [['顧問', [{ ...ROSTER[0] }, advisorOf('jdean'), advisorOf('hassabis')]],
     ['只有結束合作的顧問', [{ ...ROSTER[0] }]]];
   for (const [kind, staff] of rosters) {
@@ -1031,27 +1032,27 @@ async function advisorSweep(base, check) {
   }
   for (const entry of rows) check(tlEntryLines(entry), '時間線（真實人物那一列）@' + screenW);
   /* 從標題尺下面那一行量起（頂上的聲明與每一筆）：標題尺跟這幾筆無關，44 欄時它本身就多一欄 */
-  check(tlPageLines(base, rows, 0, 1, rows.length).slice(2), '時間線（有真實人物的一頁）@' + screenW);
+  check(tlPageLines(sampleGame, rows, 0, 1, rows.length).slice(2), '時間線（有真實人物的一頁）@' + screenW);
   capBegin();
   await reportScreen({ ...copy(), log: [], news }, '季度結算');
   check(capEnd(null), '季報業界動態（有真實人物）@' + screenW);
 }
 
-/* base 的拋棄式副本，蓋上 over 的欄位 */
-const probeOf = (base, over) => ({ ...JSON.parse(JSON.stringify(base)), ...over });
+/* sampleGame 的拋棄式副本，蓋上 over 的欄位 */
+const probeOf = (sampleGame, over) => ({ ...JSON.parse(JSON.stringify(sampleGame)), ...over });
 
 /*
  * 輿論事件的每一版與版本用完那一次縮成的一行，走 opinion.mjs 的 publicEvent 本身：
  * 民意擺在只有那一則的區間（60 民調、80 不要擋路、96 技術樂觀），publicSeen 擺在第 n 次，
  * 從種子 1 往上找第一顆讓那一季真的演出的；畫頁的量那一頁，縮成一行的量結算頁那一行。
  */
-async function publicSweep(base, check) {
+async function publicSweep(sampleGame, check) {
   for (const mood of [60, 80, 96]) {
     const at = PUBLIC_EVENTS.findIndex((event) => mood >= event.band[0] && mood <= event.band[1]);
     const times = 2 + (PUBLIC_EVENTS[at].again || []).length;
     for (let nth = 0; nth < times; nth++) {
       for (let seed = 1; seed <= 50; seed++) {
-        const probe = probeOf(base, { mood, peCooldown: 0, log: [], timeline: [], publicSeen: { [at]: nth } });
+        const probe = probeOf(sampleGame, { mood, peCooldown: 0, log: [], timeline: [], publicSeen: { [at]: nth } });
         let lines = [];
         seedRng(seed);
         capBegin();
@@ -1070,14 +1071,14 @@ async function publicSweep(base, check) {
  * Okonkwo 在名冊上）、招募選單（tier 3 的全部先放進名冊，名單上就是那三位加陳懷德；游標停在每一項各一次）
  * 與三位各自的主動來信。
  */
-async function rosterSweep(base, check) {
+async function rosterSweep(sampleGame, check) {
   const three = ['arakawa', 'xie', 'okonkwo'].map((id) => ({ ...ROSTER.find((one) => one.id === id) }));
   const tier3 = ROSTER.filter((one) => one.tier === 3).map((one) => ({ ...one }));
   for (const year of [2028, 2030, 2033]) {
     capBegin();
-    await rosterScreen(probeOf(base, { year, staff: three }));
+    await rosterScreen(probeOf(sampleGame, { year, staff: three }));
     check(capEnd(null), '名冊頁 ' + year + '@' + screenW);
-    const hiring = probeOf(base, { year, stage: 4, trust: 95, align: 90, coverups: 0, money: 9e9, staff: tier3 });
+    const hiring = probeOf(sampleGame, { year, stage: 4, trust: 95, align: 90, coverups: 0, money: 9e9, staff: tier3 });
     const page = hirePage(hiring);
     for (let i = 0; i < page.items.length; i++) {
       check(menuLines(page, page.items, i), '招募選單 ' + year + '@' + screenW);
@@ -1095,12 +1096,12 @@ async function rosterSweep(base, check) {
  * 每一項的結果頁（decideApply 在拋棄式的探針上跑那一項：內文是那一項的 after、效果行照 fx）。
  * 組頁全走 events.mjs 那幾支，跟遊戲同一份。回傳「N 則、M 頁」。
  */
-async function decideSweep(base, check) {
+async function decideSweep(sampleGame, check) {
   /** @type {any[]} 一格是 [事件, 金框或後續] */
   const pool = [...HISTORICS.filter((one) => one.decide).map((one) => [one, '金框']),
     ...Object.values(CHAIN_FOLLOWUPS).filter((one) => one.decide).map((one) => [one, '後續'])];
-  const probes = [base, { ...base, origin: 'hangzhou' }, { ...base, origin: 'taipei' },
-    { ...base, dawn: { ...base.dawn, revealed: false } }];
+  const probes = [sampleGame, { ...sampleGame, origin: 'hangzhou' }, { ...sampleGame, origin: 'taipei' },
+    { ...sampleGame, dawn: { ...sampleGame.dawn, revealed: false } }];
   const menu = { title: '你要怎麼做？', allowQuit: false, confirm: 'number', back: noBack };
   let pages = 0;
   for (const cols of [46, 98]) {
@@ -1141,20 +1142,20 @@ function cellLines(event, probe) {
  * early_client（推過產品／沒推過）、cov_l1（作證過／沒作證過）、媒體那一則（出過事故／沒出過）、
  * 磐石那一頁（公開過事故報告／0 份）。
  */
-function versionSweep(base, check) {
+function versionSweep(sampleGame, check) {
   for (const milestone of MILESTONES.filter((one) => one.good.again)) {
     const { again, title } = milestone.good;
-    /* 標題跟 good 相同的那一份（mars），標題由 runAudit 的里程碑那一圈量 */
+    /* 標題跟 good 相同的那一份（mars），標題由 milestoneSweep 量 */
     const page = again.title === title ? [] : ['  ' + C.bold + C.Wht + again.title + C.reset];
     for (const para of again.body) for (const row of wrap(para, screenW - 6)) page.push('   ' + row);
     check(page, '里程碑 ' + milestone.key + '/again@' + screenW);
   }
   for (const testified of [1, 2]) {
-    const said = '  ' + testifyLine(probeOf(base, { testified }), 60);
+    const said = '  ' + testifyLine(probeOf(sampleGame, { testified }), 60);
     check(logRows(said, screenW - 5), '作證第 ' + testified + ' 次@' + screenW);
   }
   for (const oracleHeld of [1, 2, 3]) for (const redteam of [0, 1]) {
-    const said = '  ' + heldLine(probeOf(base, { oracleHeld, acts: { ...base.acts, redteam } }));
+    const said = '  ' + heldLine(probeOf(sampleGame, { oracleHeld, acts: { ...sampleGame.acts, redteam } }));
     check(logRows(said, screenW - 5), '按住第 ' + oracleHeld + ' 次（紅隊 ' + redteam + ' 次）@' + screenW);
   }
   /** @type {[any[], string, object[]][]} */
@@ -1169,209 +1170,254 @@ function versionSweep(base, check) {
   for (const [pool, id, states] of cells) {
     const event = pool.find((one) => one.id === id);
     for (const over of states) {
-      check(cellLines(event, probeOf(base, over)), id + ' ' + JSON.stringify(over) + '@' + screenW);
+      check(cellLines(event, probeOf(sampleGame, over)), id + ' ' + JSON.stringify(over) + '@' + screenW);
     }
   }
   /* 磐石那一頁量內文（三格縮排的那幾行）；kicker 與金框那幾行兩種狀態相同，金框在 44 欄是 54 欄寬 */
   for (const openReports of [1, 0]) {
-    const story = patronStory(probeOf(base, { openReports, hardAppeals: 1 })).filter((row) => row.startsWith('   '));
+    const story = patronStory(probeOf(sampleGame, { openReports, hardAppeals: 1 }))
+      .filter((row) => row.startsWith('   '));
     check(story, '磐石 openReports ' + openReports + '@' + screenW);
   }
 }
 
 /* 同一頁第二次起換的版本、讀狀態換字的那幾處與頭銜掛遊戲年的畫面，最窄（44 欄）與最寬（96 欄）各量一次 */
-async function repeatSweep(base, check) {
+async function repeatSweep(sampleGame, check) {
   for (const cols of [46, 98]) {
     await atCols(cols, async () => {
-      await publicSweep(base, check);
-      await rosterSweep(base, check);
-      versionSweep(base, check);
+      await publicSweep(sampleGame, check);
+      await rosterSweep(sampleGame, check);
+      versionSweep(sampleGame, check);
     });
   }
 }
 
-export async function runAudit() {
-  setNoPause(true);
-  const d = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
+/* --audit 量的那一局：車庫開局、2033 年第 3 季的中局，曙光計畫已揭露 */
+function midgameState() {
+  const sampleGame = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
   /* alignSeen：儀表板的對齊那一行、結算句的「對齊 ±」都要等它才畫（derive.mjs 的 alignShown） */
-  Object.assign(d, { cap: 62.4, align: 51.9, talent: 88, money: 1240, compute: 96, stage: 5,
+  Object.assign(sampleGame, { cap: 62.4, align: 51.9, talent: 88, money: 1240, compute: 96, stage: 5,
     trust: 71, mood: 28, reg: 63, accord: 74, coverups: 2, year: 2033, q: 3, turn: 30, alignSeen: true,
     worldLevel: 6, patron: true, modelName: ORACLE, oracle: true, debt: 41, board: 44, revQ: 2600 });
-  d.staff = [ROSTER[3], ROSTER[6], ROSTER[8], ROSTER[10], ROSTER[15], { ...REID }].map((x) => ({ ...x }));
-  d.dawn.revealed = true; d.dawn.cap = 55.2;
-  d.timeline = [
+  sampleGame.staff = [ROSTER[3], ROSTER[6], ROSTER[8], ROSTER[10], ROSTER[15], { ...REID }].map((x) => ({ ...x }));
+  sampleGame.dawn.revealed = true; sampleGame.dawn.cap = 55.2;
+  sampleGame.timeline = [
     { y: 2031, q: 2, kind: 'minor', text: MINOR[0].t, note: MINOR[0].opts[0].label + '　→　' + '資金 -$12M、安全債 -9、公眾信任 +3、董事會信心 -4' },
-    { y: 2032, q: 1, kind: 'chain', text: typeof CHAINS[0].t === 'function' ? CHAINS[0].t(d) : CHAINS[0].t,
+    { y: 2032, q: 1, kind: 'chain', text: typeof CHAINS[0].t === 'function' ? CHAINS[0].t(sampleGame) : CHAINS[0].t,
       note: CHAINS[0].opts[2].label + '　→　' + '資金 -$30M、公眾信任 +9、全球監管 +5' },
-    { y: 2032, q: 3, kind: 'crimson', text: dawnReportPage(d, 1).title, note: d.dawn.name + ' 能力 21.3' },
+    { y: 2032, q: 3, kind: 'crimson', text: dawnReportPage(sampleGame, 1).title,
+      note: sampleGame.dawn.name + ' 能力 21.3' },
     { y: 2033, q: 1, kind: 'historic', text: ORACLE + ' 發表：最聰明，而且最有把握', note: '就緒度 83%　這一次那句話有數字當證據' },
     { y: 2033, q: 2, kind: 'crimson', text: '沒有簽署全球共管協議', note: '公信力拿去綁住了對手' },
   ];
-  recomputeRisk(d);
-  /* 回聲段落（memory.mjs 的 echo）只在「那個事件先發生過」的狀態下才會出現，
-     所以探針不能是一個什麼都沒選過的 d —— 那樣幾百行回聲一行都掃不到，
-     裡面會炸的展開式 --audit 也看不見。echoIds 的每一個 id 都當成選過第 k 項，
-     k 是 0、1、2 各跑一次，把分支都攤出來；第四組是第一組加上 reckless，
-     長明三格升級、長明拜訪第一則與 Antecessor 第二級的魯莽版只有它印得出來；
-     第五組是第一組換成開源那一家，讀開局的回聲（金框 twoSigma 那一行）只有它印得出來。 */
+  recomputeRisk(sampleGame);
+  return sampleGame;
+}
+
+/*
+ * 回聲段落（memory.mjs 的 echo）只在「那個事件先發生過」的狀態下才會出現，
+ * 所以探針不能是一個什麼都沒選過的 sampleGame —— 那樣幾百行回聲一行都掃不到，
+ * 裡面會炸的展開式 --audit 也看不見。echoIds 的每一個 id 都當成選過第 k 項，
+ * k 是 0、1、2 各跑一次，把分支都攤出來；第四組是第一組加上 reckless，
+ * 長明三格升級、長明拜訪第一則與 Antecessor 第二級的魯莽版只有它印得出來；
+ * 第五組是第一組換成開源那一家，讀開局的回聲（金框 twoSigma 那一行）只有它印得出來。
+ */
+function echoProbes(sampleGame) {
   const ALL_IDS = echoIds();
   const PROBES = [0, 1, 2].map((k) => {
     const picks = {}; for (const id of ALL_IDS) picks[id] = k;
     const acts = {}; for (const a of ACTIONS) acts[a.id] = 4;
     const marks = {}; for (const key of ['open', 'cover', 'pay', 'mend', 'defer', 'people', 'spend', 'invite', 'quiet']) marks[key] = 8;
-    return { ...d, chose: picks, acts, marks };
+    return { ...sampleGame, chose: picks, acts, marks };
   });
   /* 第六組是第一組換成一次紅隊演練都沒做過的局、第七組是上一季剛做過：講到「你們的紅隊」的句子讀狀態換字
      （memory.mjs 的 rtDone、state.rtLast），另一句只有它們印得出來。 */
   PROBES.push({ ...PROBES[0], reckless: true }, { ...PROBES[0], origin: 'hangzhou' },
-    { ...PROBES[0], acts: { ...PROBES[0].acts, redteam: 0 } }, { ...PROBES[0], rtLast: d.turn - 1 });
-  /* 把一則事件的 body/b 在所有分支下展開成一份合併的行表。
-     解開函式一律走 screens.mjs 的 bodyOf —— 這裡再寫一次，兩份就會漂開。
-     寫死成陣列的那些五組探針會給出同一份，收一次就好。 */
-  const srcBody = (e) => (e.b === undefined ? e.body : e.b);
-  const bodyBranches = (e) => {
-    const rows = [], seen = new Set();
-    for (const probe of PROBES) {
-      const bod = bodyOf(srcBody(e), probe, {});
-      const key = JSON.stringify(bod);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      rows.push(...bod);
-    }
-    return rows;
-  };
-  const bad = [];
-  const check = (lines, where) => {
-    lines.forEach((l, i) => {
-      const w = displayWidth(strip(l));
-      if (w > screenW) bad.push([where + ' 第 ' + (i + 1) + ' 行', w, strip(l)]);
-    });
-  };
-  const cap = async (where, fn) => { capBegin(); await fn(); check(capEnd(null), where); };
+    { ...PROBES[0], acts: { ...PROBES[0].acts, redteam: 0 } }, { ...PROBES[0], rtLast: sampleGame.turn - 1 });
+  return PROBES;
+}
 
-  check(header(d), '儀表板(寬)');
+/* 一則事件的內文寫在 b 或 body */
+const rawBody = (e) => (e.b === undefined ? e.body : e.b);
+
+/*
+ * 把一則事件的 body/b 在 probes（echoProbes 那幾組）的所有分支下展開成一份合併的行表。
+ * 解開函式一律走 screens.mjs 的 bodyOf —— 這裡再寫一次，兩份就會漂開。
+ * 寫死成陣列的那些，每一組探針都給出同一份，收一次就好。
+ */
+function bodyBranches(e, probes) {
+  const rows = [], seen = new Set();
+  for (const probe of probes) {
+    const bod = bodyOf(rawBody(e), probe, {});
+    const key = JSON.stringify(bod);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push(...bod);
+  }
+  return rows;
+}
+
+/* 儀表板：照終端現在的高度畫一次、在 30 列的終端畫一次 */
+function dashboardSweep(sampleGame, check) {
+  check(header(sampleGame), '儀表板(寬)');
   process.env.ROWS = '30';
-  check(header(d), '儀表板(窄)');
+  check(header(sampleGame), '儀表板(窄)');
   delete process.env.ROWS;
+}
 
-  /* 走玩家看到的那一支：價碼要換算成當期幣值，才量得到真正會被印出來的寬度 */
-  const mkItems = (e) => optionItems(d, e);
-  /*
-   * 行動選單要掃兩種錢。
-   *
-   * 有錢的那一份量得到每一項的 hint；**沒錢的那一份量得到「✗ 資金不足（需 …）」**
-   * —— 那一行只有在付不起的時候才會被畫出來，印的是 usd() 換算過的當期價碼。
-   * 只給一個錢太多的狀態就掃不到它。
-   *
-   * 項目一律走 loop.mjs 的 actionItems() —— 稽核自己組一份，量到的就不是
-   * 玩家看到的那一份（手組的項目會一律 disabled: false）。
-   */
-  const rich = { ...d, money: 9e9 };
-  const broke = { ...d, cap: 95, align: 82, compute: 240, money: 0 };
+/*
+ * 行動選單要掃兩種錢，游標在每一項各一次。
+ *
+ * 有錢的那一份量得到每一項的 hint；**沒錢的那一份量得到「✗ 資金不足（需 …）」**
+ * —— 那一行只有在付不起的時候才會被畫出來，印的是 usd() 換算過的當期價碼。
+ * 只給一個錢太多的狀態就掃不到它。
+ *
+ * 項目一律走 loop.mjs 的 actionItems() —— 稽核自己組一份，量到的就不是
+ * 玩家看到的那一份（手組的項目會一律 disabled: false）。
+ * 回傳有錢那一份的項目，給高度那一段用。
+ */
+function actionMenuSweep(sampleGame, menuAt, check) {
+  const rich = { ...sampleGame, money: 9e9 };
+  const broke = { ...sampleGame, cap: 95, align: 82, compute: 240, money: 0 };
   const actItems = actionItems(rich);
-  const menuAt = (st, items, i) => menuLines({
-    header: () => header(st),
-    title: dateStr(st) + '：這一季，你要做什麼？',
-    desc: ['民意：' + moodWord(st.mood)[1] + '　　你的地位：' + stageName(st.origin, st.stage, stageOpened(st))],
-  }, items, i);
   /** @type {[string, any, any[]][]} */
   const purses = [['有錢', rich, actItems], ['沒錢', broke, actionItems(broke)]];
   for (const [who, st, items] of purses) {
     for (let i = 0; i < items.length; i++) check(menuAt(st, items, i), '行動選單' + who + '[' + i + ']');
   }
-  /* 台北開局的行動選單，游標停在灰項「取得對手的技術情報」上：那一列帶 ❯ 與行內理由，
-     底下畫閘門那兩行。其他開局沒有這一項灰項，所以要另外造一份。最窄與最寬各量一次。 */
-  const taipei = { ...d, origin: 'taipei' };
-  const tpItems = actionItems(taipei);
-  const tpAt = tpItems.findIndex((it) => it.value === 'espionage');
+  return actItems;
+}
+
+/*
+ * 台北開局的行動選單，游標停在灰項「取得對手的技術情報」上：那一列帶 ❯ 與行內理由，
+ * 底下畫閘門那兩行。其他開局沒有這一項灰項，所以要另外造一份。最窄與最寬各量一次。
+ * 回傳項目與那一項的位置，給高度那一段用。
+ */
+async function taipeiMenuSweep(taipei, menuAt, check) {
+  const items = actionItems(taipei);
+  const at = items.findIndex((it) => it.value === 'espionage');
   for (const cols of [46, 98]) {
-    await atCols(cols, async () => { check(menuAt(taipei, tpItems, tpAt), '台北選單@' + screenW); });
+    await atCols(cols, async () => { check(menuAt(taipei, items, at), '台北選單@' + screenW); });
   }
-  /* 國防部開局的兩種灰項：行動選單的「公開呼籲全球監管」（d 在世界 L2 以上，那一項在選單上），
-     與軍事合約那一頁的第 2、3 項（項目走 optionItems，跟 choiceEvent 同一份）。游標停在灰項上，
-     最窄與最寬各量一次。 */
-  const defense = { ...d, origin: 'defense' };
-  const dfItems = actionItems(defense);
-  const dfAt = dfItems.findIndex((it) => it.value === 'appeal');
+  return { items, at };
+}
+
+/*
+ * 國防部開局的兩種灰項：行動選單的「公開呼籲全球監管」（這一局在世界 L2 以上，那一項在選單上），
+ * 與軍事合約那一頁的第 2、3 項（項目走 optionItems，跟 choiceEvent 同一份）。游標停在灰項上，
+ * 最窄與最寬各量一次。回傳兩張選單的項目、公開呼籲的位置與軍事合約那一則，給高度那一段用。
+ */
+async function defenseMenuSweep(defense, menuAt, check) {
+  const items = actionItems(defense);
+  const at = items.findIndex((it) => it.value === 'appeal');
   const order = MINOR.find((e) => e.id === 'defense_order');
   const orderItems = optionItems(defense, order);
   const orderMenu = { title: '你要怎麼做？', confirm: 'number', allowQuit: false, back: noBack };
   for (const cols of [46, 98]) {
     await atCols(cols, async () => {
-      check(menuAt(defense, dfItems, dfAt), '國防部選單@' + screenW);
-      for (const at of [1, 2]) check(menuLines(orderMenu, orderItems, at), '國防部軍事合約@' + screenW);
+      check(menuAt(defense, items, at), '國防部選單@' + screenW);
+      for (const pick of [1, 2]) check(menuLines(orderMenu, orderItems, pick), '國防部軍事合約@' + screenW);
     });
   }
-  await treatySweep(d, menuAt, check);
-  const hangzhou = { ...d, origin: 'hangzhou' };
-  const hz = await hangzhouSweep(hangzhou, menuAt, check);
-  await taipeiSweep(taipei, check);
-  await taipeiWordSweep(taipei, check);
-  await taipeiHireSweep(taipei, menuAt, check);
-  await taipeiActSweep(taipei, menuAt, check);
+  return { items, at, order, orderItems, orderMenu };
+}
+
+/*
+ * 小事件：每一則的標題、內文、考據，與選單（游標在每一項各一次）。
+ * 選單的項目走 optionItems，玩家看到的那一支：價碼要換算成當期幣值，才量得到真正會被印出來的寬度。
+ * 底下連鎖、共管、談判與對手那幾支的選單也是。
+ */
+function minorEventSweep(sampleGame, probes, check) {
   for (const e of MINOR) for (let i = 0; i < e.opts.length; i++) {
     const L = [];
-    L.push('  ' + C.bold + C.Wht + (typeof e.t === 'function' ? e.t(d) : e.t) + C.reset);
+    L.push('  ' + C.bold + C.Wht + (typeof e.t === 'function' ? e.t(sampleGame) : e.t) + C.reset);
     /* b 可以是函式（會依你之前選過什麼改寫），掃的時候要先叫出來 */
-    for (const q of bodyBranches(e)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    for (const q of bodyBranches(e, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
     check(L, '小事件 ' + e.id);
-    check(menuLines({ title: '你要怎麼做？' }, mkItems(e), i), '小事件選項 ' + e.id);
+    check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), i), '小事件選項 ' + e.id);
   }
+}
+
+/* 連鎖起始頁：每一則的內文、考據，與選單（游標在第一項） */
+function chainSweep(sampleGame, probes, check) {
   for (const e of CHAINS) {
     const L = [];
-    for (const q of bodyBranches(e)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    for (const q of bodyBranches(e, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
     check(L, '連鎖 ' + e.id);
-    check(menuLines({ title: '你要怎麼做？' }, mkItems(e), 0), '連鎖選項 ' + e.id);
+    check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), 0), '連鎖選項 ' + e.id);
   }
+}
+
+/* 共管簽成之後的事件：每一則的標題、內文、考據，與選單（游標在第一項） */
+function pactSweep(sampleGame, probes, check) {
   for (const e of PACT_EVENTS) {
-    const t = typeof e.t === 'function' ? e.t(d) : e.t;
+    const t = typeof e.t === 'function' ? e.t(sampleGame) : e.t;
     const L = ['  ' + C.bold + C.Wht + t + C.reset];
-    for (const q of bodyBranches(e)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    for (const q of bodyBranches(e, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
     check(L, '共管 ' + e.id);
-    check(menuLines({ title: '你要怎麼做？' }, mkItems(e), 0), '共管選項 ' + e.id);
+    check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), 0), '共管選項 ' + e.id);
   }
+}
+
+/* 共管談判的事件：每一則的標題、內文、考據，與選單（游標在第一項） */
+function talkSweep(sampleGame, probes, check) {
   for (const e of TALK_EVENTS) {
     const L = ['  ' + C.bold + C.Wht + e.t + C.reset];
-    for (const q of bodyBranches(e)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    for (const q of bodyBranches(e, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     if (e.ref) for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
     check(L, '談判 ' + e.id);
-    check(menuLines({ title: '你要怎麼做？' }, mkItems(e), 0), '談判選項 ' + e.id);
+    check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), 0), '談判選項 ' + e.id);
   }
+}
+
+/* 共管進度走到每一階段的那一頁：標題、內文與考據 */
+function accordStageSweep(check) {
   for (const e of ACCORD_STAGES) {
     const L = ['  ' + C.bold + C.Wht + e.title + C.reset];
     for (const q of e.body) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     for (const l of wrap('考據　' + e.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
     check(L, '共管階段 ' + e.at);
   }
+}
+
+/* 後續：每一則的標題、內文與考據 */
+function followupSweep(sampleGame, probes, check) {
   for (const [k, f] of Object.entries(CHAIN_FOLLOWUPS)) {
-    const t = typeof f.t === 'function' ? f.t(d, {}) : f.t;
+    const t = typeof f.t === 'function' ? f.t(sampleGame, {}) : f.t;
     const L = ['  ' + C.bold + C.Wht + t + C.reset];
-    for (const q of bodyBranches(f)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    for (const q of bodyBranches(f, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     if (f.ref) for (const l of wrap('考據　' + f.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
     check(L, '後續 ' + k);
   }
+}
+
+/* 對手升級格與拜訪格：每一則的標題、內文、考據，與選單（游標在每一項各一次） */
+function rivalEventSweep(sampleGame, probes, check) {
   /** @type {[string, any[]][]} */
   const rivalPools = [['對手', RIVAL_EVENTS], ['拜訪', RIVAL_VISITS]];
   for (const [tag, pool] of rivalPools) for (const e of pool) {
-    const title = typeof e.t === 'function' ? e.t(d, {}) : e.t;
+    const title = typeof e.t === 'function' ? e.t(sampleGame, {}) : e.t;
     const page = ['  ' + C.bold + C.Wht + title + C.reset];
-    for (const para of bodyBranches(e)) for (const row of wrap(para, screenW - 6)) page.push('   ' + row);
+    for (const para of bodyBranches(e, probes)) for (const row of wrap(para, screenW - 6)) page.push('   ' + row);
     if (e.ref) for (const row of wrap('考據　' + e.ref, screenW - 8)) page.push('   ' + C.gray + row + C.reset);
     check(page, tag + ' ' + e.id);
     for (let i = 0; i < e.opts.length; i++) {
-      check(menuLines({ title: '你要怎麼做？' }, mkItems(e), i), tag + '選項 ' + e.id);
+      check(menuLines({ title: '你要怎麼做？' }, optionItems(sampleGame, e), i), tag + '選項 ' + e.id);
     }
   }
-  /*
-   * 選項的結算句（fx 的回傳值）走的是不折行的 out()，實測最寬的一條 141 欄。
-   * 每一條被終端硬折的結算句都讓 paint() 從最上面多砍一行，先消失的是儀表板 ——
-   * 少掃這一項，「超寬的行：0」在結算句上就證明不了任何事。
-   *
-   * 跑 fx 要拿一個拋棄式的狀態 —— 它們會真的改 state。
-   */
+}
+
+/*
+ * 選項的結算句（fx 的回傳值）走的是不折行的 out()，實測最寬的一條 141 欄。
+ * 每一條被終端硬折的結算句都讓 paint() 從最上面多砍一行，先消失的是儀表板 ——
+ * 少掃這一項，「超寬的行：0」在結算句上就證明不了任何事。
+ *
+ * 跑 fx 要拿一個拋棄式的狀態 —— 它們會真的改 state。
+ */
+function fxSweep(sampleGame, check) {
   /** @type {[string, any[]][]} */
   const FX_POOLS = [
     ['小事件', MINOR], ['連鎖', CHAINS], ['後續', Object.values(CHAIN_FOLLOWUPS)],
@@ -1382,7 +1428,7 @@ export async function runAudit() {
     for (const [at, event] of pool.entries()) {
       for (const [k, opt] of (event.opts || []).entries()) {
         if (typeof opt.fx !== 'function') continue;
-        const probe = JSON.parse(JSON.stringify(d));
+        const probe = JSON.parse(JSON.stringify(sampleGame));
         probe.log = [];
         let ret = '';
         try { ret = opt.fx(probe, {}) || ''; } catch { continue; }
@@ -1393,72 +1439,100 @@ export async function runAudit() {
       }
     }
   }
+}
 
+/* 每一位傳奇人物的銘牌 */
+function nameplateSweep(check) {
   for (const L0 of LEGENDS) {
     /* 結局頁畫銘牌用的就是這一支 —— 自己再寫一遍就會量到玩家看不到的東西 */
     check(nameplateLines(L0.m), '傳奇銘牌 ' + L0.id);
   }
-  /* 傳奇人物的頁面是全遊戲最長的幾頁：到來那三頁（抉擇、收下之後、婉拒）由 personSweep 量 */
-  personSweep(d, check);
+}
+
+/* 三級事故：每一則的標題與內文 */
+function incidentSweep(sampleGame, check) {
   for (const tier of [1, 2, 3]) for (const e of INCIDENTS[tier]) {
     const L = ['  ' + C.bold + C.Wht + e.t + C.reset];
-    for (const q of bodyOf(e.b, d, {})) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    for (const q of bodyOf(e.b, sampleGame, {})) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     check(L, '事故L' + tier);
   }
-  /* 歷史級金框：全遊戲規格最高的一頁。
-     標題走 goldBox，不會折行，所以它是這裡最容易超寬的東西。 */
+}
+
+/*
+ * 歷史級金框：全遊戲規格最高的一頁。
+ * 標題走 goldBox，不會折行，所以它是這裡最容易超寬的東西。
+ */
+function historicSweep(sampleGame, probes, check) {
   for (const h of HISTORICS) {
     const L = goldBox(['★  ' + h.title], '  ');
     L.push('  ' + C.gold + C.bold + '◆ ' + h.kicker + C.reset);
-    for (const q of bodyBranches(h)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
-    const fx = h.fx({ ...d, seen: { ...d.seen }, pending: [], goodDeeds: [] });
+    for (const q of bodyBranches(h, probes)) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
+    const fx = h.fx({ ...sampleGame, seen: { ...sampleGame.seen }, pending: [], goodDeeds: [] });
     for (const f of (Array.isArray(fx) ? fx : [fx])) for (const l of wrap(String(f), screenW - 6)) L.push('   ' + l);
     for (const l of wrap('考據　' + h.ref, screenW - 8)) L.push('   ' + C.gray + l + C.reset);
     for (const t of frameTl(h)) L.push('   ' + t);
     check(L, '金框 ' + h.id);
   }
-  /* 決定型抉擇的抉擇頁、選單與每一項的結果頁（上面那一圈只畫內文與第一項的效果）；探針帶回聲 */
-  const decideNote = await decideSweep(PROBES[0], check);
+}
+
+/* 能力里程碑：好、壞兩版的標題與內文 */
+function milestoneSweep(check) {
   for (const m of MILESTONES) for (const kind of ['good', 'bad']) {
     const e = m[kind]; const L = ['  ' + C.bold + C.Wht + e.title + C.reset];
     for (const q of e.body) for (const l of wrap(q, screenW - 6)) L.push('   ' + l);
     check(L, '里程碑 ' + m.key + '/' + kind);
   }
-  /* 三頁一次性的解說。走 screens.mjs 的 eventLines、帶 eventScreen 那個旗標，量到的才是玩家看到的那一份 */
-  check(eventLines(alignUnlockPage(), d, {}, true), '對齊解鎖');
-  check(eventLines(riskRevealPage(d), d, {}, true), '風險揭露');
-  check(eventLines(redteamUnlockPage(), d, {}, true), '紅隊解鎖');
-  /* 公信力把共管關在門外的那一頁，與善意回報第三頁（那封信：完整開源那一句兩種名次各一筆、另一件事一筆），最窄與最寬各量一次 */
-  const deeds = { ...d, goodDeeds: [{ y: 2031, q: 4, deed: fullDeed(2, '第二強') }, { y: 2033, q: 2, deed: fullDeed(6, '第六強') },
+}
+
+/* 三頁一次性的解說。走 screens.mjs 的 eventLines、帶 eventScreen 那個旗標，量到的才是玩家看到的那一份 */
+function explainerSweep(sampleGame, check) {
+  check(eventLines(alignUnlockPage(), sampleGame, {}, true), '對齊解鎖');
+  check(eventLines(riskRevealPage(sampleGame), sampleGame, {}, true), '風險揭露');
+  check(eventLines(redteamUnlockPage(), sampleGame, {}, true), '紅隊解鎖');
+}
+
+/* 公信力把共管關在門外的那一頁，與善意回報第三頁（那封信：完整開源那一句兩種名次各一筆、另一件事一筆），最窄與最寬各量一次 */
+async function credibilityAndGraceSweep(sampleGame, check) {
+  const deeds = { ...sampleGame, goodDeeds: [{ y: 2031, q: 4, deed: fullDeed(2, '第二強') }, { y: 2033, q: 2, deed: fullDeed(6, '第六強') },
     { y: 2034, q: 1, deed: '把包括自己在內的內部評估報告，全部交給了記者' }] };
   for (const cols of [46, 98]) {
     await atCols(cols, () => {
-      check(eventLines(credDoorsPage(), d, {}, true), '公信力那一頁@' + screenW);
+      check(eventLines(credDoorsPage(), sampleGame, {}, true), '公信力那一頁@' + screenW);
       check(cellLines(GRACE_CHAIN.find((one) => one.key === 'g3'), deeds), '善意回報第三頁@' + screenW);
     });
   }
-  /* 那個國家計畫的第一份簡報（深紅框）：組頁走 dawn.mjs 的 dawnReportPage，最窄與最寬各量一次 */
+}
+
+/* 那個國家計畫的第一份簡報（深紅框）：組頁走 dawn.mjs 的 dawnReportPage，最窄與最寬各量一次 */
+async function dawnReportSweep(sampleGame, check) {
   for (const cols of [46, 98]) {
-    await atCols(cols, () => { check(eventLines(dawnReportPage(d, 1), d, {}, true), '曙光第一份簡報@' + screenW); });
+    await atCols(cols, () => {
+      check(eventLines(dawnReportPage(sampleGame, 1), sampleGame, {}, true), '曙光第一份簡報@' + screenW);
+    });
   }
-  /* 共管到 100 的兩頁：組頁走 accord.mjs 的 accordAskPage / accordRefusePage，最窄與最寬各量一次。
-     決定頁量儀表板以下那幾行與選單（游標在第 1、第 2 項各一次） */
-  const ask = accordAskPage(d);
+}
+
+/*
+ * 共管到 100 的兩頁：組頁走 accord.mjs 的 accordAskPage / accordRefusePage，最窄與最寬各量一次。
+ * 決定頁量儀表板以下那幾行與選單（游標在第 1、第 2 項各一次）。回傳決定頁，給高度那一段用。
+ */
+async function accordAskSweep(sampleGame, check) {
+  const ask = accordAskPage(sampleGame);
   for (const cols of [46, 98]) {
     await atCols(cols, () => {
       check(ask.story(), '共管簽署決定頁@' + screenW);
       for (const at of [0, 1]) check(menuLines(ask, ask.items, at), '共管簽署決定頁@' + screenW);
-      check(eventLines(accordRefusePage(), d, {}, true), '共管不簽頁@' + screenW);
+      check(eventLines(accordRefusePage(), sampleGame, {}, true), '共管不簽頁@' + screenW);
     });
   }
-  /* 第 41 條：組頁走 accord.mjs 的 haltAskPage / haltPressPage / haltHoldPage，探針是簽約中的 d */
-  await haltSweep({ ...d, united: true, pact: 60 }, check);
-  /* 開源提案三頁：組頁走 opensource.mjs 的 openSourcePage，領先很大、小幅領先、不領先三支 × 上一次選擇的四個值；
-     開源那一家另一份（灰項照 OS_BARRED，學術機構那一項領先超過 OS_GATED_OPEN 的門檻時不灰；多一段） */
-  const osAt = osProbes(d).concat(osProbes(hangzhou));
-  await osSweep(osAt, check);
-  /* 結局頁掃的是整頁，不只是 body 那幾段敘事 ——
-     評級、統計、難度、評語、回顧與「你沒有走到的那些」也都在這一頁上。 */
+  return ask;
+}
+
+/*
+ * 結局頁掃的是整頁，不只是 body 那幾段敘事 ——
+ * 評級、統計、難度、評語、回顧與「你沒有走到的那些」也都在這一頁上。
+ */
+async function endingSweep(check) {
   for (const key of Object.keys(ENDINGS)) check(await collectEnding(key), '結局頁 ' + key);
   const held = (probe) => ({ ...probe, dawn: { ...probe.dawn, pendingDoom: true } });
   check(await collectEnding('AUTHORITARIAN', held), '結局頁 AUTHORITARIAN（曙光那一份沒有授權）');
@@ -1467,23 +1541,31 @@ export async function runAudit() {
   for (const key of Object.keys(ENDINGS).filter((one) => ENDINGS[one].noRt)) {
     check(await collectEnding(key, rtOnce), '結局頁 ' + key + '（做過紅隊）');
   }
-  /* 隱藏事件 the_one_you_let_go 與日內瓦那兩頁讀紅隊的兩句（genevaRt）：沒做過與做過各量一次 */
+}
+
+/* 隱藏事件 the_one_you_let_go 與日內瓦那兩頁讀紅隊的兩句（genevaRt）：沒做過與做過各量一次 */
+function redteamWordSweep(sampleGame, check) {
   const letGo = SECRETS.find((one) => one.id === 'the_one_you_let_go');
   for (const redteam of [0, 1]) {
-    const probe = { ...d, acts: { ...d.acts, redteam } };
+    const probe = { ...sampleGame, acts: { ...sampleGame.acts, redteam } };
     check(cellLines(letGo, probe), '隱藏事件 the_one_you_let_go（紅隊 ' + redteam + ' 次）');
     for (const key of ['safe', 'flag']) {
       check(wrap(genevaRt(probe, key), screenW - 6).map((row) => '   ' + row), '日內瓦 ' + key + '（紅隊 ' + redteam + ' 次）');
     }
   }
-  /* 業界動態：季度結算的那一層。它是唯一一種自己帶色碼、又沒有固定上限的敘事，
-     少掃這一項那一層超寬就不會變紅字。
-     渲染一定要走 screens.mjs 的 newsRows()，前綴自己再寫一次就會量到
-     玩家看不到的東西。 */
+}
+
+/*
+ * 業界動態：季度結算的那一層。它是唯一一種自己帶色碼、又沒有固定上限的敘事，
+ * 少掃這一項那一層超寬就不會變紅字。
+ * 渲染一定要走 screens.mjs 的 newsRows()，前綴自己再寫一次就會量到
+ * 玩家看不到的東西。
+ */
+function newsSweep(sampleGame, check) {
   for (const n of collectNews()) check(newsRows(n.text, screenW - 8), '業界動態 ' + n.from);
   /* 對手動態的四層、第三級解散句與完整開源那一季的回應：collectNews 的探針 rel 全是 0，只抽得到第零層，
      開源提案又不在它跑的 tick 裡。照 tickRivals 推的形狀（灰色、名字、空格、句子）組成一則，一樣走 newsRows()。 */
-  for (const rival of d.rivals) {
+  for (const rival of sampleGame.rivals) {
     const pool = [...RIVAL_NEWS[rival.key].flat(), RIVAL_GONE3[rival.key], ...(RIVAL_OS_REPLY[rival.key] || [])];
     for (const said of pool.filter(Boolean)) {
       check(newsRows(C.gray + rival.name + ' ' + said + C.reset, screenW - 8), '對手動態 ' + rival.key);
@@ -1491,18 +1573,25 @@ export async function runAudit() {
   }
   /* 那個國家計畫的業界動態：collectNews 的探針抽不滿通用與三層，照 tickDawn 推的形狀（深紅、名字、空格、句子）逐句組成一則 */
   for (const said of [DAWN_NEWS.any, ...DAWN_NEWS.tiers].flat()) {
-    check(newsRows(C.Red + d.dawn.name + C.reset + ' ' + said, screenW - 8), '曙光動態');
+    check(newsRows(C.Red + sampleGame.dawn.name + C.reset + ' ' + said, screenW - 8), '曙光動態');
   }
+}
 
-  capBegin(); await rosterScreen(d); const rl = capEnd(null); check(rl, '團隊名冊');
+/* 團隊名冊；帶 --show 就把畫出來的那幾行也印出來 */
+async function rosterScreenSweep(sampleGame, check) {
+  capBegin(); await rosterScreen(sampleGame); const rl = capEnd(null); check(rl, '團隊名冊');
   if (ARGV.includes('--show')) rl.forEach((l) => console.log(l));
-  /* 對手頁在最窄（44 欄）與最寬（96 欄）兩個版面各畫五份探針 */
-  for (const cols of [46, 98]) for (const probe of rivalProbes(d)) {
+}
+
+/* 對手頁在最窄（44 欄）與最寬（96 欄）兩個版面各畫五份探針 */
+async function rivalScreenSweep(sampleGame, check) {
+  for (const cols of [46, 98]) for (const probe of rivalProbes(sampleGame)) {
     await atCols(cols, async () => { capBegin(); await rivalScreen(probe); check(capEnd(null), '對手頁@' + screenW); });
   }
-  /* 結算頁：兩個版面 × 每一種局面，同時數 RIVAL_AFTERMATH 的每一段有沒有在某一頁上印出來 */
-  const aftermath = await aftermathSweep(check);
-  await cap('規則說明', () => rulesScreen(d));
+}
+
+/* 文獻資料庫：每一組的標題、出處、作者與簡介 */
+function refsSweep(check) {
   for (const g of REFS) {
     const L = [];
     /* 跟 refs.mjs 畫的一樣（標題＋右靠的出處、作者、簡介），
@@ -1522,15 +1611,21 @@ export async function runAudit() {
     }
     check(L, '考據 ' + g.g);
   }
-  /* 時間線：d 的五筆，加上四位真實人物那一筆（real 的彩虹框與金框，字讀 advisorTl 與頭銜）；畫法走 tlEntryLines */
-  const tlL = [];
-  for (const entry of [...d.timeline, ...realTimeline()]) tlL.push(...tlEntryLines(entry));
-  check(tlL, '時間線');
-  await advisorSweep(d, check);
-  await repeatSweep(d, check);
+}
 
-  /* 時間線的每一頁都要放得進終端。paint() 是從**上面**砍的 —— 一頁太高的話，
-     排在頁首的金框與彩虹框會整個消失，沒有任何徵兆（Jeff Dean 那個就是）。 */
+/* 時間線：sampleGame 的五筆，加上四位真實人物那一筆（real 的彩虹框與金框，字讀 advisorTl 與頭銜）；畫法走 tlEntryLines */
+function timelineSweep(sampleGame, check) {
+  const tlL = [];
+  for (const entry of [...sampleGame.timeline, ...realTimeline()]) tlL.push(...tlEntryLines(entry));
+  check(tlL, '時間線');
+}
+
+/*
+ * 時間線的每一頁都要放得進終端。paint() 是從**上面**砍的 —— 一頁太高的話，
+ * 排在頁首的金框與彩虹框會整個消失，沒有任何徵兆（Jeff Dean 那個就是）。
+ * 九種終端高度各分頁一次，回傳給 --audit 印的那一句：都放得下，或哪幾種高度放不下。
+ */
+function timelinePagingNote(sampleGame) {
   const tlWorst = [];
   for (const kind of Object.keys(TL_STYLE)) {
     for (let i = 0; i < 4; i++) {
@@ -1549,89 +1644,115 @@ export async function runAudit() {
     for (const rows of [tlWorst, tlWorstReal]) {
       const pgs = tlPaginate(rows, tlBudget());
       pgs.forEach((p, i) => {
-        worst = Math.max(worst, tlPageLines(d, p, i, pgs.length, rows.length).length + menuH);
+        worst = Math.max(worst, tlPageLines(sampleGame, p, i, pgs.length, rows.length).length + menuH);
       });
     }
     if (worst > rws - 1) tlBad.push(rws + ' 列：單頁最高 ' + worst + ' 行，超出 ' + (worst - (rws - 1)));
     delete process.env.ROWS;
   }
-
-  console.log('版面寬度上限 ' + screenW + ' 欄。超寬的行：' + bad.length);
-  console.log('時間線分頁：' + (tlBad.length
+  return tlBad.length
     ? '✗ ' + tlBad.length + ' 種終端高度放不下　' + tlBad.join('　')
-    : '✓ 22~60 列都放得下（' + tlWorst.filter((e) => tlRowH(e) === 6).length + ' 個金框的最壞情況）'));
-  console.log('結算頁段落：' + aftermath.note);
-  console.log('決定型抉擇：' + decideNote);
-  console.log('');
+    : '✓ 22~60 列都放得下（' + tlWorst.filter((e) => tlRowH(e) === 6).length + ' 個金框的最壞情況）';
+}
+
+/* 印核心狀態那幾項在六種終端高度下還在不在儀表板上；itemCount 是行動選單的項數，儀表板分得到幾行要扣掉選單 */
+function printMissingCoreRows(sampleGame, itemCount) {
   console.log('核心狀態在各終端高度下的完整性：');
   for (const rws of [22, 24, 26, 30, 36, 44]) {
     process.env.ROWS = String(rws);
-    const L = header(d, menuBudget(actItems.length, true, ACT_TAG_ROWS)).map((x) => strip(x));
+    const L = header(sampleGame, menuBudget(itemCount, true, ACT_TAG_ROWS)).map((x) => strip(x));
     const need = ['資金', '能力', '對齊', '風險', '民意', '公眾信任', '對手'];
     /* 協議那一行是核心狀態（揭露過、共管推過的局才畫）：探針那一局畫它，就要在每一個高度都在 */
-    if (d.dawn.revealed && !d.accordRefused && (d.accord > 0 || d.accordPeak > 0)) need.push('協議');
+    if (sampleGame.dawn.revealed && !sampleGame.accordRefused &&
+      (sampleGame.accord > 0 || sampleGame.accordPeak > 0)) need.push('協議');
     const miss = need.filter((k) => !L.some((l) => l.indexOf(k) >= 0));
     console.log('  ' + String(rws).padStart(2) + ' 列：儀表板 ' + String(L.length).padStart(2) +
       ' 行　' + (miss.length ? '✗ 缺少 ' + miss.join('、') : '✓ 核心狀態完整'));
     delete process.env.ROWS;
   }
-  console.log('');
+}
+
+/* 印儀表板只分得到 5、8、12 行時各留哪幾行 */
+function printShortDashboard(sampleGame) {
   console.log('極窄終端下保留的儀表板內容（只給它 5、8、12 行時各留哪幾行；核心那幾行一定留，放不下也印）：');
   for (const b of [5, 8, 12]) {
     console.log('  給 ' + b + ' 行：');
-    header(d, b).forEach((l) => console.log('    ' + strip(l)));
+    header(sampleGame, b).forEach((l) => console.log('    ' + strip(l)));
   }
-  console.log('');
-  console.log('各畫面高度（行數）：');
-  const H = [];
-  H.push(['儀表板(寬)', header(d).length]);
-  process.env.ROWS = '30'; H.push(['儀表板(窄)', header(d).length]); delete process.env.ROWS;
-  /* 台北那一份游標停在偷情報上、國防部那一份停在公開呼籲上、開源那一家那一份停在出口管制上（都是灰項），
-     量的是灰項也畫說明之後的高度 */
-  /** @type {[string, any, any[], number][]} */
-  const menus = [['行動選單', d, actItems, 0], ['台北選單', taipei, tpItems, tpAt],
-    ['國防部選單', defense, dfItems, dfAt], ['開源選單', hangzhou, hz.items, hz.at]];
+}
+
+/* 儀表板幾行。底下名字以 Heights 結尾的每一支都一樣：回傳的一格是 [畫面的名字, 幾行]，由 printHeights 印 */
+function dashboardHeights(sampleGame) {
+  const rows = [['儀表板(寬)', header(sampleGame).length]];
+  process.env.ROWS = '30'; rows.push(['儀表板(窄)', header(sampleGame).length]); delete process.env.ROWS;
+  return rows;
+}
+
+/* 四份行動選單在四種終端高度各幾行；menus 一格是 [名字, 那一局, 選單的項目, 游標停在第幾項] */
+function menuHeights(menus) {
+  const rows = [];
   for (const [name, st, items, at] of menus) {
     for (const rws of [24, 30, 40, 50]) {
       process.env.ROWS = String(rws);
       const hl = menuLines({ compact: true, titleOptional: true,
         header: () => header(st, menuBudget(items.length, true, ACT_TAG_ROWS)),
         title: 'x', desc: ['y'] }, items, at).length;
-      H.push([name + '@' + rws + '列', hl]);
+      rows.push([name + '@' + rws + '列', hl]);
       delete process.env.ROWS;
     }
   }
-  /* 軍事合約那一頁，游標停在灰掉的第 2 項；header 是 choiceEvent 在那個列數會給的那一份 */
+  return rows;
+}
+
+/* 軍事合約那一頁，游標停在灰掉的第 2 項；header 是 choiceEvent 在那個列數會給的那一份 */
+function defenseOrderHeights(defense, { order, orderItems, orderMenu }) {
+  const rows = [];
   for (const rws of [24, 30, 40, 50]) {
     process.env.ROWS = String(rws);
     const hl = menuLines({ ...orderMenu, header: () => choiceHead(defense, order) }, orderItems, 1).length;
-    H.push(['國防部軍事合約@' + rws + '列', hl]);
+    rows.push(['國防部軍事合約@' + rws + '列', hl]);
     delete process.env.ROWS;
   }
-  /* 台北證明之前的招募選單（三位都在名單上，游標在第一位），header 是 hireMenu 的狀態條 */
+  return rows;
+}
+
+/* 台北證明之前的招募選單（三位都在名單上，游標在第一位），header 是 hireMenu 的狀態條 */
+function hireHeights(taipei) {
+  const rows = [];
   const tpHire = hirePage(taipei);
   for (const rws of [24, 30, 40, 50]) {
     process.env.ROWS = String(rws);
     const hl = menuLines({ ...tpHire, header: () => statusStrip(taipei) }, tpHire.items, 1).length;
-    H.push(['台北招募選單@' + rws + '列', hl]);
+    rows.push(['台北招募選單@' + rws + '列', hl]);
     delete process.env.ROWS;
   }
-  capBegin(); await rosterScreen(d); H.push(['團隊名冊', capEnd(null).length]);
-  capBegin(); await rivalScreen(rivalProbes(d)[0]); H.push(['對手頁', capEnd(null).length]);
-  H.push(['結算頁', collectAftermath('UNITED', 'helion', true).length]);
-  capBegin(); await rulesScreen(d); H.push(['規則說明', capEnd(null).length]);
-  H.push(['曙光第一份簡報', eventLines(dawnReportPage(d, 1), d, {}, true).length]);
+  return rows;
+}
+
+/* 放不下會自動分頁的整頁畫面：團隊名冊、對手頁、結算頁、規則說明、曙光第一份簡報、共管到 100 的兩頁（ask 是決定頁） */
+async function screenHeights(sampleGame, ask) {
+  const rows = [];
+  capBegin(); await rosterScreen(sampleGame); rows.push(['團隊名冊', capEnd(null).length]);
+  capBegin(); await rivalScreen(rivalProbes(sampleGame)[0]); rows.push(['對手頁', capEnd(null).length]);
+  rows.push(['結算頁', collectAftermath('UNITED', 'helion', true).length]);
+  capBegin(); await rulesScreen(sampleGame); rows.push(['規則說明', capEnd(null).length]);
+  rows.push(['曙光第一份簡報', eventLines(dawnReportPage(sampleGame, 1), sampleGame, {}, true).length]);
   /* 決定頁量狀態條接內文、不分頁的那一幀；放不下時 askKey 先翻內文（跟第 41 條那兩頁同一個畫法）。
      不簽頁由 eventScreen 自己分頁 */
-  H.push(['共管簽署決定頁', menuLines({ ...ask, header: ask.head }, ask.items, 0).length]);
-  H.push(['共管不簽頁', eventLines(accordRefusePage(), d, {}, true).length]);
+  rows.push(['共管簽署決定頁', menuLines({ ...ask, header: ask.head }, ask.items, 0).length]);
+  rows.push(['共管不簽頁', eventLines(accordRefusePage(), sampleGame, {}, true).length]);
+  return rows;
+}
+
+/* 事件、里程碑與結局各池裡最高的那一頁幾行 */
+function tallestHeights(sampleGame, probes) {
   const evH = (e) => {
-    let n = header(d).length + 6;
-    /* 高度取五組探針裡最高的那一個 —— 回聲會讓同一頁變長。
-       寫死成陣列的那些五組探針會給出同一份，取 max 的結果一樣。 */
+    let n = header(sampleGame).length + 6;
+    /* 高度取每一組探針裡最高的那一個 —— 回聲會讓同一頁變長。
+       寫死成陣列的那些，每一組探針都給出同一份，取 max 的結果一樣。 */
     let n0 = 0;
-    for (const probe of PROBES) {
-      const bod = bodyOf(srcBody(e), probe, {});
+    for (const probe of probes) {
+      const bod = bodyOf(rawBody(e), probe, {});
       n0 = Math.max(n0, bod.reduce((a, q) => a + wrap(q, screenW - 6).length, 0));
     }
     n += n0;
@@ -1640,23 +1761,34 @@ export async function runAudit() {
     if (e.opts) n += e.opts.length + 5;
     return n;
   };
-  H.push(['小事件(最高)', Math.max(...MINOR.map(evH))]);
-  H.push(['連鎖(最高)', Math.max(...CHAINS.map(evH))]);
-  H.push(['共管事件(最高)', Math.max(...PACT_EVENTS.map(evH))]);
-  H.push(['後續(最高)', Math.max(...Object.values(CHAIN_FOLLOWUPS).map(evH))]);
-  H.push(['里程碑(最高)', Math.max(...MILESTONES.flatMap((m) => [evH(m.good), evH(m.bad)]))]);
-  H.push(['結局(最高)', Math.max(...Object.values(ENDINGS).map((e) => e.body.reduce((a, q) => a + wrap(q, screenW - 6).length, 0) + 14))]);
-  /* 開源提案三頁：太高的話 openSourceEvent 自己先翻頁 */
-  for (const n of [1, 2, 3]) H.push(['開源提案第 ' + n + ' 次', osHeight(osAt, n)]);
+  return [
+    ['小事件(最高)', Math.max(...MINOR.map(evH))],
+    ['連鎖(最高)', Math.max(...CHAINS.map(evH))],
+    ['共管事件(最高)', Math.max(...PACT_EVENTS.map(evH))],
+    ['後續(最高)', Math.max(...Object.values(CHAIN_FOLLOWUPS).map(evH))],
+    ['里程碑(最高)', Math.max(...MILESTONES.flatMap((m) => [evH(m.good), evH(m.bad)]))],
+    ['結局(最高)', Math.max(...Object.values(ENDINGS).map((e) => e.body.reduce((a, q) => a + wrap(q, screenW - 6).length, 0) + 14))],
+  ];
+}
+
+/* 開源提案三頁：太高的話 openSourceEvent 自己先翻頁 */
+const openSourceHeights = (probes) => [1, 2, 3].map((n) => ['開源提案第 ' + n + ' 次', osHeight(probes, n)]);
+
+/* 印每一格高度，帶「@N列」的那幾格判放不放得下 */
+function printHeights(heights) {
   const PAGED = ['團隊名冊', '對手頁', '結算頁', '規則說明', '曙光第一份簡報', '共管簽署決定頁', '共管不簽頁', '小事件(最高)', '連鎖(最高)', '共管事件(最高)', '後續(最高)', '里程碑(最高)', '結局(最高)',
     '開源提案第 1 次', '開源提案第 2 次', '開源提案第 3 次'];
   /* 「@N列」那幾格的標準是 N − 1 行：paint() 只留 termRows() - 1 行，多的從上面砍 */
-  for (const [k, v] of H) {
+  for (const [k, v] of heights) {
     const m = /@(\d+)列/.exec(k);
     const note = m ? (v <= +m[1] - 1 ? '  ✓ 放得下' : '  ← 超出 ' + (v - (+m[1] - 1)) + ' 行')
                    : (PAGED.includes(k) ? '  （自動分頁，不受限）' : '');
     console.log('  ' + pad(k, 18) + String(v).padStart(3) + ' 行' + note);
   }
+}
+
+/* 印超寬的每一行；bad 一格是 [哪一份的第幾行, 幾欄, 那一行的字]。印過的「哪一份的第幾行」超過四十個之後，重複的不再印 */
+function printTooWide(bad) {
   if (bad.length) console.log('超寬的那幾行（實際幾欄、哪一份的第幾行、那一行的字；@ 後面是版面寬度）：');
   const seen = new Set();
   for (const [w0, w1, t] of bad) {
@@ -1665,4 +1797,102 @@ export async function runAudit() {
     seen.add(k);
     console.log('  ' + String(w1).padStart(3) + '欄  ' + w0 + '  ' + t.slice(0, 60));
   }
+}
+
+/*
+ * --audit：先跑名字以 Sweep 結尾的那幾支，把頁面畫出來，超過版面寬度的行收進 bad；再印超寬的行數、時間線分頁、
+ * 核心狀態、各畫面高度，最後印超寬的是哪幾行。check(行, 哪一份) 量寬度，cap(哪一份, 畫面) 把整支畫面跑起來再量，
+ * menuAt(局, 項目, 游標停在第幾項) 畫行動選單。
+ */
+export async function runAudit() {
+  setNoPause(true);
+  const sampleGame = midgameState();
+  const probes = echoProbes(sampleGame);
+  const bad = [];
+  const check = (lines, where) => {
+    lines.forEach((l, i) => {
+      const w = displayWidth(strip(l));
+      if (w > screenW) bad.push([where + ' 第 ' + (i + 1) + ' 行', w, strip(l)]);
+    });
+  };
+  const cap = async (where, fn) => { capBegin(); await fn(); check(capEnd(null), where); };
+  const menuAt = (st, items, i) => menuLines({
+    header: () => header(st),
+    title: dateStr(st) + '：這一季，你要做什麼？',
+    desc: ['民意：' + moodWord(st.mood)[1] + '　　你的地位：' + stageName(st.origin, st.stage, stageOpened(st))],
+  }, items, i);
+
+  dashboardSweep(sampleGame, check);
+  const actItems = actionMenuSweep(sampleGame, menuAt, check);
+  const taipei = { ...sampleGame, origin: 'taipei' };
+  const taipeiMenu = await taipeiMenuSweep(taipei, menuAt, check);
+  const defense = { ...sampleGame, origin: 'defense' };
+  const defenseMenu = await defenseMenuSweep(defense, menuAt, check);
+  await treatySweep(sampleGame, menuAt, check);
+  const hangzhou = { ...sampleGame, origin: 'hangzhou' };
+  const hz = await hangzhouSweep(hangzhou, menuAt, check);
+  await taipeiSweep(taipei, check);
+  await taipeiWordSweep(taipei, check);
+  await taipeiHireSweep(taipei, menuAt, check);
+  await taipeiActSweep(taipei, menuAt, check);
+  minorEventSweep(sampleGame, probes, check);
+  chainSweep(sampleGame, probes, check);
+  pactSweep(sampleGame, probes, check);
+  talkSweep(sampleGame, probes, check);
+  accordStageSweep(check);
+  followupSweep(sampleGame, probes, check);
+  rivalEventSweep(sampleGame, probes, check);
+  fxSweep(sampleGame, check);
+  nameplateSweep(check);
+  /* 傳奇人物的頁面是全遊戲最長的幾頁：到來那三頁（抉擇、收下之後、婉拒）由 personSweep 量 */
+  personSweep(sampleGame, check);
+  incidentSweep(sampleGame, check);
+  historicSweep(sampleGame, probes, check);
+  /* 決定型抉擇的抉擇頁、選單與每一項的結果頁（historicSweep 只畫內文與第一項的效果）；探針帶回聲 */
+  const decideNote = await decideSweep(probes[0], check);
+  milestoneSweep(check);
+  explainerSweep(sampleGame, check);
+  await credibilityAndGraceSweep(sampleGame, check);
+  await dawnReportSweep(sampleGame, check);
+  const ask = await accordAskSweep(sampleGame, check);
+  /* 第 41 條：組頁走 accord.mjs 的 haltAskPage / haltPressPage / haltHoldPage，探針是簽約中的 sampleGame */
+  await haltSweep({ ...sampleGame, united: true, pact: 60 }, check);
+  /* 開源提案三頁：組頁走 opensource.mjs 的 openSourcePage，領先很大、小幅領先、不領先三支 × 上一次選擇的四個值；
+     開源那一家另一份（灰項照 OS_BARRED，學術機構那一項領先超過 OS_GATED_OPEN 的門檻時不灰；多一段） */
+  const osAt = osProbes(sampleGame).concat(osProbes(hangzhou));
+  await osSweep(osAt, check);
+  await endingSweep(check);
+  redteamWordSweep(sampleGame, check);
+  newsSweep(sampleGame, check);
+  await rosterScreenSweep(sampleGame, check);
+  await rivalScreenSweep(sampleGame, check);
+  /* 結算頁：兩個版面 × 每一種局面，同時數 RIVAL_AFTERMATH 的每一段有沒有在某一頁上印出來 */
+  const aftermath = await aftermathSweep(check);
+  await cap('規則說明', () => rulesScreen(sampleGame));
+  refsSweep(check);
+  timelineSweep(sampleGame, check);
+  await advisorSweep(sampleGame, check);
+  await repeatSweep(sampleGame, check);
+  const pagingNote = timelinePagingNote(sampleGame);
+
+  console.log('版面寬度上限 ' + screenW + ' 欄。超寬的行：' + bad.length);
+  console.log('時間線分頁：' + pagingNote);
+  console.log('結算頁段落：' + aftermath.note);
+  console.log('決定型抉擇：' + decideNote);
+  console.log('');
+  printMissingCoreRows(sampleGame, actItems.length);
+  console.log('');
+  printShortDashboard(sampleGame);
+  console.log('');
+  console.log('各畫面高度（行數）：');
+  /* 台北那一份游標停在偷情報上、國防部那一份停在公開呼籲上、開源那一家那一份停在出口管制上（都是灰項），
+     量的是灰項也畫說明之後的高度 */
+  /** @type {[string, any, any[], number][]} */
+  const menus = [['行動選單', sampleGame, actItems, 0], ['台北選單', taipei, taipeiMenu.items, taipeiMenu.at],
+    ['國防部選單', defense, defenseMenu.items, defenseMenu.at], ['開源選單', hangzhou, hz.items, hz.at]];
+  const H = [...dashboardHeights(sampleGame), ...menuHeights(menus), ...defenseOrderHeights(defense, defenseMenu),
+    ...hireHeights(taipei), ...await screenHeights(sampleGame, ask), ...tallestHeights(sampleGame, probes),
+    ...openSourceHeights(osAt)];
+  printHeights(H);
+  printTooWide(bad);
 }

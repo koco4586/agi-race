@@ -310,7 +310,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | 棘輪 | 頂層匯出上面要有緊鄰的說明：數「沒有緊鄰說明的頂層匯出」 | `style.test.mjs` | 底下產的表 |
 | R10 | 每個模組的檔頭至少三行 | `style.test.mjs` | 鎖 0 |
 | R11 | TODO 寫成 `TODO: <連結或人> - <要做什麼>` | `style.test.mjs` | 鎖格式（全專案 0 個） |
-| R12 | 一個函式的判斷點不超過 40 | ESLint `complexity`（`max: 41`：它從 1 起算；巢狀的函式各算各的） | 記數檔 |
+| R12 | 一個函式的判斷點不超過 40 | ESLint `complexity`（`max: 41`：它從 1 起算；巢狀的函式各算各的） | 一處都不准有 |
 | 棘輪 | 程式碼行不超過 120 顯示欄：數「超過 120 欄的程式碼行」 | `style.test.mjs` | 底下產的表 |
 | R18 | import 的模組路徑與大括號內的名字都照字母排、不分大小寫，`node:` 與 `src/` 的模組之間空一行；順序錯了跑 `npm run lint -- --fix`，逗號後面少的那一格自己補 | ESLint 的外掛 `simple-import-sort/imports` | 一處都不准有 |
 | R19 | 縮排兩格、不用 tab | `style.test.mjs` | 鎖 0 |
@@ -322,7 +322,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 <!-- gen:ratchets -->
 | 棘輪（`style.test.mjs`） | 上限（`BASE`） | 實測 |
 |---|---:|---:|
-| 沒有緊鄰說明的頂層匯出 | 123 | 123 |
+| 沒有緊鄰說明的頂層匯出 | 122 | 122 |
 | 超過 120 欄的程式碼行 | 43 | 43 |
 <!-- /gen:ratchets -->
 
@@ -585,8 +585,8 @@ append(ACTIONS, [ACTION_EXPORT, ACTION_ACCORD]);  // 接在尾巴；這兩個行
 | 1 | `src/registry.mjs` | 併進主資料（點名制的池子例外，見上表） | 內容不存在，`--sim` 照跑 |
 | 2 | `test/helpers.mjs` 的 `FX_POOLS` | 一個池一行，`shape` 寫 fx 藏在哪 | 讀 `allFxSources()` 的契約（現在是 `fx-claims`、`align-reveal`、`debt-before-reveal`）整池跳過 |
 | 3 | `src/audit.mjs` 的 `FX_POOLS` | 結算句的寬度 | 效果字串超寬量不到 |
-| 4 | `src/audit.mjs` 版面寬度那一段 | **逐池一個 for 迴圈**，整頁的畫面與選單各一次 `check(行, 名字)`，規則說明是 `cap(名字, 畫面)`。現在掃了哪些，`grep -n -e "^[^*]*check(" -e "cap('" src/audit.mjs` 一行一處（`^[^*]*` 濾掉註解；`const cap =` 那一行是 `cap` 的定義，不算）；超寬時印出來的名字是 `check` 的第二個參數、`cap` 的第一個參數 | 內文與選項選單一行都量不到，「超寬的行：0」照樣印 0。對手格漏了 `echoIds()` 的話 `rival-pools.test.mjs` 紅 |
-| 5 | `src/audit.mjs` 高度那一段 | 自己算分頁的畫面加 `H.push` 與 `PAGED` | 24 列終端上被 `paint()` 從上面砍掉也沒人知道 |
+| 4 | `src/audit.mjs` 名字以 `Sweep` 結尾的那幾支 | **逐池一個 for 迴圈**，寫成一支函式、在 `runAudit` 裡叫：整頁的畫面與選單各一次 `check(行, 名字)`，規則說明是 `cap(名字, 畫面)`。現在掃了哪些，`grep -n -e "^[^*]*check(" -e "cap('" src/audit.mjs` 一行一處（`^[^*]*` 濾掉註解；`const cap =` 那一行是 `cap` 的定義，不算）；超寬時印出來的名字是 `check` 的第二個參數、`cap` 的第一個參數 | 內文與選項選單一行都量不到，「超寬的行：0」照樣印 0。對手格漏了 `echoIds()` 的話 `rival-pools.test.mjs` 紅 |
+| 5 | `src/audit.mjs` 的 `screenHeights` 與 `printHeights` | 自己算分頁的畫面：`screenHeights` 加一格 `[名字, 幾行]`，`printHeights` 的 `PAGED` 加它的名字 | 24 列終端上被 `paint()` 從上面砍掉也沒人知道 |
 | 6 | `src/preview.mjs` | 新畫面加一行 `await xxxScreen(d)` | `--preview` 看不到它 |
 | 7 | `test/contract/option-cost.test.mjs` 的 `collect()` · `test/snapshots/wage-places.cells.mjs` 收的那幾池 | 有選項的池加兩行；取字表那一份把那一池也收進來 | 付不起的選項沒人驗；取字表少收的那一池掛了 wage，`option-cost.test.mjs` 掛 wage 那一條會紅、講是哪一項 |
 | 8 | `test/contract/prose-money.test.mjs` 的 `POOLS` | 加兩行 | 散文裡的金額沒人驗 |
@@ -972,7 +972,7 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 而且在寬終端上測起來完全正常。按「項數」分頁（假設每項 1.4 行）的畫面正好會撞上它：
 金框與彩虹框一個佔六行，24 列的終端上被砍掉 21 行。
 所以**每一個自己算分頁的畫面都要按行數算，不能按項數猜**，而且要加進 `--audit` 的高度檢查
-（`audit.mjs` 裡時間線那一段可以照抄）。用 `paged()` 的不用擔心。
+（`audit.mjs` 的 `timelinePagingNote` 可以照抄）。用 `paged()` 的不用擔心。
 
 | 規則 | 守它的測試 |
 |---|---|

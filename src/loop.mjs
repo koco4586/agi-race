@@ -4,7 +4,7 @@ import { moodWord, stageName, stageOpened } from './core/tables.mjs';
 import { menuBudget, select } from './core/term.mjs';
 import { AUTO, C, chance, padL, round0, round1, usdUp } from './core/util.mjs';
 import { header, statusStrip } from './dashboard.mjs';
-import { actionHint, BARRED_WHY, clampAll, costOf, dateStr, RISK_LEVEL } from './derive.mjs';
+import { actionHint, BARRED_WHY, clampAll, costOf, gameDate, RISK_LEVEL } from './derive.mjs';
 import { pickDeanQuip, readiness, recomputeRisk, researchers, settleDebt, strainOf, trainCost } from './derive.mjs';
 import { rollPlayerIncident, tickEconomy, tickRivals } from './economy.mjs';
 import { advance, checkEnd } from './endings.mjs';
@@ -185,7 +185,7 @@ export function actionMenu(state) {
      */
     start: levelOf(state.cap) >= RISK_LEVEL ? state.lastAction : undefined,
     header: () => header(state, menuBudget(items.length, true, ACT_TAG_ROWS)),
-    title: dateStr(state) + '：這一季，你要做什麼？',
+    title: gameDate(state) + '：這一季，你要做什麼？',
     desc: ['民意：' + mc + mw + C.reset + '　　你的地位：' + C.Blu +
       stageName(state.origin, state.stage, stageOpened(state)) + C.reset],
     items,

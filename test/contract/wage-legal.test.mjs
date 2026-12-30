@@ -6,7 +6,7 @@ import { fixTerm, makeState } from '../helpers.mjs';
  * 跨進 L2 那一段的訓練效果是斜坡；律師費、和解金那一類人與法律的錢走人的曲線（wageInflation）。
  * 為什麼：律師費那一類買的是人的時間，人的價碼不像算力每年翻幾倍（MAINTENANCE『數值規則』「人跟機器要走不同的曲線」那一列）。
  *
- *   WL1  TEMPO 在能力 16～26 之間一個能力點一步：每一步都往下、掉不到一成五（跨進 L2 那一段不再一季掉一截）
+ *   WL1  tempoAt 在能力 16～26 之間一個能力點一步：每一步都往下、掉不到一成五（跨進 L2 那一段不再一季掉一截）
  *   WL2  人與法律那一類的十一則（LEGAL_OPTS 的選項八則、LEGAL_FOLLOWUPS 的後續三則）掛 wage: true，扣的是基準 × wageInflation：
  *        選項看選單那一支（optionItems 印的價）與結算那一支（repriceRun，第四個參數是 optionCurve），
  *        後續看 runPending（它只在自動結算那一支讀 wage，所以那三則要是自動結算的）；同一句規矩落在這幾處，紅的訊息講是哪一處
@@ -32,7 +32,7 @@ const { ACCORD_STAGES, PACT_EVENTS, TALK_EVENTS } = await import('../../src/stor
 const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
 const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
 const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
-const { TEMPO, repriceRun, wageInflation } = await import('../../src/derive.mjs');
+const { repriceRun, tempoAt, wageInflation } = await import('../../src/derive.mjs');
 const { optionCurve, optionItems, runPending } = await import('../../src/events.mjs');
 const { bodyOf } = await import('../../src/screens.mjs');
 const { usd } = U;
@@ -89,13 +89,13 @@ const shownIn = (text) => String(text ?? '').match(/[$][0-9.]+[MBT]/g) || [];
 const near = (got, want, what) => assert.ok(Math.abs(got - want) < 1e-6, `${what}：${got}，應為 ${want}`);
 const CAPS = [30, 70, 95];
 
-test('WL1 TEMPO 在能力 16～26 一個能力點一步：每一步都往下，一步掉不到一成五', () => {
+test('WL1 tempoAt 在能力 16～26 一個能力點一步：每一步都往下，一步掉不到一成五', () => {
   /* 跨進 L2 那一段：一個能力點一步，每一步都往下、掉不到一成五 */
   for (let v = 16; v < 26; v++) {
-    const a = TEMPO(v);
-    const b = TEMPO(v + 1);
-    assert.ok(b < a, `能力 ${v} → ${v + 1}：TEMPO ${a.toFixed(3)} → ${b.toFixed(3)}，沒有往下`);
-    assert.ok(b >= a * 0.85, `能力 ${v} → ${v + 1}：TEMPO ${a.toFixed(3)} → ${b.toFixed(3)}，一步掉超過一成五`);
+    const a = tempoAt(v);
+    const b = tempoAt(v + 1);
+    assert.ok(b < a, `能力 ${v} → ${v + 1}：tempoAt ${a.toFixed(3)} → ${b.toFixed(3)}，沒有往下`);
+    assert.ok(b >= a * 0.85, `能力 ${v} → ${v + 1}：tempoAt ${a.toFixed(3)} → ${b.toFixed(3)}，一步掉超過一成五`);
   }
 });
 

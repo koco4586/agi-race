@@ -3,7 +3,7 @@ import { capBegin, capEnd, crimsonBox, flush, goldBox, menuBodyH, out, paged } f
 import { rainbowBox, select } from './core/term.mjs';
 import { bodyRows, C, refRows, round0, screenW, syncW, termRows, wrap, wrapRows } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
-import { dateStr, readiness } from './derive.mjs';
+import { gameDate, readiness } from './derive.mjs';
 
 /*
  * 業界動態的一則 → 渲染好的行。
@@ -161,7 +161,7 @@ export async function reportScreen(state, title) {
   syncW();                       // 折行要用當下的寬度，statusStrip 要到最後才會同步
   const _prev = capBegin();
   out();
-  out('  ' + C.bold + C.Wht + (title || dateStr(state) + ' 季度結算') + C.reset);
+  out('  ' + C.bold + C.Wht + (title || gameDate(state) + ' 季度結算') + C.reset);
   out();
   for (const entry of state.log) for (const row of logRows(entry, screenW - 5)) out(row);
   if (state.news.length) {

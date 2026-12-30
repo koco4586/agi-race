@@ -13,7 +13,7 @@ import { C, clamp, displayWidth, padL, pick, round0, round1, rule, screenW, stri
  *   寫死的基準幣值乘上指數，變成玩家當下真正付得出去的美元。
  * 所以 wageInflation 回傳倍率、wage 回傳美元，是完全不同的兩件事。
  *
- * 其餘：進度曲線（gainDecay / GROWTH_PACE / AGILITY / TEMPO）、估值、就緒度與公信力、
+ * 其餘：進度曲線（gainDecay / GROWTH_PACE / trainBoost / tempoAt）、估值、就緒度與公信力、
  * 風險重算、名冊的加總與離職壓力，以及每一次改完狀態都要呼叫的 clampAll。
  */
 export const gapOf = (state) => state.cap - state.align;
@@ -100,15 +100,15 @@ export function cutAlignEff(state, cut) {
  */
 export const GROWTH_PACE = 0.63;
 /*
- * AGILITY：你的第一個模型跑得比後來每一個都快。
+ * trainBoost：你的第一個模型跑得比後來每一個都快。
  * 不是因為你很強，是因為你還沒有任何東西可以弄壞。
  * 能力 20～60 另有一段訓練加成 +0.35（20～30 爬升、30～50 持平、50～60 收掉）：自己來的人不再送整段能力，
  * 中段那一段要你自己訓練出來。只有啟動大規模訓練（actions.mjs）與儀表板的估算（trainEst）讀它。
  */
-export const AGILITY = (state) => 1 + Math.max(0, 24 - state.cap) * 0.030
+export const trainBoost = (state) => 1 + Math.max(0, 24 - state.cap) * 0.030
   + 0.35 * clamp((state.cap - 20) / 10, 0, 1) * clamp((60 - state.cap) / 10, 0, 1);
 /*
- * TEMPO：把「每一級停留多久」壓平。
+ * tempoAt：把「每一級停留多久」壓平。
  * 中期你的算力擴張得比邊際報酬遞減得還快，L2~L4 會一眨眼就過去；
  * 後期算力擴張不動了，L8 又會拖成泥巴。gainDecay 是單調的，修不了這種不平整 ——
  * 所以這條曲線單獨存在，它只做這一件事。
@@ -119,7 +119,7 @@ export const AGILITY = (state) => 1 + Math.max(0, 24 - state.cap) * 0.030
 export const TEMPO_PTS = [[0, 1.00], [9, 1.00], [12, 1.36], [16, 1.36], [26, 0.57], [32, 0.62],
                    [50, 0.68], [58, 0.95], [74, 1.00], [82, 1.00], [88, 1.25],
                    [94, 0.62], [100, 0.62]];
-export function TEMPO(v) {
+export function tempoAt(v) {
   v = Math.max(0, v);
   for (let i = 1; i < TEMPO_PTS.length; i++) {
     const a = TEMPO_PTS[i - 1], b = TEMPO_PTS[i];
@@ -561,12 +561,12 @@ export function leader(state) {
   for (const r of state.rivals) if (r.alive && r.cap > best.cap) best = { name: r.name, cap: r.cap, me: false };
   return best;
 }
-export const dateStr = (state) => state.year + ' 年 Q' + state.q;
+export const gameDate = (state) => state.year + ' 年 Q' + state.q;
 /*
- * 已經推進到下一季的 state（季末先 advance 再 checkEnd），印最後玩過的那一季，格式跟 dateStr 一樣：
- * q 是 1 就是前一年 Q4；turn 是 0 還沒玩過任何一季，照 dateStr。結局頁與結束之後的時間線頁首讀它。
+ * 已經推進到下一季的 state（季末先 advance 再 checkEnd），印最後玩過的那一季，格式跟 gameDate 一樣：
+ * q 是 1 就是前一年 Q4；turn 是 0 還沒玩過任何一季，照 gameDate。結局頁與結束之後的時間線頁首讀它。
  */
-export const lastPlayedDate = (state) => (!state.turn ? dateStr(state)
+export const lastPlayedDate = (state) => (!state.turn ? gameDate(state)
   : state.q === 1 ? (state.year - 1) + ' 年 Q4' : state.year + ' 年 Q' + (state.q - 1));
 
 /* 名冊的加總：sum 是整隊某一欄的和，staffCap / staffAlign 是訓練與對齊研究的乘數。顧問照算，跟研究員一樣 */
@@ -603,7 +603,7 @@ export function strainOf(state) {
    所以「這帶來」那一行寫的是約數 */
 const trainEst = (state) => (3.1 + Math.pow(state.compute, 0.42) * 0.92) * talentMul(state) * staffCap(state) *
                         (1 - regDrag(state.reg, state.cap, state.align, state.takeoff)) *
-                        gainDecay(state.cap) * GROWTH_PACE * AGILITY(state) * TEMPO(state.cap);
+                        gainDecay(state.cap) * GROWTH_PACE * trainBoost(state) * tempoAt(state.cap);
 const deployEst = (state) => 27 * revenueInflation(state) * (0.55 + state.trust / 130) * (1 + state.stage * 0.13);
 const dstr = (v, unit, good) => {
   if (v === undefined || Math.abs(v) < 0.05) return C.gray + '±0' + (unit || '') + C.reset;

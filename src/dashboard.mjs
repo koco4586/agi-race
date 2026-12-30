@@ -1,9 +1,9 @@
 import { aliveRivals, levelOf, LEVELS } from './core/levels.mjs';
 import { accordPhase, AGI, moodWord, stageName, stageOpened } from './core/tables.mjs';
-import { bar, BARW, BARW2, C, displayWidth, fit, pad, padL, round0, round1, rule, TIGHT } from './core/util.mjs';
-import { screenW, strip, syncW, titleRule, usd, usdDown } from './core/util.mjs';
-import { alignPrinted, alignShown, capPrinted, dateStr, gapPrinted, leader, loopClosed, readiness } from './derive.mjs';
-import { debtShown, debtTint, readinessShown } from './derive.mjs';
+import { bar, barWidth, C, displayWidth, fit, isShortTerminal, pad, padL, round0, round1, rule } from './core/util.mjs';
+import { screenW, shortBarWidth, strip, syncW, titleRule, usd, usdDown } from './core/util.mjs';
+import { alignPrinted, alignShown, capPrinted, gameDate, gapPrinted, leader, loopClosed } from './derive.mjs';
+import { debtShown, debtTint, readiness, readinessShown } from './derive.mjs';
 import { dawnRisk, dawnWatched, recapLines, researchers, riskOf, riskShown, riskWord, strainOf } from './derive.mjs';
 import { trainPrice, valuation } from './derive.mjs';
 
@@ -24,7 +24,7 @@ import { trainPrice, valuation } from './derive.mjs';
 
 /* 公司 · 日期 · 地位 —— 極窄終端下先讓位給數值本身，所以它是可裁的 */
 function titleRow(state) {
-  return titleRule(C.Cyn + state.company + C.reset + C.gray + ' · ' + C.reset + C.Wht + dateStr(state) + C.reset +
+  return titleRule(C.Cyn + state.company + C.reset + C.gray + ' · ' + C.reset + C.Wht + gameDate(state) + C.reset +
                    C.gray + ' · ' + C.Blu + stageName(state.origin, state.stage, stageOpened(state)) + C.reset);
 }
 
@@ -57,7 +57,7 @@ function assetRow(state) {
 
 /* 能力長條與等級名；數字讀 capPrinted（往下取到小數一位，跟等級同一個方向） */
 function capRow(state) {
-  return '  ' + C.Wht + '能力' + C.reset + ' ' + bar(state.cap, AGI, BARW(), C.Mag) +
+  return '  ' + C.Wht + '能力' + C.reset + ' ' + bar(state.cap, AGI, barWidth(), C.Mag) +
          padL(round1(capPrinted(state)), 6) + '  ' +
          C.Mag + LEVELS[levelOf(state.cap)].n + C.reset;
 }
@@ -83,7 +83,7 @@ function alignRow(state) {
       round0(readiness(state) * 100) + '%'
     : '';
   const align = alignShown(state)
-    ? C.Wht + '對齊' + C.reset + ' ' + bar(state.align, AGI, BARW(), C.Cyn) + padL(round1(alignPrinted(state)), 6)
+    ? C.Wht + '對齊' + C.reset + ' ' + bar(state.align, AGI, barWidth(), C.Cyn) + padL(round1(alignPrinted(state)), 6)
     : '';
   if (!align && !gap && !ready) return '';
   return '  ' + align + gap + ready + C.reset;
@@ -93,18 +93,18 @@ function alignRow(state) {
  * 風險與民意併成一行：兩個都是核心狀態，不該有任何一個被裁掉。
  * L2 之前只剩民意 —— 風險還沒揭露，空出來的寬度給民意的長條吃滿。
  * 風險揭露頁演過之後（debtShown），風險等級那個字後面接「安全債」三個字：照 debtTint 上色，不印數；只給字與顏色、不給數，這一點是設計定的。
- * 兩條長條各 BARW 的六成二（至少 7 欄）；多了那三個字放不下的終端（46 欄），長條照剩下的寬度縮，字不截。
+ * 兩條長條各 barWidth 的六成二（至少 7 欄）；多了那三個字放不下的終端（46 欄），長條照剩下的寬度縮，字不截。
  */
 function riskRow(state) {
   const [mc, mw] = moodWord(state.mood);
   const mood = (width) => C.Wht + '民意' + C.reset + ' ' + bar(state.mood, 100, width, mc) + ' ' + mc + mw + C.reset;
-  if (!riskShown(state)) return '  ' + mood(BARW());
+  if (!riskShown(state)) return '  ' + mood(barWidth());
   const [rc, rw] = riskWord(state.risk);
   const debt = debtShown(state) ? debtTint(state) + '安全債' + C.reset + '  ' : '';
   const row = (width) => '  ' + C.Wht + '風險' + C.reset + ' ' + bar(state.risk, 100, width, rc) + ' ' + rc +
     pad(state.takeoff ? '無法預測' : rw, 10) + C.reset + debt + mood(width);
   const room = Math.floor((screenW - displayWidth(strip(row(0)))) / 2);
-  return row(Math.min(Math.max(7, Math.floor(BARW() * 0.62)), room));
+  return row(Math.min(Math.max(7, Math.floor(barWidth() * 0.62)), room));
 }
 
 /*
@@ -152,12 +152,12 @@ function teamRow(state) {
 function pactRow(state) {
   if (state.united) {
     const pc = state.pact < 30 ? C.Red : state.pact < 55 ? C.Yel : C.Grn;
-    return '  ' + pc + '履約' + C.reset + ' ' + bar(state.pact, 100, BARW(), pc) + padL(round0(state.pact), 6) +
+    return '  ' + pc + '履約' + C.reset + ' ' + bar(state.pact, 100, barWidth(), pc) + padL(round0(state.pact), 6) +
            C.gray + '  全球共管公約' + C.Grn + '（已簽署）' + C.reset;
   }
   if (!state.dawn.revealed || state.accordRefused) return '';
   if (state.accord > 0 || state.accordPeak > 0) {
-    return '  ' + C.Grn + '協議' + C.reset + ' ' + bar(state.accord, 100, BARW(), C.Grn) +
+    return '  ' + C.Grn + '協議' + C.reset + ' ' + bar(state.accord, 100, barWidth(), C.Grn) +
            padL(round0(state.accord), 6) +
            C.gray + '  全球共管公約 · ' + accordPhase(state.accord).n + C.reset;
   }
@@ -180,13 +180,13 @@ function compactRivals(state) {
 
 /*
  * 一家對手的能力長條、能力值、對齊值與落差（能力減對齊，跟你自己那一格一樣夾 0、照 gapTint 上色、數字補到 4 欄），
- * 最寬 BARW2() + 27 欄（落差到三位數再多一欄）。儀表板的對手清單與 rivals.mjs 的對手頁共用。
+ * 最寬 shortBarWidth() + 27 欄（落差到三位數再多一欄）。儀表板的對手清單與 rivals.mjs 的對手頁共用。
  * 對齊與落差跟你自己那一格同一套閘：對齊等它的解說頁（alignShown）、落差等 L2（riskShown），
  * 之前那一段整段不印。
  */
 export function rivalGauge(rival, state) {
   const gap = Math.max(0, rival.cap - rival.align);
-  return bar(rival.cap, AGI, BARW2(), C.mag) + padL(round1(rival.cap), 6) +
+  return bar(rival.cap, AGI, shortBarWidth(), C.mag) + padL(round1(rival.cap), 6) +
          (alignShown(state) ? C.gray + '  對齊 ' + padL(round0(rival.align), 3) : '') +
          (riskShown(state) ? C.gray + '  落差 ' + gapTint(gap) + padL(round1(gap), 4) : '') + C.reset;
 }
@@ -203,10 +203,10 @@ export function monitorCell(state, rival) {
 
 /*
  * 曙光計畫的能力長條、能力值，後面接 cell（聯合監測那一格，dawnCell）；cell 是空字串接「不受國際監管拘束」。
- * 最寬 BARW2() + 24 欄。儀表板與 rivals.mjs 的對手頁共用。
+ * 最寬 shortBarWidth() + 24 欄。儀表板與 rivals.mjs 的對手頁共用。
  */
 export function dawnGauge(dawn, cell = '') {
-  return bar(dawn.cap, AGI, BARW2(), C.red) + padL(round1(dawn.cap), 6) +
+  return bar(dawn.cap, AGI, shortBarWidth(), C.red) + padL(round1(dawn.cap), 6) +
          C.gray + '  ' + (cell || C.Red + '不受國際監管拘束') + C.reset;
 }
 
@@ -320,7 +320,7 @@ export function header(state, budget) {
   if (loopClosed(state)) add(1, '  ' + C.Mag + C.bold +
                             '⚡ 迴圈閉合了 —— 成長率有一部分不再是你的，而且比例在上升' + C.reset);
 
-  const roomy = !TIGHT() && (!budget || budget >= 25);
+  const roomy = !isShortTerminal() && (!budget || budget >= 25);
   if (roomy) {
     add(6, '');
     for (const row of rivalRows(state)) P.push({ ...row, l: fit(row.l, screenW) });

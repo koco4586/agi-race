@@ -13,9 +13,9 @@ import { SRC_DIR, makeState, srcFiles } from '../helpers.mjs';
  *   R2 缺什麼  第一份簡報共管推不動時是一行，行動名接缺什麼：公信力不夠是「行動名：」、門檻一句、原來那一句收尾
  *               （不印數字；能力夠不夠都一樣）；公信力夠、能力沒到 L4 是另一句（不空、不是原句、不講公信力、
  *               數字只有能力等級 L4）；能力到了、共管 100 推不動的局跟公信力不夠同一行。只讀 state、不抽亂數
- *   R3 加成    AGILITY 在能力 20～60 多一段梯形 +0.35（20～30 爬升、30～50 持平、50～60 收掉），其餘照舊；
+ *   R3 加成    trainBoost 在能力 20～60 多一段梯形 +0.35（20～30 爬升、30～50 持平、50～60 收掉），其餘照舊；
  *               只讀 state.cap
- *   R4 誰讀    src/ 裡叫 AGILITY( 的只有 actions.mjs（啟動大規模訓練）與 derive.mjs（儀表板的估算 trainEst）各一次：
+ *   R4 誰讀    src/ 裡叫 trainBoost( 的只有 actions.mjs（啟動大規模訓練）與 derive.mjs（儀表板的估算 trainEst）各一次：
  *               自動研究、四家對手、曙光計畫不讀加成
  *   推動共管停滯那一季，情境句下面一行印 STALL_WHY 的一格：成功率四項（公信力、跟曙光計畫的接近程度、全球監管、
  *   公司地位）各自除以它的上限，最小的那一項。
@@ -39,7 +39,7 @@ const { displayWidth, rand, seedRng, strip, unseedRng } = await import('../../sr
 await import('../../src/registry.mjs');
 const { ACTION_ACCORD, STALL_WHY } = await import('../../src/storylines/accord.mjs');
 const { dawnReportPage } = await import('../../src/storylines/dawn.mjs');
-const { AGILITY, clampAll, credibility } = await import('../../src/derive.mjs');
+const { clampAll, credibility, trainBoost } = await import('../../src/derive.mjs');
 
 const ACCORD = '推動全球共管協議';
 const OPEN = '新的行動：' + ACCORD;
@@ -116,19 +116,19 @@ describe('R3 訓練曲線的中段加成', () => {
     const TABLE = [[0, 1.72], [10, 1.42], [20, 1.12], [22, 1.13], [24, 1.14], [25, 1.175], [30, 1.35], [40, 1.35],
       [50, 1.35], [55, 1.175], [59, 1.035], [60, 1], [70, 1], [100, 1]];
     for (const [cap, want] of TABLE) {
-      assert.equal(Math.round(AGILITY({ cap }) * 1e6) / 1e6, want, `能力 ${cap}：訓練曲線（AGILITY）不是 ${want}`);
+      assert.equal(Math.round(trainBoost({ cap }) * 1e6) / 1e6, want, `能力 ${cap}：訓練曲線（trainBoost）不是 ${want}`);
     }
   });
 });
 
 describe('R4 只有玩家的訓練讀加成', () => {
-  test('src/ 裡叫 AGILITY( 的只有 actions.mjs 與 derive.mjs 各一次', () => {
+  test('src/ 裡叫 trainBoost( 的只有 actions.mjs 與 derive.mjs 各一次', () => {
     const hits = srcFiles().flatMap((f) => {
-      const n = fs.readFileSync(path.join(SRC_DIR, f), 'utf8').split('AGILITY(').length - 1;
+      const n = fs.readFileSync(path.join(SRC_DIR, f), 'utf8').split('trainBoost(').length - 1;
       return n ? [f + ' ' + n + ' 次'] : [];
     });
     assert.deepEqual(hits, ['actions.mjs 1 次', 'derive.mjs 1 次'],
-      'src/ 裡叫 AGILITY( 的地方不是只有啟動大規模訓練與儀表板的估算各一次：' + hits.join('、'));
+      'src/ 裡叫 trainBoost( 的地方不是只有啟動大規模訓練與儀表板的估算各一次：' + hits.join('、'));
   });
 });
 

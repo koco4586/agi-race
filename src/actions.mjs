@@ -3,7 +3,7 @@ import { aliveRivals, levelOf, worldCap } from './core/levels.mjs';
 import { select } from './core/term.mjs';
 import { C, chance, clamp, maxBy, randFloat, randInt, round0, round1, usd } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
-import { acct, AGILITY, credibility, gainDecay, gapOf, GROWTH_PACE, pay, price, regDrag, revenueInflation, say, TEMPO } from './derive.mjs';
+import { acct, credibility, gainDecay, gapOf, GROWTH_PACE, pay, price, regDrag, revenueInflation, say, tempoAt, trainBoost } from './derive.mjs';
 import { debtDropText, staffAlign, staffCap, sum, taipeiEarly, taipeiPhaseOf, talentMul, trainPrice } from './derive.mjs';
 import { alignDecay, debtQuiet, debtShown } from './derive.mjs';
 import { periodic, pickFresh, riskOf } from './derive.mjs';
@@ -452,7 +452,7 @@ export const ACTIONS = [
       const raw = (3.1 + Math.pow(state.compute, 0.42) * 0.92) *
                   talentMul(state) * staffCap(state) * randFloat(0.85, 1.15);
       const g = raw * (1 - regDrag(state.reg, state.cap, state.align, state.takeoff)) *
-                gainDecay(state.cap) * GROWTH_PACE * AGILITY(state) * TEMPO(state.cap);
+                gainDecay(state.cap) * GROWTH_PACE * trainBoost(state) * tempoAt(state.cap);
       /* 上一代：這一次訓練之前的那一版（state.mjs 的 lastGenOf 讀） */
       state.lastGenCap = state.cap;
       state.cap += g; state.lastCapGain += g;
@@ -526,7 +526,7 @@ export const ACTIONS = [
       pay(state, 14);
       const g = (4.0 + state.talent * 0.07 + state.compute * 0.045 + state.cap * 0.095) * staffAlign(state) *
                 (1 + (state.safetyTech || 0) * 0.04) * alignDecay(state) *
-                randFloat(0.85, 1.2) * GROWTH_PACE * TEMPO(state.align);
+                randFloat(0.85, 1.2) * GROWTH_PACE * tempoAt(state.align);
       state.align += g;
       const debtWas = state.debt;
       state.debt = Math.max(0, state.debt - 6);
@@ -586,7 +586,7 @@ export const ACTIONS = [
       const cut = (20 + state.talent * 0.12) * (state.rtCrew === 'rotate' ? RT_ROTATE : 1);
       const debtWas = state.debt;
       state.debt = Math.max(0, state.debt - cut);
-      const lift = 2.4 * alignDecay(state) * 2 * GROWTH_PACE * TEMPO(state.align);
+      const lift = 2.4 * alignDecay(state) * 2 * GROWTH_PACE * tempoAt(state.align);
       state.align += lift;
       state.board -= 3;
       state.alignInvest = (state.alignInvest || 0) + 1;

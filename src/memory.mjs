@@ -1,7 +1,7 @@
 import { select } from './core/term.mjs';
 import { bar, bodyRows, C, fit, pad, round1, screenW, syncW, termRows, titleRule } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
-import { dateStr } from './derive.mjs';
+import { gameDate } from './derive.mjs';
 
 /* ═══════════ 這一局，你是哪一種人 ═══════════
  * 這個模組回答一個問題：玩家做過的每一個選擇，後面還讀得到嗎。
@@ -439,7 +439,7 @@ export async function memoryScreen(state) {
   let page = 0;
 
   const render = () => {
-    const L = ['', titleRule('你做過的事　' + C.gray + '2026 Q1 — ' + dateStr(state) + C.reset), ''];
+    const L = ['', titleRule('你做過的事　' + C.gray + '2026 Q1 — ' + gameDate(state) + C.reset), ''];
     const lean = leaning(state);
     if (!lean.length) {
       L.push('   ' + C.gray + '還沒有任何選擇被記下來。' + C.reset);

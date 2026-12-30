@@ -151,22 +151,22 @@ export function fit(str, n) {
   }
   return o + '…' + C.reset;
 }
-export const LABEL_W = () => Math.max(12, Math.min(24, screenW - 38));
+export const labelWidth = () => Math.max(12, Math.min(24, screenW - 38));
 export const padL = (s, n) => ' '.repeat(Math.max(0, n - displayWidth(s))) + s;
 
 const colsArg = (() => { const i = ARGV.indexOf('--cols'); return i >= 0 ? +ARGV[i + 1] : 0; })();
 const termCols = () => (colsArg || +process.env.COLS || process.stdout.columns || 80);
 export let screenW = 74;
 /* 每次組畫面前重算，終端縮放後也跟著調整；寫死寬度就是句子被截斷的原因 */
-export const BARW = () => (screenW >= 72 ? 22 : screenW >= 62 ? 16 : 11);   // 長條圖也要跟著終端縮
-export const BARW2 = () => (screenW >= 72 ? 12 : screenW >= 62 ? 9 : 6);
+export const barWidth = () => (screenW >= 72 ? 22 : screenW >= 62 ? 16 : 11);   // 長條圖也要跟著終端縮
+export const shortBarWidth = () => (screenW >= 72 ? 12 : screenW >= 62 ? 9 : 6);
 export function syncW() {
   const c = termCols() - 2;
   screenW = c < 44 ? 44 : c > 96 ? 96 : c;
 }
 const rowsArg = (() => { const i = ARGV.indexOf('--rows'); return i >= 0 ? +ARGV[i + 1] : 0; })();
 export const termRows = () => (rowsArg || +process.env.ROWS || process.stdout.rows || 30);
-export const TIGHT = () => termRows() < 42;
+export const isShortTerminal = () => termRows() < 42;
 export function bar(v, max, len, color) {
   const f = clamp(Math.round((v / max) * len), 0, len);
   return color + '█'.repeat(f) + C.gray + '░'.repeat(len - f) + C.reset;

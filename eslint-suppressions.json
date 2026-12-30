@@ -32,9 +32,6 @@
   "src/core/util.mjs": {
     "id-length": {
       "count": 42
-    },
-    "no-restricted-syntax": {
-      "count": 4
     }
   },
   "src/dashboard.mjs": {
@@ -45,9 +42,6 @@
   "src/derive.mjs": {
     "id-length": {
       "count": 33
-    },
-    "no-restricted-syntax": {
-      "count": 3
     }
   },
   "src/economy.mjs": {

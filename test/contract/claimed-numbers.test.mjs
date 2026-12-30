@@ -35,7 +35,7 @@ U.syncW();
 const T = await import('../../src/core/term.mjs');
 await import('../../src/registry.mjs');
 const { COMPANIES, COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
-const { capPrinted, clampAll, costOf, dateStr, gapPrinted, smallSpendInflation, trainCost, wageInflation } = await import('../../src/derive.mjs');
+const { capPrinted, clampAll, costOf, gameDate, gapPrinted, smallSpendInflation, trainCost, wageInflation } = await import('../../src/derive.mjs');
 const { LEVELS } = await import('../../src/core/levels.mjs');
 const { accordPhase } = await import('../../src/core/tables.mjs');
 const { rivalEvent, playsWith } = await import('../../src/rivals.mjs');
@@ -288,8 +288,8 @@ describe('畫面宣稱的數字 = 實際發生的', () => {
     assert.ok(final.some((line) => line.includes('2026 Q1 — 2038 年 Q4')),
       '結束之後回顧的時間線，頁首該到最後玩過的那一季 2038 年 Q4，前四行是：\n' + final.slice(0, 4).join('\n'));
     const inGame = await firstFrame(() => timelineScreen(state), '返回');
-    assert.ok(inGame.some((line) => line.includes('2026 Q1 — ' + dateStr(state))),
-      '遊戲中的時間線，頁首該到這一季 ' + dateStr(state) + '，前四行是：\n' + inGame.slice(0, 4).join('\n'));
+    assert.ok(inGame.some((line) => line.includes('2026 Q1 — ' + gameDate(state))),
+      '遊戲中的時間線，頁首該到這一季 ' + gameDate(state) + '，前四行是：\n' + inGame.slice(0, 4).join('\n'));
   });
 
   test('紅隊演練：對齊印實際加的量', async () => {

@@ -5,7 +5,7 @@ import { capBegin, capEnd, goldBox, link, menuBodyH, menuBudget, menuLines, NOPA
 import { ARGV, bodyRows, C, displayWidth, fit, pad, refRows, screenW } from './core/util.mjs';
 import { seedRng, strip, syncW, termRows, unseedRng, wrapRows } from './core/util.mjs';
 import { header, statusStrip } from './dashboard.mjs';
-import { dateStr, DEAN_QUOTES, debtDropText, recomputeRisk } from './derive.mjs';
+import { DEAN_QUOTES, debtDropText, gameDate, recomputeRisk } from './derive.mjs';
 import { BUILD_NEWS, GONE_NEWS, rivalEcho, TAIPEI_BROKE_WARN, tickEconomy, tickRivals } from './economy.mjs';
 import { ENDINGS, showEnding } from './endings.mjs';
 import { autoColor, EC, optionItems, refOf } from './events.mjs';
@@ -536,7 +536,7 @@ function hangzhouNews(hz, check) {
  * menuLines 用 fit 截在欄寬內。開場那一頁照 intro() 的 kicker、標題與第一段（那一格的 openingLine）。
  */
 const originMenu = () => ({ header: () => [''], allowQuit: false, items: originItems() });
-const introHead = (fresh) => ({ kicker: dateStr(fresh), title: fresh.company,
+const introHead = (fresh) => ({ kicker: gameDate(fresh), title: fresh.company,
   body: [openingLine(COMPANY_BY_KEY[fresh.origin])], color: C.Cyn });
 
 /*
@@ -1809,7 +1809,7 @@ export async function runAudit() {
   const cap = async (where, fn) => { capBegin(); await fn(); check(capEnd(null), where); };
   const menuAt = (st, items, i) => menuLines({
     header: () => header(st),
-    title: dateStr(st) + '：這一季，你要做什麼？',
+    title: gameDate(st) + '：這一季，你要做什麼？',
     desc: ['民意：' + moodWord(st.mood)[1] + '　　你的地位：' + stageName(st.origin, st.stage, stageOpened(st))],
   }, items, i);
 

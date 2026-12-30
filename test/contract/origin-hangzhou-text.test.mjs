@@ -295,7 +295,7 @@ describe('W2 開局選單的說明兩行', () => {
           const lines = T.menuLines(opts, items, idx);
           heights.add(lines.length);
           const at = lines.findIndex((line) => strip(line).includes('❯'));
-          const label = strip(fit(co.label, U.LABEL_W()));
+          const label = strip(fit(co.label, U.labelWidth()));
           assert.ok(at >= 0 && strip(lines[at]).includes(label), co.key + '：找不到選中的那一列');
           const [first, second] = [lines[at + 1], lines[at + 2]];
           if (Array.isArray(co.tag)) {

@@ -2,7 +2,7 @@ import { ACTIONS } from './actions.mjs';
 import { CARE_MAX } from './core/agg.mjs';
 import { aliveRivals, levelOf } from './core/levels.mjs';
 import { C, chance, clamp, pick, randFloat, randInt, round0, round1 } from './core/util.mjs';
-import { acct, clampAll, DEAN_LORE, debtDropText, debtQuietTail, eraInflation, gainDecay, GROWTH_PACE, leader, licenseRevenue, pickFresh, readiness, regDrag, staffIncome, sum, taipeiPhaseOf, TEMPO, trainCost } from './derive.mjs';
+import { acct, clampAll, DEAN_LORE, debtDropText, debtQuietTail, eraInflation, gainDecay, GROWTH_PACE, leader, licenseRevenue, pickFresh, readiness, regDrag, staffIncome, sum, taipeiPhaseOf, tempoAt, trainCost } from './derive.mjs';
 import { periodic } from './derive.mjs';
 import { BOUNDS } from './derive.mjs';
 import { say } from './derive.mjs';
@@ -105,7 +105,7 @@ function runAutoResearch(state) {
   if (!state.autoResearch) return;
   const g = (0.7 + Math.max(0, state.cap - 45) * 0.025) *
             (1 - regDrag(state.reg, state.cap, state.align, state.takeoff)) *
-            gainDecay(state.cap) * GROWTH_PACE * TEMPO(state.cap);
+            gainDecay(state.cap) * GROWTH_PACE * tempoAt(state.cap);
   state.cap += g; state.lastCapGain += g;
   state.debt += 1.2;
   if (chance(0.3)) state.news.push(AUTO_RESEARCH[state.turn % AUTO_RESEARCH.length] + round1(g));
@@ -477,8 +477,8 @@ export function tickRivals(state) {
   for (const r of state.rivals) {
     if (!r.alive) continue;
     let g = r.agg * (1.38 * Math.pow(1.0385, state.turn) + randFloat(0, 0.9)) *
-            (1 - regDrag(state.reg, r.cap, r.align, r.takeoff)) * gainDecay(r.cap) * GROWTH_PACE * TEMPO(r.cap);
-    if (r.cap > 45) g += (0.5 + (r.cap - 45) * 0.02) * gainDecay(r.cap) * GROWTH_PACE * TEMPO(r.cap);
+            (1 - regDrag(state.reg, r.cap, r.align, r.takeoff)) * gainDecay(r.cap) * GROWTH_PACE * tempoAt(r.cap);
+    if (r.cap > 45) g += (0.5 + (r.cap - 45) * 0.02) * gainDecay(r.cap) * GROWTH_PACE * tempoAt(r.cap);
     addGrowth(state, r, g);
     if (r.cap >= TAKEOFF) {
       const h = tkHeat(r.cap);                      // 對手也走同一條斜坡，不然他們會在 L7 就跑掉
@@ -486,7 +486,7 @@ export function tickRivals(state) {
       r.takeoff = true; r.cap += randFloat(1.5, 7.0) * Math.pow(h, 1.5); r.debt += randFloat(2, 6) * (0.15 + h * 0.85);
     }
     r.align += r.care * randFloat(1.1, 2.5) * (1 + state.reg / 85) *
-               gainDecay(r.align) * 1.7 * GROWTH_PACE * TEMPO(r.align);
+               gainDecay(r.align) * 1.7 * GROWTH_PACE * tempoAt(r.align);
     r.debt += g * 0.75 - r.care * 3.2;
     r.debt = Math.max(0, r.debt);
 

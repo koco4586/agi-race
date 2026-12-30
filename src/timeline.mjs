@@ -1,7 +1,7 @@
 import { FICTION_LINE, TL_STYLE } from './core/tables.mjs';
 import { crimsonBox, goldBox, menuBudget, rainbowBox, select } from './core/term.mjs';
 import { C, displayWidth, fit, pad, screenW, strip, syncW, titleRule } from './core/util.mjs';
-import { dateStr, lastPlayedDate } from './derive.mjs';
+import { gameDate, lastPlayedDate } from './derive.mjs';
 import { refsScreen } from './refs.mjs';
 
 /* ═══════════ 成就時間線 ═══════════
@@ -106,7 +106,7 @@ export function tlEntryLines(entry) {
  * final 是結束之後的回顧：state 已經推進到下一季，頁首印最後玩過的那一季；遊戲中印現在這一季。
  */
 export function tlPageLines(state, pageRows, page, pageCount, total, final) {
-  const until = final ? lastPlayedDate(state) : dateStr(state);
+  const until = final ? lastPlayedDate(state) : gameDate(state);
   const L = ['', titleRule('Prophecy 發展時間線　' + C.gray + '2026 Q1 — ' + until + C.reset), ''];
   if (!total) L.push('   ' + C.gray + '還沒有任何值得寫進歷史的事。' + C.reset);
   L.push(...noticeRows(pageRows));

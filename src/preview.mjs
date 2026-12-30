@@ -2,10 +2,10 @@ import { ACTIONS, TREATY_BREAKS } from './actions.mjs';
 import { aftermathLines } from './aftermath.mjs';
 import { moodWord, stageName, stageOpened, STAGES } from './core/tables.mjs';
 import { flush, goldBox, menuLines, out, rainbowBox, setNoPause } from './core/term.mjs';
-import { bodyRows, C, fit, LABEL_W, pad, refRows, round0, rule } from './core/util.mjs';
+import { bodyRows, C, fit, labelWidth, pad, refRows, round0, rule } from './core/util.mjs';
 import { screenW, seedRng, titleRule, unseedRng } from './core/util.mjs';
 import { header } from './dashboard.mjs';
-import { dateStr, DEAN_QUOTES, debtDropText, recomputeRisk } from './derive.mjs';
+import { DEAN_QUOTES, debtDropText, gameDate, recomputeRisk } from './derive.mjs';
 import { autoColor, optionItems } from './events.mjs';
 import { CHAINS, MINOR } from './events/event-pack-1.mjs';
 import { RIVAL_EVENTS, RIVAL_NEWS, RIVAL_VISITS } from './events/rival-events.mjs';
@@ -50,7 +50,7 @@ function hangzhouPreview(hz) {
   const at = items.findIndex((it) => it.value === 'export');
   out(); out(rule('═')); out();
   out('  ' + C.gray + '開源那一家的行動選單（游標停在灰項上）' + C.reset);
-  menuLines({ title: dateStr(hz) + '：這一季，你要做什麼？',
+  menuLines({ title: gameDate(hz) + '：這一季，你要做什麼？',
     desc: ['民意：' + moodWord(hz.mood)[1] + '　　你的地位：' +
       stageName(hz.origin, hz.stage, stageOpened(hz))] }, items, at)
     .forEach((line) => out(line));
@@ -134,7 +134,7 @@ function treatyPreview(base) {
     const items = actionItems(st);
     out(); out(rule('═')); out();
     out('  ' + C.gray + label + C.reset);
-    menuLines({ title: dateStr(st) + '：這一季，你要做什麼？',
+    menuLines({ title: gameDate(st) + '：這一季，你要做什麼？',
       desc: ['民意：' + moodWord(st.mood)[1] + '　　你的地位：' +
         stageName(st.origin, st.stage, stageOpened(st))] }, items,
     items.findIndex((it) => it.value === 'treaty')).forEach((line) => out(line));
@@ -195,7 +195,7 @@ export async function runPreview() {
     if (e.ref) { out(); for (const row of refRows(e.ref)) out(row); }
     out(); out('  ' + C.bold + '你要怎麼做？' + C.reset); out();
     (e.opts || []).forEach((o, i) => {
-      const lw = LABEL_W();
+      const lw = labelWidth();
       out('    ' + (i + 1) + '. ' + pad(fit(o.label, lw), lw) +
           C.gray + fit((o.hint || '') + (o.cost ? '  [需 $' + o.cost + 'M 餘裕]' : ''), screenW - 8 - lw) + C.reset);
     });
@@ -205,7 +205,7 @@ export async function runPreview() {
   /* 走玩家看到的那一份。自己組一份的後果是預覽出來的不是遊戲裡那一頁 ——
      tag 只要直接傳 a.tag 而不呼叫，預覽看到的就是一個函式。 */
   const actItems = actionItems(d);
-  menuLines({ header: () => header(d), title: dateStr(d) + '：這一季，你要做什麼？',
+  menuLines({ header: () => header(d), title: gameDate(d) + '：這一季，你要做什麼？',
     desc: ['民意：' + moodWord(d.mood)[1] + '　　你的地位：' +
       stageName(d.origin, d.stage, stageOpened(d))] }, actItems, 3)
     .forEach((l) => out(l));
@@ -217,7 +217,7 @@ export async function runPreview() {
   const tpAt = tpItems.findIndex((it) => it.value === 'espionage');
   out(); out(rule('═')); out();
   out('  ' + C.gray + '台北開局的行動選單（游標停在灰項上）' + C.reset);
-  menuLines({ title: dateStr(tp) + '：這一季，你要做什麼？',
+  menuLines({ title: gameDate(tp) + '：這一季，你要做什麼？',
     desc: ['民意：' + moodWord(tp.mood)[1] + '　　你的地位：' +
       stageName(tp.origin, tp.stage, stageOpened(tp))] }, tpItems, tpAt)
     .forEach((l) => out(l));
@@ -229,7 +229,7 @@ export async function runPreview() {
   const dfAt = dfItems.findIndex((it) => it.value === 'appeal');
   out(); out(rule('═')); out();
   out('  ' + C.gray + '國防部開局的行動選單（游標停在灰項上）' + C.reset);
-  menuLines({ title: dateStr(df) + '：這一季，你要做什麼？',
+  menuLines({ title: gameDate(df) + '：這一季，你要做什麼？',
     desc: ['民意：' + moodWord(df.mood)[1] + '　　你的地位：' +
       stageName(df.origin, df.stage, stageOpened(df))] }, dfItems, dfAt)
     .forEach((line) => out(line));

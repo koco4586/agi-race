@@ -1,6 +1,6 @@
 import readline from 'node:readline';
 
-import { ARGV, AUTO, C, chance, displayWidth, ESC, fit, LABEL_W, pad } from './util.mjs';
+import { ARGV, AUTO, C, chance, displayWidth, ESC, fit, labelWidth, pad } from './util.mjs';
 import { pick, screenW, syncW, termRows, wrapRows } from './util.mjs';
 
 /* ═══════════ 輸入 / 畫面引擎 ═══════════
@@ -203,7 +203,7 @@ export function scrollPlan(opts, items, idx) {
   const it = items[idx];
   const size = screenW + 'x' + termRows();
   if (!it) return { size, white: null, tags: [] };
-  const lw = LABEL_W();
+  const lw = labelWidth();
   const room = screenW - 8;
   const tailRest = it.disabled ? (it.reason ? ' ✗ ' + it.reason : '') : (it.hint ? ' ' + it.hint : '');
   const over = displayWidth(it.label) > lw || displayWidth(tailRest) > room - lw;
@@ -479,7 +479,7 @@ export function menuLines(opts, items, idx, at) {
   const top = L.length;
   L.push('');
   /*
-   * 一列是：前導四欄、編號兩欄（一項一鍵的選單印那一項的鍵）、「. 」、選項名補滿 LABEL_W()，
+   * 一列是：前導四欄、編號兩欄（一項一鍵的選單印那一項的鍵）、「. 」、選項名補滿 labelWidth()，
    * 再接選項名後面那一段（灰項的「✗ 理由」、可選項的 hint），那一段截在剩下的 rest 欄。
    * 那一段前面固定一個半形空格：選項名吃滿名字欄寬也不黏字，
    * 同一份選單每一列的那一段從同一欄起。只有名字的列（沒有理由、沒有 hint）不補這一格。
@@ -487,7 +487,7 @@ export function menuLines(opts, items, idx, at) {
   items.forEach((it, i) => {
     const sel = i === idx;
     const num = byKey ? keyCol(it.hotkey) : String(i + 1).padStart(2, ' ');
-    const lw = LABEL_W();
+    const lw = labelWidth();
     const label = pad(fit(it.label, lw), lw);
     const rest = screenW - 8 - lw;
     const slid = sel ? slidRow(it, lw, at) : null;

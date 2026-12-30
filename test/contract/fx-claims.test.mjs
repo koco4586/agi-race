@@ -28,7 +28,7 @@ import { allFxSources, makeState, runFx, claimsOf } from '../helpers.mjs';
  */
 const { sources: SOURCES, missing } = await allFxSources();
 
-/* 容差：擲骰與 TEMPO 整形會讓實際值差個百分之幾。 */
+/* 容差：擲骰與 tempoAt 整形會讓實際值差個百分之幾。 */
 const matches = (claim, actual) => Math.abs(actual - claim) <= Math.max(0.05, Math.abs(claim) * 0.05);
 
 describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {

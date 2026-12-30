@@ -169,8 +169,8 @@ describe('選項名後面那一格', () => {
       for (const cols of [100, 46]) {
         fixTerm(cols, 44);
         U.syncW();
-        const at = 8 + U.LABEL_W();                 // 前導四欄、編號兩欄、「. 」兩欄、名字欄
-        assert.equal(U.LABEL_W(), cols === 100 ? 24 : 12);
+        const at = 8 + U.labelWidth();                 // 前導四欄、編號兩欄、「. 」兩欄、名字欄
+        assert.equal(U.labelWidth(), cols === 100 ? 24 : 12);
         for (let idx = 0; idx < 4; idx++) {
           const rows = T.menuLines({ title: '你要怎麼做？' }, ITEMS, idx).map(strip);
           ITEMS.forEach((it, k) => {

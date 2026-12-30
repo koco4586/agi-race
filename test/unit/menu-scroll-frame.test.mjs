@@ -210,7 +210,7 @@ describe('SF3 menuLines 的每一幀', () => {
       const still = T.menuLines(opts, items, idx);
       const first = T.menuLines(opts, items, idx, scrollAt(scrollPlan(opts, items, idx), 0));
       const row = cursorAt(still);
-      const longName = displayWidth(it.label) > U.LABEL_W();
+      const longName = displayWidth(it.label) > U.labelWidth();
       first.forEach((line, n) => {
         if (n === row && longName) {
           if (!strip(line).includes(it.label)) bad.push('「' + it.label + '」游標那一列是「' + strip(line).trim() + '」，名字不完整');

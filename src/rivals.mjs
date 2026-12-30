@@ -1,6 +1,6 @@
 import { levelOf } from './core/levels.mjs';
 import { flush, menuLines, NOPAUSE, out, select } from './core/term.mjs';
-import { AUTO, bar, BARW2, C, displayWidth, maxBy, pad, round0, screenW, wrapRows } from './core/util.mjs';
+import { AUTO, bar, C, displayWidth, maxBy, pad, round0, screenW, shortBarWidth, wrapRows } from './core/util.mjs';
 import { strip, syncW, termRows, titleRule } from './core/util.mjs';
 import { dawnCell, dawnGauge, monitorCell, rivalGauge, statusStrip } from './dashboard.mjs';
 import { ALIGN_EFF_LABEL, alignEff, alignShown, clampAll, leader, valuation } from './derive.mjs';
@@ -344,10 +344,10 @@ function headRow(state, rival, tail) {
 function favorRow(state, rival) {
   const lvl = state.rel[rival.key];
   const label = '    ' + C.Wht + (rival.key === 'changming' ? CM_LABEL : '好感') + C.reset + ' ';
-  if (lvl === 3) return label + bar(1, 1, BARW2(), C.Wht);
+  if (lvl === 3) return label + bar(1, 1, shortBarWidth(), C.Wht);
   const thr = THRESH[rival.key][lvl];
   const score = round0(relScore(state, rival.key));
-  return label + bar(score, thr, BARW2(), C.Wht) + ' ' + score + C.gray + ' / ' + thr + C.reset;
+  return label + bar(score, thr, shortBarWidth(), C.Wht) + ' ' + score + C.gray + ' / ' + thr + C.reset;
 }
 
 /* 好感那一行接上等級的字；接上去超過 screenW - 2 就讓等級的字自己一行。level 是空字串就不接。 */

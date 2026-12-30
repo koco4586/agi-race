@@ -1,6 +1,6 @@
 import { levelOf, LEVELS, worldCap } from '../core/levels.mjs';
 import { C, chance, clamp, randFloat, randInt, round1 } from '../core/util.mjs';
-import { clampAll, credibility, gainDecay, GROWTH_PACE, pickFresh, TEMPO } from '../derive.mjs';
+import { clampAll, credibility, gainDecay, GROWTH_PACE, pickFresh, tempoAt } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
 import { eventScreen } from '../screens.mjs';
 import { tl } from '../timeline.mjs';
@@ -57,11 +57,11 @@ export function tickDawn(state) {
   const st = state.dawn;
   // 它不受國際監管拘束；監管越緊，被綁住的那幾家越慢，它挖到的人與晶片就越多
   let g = st.base * (1 + state.reg / 62) * Math.pow(1.051, state.turn) *
-          gainDecay(st.cap) * randFloat(0.85, 1.15) * GROWTH_PACE * TEMPO(st.cap);
+          gainDecay(st.cap) * randFloat(0.85, 1.15) * GROWTH_PACE * tempoAt(st.cap);
   if (state.reg > 55) g += 0.45 * gainDecay(st.cap) * GROWTH_PACE;
   st.cap += g;
   // 他們確實投資「可控性」—— 只是那個「可控」指的是對計畫自己可控
-  st.align += 0.45 * randFloat(0.6, 1.5) * gainDecay(st.align) * 1.7 * GROWTH_PACE * TEMPO(st.align);
+  st.align += 0.45 * randFloat(0.6, 1.5) * gainDecay(st.align) * 1.7 * GROWTH_PACE * tempoAt(st.align);
 
   if (!st.revealed && (st.cap > 20 || state.reg > 48)) st.revealed = true;
 

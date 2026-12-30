@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { SRC_DIR, SRC, srcFiles } from '../helpers.mjs';
+import { SRC_DIR, SRC, enableAuto, load, srcFiles } from '../helpers.mjs';
 
 const run = promisify(execFile);
 const FILES = srcFiles();
@@ -129,24 +129,22 @@ describe('相依結構', () => {
 });
 
 describe('匯出名稱', () => {
-  const owner = {};
-  const dup = [];
-  for (const f of FILES) {
-    const t = read(f);
-    /* let 也要抓：screenW 與 SAFE 是可變的匯出（syncW() 會重新指派） */
-    const names = [
-      ...[...t.matchAll(/^export\s+(?:async\s+)?function\s+(\w+)/gm)].map((m) => m[1]),
-      ...[...t.matchAll(/^export\s+(?:const|let|var)\s+(\w+)/gm)].map((m) => m[1]),
-    ];
-    for (const n of names) {
-      if (owner[n]) dup.push(`${n}（${owner[n]} 與 ${f}）`);
-      else owner[n] = f;
+  /*
+   * 兩個模組匯出同一個名字，看的人分不出 import 進來的是哪一個，改的時候容易改錯一份。
+   * 兩邊各有人用的時候，型別檢查、ESLint 與 knip 都不報，只有這一條會紅。
+   *
+   * 每一個模組匯出哪些名字，從載入的模組讀，不掃原始碼：export 不管怎麼寫都算。
+   */
+  test('沒有兩個模組匯出同一個名字', async () => {
+    enableAuto();
+    const owner = new Map();
+    const dup = [];
+    for (const f of FILES) {
+      for (const name of Object.keys(await load(f))) {
+        if (owner.has(name)) dup.push(`${name}（${owner.get(name)} 與 ${f}）`);
+        else owner.set(name, f);
+      }
     }
-  }
-
-  test('沒有兩個模組匯出同一個名字', () => {
-    /* 撞名在這個專案炸過三次：本地變數叫 out / pick，
-       正好蓋掉 term.mjs 和 util.mjs 的同名匯出。 */
     assert.deepEqual(dup, [], `重複的頂層匯出：${dup.join('、')}`);
   });
 });

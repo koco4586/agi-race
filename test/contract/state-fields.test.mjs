@@ -11,8 +11,7 @@ import { srcFiles, SRC_DIR } from '../helpers.mjs';
  * 死欄位的代價不是效能，是誤導：下一個人讀到 state.accordStage 會以為共管有階段記錄、
  * 照著它寫一段邏輯，然後發現那個數字永遠是 0。
  *
- * 這是正規表示式掃原始碼，不是真的 parser —— 跟 tools/check-modules.mjs 同一種
- * 東西，同一種限制：**它抓到的都是真的問題；它沒抓到不代表沒問題。**
+ * 這是正規表示式掃原始碼，不是真的 parser：**它抓到的都是真的問題；它沒抓到不代表沒問題。**
  * 已知掃不到的三種：
  *   1. 動態存取（milestones.mjs 的 state[m.flag]、state[k] = v）
  *   2. 同名不同物件（r.cap / c.money 會被算成有人讀 state.cap / state.money）

@@ -10,7 +10,6 @@
  * 可以跟 --fast 一起帶（那時候只換快的區塊）。
  *
  *   組  項                  擋什麼
- *   快  模組完整性          tools/check-modules.mjs：兩個模組匯出同一個名字
  *   快  換行                .cmd 與 .bat 每一行是 CRLF，其餘的檔一個 CR 都沒有（.gitattributes 的規矩）；
  *                           有 .git 的樹掃哪些檔問 git，沒有 .git 的照 .gitignore 判
  *   快  快的區塊與衝突記號  tools/doc-blocks.mjs：文件裡產的快的區塊跟樹一致、記號成對、沒有合併衝突的記號
@@ -91,13 +90,6 @@ function inTemp(fn) {
 const plain = (text) => text.split(CR).join('').replace(new RegExp(ESC + '\\[[0-9;?]*[A-Za-z]', 'g'), '');
 
 /* ── 快的一組 ── */
-
-/* 模組完整性：check-modules 自己判、自己給結束碼 */
-function modules() {
-  const r = node([path.join('tools', 'check-modules.mjs')]);
-  const lines = linesOf(r.out);
-  return { ok: r.status === 0, note: lines[0] || '', detail: r.status === 0 ? [] : lines };
-}
 
 /* 沒有 .git 的樹（git archive 解開的副本、下載的壓縮檔）沒有 git 可問，換行那一項自己讀 .gitignore。
    每一條換成正則：* 不跨 /；結尾是 / 的只比資料夾；中間有 / 的比相對路徑，其餘比名字。
@@ -751,7 +743,6 @@ function launcher() {
 
 /* 順序就是印的順序，快的在前；名字是最後一行「沒過：…」列的那個。慢的區塊要排在測試後面：它用測試那一項收的數 */
 const ITEMS = [
-  { name: '模組完整性', fast: true, run: modules },
   { name: '換行', fast: true, run: newlines },
   { name: '快的區塊與衝突記號', fast: true, run: blocks },
   { name: '畫面（--audit 98 欄）', fast: true, run: audit },

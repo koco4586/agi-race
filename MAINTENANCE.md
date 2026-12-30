@@ -36,7 +36,7 @@
 |---|---|
 | 這是什麼 | 零相依的 Node ESM CLI 文字遊戲，繁體中文。每個資料夾有幾個檔，看這張表底下那一張 |
 | 入口 | `agi-race.mjs`（33 行，只解析 `ARGV`，分派到 `main` / `runAudit` / `runLevels` / `runPreview`） |
-| 真正的程式 | `src/` 底下的模組：幾個、怎麼分看底下那一張，`node tools/check-modules.mjs` 第一行印的是同一個數。分層表在『目錄』，模組檔頭不帶章節編號 |
+| 真正的程式 | `src/` 底下的模組：幾個、怎麼分看底下那一張。分層表在『目錄』，模組檔頭不帶章節編號 |
 | 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:fs`、`node:path`、`node:url`、`node:child_process`、`node:util`、`node:crypto`。維護才要的在 `devDependencies`（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控），一鍵檢查用它們：`eslint` 掃寫錯的程式與風格；`eslint-plugin-simple-import-sort` 是 ESLint 的外掛，管 import 的順序；`typescript` 只拿來檢查型別，不產檔、不換語言；`knip` 找 `src/` 裡沒有人用的匯出與沒有人載入的模組。**永遠不要加 `dependencies`；`devDependencies` 只准有名單上的那幾個**（`test/contract/modules.test.mjs`「零相依」兩條擋著：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 恰好是那一支的 `ALLOWED`）。要多准一個：`npm install --save-dev --save-exact 名字@版本`，加進 `ALLOWED`，這一格寫它做什麼 |
 | 檢查 | 改完跑 `npm run check`：一鍵檢查，約 170 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 11 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint、型別檢查與沒有人用的匯出那三項要用；`npm test` 不必）。最慢的一項是測試，約 120 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
 | 版本控制 | git。動之前確認工作區乾淨。 |
@@ -47,7 +47,7 @@
 |---|---:|---|
 | `src/` | 61 個模組 | 平放 28 · `core/` 5 · `events/` 11 · `historics/` 2 · `legends/` 3 · `storylines/` 12 |
 | `test/` | 155 個檔 | 測試檔 `unit/` 17 · `contract/` 130 · `regression/` 5；其餘 `helpers.mjs`、`snapshots/picked-words.cells.mjs`、`snapshots/wage-places.cells.mjs` |
-| `tools/` | 12 支 | `balance` · `break-check` · `check` · `check-echoes` · `check-legends` · `check-modules` · `classify` · `debut` · `doc-blocks` · `first-quarter` · `mutate` · `snapshot` |
+| `tools/` | 11 支 | `balance` · `break-check` · `check` · `check-echoes` · `check-legends` · `classify` · `debut` · `doc-blocks` · `first-quarter` · `mutate` · `snapshot` |
 <!-- /gen:tree -->
 
 <!-- gen:tests -->
@@ -80,7 +80,6 @@ npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是�
 
 | 組 | 項 | 擋什麼 | 秒 |
 |---|---|---|---:|
-| 快 | 模組完整性 | `tools/check-modules.mjs`：兩個模組匯出同一個名字（讀法在下面的診斷腳本那張表） | 0.7 |
 | 快 | 換行 | `.cmd`、`.bat` 每一行是 CRLF，其餘的檔一個 CR 都沒有（`.gitattributes` 的規矩）。讀的是工作區裡的檔，掃哪幾支：有 `.git` 的樹問 git（`git ls-files -z --cached --others --exclude-standard`），追蹤的加上沒追蹤也沒被忽略的，`.gitignore`、`.git/info/exclude` 與全域設定忽略的都照 git 不掃；問不到 git（叫不起來、結束碼不是 0、這一棵不是倉庫的根）這一項不過，不改走別條路。沒有 `.git` 的樹（`git archive` 解開的副本）自己讀 `.gitignore`：`!` 開頭與帶 `**`、`?`、`[…]`、反斜線的規則它不認，那一條不套用、摘要底下一條印一行，這一項照判。前 8000 個位元組有 NUL 的當二進位不判。只有它在守 | 0.3 |
 | 快 | 快的區塊與衝突記號 | `tools/doc-blocks.mjs`：文件裡產的快的區塊跟樹上數的一樣，檔數、內容的個數與測試檔頭抽的誰在守都是（底下那一張）；`README.md` 那一幀第一季的畫面，圖那一行（連替代文字）、收起來的文字版那一塊與整份的圖 `docs/first-quarter.svg`，跟遊戲現在畫的逐字一樣；圖底下那一句手寫的數與效果跟同一幀對得上（核數的句子：對不上就不過，`--write` 不改它）。`src/` 有一個模組載不起來，內容的個數那幾塊都不比、這一項不過；測試檔頭的「規矩」那一行寫壞了，誰在守那一塊不比、這一項不過。記號不成對、名字它不認得、區塊外面有合併衝突的記號，也不過，而且 `--write` 一個檔都不寫 | 1.4 |
 | 快 | 畫面 | `node agi-race.mjs --audit --cols 98` 印的判定：超寬的行 0、時間線分頁與結算頁段落 `✓`、六個終端高度都 `✓ 核心狀態完整`、選單高度每一列 `✓ 放得下`、沒有 `AUDIT ERROR`；每一組都要讀得到。`--audit` 自己的結束碼永遠是 0，這一項讀它的輸出判 | 1.5 |
@@ -130,7 +129,7 @@ node tools/snapshot.mjs                  # 快照：逐份比作者挑定的字�
 | 層 | 守什麼 | 例 |
 |---|---|---|
 | `test/unit/` | 純函式的性質 | `eraInflation` 單調不減、`fit()` 不切半個全形字、`wageInflation` 漲得比 `spendInflation` 慢、`nudgeAccord` 的 96 上限、四家的關係分數各讀各的欄位 |
-| `test/contract/` | 跨模組的結構、版面與詞彙；一條規矩的家；測試、工具與文件自己的規矩 | 每個模組單獨當進入點都載得起來（TDZ）、行動說明不超過 66 欄、`core/` 不往上依賴、選單不提玩家還沒遇到的東西、風險揭露頁演過之前不印安全債、作者挑定的字逐字不變、測試的名字講它守的那一件 |
+| `test/contract/` | 跨模組的結構、版面與詞彙；一條規矩的家；測試、工具與文件自己的規矩 | 每個模組單獨當進入點都載得起來（TDZ）、沒有兩個模組匯出同一個名字、行動說明不超過 66 欄、`core/` 不往上依賴、選單不提玩家還沒遇到的東西、風險揭露頁演過之前不印安全債、作者挑定的字逐字不變、測試的名字講它守的那一件 |
 | `test/regression/` | 一整場遊戲的湧現行為 | 同一顆種子跑出同一場、結局分布落在設計區間、公司地位階梯的節奏、沒有一場到 100 之後沒被問過簽不簽 |
 
 **一條規矩誰在守：**
@@ -234,12 +233,11 @@ node tools/snapshot.mjs                  # 快照：逐份比作者挑定的字�
 
 ### 診斷腳本 —— 一支一支跑的儀器
 
-一鍵檢查跑其中幾支：`check-modules`、`--audit --cols 98` 與 `--cols 46`、`debut`、`check-legends` 帶 `--seed 1`；啟動器那一項另經 `play.sh` 跑一次 `--levels`。平衡三段的十個數字從 `balance.test.mjs` 收，不跑 `tools/balance.mjs`。
+一鍵檢查跑其中幾支：`--audit --cols 98` 與 `--cols 46`、`debut`、`check-legends` 帶 `--seed 1`；啟動器那一項另經 `play.sh` 跑一次 `--levels`。平衡三段的十個數字從 `balance.test.mjs` 收，不跑 `tools/balance.mjs`。
 這張表講每一支自己怎麼讀；其餘的只印給人看、不擋。
 
 | 指令 | 算過的條件 | 怎麼判讀 |
 |---|---|---|
-| `node tools/check-modules.mjs`（不到一秒，一鍵檢查的第一項） | `✓`、結束碼 0 | 擋**兩個模組匯出同一個名字**：看的人分不出 import 進來的是哪一個，改的時候容易改錯一份。兩邊各有人用的時候，型別檢查、ESLint 與 knip 都不報 |
 | `node tools/balance.mjs`（一段 300 場約 10 秒） | 十個數字跟基準一位不差 | 它是**儀器不是測試**，不判斷好壞。純改名／純搬家／純文案改寫之後必須完全相同；改門檻、加內容會動：跑 `npm run check -- --write`，基準那一塊就換成新的。`balance.test.mjs` 守的是區間（有寬度，擋得住壞掉、擋不住悄悄漂 0.3%）。基準在『數值規則』 |
 | `node tools/debut.mjs`（約 15 秒，四個子行程同時跑；一鍵檢查完整那一次的慢的區塊跑它） | 沒有硬性通過條件；量不到就結束碼 1、不印表 | 說明梯子的登場 cap：能力軸上的每一項 `unlock` 第一次成立那一刻的能力（種子 1~200），與第二種形狀第一次成立那一刻的（種子 1~900）；量法與那一張表在 ADDING-CONTENT『行動與說明梯子』。不帶旗標印給人看，`--json` 給一鍵檢查。第二種形狀那一列要讓自動玩家按協定，所以它**靠 `src/loop.mjs` 的一行字**：`autoChoice` 裡判 `process.env.REG === '1'` 的那一行（監管玩法按公開呼籲的那一行）。量那一列的子行程載入 `src/loop.mjs` 時在那一行之後插一段（不寫檔），那一行改了任何一個字就量不到、慢的區塊不過，訊息印那一行與出現幾次：改那一行就照改 `tools/debut.mjs` 的 `ANCHOR`。另兩種量不到：插的那一段沒生效（900 場一場都沒簽成）、子行程跑的種子跟該跑的對不上 |
 | `node agi-race.mjs --audit --cols 98`（96 欄版面；一鍵檢查的畫面那一項） | 去色碼後第一行 `超寬的行：0`、第二行 `時間線分頁：✓`、第三行 `結算頁段落：✓`、六個終端高度都是 `✓ 核心狀態完整`、高度清單二十四列 `✓ 放得下`（行動選單、台北選單、國防部選單、開源選單、國防部軍事合約、台北招募選單各四個終端高度；標準是列數 − 1 行）；整份輸出沒有 `AUDIT ERROR` | 行動選單掃兩份（有錢／沒錢），「✗ 資金不足」那一行只有付不起的時候才畫得出來；台北選單、國防部選單、開源選單與國防部軍事合約那幾份探針的游標停在灰項上。台北偷情報與出口管制、開源那一家出口管制照各自 `barred` 的 tiers 每一層各畫一次（台北那兩項 `origin-gates.test.mjs` G21 守）。核心狀態那六列有 `test/contract/layout.test.mjs`「--audit 的核心狀態完整性」守（44 與 96 欄各跑一次）。**加新的內容池要順手加進 `src/audit.mjs` 的掃描清單**（『加一個內容池或畫面要動的手寫清單』）；清單是手寫的，有測試盯著的只有三處：業界動態的出處（`news-audit.test.mjs`）、對手格都在回聲探針裡（`rival-pools.test.mjs`）、結算頁二十八段都印得出來（`aftermath.test.mjs`）。退出碼永遠是 0，一鍵檢查讀的就是這幾列 |
@@ -354,7 +352,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | `agi-race.mjs` | 入口：解析 ARGV，分派到 `main` / `runAudit` / `runLevels` / `runPreview` |
 | `src/` | 遊戲本體的模組：一部分平放，其餘在 `core/`、`events/`、`historics/`、`legends/`、`storylines/`；每一層放什麼在下面幾小節，每一個資料夾幾個檔在『先知道這幾件事』那張產的表 |
 | `test/` | 三層測試 `unit/`、`contract/`、`regression/` 與共用入口 `helpers.mjs`（『會擋你的東西』的測試那一段） |
-| `tools/` | 零相依，不屬於遊戲本體：一鍵檢查 `check`、產文件區塊的 `doc-blocks`（README 那一幀第一季的畫面由它叫 `first-quarter` 畫）、診斷腳本（`check-modules`、`balance`、`debut`、`check-echoes`、`check-legends`、`mutate`，讀法在『會擋你的東西』）、掃描器的底座 `classify` |
+| `tools/` | 零相依，不屬於遊戲本體：一鍵檢查 `check`、產文件區塊的 `doc-blocks`（README 那一幀第一季的畫面由它叫 `first-quarter` 畫）、診斷腳本（`balance`、`debut`、`check-echoes`、`check-legends`、`mutate`，讀法在『會擋你的東西』）、掃描器的底座 `classify` |
 | `玩遊戲.cmd` · `玩遊戲-相容模式.cmd` | Windows 啟動器（後者關掉 ANSI 與全形對齊）。會呼叫 `agi-race.mjs`，路徑不要改 |
 | `play.sh` | Linux / macOS / WSL2 啟動器。**純 POSIX sh，不是 bash** —— 有人會 `sh play.sh`，那時候 `${BASH_SOURCE[0]}` 直接吐 Bad substitution。它自己解析符號連結、檢查 node 版本、locale 不是 UTF-8 時提醒，然後原樣傳參數。改完要用 WSL2 或真的 Linux 跑過，Git Bash 不算數 |
 | `AGENTS.md` | 給來改這個倉庫的 coding agent：做哪一件事之前先翻這兩份維護文件的哪一節，與做錯了也沒有檢查會紅的幾件事 |

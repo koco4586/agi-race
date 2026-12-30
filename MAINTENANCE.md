@@ -38,7 +38,7 @@
 | 入口 | `agi-race.mjs`（33 行，只解析 `ARGV`，分派到 `main` / `runAudit` / `runLevels` / `runPreview`） |
 | 真正的程式 | `src/` 底下的模組：幾個、怎麼分看底下那一張，`node tools/check-modules.mjs` 第一行印的是同一個數。分層表在『目錄』，模組檔頭不帶章節編號 |
 | 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:fs`、`node:path`、`node:url`、`node:child_process`、`node:util`、`node:crypto`。維護才要的只有 `devDependencies` 的 `eslint` 一個（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控）。**永遠不要加 `dependencies`，`devDependencies` 不要加第二個**（`test/contract/modules.test.mjs`「零相依」兩條擋著：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 只有 `eslint`） |
-| 檢查 | 改完跑 `npm run check`：一鍵檢查，約 170 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 6 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint 那一項與合約層的兩條要用）。最慢的一項是測試，約 125 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
+| 檢查 | 改完跑 `npm run check`：一鍵檢查，約 170 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 6 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint 那一項要用；`npm test` 不必）。最慢的一項是測試，約 120 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
 | 版本控制 | git。動之前確認工作區乾淨。 |
 | 換行 | 一律 **LF**（`.cmd` 例外用 CRLF），`.gitattributes` 鎖住。寫檔案的工具很容易破壞它，見『已知的粗糙處』 |
 
@@ -54,9 +54,9 @@
 | 測試 | 條數（tap 的 `# pass`） |
 |---|---:|
 | `test/unit/` | 267 |
-| `test/contract/` | 1080 |
+| `test/contract/` | 1078 |
 | `test/regression/` | 58 |
-| 合計（`npm test`） | 1405 |
+| 合計（`npm test`） | 1403 |
 <!-- /gen:tests -->
 
 兩張都是 `tools/doc-blocks.mjs` 產的：上面那張數 `.mjs`，加了或刪了檔就跑 `npm run check -- --fast --write`；這一張是一鍵檢查完整那一次跑三層時收的，加了或刪了測試就跑 `npm run check -- --write`。行數不寫：每一筆都會變，要看就跑 `find src -name '*.mjs' | xargs wc -l`。
@@ -84,7 +84,7 @@ npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是�
 | 快 | 換行 | `.cmd`、`.bat` 每一行是 CRLF，其餘的檔一個 CR 都沒有（`.gitattributes` 的規矩）。讀的是工作區裡的檔，掃哪幾支：有 `.git` 的樹問 git（`git ls-files -z --cached --others --exclude-standard`），追蹤的加上沒追蹤也沒被忽略的，`.gitignore`、`.git/info/exclude` 與全域設定忽略的都照 git 不掃；問不到 git（叫不起來、結束碼不是 0、這一棵不是倉庫的根）這一項不過，不改走別條路。沒有 `.git` 的樹（`git archive` 解開的副本）自己讀 `.gitignore`：`!` 開頭與帶 `**`、`?`、`[…]`、反斜線的規則它不認，那一條不套用、摘要底下一條印一行，這一項照判。前 8000 個位元組有 NUL 的當二進位不判。只有它在守 | 0.3 |
 | 快 | 快的區塊與衝突記號 | `tools/doc-blocks.mjs`：文件裡產的快的區塊跟樹上數的一樣，檔數、內容的個數與測試檔頭抽的誰在守都是（底下那一張）；`README.md` 那一幀第一季的畫面，圖那一行（連替代文字）、收起來的文字版那一塊與整份的圖 `docs/first-quarter.svg`，跟遊戲現在畫的逐字一樣；圖底下那一句手寫的數與效果跟同一幀對得上（核數的句子：對不上就不過，`--write` 不改它）。`src/` 有一個模組載不起來，內容的個數那幾塊都不比、這一項不過；測試檔頭的「規矩」那一行寫壞了，誰在守那一塊不比、這一項不過。記號不成對、名字它不認得、區塊外面有合併衝突的記號，也不過，而且 `--write` 一個檔都不寫 | 1.4 |
 | 快 | 畫面 | `node agi-race.mjs --audit --cols 98` 印的判定：超寬的行 0、時間線分頁與結算頁段落 `✓`、六個終端高度都 `✓ 核心狀態完整`、選單高度每一列 `✓ 放得下`、沒有 `AUDIT ERROR`；每一組都要讀得到。`--audit` 自己的結束碼永遠是 0，這一項讀它的輸出判 | 1.5 |
-| 快 | ESLint | `eslint .`，跟 `npm run lint` 同一個指令（規則與記數檔在下面的風格規則那一段）。沒裝就不過，訊息叫你跑 `npm ci` | 2.6 |
+| 快 | ESLint | `eslint .`，跟 `npm run lint` 同一個指令（規則與記數檔在下面的風格規則那一段）；再做規則清單的體檢：交給 ESLint 的每一條風格規則餵一段寫錯的程式，有一段沒被報就不過（設定檔裡那一條被拿掉或改鬆）。`npm test` 不跑 ESLint。沒裝就不過，訊息叫你跑 `npm ci` | 3.4 |
 | 慢 | 測試 | 三層各跑一次，條數讀 tap 的 `# pass`；沒過的每一條印名字、檔:行與訊息的第一行。順便收三層各幾條、`style.test.mjs` 印的棘輪實測與 `balance.test.mjs` 印的兩行（三段各自的十個數字、這一次判的界），給下一項 | 127 |
 | 慢 | 慢的區塊 | 文件裡產的慢的區塊跟這一次量的一樣：三層條數、棘輪實測與平衡三段（種子 1、301、601 各 300 場，都是上一項收的，這一項不再跑一次）、`node agi-race.mjs --audit --cols 46` 第一行的超寬行數、`tools/debut.mjs --json` 量的說明梯子登場 cap（ADDING-CONTENT『行動與說明梯子』那一張）；整份產的 `test/regression/balance-bands.json` 跟這一次判的界一樣。測試那一項沒過，條數、棘輪與平衡那三塊、`balance-bands.json` 都不比，這一項也不過；`debut` 量不到，那一塊不比、這一項也不過 | 15 |
 | 慢 | 傳奇可達 | `node tools/check-legends.mjs 200 --seed 1`：一位傳奇三種玩法都出不來，或三種玩法的平均人數出了 2.5 ~ 4.2。測試層不擋 | 19 |
@@ -105,7 +105,7 @@ npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是�
 |---|---|
 | 可執行位元讀 git 索引 | 可執行位元只記在 git 索引裡（Windows 的檔案系統沒有這個位元），啟動器那一項讀 `git ls-files -s`，不是 `100755` 就不過。樹上沒有 `.git`（`git archive` 解開的副本、下載的壓縮檔）就沒有索引：那一小項不判，摘要寫「這一棵沒有 .git：可執行位元沒讀」，`dash` 那一半照跑、整項過不過看它。這種樹上直接跑完整的一次就好 |
 | 要有 `dash` | Debian／Ubuntu 內建。Windows 用 Git for Windows 的 `usr/bin/dash.exe`：PATH 上沒有，就照 `git --exec-path` 往上找。都找不到，啟動器那一項不過 |
-| 子行程不帶六個環境變數 | `GOOD`、`REG`、`SAFE`、`TGT`、`TRACE` 是模擬玩家的開關，殼層裡留著一個，測試（平衡三段在裡面）與傳奇跑的就不是同一批遊戲；`AGI_MUTATING` 是突變與機械關的子行程帶的，帶著它測試會跳過三條：`style.test.mjs` 跑 ESLint 的那兩條（記數檔對得上、規則清單的體檢）與 `mutate-anchors.test.mjs` 那一條（每一筆的 from 找得到） |
+| 子行程不帶六個環境變數 | `GOOD`、`REG`、`SAFE`、`TGT`、`TRACE` 是模擬玩家的開關，殼層裡留著一個，測試（平衡三段在裡面）與傳奇跑的就不是同一批遊戲；`AGI_MUTATING` 是突變與機械關的子行程帶的，帶著它測試會跳過 `mutate-anchors.test.mjs` 那一條（每一筆的 from 找得到） |
 | 設定檔跑的是同一支 | `.github/workflows/ci.yml` 一個 job、四步：取碼、裝 Node、`npm ci`、`npm run check`。三格：Ubuntu × Node 24（`engines` 的下限）、Ubuntu × Node 26（比下限新的那一條長期支援線）、Windows × Node 24（玩家用 `.cmd` 開的那一邊）。要加一道把關，加進 `tools/check.mjs`，不加進設定檔 |
 
 ### 測試
@@ -115,14 +115,14 @@ npm test                 # 三層，約 105 秒
 npm run test:unit        # 約 10 秒
 npm run test:contract    # 約 75 秒（TDZ 那一檔單獨跑就要 34 秒）
 npm run test:regression  # 約 37 秒
-npm run lint             # 只跑 ESLint（eslint .），約 4 秒；合約層 style.test.mjs 的倒數第二條跑的就是它
+npm run lint             # 只跑 ESLint（eslint .），約 3 秒；npm test 不跑它，一鍵檢查的 ESLint 那一項跑的就是它
 node --test --test-reporter=tap test/contract/<檔>.test.mjs   # 單跑一支、看每一條紅的整則訊息
 node tools/break-check.mjs <清單.json>   # 機械關：照清單在副本上改壞、只跑點名的檔，核對該紅的紅了沒有
 node tools/snapshot.mjs                  # 快照：逐份比作者挑定的字，--accept 點名收下
 ```
 
 三層加起來就是 `npm test` 的條數：它只撿三層的 `*.test.mjs`，`test/helpers.mjs` 是共用的入口、不算一條。每一層有幾支檔、幾條，在『先知道這幾件事』那兩張產的表。
-沒有 `npm ci` 過的樹上，`npm test` 只紅 ESLint 那一條（規則清單的體檢那一條跳過），訊息叫你跑 `npm ci`；遊戲本身照跑。
+測試一個套件都不用：沒有 `npm ci` 過的樹上，`npm test` 照樣全綠；一鍵檢查的 ESLint 那一項不過，訊息叫你跑 `npm ci`。遊戲本身照跑。
 `package.json` 的 `engines` 是 `>=24.0.0`，整段落在 ESLint 10 要的 Node 範圍（`^20.19.0 || ^22.13.0 || >=24`）裡：照 `engines` 裝的 Node 都跑得動維護用的 ESLint。
 
 | 層 | 守什麼 | 例 |
@@ -167,7 +167,7 @@ node tools/snapshot.mjs                  # 快照：逐份比作者挑定的字�
 | 印什麼 | 一筆一行：`✓` 或 `✗`、`id`、該紅的紅了沒（沒點名卻紅的另印條數）、秒數；`✓` 的底下每一條紅的印名字與訊息的第一行 |
 | 結束碼 | 0 每一筆都照宣稱紅了；1 有一筆沒照宣稱：沒紅、改壞之後沒跑到（那一支載不起來也算）、對不到那一條、改壞之前就紅、`from` 不是恰好一次、一支檔跑超過五分鐘；2 參數或清單的形狀不對、副本的位置在這一棵裡，一筆都不跑，或跑到一半它自己出錯（抄檔、刪檔被擋這一類），判不出來 |
 | 改的是副本 | 每一筆另開一份這一棵的副本（不帶 `.git`、`node_modules/` 與 `.gitignore` 整個忽略的頂層資料夾，修改時間照抄），開在作業系統的暫存資料夾，`--work <資料夾>` 換地方；那個資料夾在這一棵裡就不跑。路徑不准帶 `..`、不准是絕對路徑；跑完核清單點名的檔在這一棵裡沒變 |
-| 跑測試的子行程 | 不帶 `GOOD`、`REG`、`SAFE`、`TGT`、`TRACE`；帶 `AGI_MUTATING=1`，跳過 `style.test.mjs` 跑 ESLint 的那兩條與 `mutate-anchors.test.mjs` 那一條。點名被跳過的，那一筆改壞之前就算被跳過、不跑，算沒照宣稱 |
+| 跑測試的子行程 | 不帶 `GOOD`、`REG`、`SAFE`、`TGT`、`TRACE`；帶 `AGI_MUTATING=1`，跳過 `mutate-anchors.test.mjs` 那一條。點名被跳過的，那一筆改壞之前就算被跳過、不跑，算沒照宣稱 |
 
 「規矩」那一行，一條規矩一行、不折行，寫在檔頭（第一個 `test(` 或 `describe(` 之前）：
 
@@ -248,7 +248,7 @@ node tools/snapshot.mjs                  # 快照：逐份比作者挑定的字�
 | `node agi-race.mjs --sim 300 --diff all` | 看對照表，不看勝率 | 也可以指定單一難度 `easy` / `normal` / `hard` / `brutal`。**量的是選擇分佈的分歧度**，怎麼讀在『數值規則』的「難度」 |
 | `node tools/check-echoes.mjs`（預設 150 場，`diag-runs.test.mjs` 守著這個預設；動過事件的 `b` 正文或 `after` 前置 id 才跑，兩個欄位見 ADDING-CONTENT 的『小事件的資料形狀』） | 三項 `✓`：至少觸發一條的場次 ≥ 70%、平均每場 ≥ 2.0 條、遠低於期望值 = 0 條 | **「掛零」本身不是病徵，要跟期望值比**：鏈 `a → b` 的上限就是 `a` 的出現率，比的是「`a` 出現過的場次 × `b` 自己的出現率」。方向對的鏈只會比期望值高（`afterBoost` 拉五倍），低到剩五分之一以下就是方向寫反了。`--order` 印首次出現的季數中位數，`--all` 印每條鏈的觸發率。結果跟著那一批場次走：同一棵樹換一批場次，「遠低於期望值」會在 0 與 1、2 條之間跳 |
 | `node tools/check-legends.mjs`（預設每種玩法 120 場，`diag-runs.test.mjs` 守著這個預設；動過傳奇的 `needs` 硬門檻／`want` 親和度權重／`p` 基礎機率才跑，三個欄位見 ADDING-CONTENT 的『傳奇：needs + want』；一鍵檢查跑 `200 --seed 1`） | 兩項 `✓`：三種玩法都掛零的 0 位、三種玩法的平均人數 2.5~4.2 | 跑預設 / `REG=1` 監管 / `GOOD=1` 聖人三種。只在一種玩法出現得了是正常的（那正是「不同的打法召來不同的人」）。三種都 0% 才算失敗：那一頁二十幾行手寫內容沒有任何人讀得到 |
-| `node tools/mutate.mjs <副本>`（十八筆，每筆跑一次整套；整輪要跑二十幾分鐘，不進一鍵檢查） | 十八個破壞全部被抓到 | 依序打掉公信力的事故懲罰、`usd()` 的金額格式、`wrap()` 的折行、選單的解鎖隱藏、公司地位的現金項、能力等級的取整、安全債的累積、`--sim` 的固定種子、破產要連兩季、ALIGNED 的就緒度門檻、自主研究的安全債、監管的產業反推、對手風險裡的安全債、玩家的事故機率、安全鏈的對齊投入、側寫的靜默地帶、遊說的 `run`、`unseedRng`。跑過一次整輪的紀錄（2026-11-01）：十八筆全部抓到，約二十六分鐘；最薄的是只紅 1 條的三筆：自主研究的安全債、玩家的事故機率、`unseedRng`；紅最多的是 `usd()` 的金額格式，130 條。各紅幾條會跟著測試變。`mutate-anchors.test.mjs` 與 `style.test.mjs` 的 ESLint 那兩條在突變中跳過（`mutate.mjs` 自己帶 `AGI_MUTATING=1`），紅的條數不含它們，副本也不必裝 ESLint。它會真的改寫給它的路徑底下的檔案、跑完再寫回去，中途打斷就留下突變的那個檔：給一份副本（`git archive HEAD` 解開，再放進要驗的改動），不要給工作中的 repo |
+| `node tools/mutate.mjs <副本>`（十八筆，每筆跑一次整套；整輪要跑二十幾分鐘，不進一鍵檢查） | 十八個破壞全部被抓到 | 依序打掉公信力的事故懲罰、`usd()` 的金額格式、`wrap()` 的折行、選單的解鎖隱藏、公司地位的現金項、能力等級的取整、安全債的累積、`--sim` 的固定種子、破產要連兩季、ALIGNED 的就緒度門檻、自主研究的安全債、監管的產業反推、對手風險裡的安全債、玩家的事故機率、安全鏈的對齊投入、側寫的靜默地帶、遊說的 `run`、`unseedRng`。跑過一次整輪的紀錄（2026-11-01）：十八筆全部抓到，約二十六分鐘；最薄的是只紅 1 條的三筆：自主研究的安全債、玩家的事故機率、`unseedRng`；紅最多的是 `usd()` 的金額格式，130 條。各紅幾條會跟著測試變。`mutate-anchors.test.mjs` 那一條在突變中跳過（`mutate.mjs` 自己帶 `AGI_MUTATING=1`），紅的條數不含它；測試一個套件都不用，副本不必裝。它會真的改寫給它的路徑底下的檔案、跑完再寫回去，中途打斷就留下突變的那個檔：給一份副本（`git archive HEAD` 解開，再放進要驗的改動），不要給工作中的 repo |
 | `node tools/break-check.mjs <清單.json>`（機械關；一筆約是點名那幾支檔跑一次的時間，開副本不到一秒，改壞之前另跑一次） | 每一筆都照宣稱紅了、結束碼 0 | 跟 `mutate` 反過來：清單是寫測試的人交的，一筆講「改壞這一處，這幾條會紅」。它自己開副本改、跑完刪掉，給的就是工作中的 repo。清單怎麼寫、它印什麼，在上面的測試那一段 |
 
 <!-- gen:audit46 -->
@@ -336,7 +336,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | 記在哪 | 各條 `describe` 裡的 `BASE`。棘輪是「現在有幾個，不准更多」，鎖 0 是一個都不准有 | `eslint-suppressions.json`（記數檔）：每個檔、每條規則一個數，ESLint 產、不手改。沒記進去的規則一處都不准有 |
 | 多一處 | 實測要恰好等於 `BASE`：多一處就紅 | 任何一個檔多一處就紅（結束碼 1），從一個檔搬到另一個檔也紅 |
 | 清掉了 | 也紅，訊息講是哪一條、把 `BASE` 收到幾：**清掉就把 `BASE` 改成新的實測值**，跟著 commit（上限與實測並排在上面那張產的表）。`--write` 不替它改，改之前一鍵檢查完整那一次不過 | 紅（結束碼 2）：跑 `npm run lint -- --prune-suppressions`，記數檔跟著 commit |
-| 擋不到 | 同一次改動裡清掉一處又多一處（數沒變） | 同一個檔裡清掉一處又多一處；R2 與 R4 記同一個數，同一個檔裡一邊少一邊多。設定檔被改鬆：換過去的那幾條由 `style.test.mjs` 最後一條體檢（每一條餵一段寫錯的程式、檔名掛在 `src/core/` 底下，被拿掉、範圍改窄到掃不到 `src/core/`、選項調寬到放過那一段都紅）；範圍改窄但還掃得到 `src/core/` 的，被排掉的檔有記數才紅（上一條，結束碼 2）；四區那一批拿掉一條現在 0 處的、或換過去的那幾條選項調寬而那一段照樣報（例如 `id-length` 的白名單多一個 `q` 以外的字母），不會紅 |
+| 擋不到 | 同一次改動裡清掉一處又多一處（數沒變） | 同一個檔裡清掉一處又多一處；R2 與 R4 記同一個數，同一個檔裡一邊少一邊多。設定檔被改鬆：上面那張表交給 ESLint 的那幾條，由一鍵檢查的 ESLint 那一項做體檢（每一條餵一段寫錯的程式、檔名掛在 `src/core/` 底下，被拿掉、範圍改窄到掃不到 `src/core/`、選項調寬到放過那一段都不過；餵的那幾段在 `tools/check.mjs` 的 `PROBES`）；範圍改窄但還掃得到 `src/core/` 的，被排掉的檔有記數才不過（`eslint .` 結束碼 2）；四區那一批拿掉一條現在 0 處的、或那幾條選項調寬而那一段照樣報（例如 `id-length` 的白名單多一個 `q` 以外的字母），不會紅 |
 | 量實測 | 每一條棘輪各用 `t.diagnostic` 印一行「棘輪「超過 120 欄的程式碼行」上限 N 實測 N」，一鍵檢查的測試那一項從 tap 收、照引號裡的名字寫進上面那張產的表（名字列在 `tools/doc-blocks.mjs` 的 `RATCHETS`）；那一行的字改了，慢的區塊那一項不過、講是哪一個沒印 | 記數檔就是實測 |
 
 **改名或搬一個有記數的檔**：舊路徑的數用不到了、新路徑的違規沒記，`npm run lint` 結束碼 1。

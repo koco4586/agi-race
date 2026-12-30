@@ -15,8 +15,8 @@
  *   超過 120 欄的程式碼行     守「程式碼行不超過 120 顯示欄」
  * 交給 ESLint 的：R2、R3、R4、R7、R12、R18 大括號內的名字、R20 沒用到的 import 與常數條件、R21，
  * 以及 src/、test/、tools/、agi-race.mjs 四區都開的那一批。規則在倉庫根目錄的 eslint.config.mjs，
- * 帶上限的記在 eslint-suppressions.json。最後兩條測試跑 ESLint：一條跑 npm run lint 那一個指令（違規數等於記數檔），
- * 一條是規則清單的體檢（換過去的那幾條各餵一段寫錯的程式，都要被報）。
+ * 帶上限的記在 eslint-suppressions.json。npm test 不跑 ESLint：一鍵檢查（tools/check.mjs）的 ESLint 那一項跑它，
+ * 違規數要等於記數檔，規則清單的體檢（每一條餵一段寫錯的程式，都要被報）也在那一項。
  *
  * 棘輪是「記下現況當基準，只准變好不准變差」，基準是各條 describe 裡的 BASE；鎖 0 是一個都不准有。
  * 棘輪的實測要恰好等於 BASE：多了紅、列出每一個；修掉了卻沒把 BASE 收下來也紅，訊息講要收到幾 —— 不收，餘裕裡會悄悄長回來
@@ -34,7 +34,6 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
@@ -360,97 +359,5 @@ describe('R20 不要留死碼', () => {
     assert.ok(outside.length <= BASE_LOCAL,
       `沒有別的檔案在用的匯出變成 ${outside.length} 個了（基準 ${BASE_LOCAL}）。`
       + '前十個：\n  ' + outside.slice(0, 10).join('\n  '));
-  });
-});
-
-/* ═══════════ 三、交給 ESLint 的那幾條 ═══════════ */
-
-describe('ESLint：eslint.config.mjs 的規則，上限在 eslint-suppressions.json', () => {
-  /*
-   * 跑的就是 npm run lint 那一個指令（eslint .），結束碼不是 0 就紅：
-   * 1 是有違規，或某個檔某條規則比記數檔記的多（從一個檔搬到另一個檔也算）；
-   * 2 是清掉了而記數檔沒跟著改，照 ESLint 印的那一句跑 --prune-suppressions。
-   * 沒裝 ESLint 也紅，訊息叫人在倉庫根目錄跑一次 npm ci；玩遊戲不必裝，維護才要。
-   */
-  const BIN = path.join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js');
-  const SHOWN = 40;
-  /* tools/mutate.mjs 跑測試時帶 AGI_MUTATING=1：突變弄壞的是行為，這一條那時候跳過，突變用的副本不必裝 ESLint */
-  const SKIP = process.env.AGI_MUTATING === '1' ? '突變中：這一條守的是風格，不是行為' : false;
-  test('ESLint 掃過的每一個檔，違規都恰好是記數檔記的那麼多（沒記的規則是 0）', { skip: SKIP }, () => {
-    assert.ok(fs.existsSync(BIN),
-      '找不到裝好的 ESLint（node_modules/eslint）：在倉庫根目錄跑一次 npm ci 再測。玩遊戲不必裝，維護才要');
-    const r = spawnSync(process.execPath, [BIN, '.'], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
-    const lines = (String(r.stdout || '') + String(r.stderr || '') + (r.error ? String(r.error) : ''))
-      .split(LF).filter((l) => l.trim());
-    const shown = lines.slice(0, SHOWN).join(LF + '  ')
-      + (lines.length > SHOWN ? LF + '  …共 ' + lines.length + ' 行，全文跑 npm run lint 看' : '');
-    assert.equal(r.status, 0,
-      'ESLint 的結束碼是 ' + r.status + '，該是 0（1 是有違規或比記數檔記的多，2 是記數檔記的比實際多、要清）：'
-      + LF + '  ' + shown);
-  });
-
-  /*
-   * 規則清單的體檢。上面那一條只看違規數等於記數檔：設定檔裡換過去的規則被拿掉或改鬆，現在 0 處的那幾條
-   * 拿掉之後還是 0 處，它照樣綠。這一條把故意寫錯的程式用 --stdin 餵給 ESLint（不在樹裡放寫錯的檔：
-   * 放了會被 eslint . 掃到），手寫換過去的每一條至少一段，每一段都要被報。
-   * 檔名放在 src/ 底下一層的資料夾：那幾條只掃 src/，範圍被改窄成只看最上層也會紅。
-   * 判的是那一段有沒有被報、不看是哪一條規則報的：換一條規則守同一件事，這一條照樣綠。
-   */
-  const PROBE_FILE = 'src/core/eslint-probe.mjs';
-  const PROBES = [
-    ['R2 大寫的名字是函式（function 宣告）', ['export function SHOUT() { return 1; }']],
-    ['R2 大寫的名字是函式（const 接箭頭）', ['export const YELL = () => 1;']],
-    ['R3 白名單以外的單字元名字', ['export const q = 1;']],
-    ['R4 匯出的名字以型別結尾（變數）', ['export const countNum = 1;']],
-    ['R4 匯出的名字以型別結尾（函式）', ['export function nameStr() { return 1; }']],
-    ['R7 內層的名字蓋掉外層同名的', [
-      'export function outer(aa) {',
-      '  const bb = aa;',
-      '  const inner = () => { const bb = 2; return bb; };',
-      '  return bb + inner();',
-      '}']],
-    ['R12 一個函式的判斷點超過 40（41 個 &&）', [
-      'export function busy(aa) {',
-      '  return ' + Array(42).fill('aa').join(' && ') + ';',
-      '}']],
-    ['R18 import 大括號內的名字沒照 ASCII 排', [
-      "import { writeFileSync, readFileSync } from 'node:fs';",
-      'export { readFileSync, writeFileSync };']],
-    ['R20 import 了卻沒有人讀的名字', ["import { join } from 'node:path';"]],
-    ['R20 條件是常數的 if', [
-      'export function never() {',
-      '  if (0) { return 1; }',
-      '  return 2;',
-      '}']],
-    ['R21 用 == 比較', ['export function same(aa, bb) { return aa == bb; }']],
-    ['R21 用 var', ['export var legacy = 1;']],
-  ];
-  /* 沒裝 ESLint 的時候上面那一條已經紅了、訊息叫人跑 npm ci；這一條跳過，同一個原因不紅兩條 */
-  const NO_ESLINT = fs.existsSync(BIN) ? false : '沒裝 ESLint：上一條已經紅了，訊息叫人跑 npm ci';
-  test('規則清單：手寫換過去的每一條各餵一段寫錯的程式，每一段都要被報', { skip: SKIP || NO_ESLINT }, () => {
-    const lines = [];
-    const spans = PROBES.map(([what, code]) => {
-      const from = lines.length + 1;
-      lines.push(...code);
-      return { what, from, to: lines.length, first: code[0] };
-    });
-    const r = spawnSync(process.execPath, [BIN, '--stdin', '--stdin-filename', PROBE_FILE, '--format', 'json'],
-      { cwd: ROOT, input: lines.join(LF) + LF, encoding: 'utf8', timeout: 120000 });
-    let report = null;
-    try { report = JSON.parse(r.stdout); } catch { /* 不是 JSON：下一個斷言把 ESLint 印的照印出來 */ }
-    assert.ok(Array.isArray(report) && report.length === 1,
-      'ESLint 沒有印出一份 JSON 報告（結束碼 ' + r.status + '）：' + LF + '  '
-      + (String(r.stdout || '') + String(r.stderr || '')).split(LF).slice(0, 20).join(LF + '  '));
-    const messages = report[0].messages;
-    const fatal = messages.filter((m) => m.fatal);
-    assert.equal(fatal.length, 0, 'ESLint 讀不懂餵給它的程式（該是 0 則、實際 ' + fatal.length + ' 則）：'
-      + fatal.map((m) => '第 ' + m.line + ' 行 ' + m.message).join('；'));
-    const hit = new Set(messages.filter((m) => m.severity === 2).map((m) => m.line));
-    const reported = (s) => { for (let n = s.from; n <= s.to; n++) if (hit.has(n)) return true; return false; };
-    const missed = spans.filter((s) => !reported(s));
-    assert.equal(missed.length, 0,
-      '該報的 ' + spans.length + ' 段裡有 ' + missed.length + ' 段 ESLint 沒報，該是 0 段'
-      + '（eslint.config.mjs 裡守它的那一條被拿掉、範圍改窄或選項改鬆）：'
-      + LF + '  ' + missed.map((s) => s.what + '：' + s.first).join(LF + '  '));
   });
 });

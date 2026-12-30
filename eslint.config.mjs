@@ -1,5 +1,6 @@
 /*
- * ESLint 的設定：維護時跑的靜態檢查。npm run lint 跑它，test/contract/style.test.mjs 有一條測試跑同一個指令。
+ * ESLint 的設定：維護時跑的靜態檢查。npm run lint 跑它，一鍵檢查（tools/check.mjs）的 ESLint 那一項跑同一個指令；
+ * npm test 不跑。拿掉或改鬆二那一塊的規則，那一項的體檢會不過。
  * 玩遊戲用不到它：src/ 與 agi-race.mjs 一個套件都不 import，ESLint 只在 package.json 的 devDependencies。
  *
  * 分兩塊：

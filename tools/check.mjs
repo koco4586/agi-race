@@ -15,7 +15,8 @@
  *                           有 .git 的樹掃哪些檔問 git，沒有 .git 的照 .gitignore 判
  *   快  快的區塊與衝突記號  tools/doc-blocks.mjs：文件裡產的快的區塊跟樹一致、記號成對、沒有合併衝突的記號
  *   快  畫面                agi-race.mjs --audit --cols 98 印的判定：超寬的行 0、各項 ✓、沒有 AUDIT ERROR
- *   快  ESLint              eslint .，跟 npm run lint 同一個指令
+ *   快  ESLint              eslint .，跟 npm run lint 同一個指令；再餵一份故意寫錯的程式，設定檔裡的規則被拿掉或改鬆就不過。
+ *                           npm test 不跑 ESLint，守這一塊的只有這一項
  *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
  *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
  *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
@@ -48,7 +49,7 @@ const LEGEND_GAMES = 200;  // 最難出現的那一位在它最常出現的玩�
 
 /* 子行程不帶這幾個環境變數。GOOD、REG、SAFE、TGT、TRACE 是模擬玩家的開關（改它怎麼選，或逐季多印一行）：
    殼層裡留著一個，測試（平衡三段在裡面）與傳奇跑的就不是同一批遊戲。AGI_MUTATING 是 tools/mutate.mjs 帶的，
-   帶著它跑測試會跳過 ESLint 那兩條 */
+   帶著它跑測試會跳過 mutate-anchors.test.mjs 那一條 */
 const DROP = ['GOOD', 'REG', 'SAFE', 'TGT', 'TRACE', 'AGI_MUTATING'];
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !DROP.includes(key.toUpperCase())));
 
@@ -217,7 +218,68 @@ function audit() {
   return { ok: !bad.length, note, detail: bad };
 }
 
-/* ESLint：跟 npm run lint 同一個指令 */
+/* 規則清單的體檢。eslint . 只看違規數等於記數檔：設定檔裡的一條規則被拿掉或改鬆，現在 0 處的那幾條拿掉之後
+   還是 0 處，它照樣過。所以把故意寫錯的程式用 --stdin 餵給 ESLint（不在樹裡放寫錯的檔：放了會被 eslint . 掃到），
+   風格規則交給 ESLint 的每一條至少一段，每一段都要被報。
+   檔名放在 src/ 底下一層的資料夾：那幾條只掃 src/，範圍被改窄成只看最上層也會不過。
+   判的是那一段有沒有被報、不看是哪一條規則報的：換一條規則守同一件事，照樣過 */
+const PROBE_FILE = 'src/core/eslint-probe.mjs';
+const PROBES = [
+  ['R2 大寫的名字是函式（function 宣告）', ['export function SHOUT() { return 1; }']],
+  ['R2 大寫的名字是函式（const 接箭頭）', ['export const YELL = () => 1;']],
+  ['R3 白名單以外的單字元名字', ['export const q = 1;']],
+  ['R4 匯出的名字以型別結尾（變數）', ['export const countNum = 1;']],
+  ['R4 匯出的名字以型別結尾（函式）', ['export function nameStr() { return 1; }']],
+  ['R7 內層的名字蓋掉外層同名的', [
+    'export function outer(aa) {',
+    '  const bb = aa;',
+    '  const inner = () => { const bb = 2; return bb; };',
+    '  return bb + inner();',
+    '}']],
+  ['R12 一個函式的判斷點超過 40（41 個 &&）', [
+    'export function busy(aa) {',
+    '  return ' + Array(42).fill('aa').join(' && ') + ';',
+    '}']],
+  ['R18 import 大括號內的名字沒照 ASCII 排', [
+    "import { writeFileSync, readFileSync } from 'node:fs';",
+    'export { readFileSync, writeFileSync };']],
+  ['R20 import 了卻沒有人讀的名字', ["import { join } from 'node:path';"]],
+  ['R20 條件是常數的 if', [
+    'export function never() {',
+    '  if (0) { return 1; }',
+    '  return 2;',
+    '}']],
+  ['R21 用 == 比較', ['export function same(aa, bb) { return aa == bb; }']],
+  ['R21 用 var', ['export var legacy = 1;']],
+];
+function eslintProbes(bin) {
+  const lines = [];
+  const spans = PROBES.map(([what, code]) => {
+    const from = lines.length + 1;
+    lines.push(...code);
+    return { what, from, to: lines.length, first: code[0] };
+  });
+  const r = node([bin, '--stdin', '--stdin-filename', PROBE_FILE, '--format', 'json'], { input: lines.join(LF) + LF });
+  let report = null;
+  try { report = JSON.parse(r.stdout); } catch { /* 不是 JSON：下面把 ESLint 印的照印出來 */ }
+  if (!Array.isArray(report) || report.length !== 1) {
+    return ['規則清單的體檢：ESLint 沒有印出一份 JSON 報告（結束碼 ' + r.status + '）：', ...linesOf(r.out).slice(0, 20)];
+  }
+  const messages = report[0].messages;
+  const fatal = messages.filter((one) => one.fatal);
+  if (fatal.length) {
+    return ['規則清單的體檢：ESLint 讀不懂餵給它的程式：'
+      + fatal.map((one) => '第 ' + one.line + ' 行 ' + one.message).join('；')];
+  }
+  const hit = messages.filter((one) => one.severity === 2).map((one) => one.line);
+  const missed = spans.filter(({ from, to }) => !hit.some((line) => line >= from && line <= to));
+  if (!missed.length) return [];
+  return ['規則清單的體檢：故意寫錯的 ' + spans.length + ' 段裡有 ' + missed.length + ' 段 ESLint 沒報，該是 0 段'
+    + '（eslint.config.mjs 裡守它的那一條被拿掉、範圍改窄或選項改鬆）：',
+  ...missed.map(({ what, first }) => '  ' + what + '：' + first)];
+}
+
+/* ESLint：跟 npm run lint 同一個指令掃一遍，再做規則清單的體檢 */
 function eslint() {
   const bin = path.join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js');
   if (!fs.existsSync(bin)) {
@@ -225,12 +287,14 @@ function eslint() {
     return { ok: false, note: '沒裝', detail: [why] };
   }
   const r = node([bin, '.']);
-  if (r.status === 0) return { ok: true, note: '結束碼 0', detail: [] };
   const meaning = {
     1: '1 是有違規，或某個檔某條規則比 eslint-suppressions.json 記的多',
     2: '2 是記數檔記的比實際多（照底下那一句跑 npm run lint -- --prune-suppressions），或設定檔本身寫壞了',
   }[r.status];
-  return { ok: false, note: '結束碼 ' + r.status, detail: [meaning, ...linesOf(r.out)].filter(Boolean) };
+  const missed = eslintProbes(bin);
+  const detail = [...missed, ...(r.status === 0 ? [] : [meaning, ...linesOf(r.out)].filter(Boolean))];
+  return { ok: !detail.length && r.status === 0, note: '結束碼 ' + r.status
+    + (missed.length ? '；規則清單的體檢沒過' : '；故意寫錯的 ' + PROBES.length + ' 段都報了'), detail };
 }
 
 /* ── 慢的一組 ── */

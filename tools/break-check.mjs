@@ -21,8 +21,8 @@
  * 跑法：先在一份沒改的副本把點名的每一支測試檔跑一次，點名的每一條都要恰好對到一條、而且是綠的
  * （改壞之前就紅的，改壞之後紅了也不算數）；再一筆一筆改壞、跑。沒點名卻紅了的印條數，不算沒過。
  * 改壞之後那一支載不起來、點名的那一條沒跑到，算沒紅：說它守的是那一條，不是整支檔。
- * 跑測試的子行程帶 AGI_MUTATING=1（跟 tools/mutate.mjs 一樣），不帶 GOOD、REG、SAFE、TGT、TRACE。帶著它跳過的有三條：
- * style.test.mjs 跑 ESLint 的那兩條（副本不必裝套件）與 mutate-anchors.test.mjs 守 tools/mutate.mjs 每一筆 from 的那一條；
+ * 跑測試的子行程帶 AGI_MUTATING=1（跟 tools/mutate.mjs 一樣），不帶 GOOD、REG、SAFE、TGT、TRACE。帶著它跳過的只有一條：
+ * mutate-anchors.test.mjs 守 tools/mutate.mjs 每一筆 from 的那一條。測試一個套件都不用，副本不必裝。
  * 點名被跳過的，改壞之前就算被跳過，那一筆不跑、算沒照宣稱。一支檔跑超過 RUN_TIMEOUT 判不出紅沒紅，算沒過。
  *
  * 結束碼：每一筆都照宣稱紅了是 0；有一筆沒照宣稱（沒紅、對不到那一條、改壞之前就紅、from 不是恰好一次、跑不完）是 1；

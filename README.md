@@ -160,15 +160,15 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash 
 >
 > 要新增事件、行動、傳奇或考據，先讀 **[`ADDING-CONTENT.md`](ADDING-CONTENT.md)**。
 
-玩遊戲不必安裝套件；跑測試之前，要先安裝一次開發用的套件：
+玩遊戲與跑測試都不必安裝套件；跑一鍵檢查之前，要先安裝一次開發用的套件：
 
 ```sh
-npm ci          # 安裝開發用的 ESLint，只需要做一次
+npm ci          # 安裝開發用的套件，只需要做一次
 npm test        # 三層測試，約兩分鐘
 npm run check   # 一鍵檢查，約三分鐘
 ```
 
-沒跑過 `npm ci` 就跑 `npm test`，會有一條測試失敗，失敗訊息會要你先跑 `npm ci`。
+沒跑過 `npm ci` 就跑 `npm run check`，用到這些套件的檢查會失敗，失敗訊息會要你先跑 `npm ci`。
 
 ---
 

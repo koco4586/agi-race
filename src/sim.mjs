@@ -1,9 +1,9 @@
 import { ACTIONS } from './actions.mjs';
-import { SIM_DIFF, SIM_N, SIM_SEED, displayWidth, pad, padL, pick, round0, seedRng, usd } from './core/util.mjs';
+import { displayWidth, pad, padL, pick, round0, seedRng, SIM_DIFF, SIM_N, SIM_SEED, usd } from './core/util.mjs';
 import { valuation } from './derive.mjs';
 import { ENDINGS } from './endings.mjs';
 import { HISTORICS } from './historics/historics-1.mjs';
-import { TIGHT_LINE, gameLoop } from './loop.mjs';
+import { gameLoop, TIGHT_LINE } from './loop.mjs';
 import { TRAIT_N } from './memory.mjs';
 import { COMPANIES, DIFFS, newGame } from './state.mjs';
 import { ACCORD_STAGES, PACT_EVENTS } from './storylines/accord.mjs';

@@ -1,5 +1,5 @@
 import { select } from './core/term.mjs';
-import { C, bar, fit, pad, round1, screenW, syncW, termRows, titleRule, wrap } from './core/util.mjs';
+import { bar, C, fit, pad, round1, screenW, syncW, termRows, titleRule, wrap } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
 import { dateStr } from './derive.mjs';
 

@@ -29,7 +29,7 @@
  * 子行程自己判得出過沒過的，看它的結束碼；--audit 的結束碼永遠是 0，那一項讀它印的每一列來判。
  * 過了也要讓人知道的事（換行那一項沒套用的 .gitignore 規則），一行一件印在那一項的摘要底下。
  * 兩個區塊的項不另開行程：tools/doc-blocks.mjs 只讀檔案系統，在這裡直接叫；慢的區塊要的數在這裡量好交給它。
- * 零相依：ESLint 那一項用的是 npm ci 裝進 node_modules/ 的那一份，沒裝就那一項不過、訊息叫人跑 npm ci。
+ * 要用套件的那幾項用的是 npm ci 裝進 node_modules/ 的那一份，少一個就那一項不過、訊息叫人跑 npm ci；其餘的零相依。
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -62,6 +62,13 @@ function run(cmd, args, opts = {}) {
 }
 const node = (args, opts) => run(process.execPath, args, opts);
 const linesOf = (text) => text.split(LF).map((line) => line.replace(/\s+$/, '')).filter(Boolean);
+/* 維護用的套件沒裝齊就回那一項的結果（不過），裝齊了回 null。拉了新的一版、package.json 多了一個套件卻沒重跑 npm ci 也在這裡擋 */
+function notInstalled(names) {
+  const gone = names.filter((name) => !fs.existsSync(path.join(ROOT, 'node_modules', name, 'package.json')));
+  if (!gone.length) return null;
+  const why = '找不到裝好的 ' + gone.join('、') + '（node_modules/ 底下）：在倉庫根目錄跑一次 npm ci 再跑。玩遊戲不必裝，維護才要';
+  return { ok: false, note: '沒裝', detail: [why] };
+}
 /* 去掉色碼與清畫面的控制碼，只留字 */
 const plain = (text) => text.split(CR).join('').replace(new RegExp(ESC + '\\[[0-9;?]*[A-Za-z]', 'g'), '');
 
@@ -240,9 +247,13 @@ const PROBES = [
     'export function busy(aa) {',
     '  return ' + Array(42).fill('aa').join(' && ') + ';',
     '}']],
-  ['R18 import 大括號內的名字沒照 ASCII 排', [
+  ['R18 import 大括號內的名字沒照字母排', [
     "import { writeFileSync, readFileSync } from 'node:fs';",
     'export { readFileSync, writeFileSync };']],
+  ['R18 import 的路徑沒照字母排', [
+    "import { later } from './b.mjs';",
+    "import { first } from './a.mjs';",
+    'export { first, later };']],
   ['R20 import 了卻沒有人讀的名字', ["import { join } from 'node:path';"]],
   ['R20 條件是常數的 if', [
     'export function never() {',
@@ -281,11 +292,9 @@ function eslintProbes(bin) {
 
 /* ESLint：跟 npm run lint 同一個指令掃一遍，再做規則清單的體檢 */
 function eslint() {
+  const gone = notInstalled(['eslint', 'eslint-plugin-simple-import-sort']);
+  if (gone) return gone;
   const bin = path.join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js');
-  if (!fs.existsSync(bin)) {
-    const why = '找不到裝好的 ESLint（node_modules/eslint）：在倉庫根目錄跑一次 npm ci 再跑。玩遊戲不必裝，維護才要';
-    return { ok: false, note: '沒裝', detail: [why] };
-  }
   const r = node([bin, '.']);
   const meaning = {
     1: '1 是有違規，或某個檔某條規則比 eslint-suppressions.json 記的多',

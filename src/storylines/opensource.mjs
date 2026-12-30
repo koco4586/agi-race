@@ -2,7 +2,7 @@ import { stageName, stageOpened } from '../core/tables.mjs';
 import { paged, select } from '../core/term.mjs';
 import { C, chance, clamp, padL, pick, round1, screenW, strip, termRows, usd, wrap } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
-import { BARRED_WHY, acct, alignDecay, clampAll, debtDropText, price, repriceRun, say } from '../derive.mjs';
+import { acct, alignDecay, BARRED_WHY, clampAll, debtDropText, price, repriceRun, say } from '../derive.mjs';
 import { debtQuietTail } from '../derive.mjs';
 import { osBeatNews, osReplyNews } from '../economy.mjs';
 import { EC, effect, measuredLedger } from '../events.mjs';

@@ -1,6 +1,6 @@
-import { LEVELS, levelOf, worldCap } from '../core/levels.mjs';
+import { levelOf, LEVELS, worldCap } from '../core/levels.mjs';
 import { C, chance, clamp, randFloat, randInt, round1 } from '../core/util.mjs';
-import { GROWTH_PACE, TEMPO, clampAll, credibility, gainDecay, pickFresh } from '../derive.mjs';
+import { clampAll, credibility, gainDecay, GROWTH_PACE, pickFresh, TEMPO } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
 import { eventScreen } from '../screens.mjs';
 import { tl } from '../timeline.mjs';

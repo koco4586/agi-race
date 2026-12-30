@@ -1,7 +1,7 @@
 import { aftermathScreen } from './aftermath.mjs';
-import { LEVELS, levelOf } from './core/levels.mjs';
-import { SAFE, bye, clear, flush, initInput, out, paged, select, setSafe } from './core/term.mjs';
-import { AUTO, C, bar, pad, rule, screenW, titleRule, usd } from './core/util.mjs';
+import { levelOf, LEVELS } from './core/levels.mjs';
+import { bye, clear, flush, initInput, out, paged, SAFE, select, setSafe } from './core/term.mjs';
+import { AUTO, bar, C, pad, rule, screenW, titleRule, usd } from './core/util.mjs';
 import { showEnding } from './endings.mjs';
 import { gameLoop } from './loop.mjs';
 import { refsScreen } from './refs.mjs';

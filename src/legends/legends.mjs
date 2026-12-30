@@ -1,4 +1,4 @@
-import { C, aff, chance, clamp, ramp, rand, randFloat, randInt, usd } from '../core/util.mjs';
+import { aff, C, chance, clamp, ramp, rand, randFloat, randInt, usd } from '../core/util.mjs';
 import { accordPart, clampAll, credibility, debtShown, repriceRun, staffIncome } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
 import { askPage, eventScreen } from '../screens.mjs';

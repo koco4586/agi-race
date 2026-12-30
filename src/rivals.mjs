@@ -1,6 +1,6 @@
 import { levelOf } from './core/levels.mjs';
-import { NOPAUSE, flush, menuLines, out, select } from './core/term.mjs';
-import { AUTO, BARW2, C, bar, displayWidth, pad, round0, screenW } from './core/util.mjs';
+import { flush, menuLines, NOPAUSE, out, select } from './core/term.mjs';
+import { AUTO, bar, BARW2, C, displayWidth, pad, round0, screenW } from './core/util.mjs';
 import { strip, syncW, termRows, titleRule, wrap } from './core/util.mjs';
 import { dawnCell, dawnGauge, monitorCell, rivalGauge, statusStrip } from './dashboard.mjs';
 import { ALIGN_EFF_LABEL, alignEff, alignShown, clampAll, leader, valuation } from './derive.mjs';

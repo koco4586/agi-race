@@ -154,9 +154,14 @@ describe('匯出名稱', () => {
 
 describe('零相依', () => {
   /*
-   * 玩遊戲不必安裝任何東西：抓下來就 node agi-race.mjs。維護用的 ESLint 裝在 node_modules/，
+   * 玩遊戲不必安裝任何東西：抓下來就 node agi-race.mjs。維護用的套件裝在 node_modules/，
    * 開發機與 CI 都有，src/ 或進入點 import 一個套件在那裡不會當掉、別的測試也不會紅 —— 擋它的是這兩條。
+   *
+   * ALLOWED 是准裝的名單，只有維護用的檢查：各做什麼在 MAINTENANCE.md『先知道這幾件事』的依賴那一列。
+   * 多一個套件就多一批別人寫的程式在每一台開發機上跑，所以要多准一個是有意的決定，兩處一起改。
    */
+  const ALLOWED = ['eslint', 'eslint-plugin-simple-import-sort'];
+
   test('只用 node: 內建模組，沒有任何第三方套件', () => {
     /* src/ 每一個模組加上進入點；import … from、只 import 不取名字、動態 import()、require() 都算，單雙引號都算 */
     const IMPORT = /\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*)(['"])([^'"\n]+)\1/g;
@@ -173,11 +178,11 @@ describe('零相依', () => {
     assert.deepEqual(bad, [], `出現了外部相依（玩遊戲的人沒有裝）：${bad.join('、')}`);
   });
 
-  test('package.json 沒有 dependencies，devDependencies 只有 eslint 一個', () => {
+  test('package.json 沒有 dependencies，devDependencies 恰好是准的那幾個', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(SRC_DIR, '..', 'package.json'), 'utf8'));
     assert.equal(pkg.dependencies, undefined,
       'package.json 不准有 dependencies（玩遊戲不必安裝），實際是 ' + JSON.stringify(pkg.dependencies));
-    assert.deepEqual(Object.keys(pkg.devDependencies || {}), ['eslint'],
-      'devDependencies 只准有 eslint 一個（維護用的靜態檢查），實際是 ' + JSON.stringify(pkg.devDependencies));
+    assert.deepEqual(Object.keys(pkg.devDependencies || {}).sort(), ALLOWED,
+      'devDependencies 該恰好是准的那幾個（' + ALLOWED.join('、') + '），實際是 ' + JSON.stringify(pkg.devDependencies));
   });
 });

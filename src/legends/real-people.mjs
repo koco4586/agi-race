@@ -1,4 +1,4 @@
-import { C, aff, ramp, randFloat, randInt, round1 } from '../core/util.mjs';
+import { aff, C, ramp, randFloat, randInt, round1 } from '../core/util.mjs';
 import { accordPart, credibility, debtDropText, leader, pickDeanQuip } from '../derive.mjs';
 import { EC, later, measuredLedger } from '../events.mjs';
 import { legendCap, personAsk, personPass } from './legends.mjs';

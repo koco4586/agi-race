@@ -1,5 +1,5 @@
-import { LEVELS, levelOf, worldCap } from './core/levels.mjs';
-import { STAGES, STAGE_NAMES, moodWord, stageName, stageOpened } from './core/tables.mjs';
+import { levelOf, LEVELS, worldCap } from './core/levels.mjs';
+import { moodWord, STAGE_NAMES, stageName, stageOpened, STAGES } from './core/tables.mjs';
 import { C, chance, clamp, pick, round0, round1 } from './core/util.mjs';
 import { clampAll, gapOf, readiness, repriceRun, revenueInflation, say, taipeiPhaseOf } from './derive.mjs';
 import { effect } from './events.mjs';

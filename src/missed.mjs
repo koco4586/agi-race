@@ -1,7 +1,7 @@
 import { C, displayWidth, rand, screenW, strip, wrap } from './core/util.mjs';
 import { CHAINS, MINOR } from './events/event-pack-1.mjs';
 import { HISTORICS } from './historics/historics-1.mjs';
-import { LEGENDS, legendCap, legendReady } from './legends/legends.mjs';
+import { legendCap, legendReady, LEGENDS } from './legends/legends.mjs';
 import { MILESTONES } from './milestones.mjs';
 import { honorOf } from './roster.mjs';
 import { fictionRow } from './screens.mjs';

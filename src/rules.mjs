@@ -1,4 +1,4 @@
-import { LEVELS, levelOf } from './core/levels.mjs';
+import { levelOf, LEVELS } from './core/levels.mjs';
 import { capBegin, capEnd, flush, out, paged } from './core/term.mjs';
 import { C, screenW, syncW, termRows, titleRule, wrap } from './core/util.mjs';
 import { readinessShown } from './derive.mjs';

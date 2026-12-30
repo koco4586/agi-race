@@ -7,13 +7,12 @@
  * 這一支自己掃 src/ 的，鎖 0 與鎖格式的那幾條（R 是規則的編號，不連號）：
  *   R10  每個模組的檔頭至少三行（鎖 0）
  *   R11  TODO 的格式（鎖格式）
- *   R18  import 的模組路徑照字母排（鎖 0）
  *   R19  縮排兩格、不用 tab（鎖 0）
  *   R20  匯出要有別的檔案在用（鎖 0）
  * 與兩條棘輪。棘輪不編號，名字就是它數的東西：
  *   沒有緊鄰說明的頂層匯出   守「頂層匯出上面要有緊鄰的說明」
  *   超過 120 欄的程式碼行     守「程式碼行不超過 120 顯示欄」
- * 交給 ESLint 的：R2、R3、R4、R7、R12、R18 大括號內的名字、R20 沒用到的 import 與常數條件、R21，
+ * 交給 ESLint 的：R2、R3、R4、R7、R12、R18 import 的順序、R20 沒用到的 import 與常數條件、R21，
  * 以及 src/、test/、tools/、agi-race.mjs 四區都開的那一批。規則在倉庫根目錄的 eslint.config.mjs，
  * 帶上限的記在 eslint-suppressions.json。npm test 不跑 ESLint：一鍵檢查（tools/check.mjs）的 ESLint 那一項跑它，
  * 違規數要等於記數檔，規則清單的體檢（每一條餵一段寫錯的程式，都要被報）也在那一項。
@@ -73,18 +72,6 @@ function exportsOf(f) {
   return out;
 }
 const ALL_EXPORTS = FILES.flatMap(exportsOf);
-
-/* import 的模組路徑，R18 用 */
-function importsOf(f) {
-  const { src } = SRC[f];
-  const paths = [];
-  /* 路徑要從原始碼讀 —— 骨架把字串內容挖掉了 */
-  for (const m of src.matchAll(/^import\s[^;]*?from\s*'([^']+)'/gm)) {
-    if (SRC[f].kind[m.index] === 'c') paths.push(m[1]);
-  }
-  return { paths };
-}
-const IMPORTS = Object.fromEntries(FILES.map((f) => [f, importsOf(f)]));
 
 /* 每一行歸一類：邏輯／內容／結構／註解／空白。量寬度的那一條棘輪只量邏輯與結構兩類（程式碼那半邊）。 */
 const LOGIC = /[(=]|=>|[+\-*/%<>!&|?]|\b(?:if|else|for|while|do|switch|case|catch|try|return|const|let|var|function|class|await|async|new|typeof|delete|throw|import|export|of|in)\b/;
@@ -248,7 +235,7 @@ describe('程式碼行不超過 120 顯示欄', () => {
    * 80 欄會把所有中文敘事行判成違規（>100 欄的行裡有 291 行是純敘事），
    * 那條規則會立刻被所有人忽略。敘事與資料行不設限。
    *
-   * 剩下超寬的那幾行裡，拆不掉的那一類是長 import 名單（例如 core/term.mjs:2 的 121 欄）：
+   * 剩下超寬的那幾行裡，拆不掉的那一類是長 import 名單（例如 core/term.mjs 那一行 127 欄）：
    * R10 從檔案開頭逐行往下找檔頭註解，遇到不是 `import` 開頭的續行就停，
    * 所以跨行 import 會讓它判成這個檔沒有檔頭。兩條規則互卡。
    * 往同一個模組多開一行 `import` 是可行的解，但中間不能夾註解。
@@ -272,25 +259,6 @@ describe('程式碼行不超過 120 顯示欄', () => {
     assert.ok(over.length <= BASE,
       `超過 120 欄的程式碼行變成 ${over.length} 行，上限 ${BASE}：新的那一行縮到 120 欄以內（全部 ${over.length} 行照檔名列在底下）\n  `
       + over.join('\n  '));
-  });
-});
-
-describe('R18 import 排序', () => {
-  /*
-   * 排序不只是整齊：ESM 的模組求值順序就是 import 的書寫順序，而這個專案有
-   * 一個循環群組。一個「自己定的」順序等於一個沒有人記得的約定，
-   * 所以改成一條機械規則 —— 真正在守求值順序的是 modules.test.mjs 的
-   * 「每一個模組都能單獨當進入點載入」。
-   * 大括號內的名字照 ASCII 排由 ESLint 的 sort-imports 守；路徑的順序 ESLint 沒有對應的規則，在這裡。
-   */
-  test('模組路徑依字母排序（鎖 0）', () => {
-    const bad = [];
-    for (const f of FILES) {
-      const local = IMPORTS[f].paths.filter((p) => p.startsWith('.'));
-      const sorted = [...local].sort();
-      if (local.join() !== sorted.join()) bad.push(`${f}\n      應為：${sorted.join(' ')}`);
-    }
-    assert.deepEqual(bad, [], 'import 路徑沒排序：\n  ' + bad.join('\n  '));
   });
 });
 

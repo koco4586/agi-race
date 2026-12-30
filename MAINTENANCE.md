@@ -37,7 +37,7 @@
 | 這是什麼 | 零相依的 Node ESM CLI 文字遊戲，繁體中文。每個資料夾有幾個檔，看這張表底下那一張 |
 | 入口 | `agi-race.mjs`（33 行，只解析 `ARGV`，分派到 `main` / `runAudit` / `runLevels` / `runPreview`） |
 | 真正的程式 | `src/` 底下的模組：幾個、怎麼分看底下那一張，`node tools/check-modules.mjs` 第一行印的是同一個數。分層表在『目錄』，模組檔頭不帶章節編號 |
-| 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:fs`、`node:path`、`node:url`、`node:child_process`、`node:util`、`node:crypto`。維護才要的只有 `devDependencies` 的 `eslint` 一個（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控）。**永遠不要加 `dependencies`，`devDependencies` 不要加第二個**（`test/contract/modules.test.mjs`「零相依」兩條擋著：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 只有 `eslint`） |
+| 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:fs`、`node:path`、`node:url`、`node:child_process`、`node:util`、`node:crypto`。維護才要的在 `devDependencies`（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控），一鍵檢查用它們：`eslint` 掃寫錯的程式與風格；`eslint-plugin-simple-import-sort` 是 ESLint 的外掛，管 import 的順序。**永遠不要加 `dependencies`；`devDependencies` 只准有名單上的那幾個**（`test/contract/modules.test.mjs`「零相依」兩條擋著：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 恰好是那一支的 `ALLOWED`）。要多准一個：`npm install --save-dev --save-exact 名字@版本`，加進 `ALLOWED`，這一格寫它做什麼 |
 | 檢查 | 改完跑 `npm run check`：一鍵檢查，約 170 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 6 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint 那一項要用；`npm test` 不必）。最慢的一項是測試，約 120 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
 | 版本控制 | git。動之前確認工作區乾淨。 |
 | 換行 | 一律 **LF**（`.cmd` 例外用 CRLF），`.gitattributes` 鎖住。寫檔案的工具很容易破壞它，見『已知的粗糙處』 |
@@ -54,9 +54,9 @@
 | 測試 | 條數（tap 的 `# pass`） |
 |---|---:|
 | `test/unit/` | 267 |
-| `test/contract/` | 1078 |
+| `test/contract/` | 1077 |
 | `test/regression/` | 58 |
-| 合計（`npm test`） | 1403 |
+| 合計（`npm test`） | 1402 |
 <!-- /gen:tests -->
 
 兩張都是 `tools/doc-blocks.mjs` 產的：上面那張數 `.mjs`，加了或刪了檔就跑 `npm run check -- --fast --write`；這一張是一鍵檢查完整那一次跑三層時收的，加了或刪了測試就跑 `npm run check -- --write`。行數不寫：每一筆都會變，要看就跑 `find src -name '*.mjs' | xargs wc -l`。
@@ -68,7 +68,7 @@
 ### 一鍵檢查 —— 改完跑這一個
 
 ```bash
-npm ci                           # clone 之後一次：照 package-lock.json 裝維護用的 ESLint 到 node_modules/（玩遊戲不必）
+npm ci                           # clone 之後一次：照 package-lock.json 裝維護用的套件到 node_modules/（玩遊戲不必）
 npm run check                    # 完整的一次，約 170 秒（就是 node tools/check.mjs）
 npm run check -- --fast          # 只跑快的那一組，約 6 秒：改到一半先看一眼
 npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是完整的一次照跑、慢的區塊也照寫（加了測試、動到模擬就跑這個）
@@ -312,7 +312,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | R11 | TODO 寫成 `TODO: <連結或人> - <要做什麼>` | `style.test.mjs` | 鎖格式（全專案 0 個） |
 | R12 | 一個函式的判斷點不超過 40 | ESLint `complexity`（`max: 41`：它從 1 起算；巢狀的函式各算各的） | 記數檔 |
 | 棘輪 | 程式碼行不超過 120 顯示欄：數「超過 120 欄的程式碼行」 | `style.test.mjs` | 底下產的表 |
-| R18 | import 的模組路徑照字母排 · 大括號內的名字照 ASCII 排 | `style.test.mjs` · ESLint `sort-imports` | 鎖 0 · 一處都不准有 |
+| R18 | import 的模組路徑與大括號內的名字都照字母排、不分大小寫，`node:` 與 `src/` 的模組之間空一行；順序錯了跑 `npm run lint -- --fix`，逗號後面少的那一格自己補 | ESLint 的外掛 `simple-import-sort/imports` | 一處都不准有 |
 | R19 | 縮排兩格、不用 tab | `style.test.mjs` | 鎖 0 |
 | R20 | 匯出要有別的檔案在用 · 宣告了、import 了卻沒有人讀的名字 · 常數條件 | `style.test.mjs` · ESLint `no-unused-vars`、`no-constant-condition`（這兩條四區都掃） | 鎖 0 · 一處都不准有 · 一處都不准有 |
 | R21 | 用 `===` / `!==`，不用 `var` | ESLint `eqeqeq`、`no-var` | 一處都不准有 |
@@ -357,8 +357,8 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | `play.sh` | Linux / macOS / WSL2 啟動器。**純 POSIX sh，不是 bash** —— 有人會 `sh play.sh`，那時候 `${BASH_SOURCE[0]}` 直接吐 Bad substitution。它自己解析符號連結、檢查 node 版本、locale 不是 UTF-8 時提醒，然後原樣傳參數。改完要用 WSL2 或真的 Linux 跑過，Git Bash 不算數 |
 | `AGENTS.md` | 給來改這個倉庫的 coding agent：做哪一件事之前先翻這兩份維護文件的哪一節，與做錯了也沒有檢查會紅的幾件事 |
 | `CLAUDE.md` | 只有一行 `@AGENTS.md`：讀 `CLAUDE.md` 的工具也讀到 `AGENTS.md` 那一份 |
-| `package.json` | `type: module`、engines、scripts、`devDependencies`（只有 `eslint`）。永遠不要有 dependencies |
-| `package-lock.json` · `eslint.config.mjs` · `eslint-suppressions.json` | 鎖住 ESLint 與它帶進來的套件的版本（`npm ci` 照它裝）· ESLint 的規則 · 帶上限那幾條的記數檔（『會擋你的東西』的風格規則那一段） |
+| `package.json` | `type: module`、engines、scripts、`devDependencies`（維護用的套件，准哪幾個在『先知道這幾件事』的依賴那一列）。永遠不要有 dependencies |
+| `package-lock.json` · `eslint.config.mjs` · `eslint-suppressions.json` | 鎖住維護用的套件與它們帶進來的套件的版本（`npm ci` 照它裝）· ESLint 的規則 · 帶上限那幾條的記數檔（『會擋你的東西』的風格規則那一段） |
 | `.gitattributes` | 換行規則 · `.editorconfig` 編輯器風格 · `.gitignore` `node_modules/`、系統與編輯器的雜物、`.claude/` 底下本機的設定檔 |
 
 ### 開局的內容放哪裡
@@ -1022,7 +1022,7 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 
 | 是什麼 | 為什麼不修 | 踩到會怎樣 |
 |---|---|---|
-| **120 欄那一條棘輪與 R10（檔頭至少三行）互卡。** `src/core/term.mjs:2` 的 import 名單 127 欄 | R10 從檔案開頭逐行往下找檔頭註解，遇到不是 `import` 開頭的續行就停，所以跨行 import 會讓它判定這個檔沒有檔頭。兩條規則互卡，拆不掉，那一行只能留著超寬。往同一個模組多開一行 `import` 是可行的解（`events.mjs` 對 `derive.mjs` 就是三行），但中間不能夾註解 |
+| **120 欄那一條棘輪與 R10（檔頭至少三行）互卡。** `src/core/term.mjs` 的 import 名單 127 欄 | R10 從檔案開頭逐行往下找檔頭註解，遇到不是 `import` 開頭的續行就停，所以跨行 import 會讓它判定這個檔沒有檔頭。兩條規則互卡，拆不掉，那一行只能留著超寬。往同一個模組多開一行 `import` 是可行的解（`events.mjs` 對 `derive.mjs` 就是三行），但中間不能夾註解 |
 | **`check-modules.mjs` 用正規表示式掃原始碼，不是真的 parser** | 它已經處理了註解、字串、展開運算子與物件的屬性名；改用 `tools/classify.mjs` 是現成的一步，還沒做 | `switch` 的 `case FOO:` 會被當成屬性名挖掉（`src/` 沒有 switch），也會漏掉正規表示式字面值裡的識別字。**它抓到的都是真的；它沒抓到不代表沒有** |
 | **稀有 × 稀有的回聲鏈在模擬裡判不出方向** | 兩邊都只有個位數百分比的出場率，取樣打不到 | 兩百多條鏈裡，`check-echoes 300` 每跑一次有個位數到二十出頭條列在「掛零但判不出來」（量過七次，每次的條數都不一樣），而且每次換一批，要靠 `--order` 的中位數人眼看。`safety_lead_quits ↔ exit_book`、`the_letter ↔ model_refuses` 雙向都寫了，四個事件在同一次 `--order` 裡各只有 3%~8% 的場次出現，兩個方向都會掛零，同一次跑兩邊一起掛零也有。`science_gift ↔ wiki_pause`、`redteam_burnout ↔ union_drive` 也是雙向都寫了 |
 | **`board_seat` 要 `board <= 58`，模擬 AI 幾乎不會讓董事會掉到那裡** | 那是『模擬 AI 的偏誤』說的那一件，不是內容壞了 | 經過它的回聲鏈也落在「判不出來」那一欄 |

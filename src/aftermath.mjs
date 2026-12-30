@@ -3,7 +3,7 @@ import { C, round1, screenW, syncW, titleRule, usd, wrap } from './core/util.mjs
 import { statRows } from './endings.mjs';
 import { FIELDS } from './events.mjs';
 import { RIVAL_AFTERMATH } from './events/rival-events.mjs';
-import { GONE_WORD, VISIT_MAX, playsWith } from './rivals.mjs';
+import { GONE_WORD, playsWith, VISIT_MAX } from './rivals.mjs';
 
 /* ═══════════ 結算頁 ═══════════
  * 結局頁之後的那一頁：你跟四家對手最後停在哪裡。intro.mjs 的 main() 在 showEnding 之後、postEnding 之前

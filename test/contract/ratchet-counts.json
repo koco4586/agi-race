@@ -1,32 +1,5 @@
 {
   "以哪一次改動命名的測試檔": {},
-  "名字裡有兩個以上分號的測試": {
-    "test/contract/align-eff.test.mjs": 1,
-    "test/contract/decide-events.test.mjs": 1,
-    "test/contract/echo-ago.test.mjs": 1,
-    "test/contract/echo-anchors.test.mjs": 1,
-    "test/contract/incident-odds.test.mjs": 1,
-    "test/contract/level-words.test.mjs": 1,
-    "test/contract/money-why.test.mjs": 1,
-    "test/contract/prose-facts.test.mjs": 1,
-    "test/contract/refs-facts.test.mjs": 1,
-    "test/contract/select-disabled.test.mjs": 1,
-    "test/contract/terminal-size.test.mjs": 1,
-    "test/contract/valuation-license.test.mjs": 1,
-    "test/unit/news-repeat.test.mjs": 1
-  },
-  "名字超過 60 字的測試": {
-    "test/contract/aftermath.test.mjs": 1,
-    "test/contract/dash-bounds.test.mjs": 1,
-    "test/contract/decide-events.test.mjs": 1,
-    "test/contract/event-confirm.test.mjs": 1,
-    "test/contract/incident-odds.test.mjs": 1,
-    "test/contract/milestone-floor.test.mjs": 1,
-    "test/contract/prose-facts.test.mjs": 1,
-    "test/contract/refs-facts.test.mjs": 1,
-    "test/contract/repeats-triggers.test.mjs": 1,
-    "test/contract/same-page.test.mjs": 1,
-    "test/contract/terminal-size.test.mjs": 1,
-    "test/contract/valuation-license.test.mjs": 1
-  }
+  "名字裡有兩個以上分號的測試": {},
+  "名字超過 60 字的測試": {}
 }

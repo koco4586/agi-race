@@ -44,7 +44,7 @@ function booked(state, lic, when) {
 }
 
 describe('VL1 估值只算每季都會進來的授權收入', () => {
-  test('VL1 開局那一季算進授權收入；licenseRevenue 是入帳的那一筆；推出產品的一次性進帳不進估值；儀表板照舊印全部營收的平均', () => {
+  test('VL1 開局那一季窗還是空的，估值已經算進這一季的授權收入', () => {
     U.seedRng(12);
     try {
       /* 開局那一季：窗是空的，估值的營收那一塊照這一季會進來的授權收入算 */
@@ -55,16 +55,36 @@ describe('VL1 估值只算每季都會進來的授權收入', () => {
       assert.ok(lic0 > 0, '開局那一季沒有授權收入');
       assert.equal(valuation(open), valuation({ ...open, licQ: lic0 }), '開局那一季的估值不是照這一季的授權收入算');
       assert.ok(valuation(open) > valuation({ ...open, licQ: lic0 / 2 }), '開局那一季的估值沒有算進授權收入');
+    } finally {
+      U.unseedRng();
+    }
+  });
 
-      /* 沒推出產品的三季：入帳的就是 licenseRevenue，兩個窗一樣 */
+  test('VL1 licenseRevenue 就是季末結算入帳的那一筆授權收入', () => {
+    U.seedRng(12);
+    try {
+      /* 沒推出產品的三季與推出產品那一季，入帳的都是 licenseRevenue */
       const state = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
       state.cap = 15;
       for (let i = 1; i <= 3; i++) booked(state, quarter(state), '第 ' + i + ' 季');
+      const lic = quarter(state, (st) => deploy.run(st));
+      booked(state, lic, '推出產品那一季');
+    } finally {
+      U.unseedRng();
+    }
+  });
+
+  test('VL1 推出產品的一次性進帳只進全部營收，不進估值', () => {
+    U.seedRng(12);
+    try {
+      /* 沒推出產品的三季：兩個窗一樣 */
+      const state = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
+      state.cap = 15;
+      for (let i = 1; i <= 3; i++) quarter(state);
       assert.deepEqual(state.revHist, state.licHist, '沒推出產品的季，全部營收跟授權收入不是同一份');
 
       /* 推出產品那一季：一次性進帳進全部營收的窗，不進授權收入的窗 */
       const lic = quarter(state, (st) => deploy.run(st));
-      booked(state, lic, '推出產品那一季');
       const oneOff = state.acct['部署'];
       assert.ok(oneOff > 0, '推出產品那一季沒有一次性進帳');
       assert.equal(state.revHist.at(-1), oneOff + lic, '推出產品那一季的全部營收不是一次性進帳加授權收入');
@@ -72,6 +92,18 @@ describe('VL1 估值只算每季都會進來的授權收入', () => {
       assert.ok(state.revQ > state.licQ, '全部營收的平均沒有比授權收入的平均大');
       assert.equal(valuation(state), valuation({ ...state, revQ: 0, lastRevenue: 0, revHist: [] }),
         '估值讀了全部營收（revQ、lastRevenue 或 revHist）');
+    } finally {
+      U.unseedRng();
+    }
+  });
+
+  test('VL1 儀表板營收那一欄印全部營收的近四季平均', () => {
+    U.seedRng(12);
+    try {
+      const state = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
+      state.cap = 15;
+      for (let i = 1; i <= 3; i++) quarter(state);
+      quarter(state, (st) => deploy.run(st));
 
       /* 儀表板營收那一欄照舊印 revQ：名字講平均的印它本身，講近四季的印它乘四 */
       const times = REV_LABEL.includes('平均') ? 1 : 4;

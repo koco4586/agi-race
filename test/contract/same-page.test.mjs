@@ -194,27 +194,48 @@ async function framed(h) {
   return state;
 }
 
-test('S3 金框的時間線第一句是那一頁的標題，另寫一句的帶 tlOwn、那一句的詞在標題或內文裡；' +
-     '結局頁不列雙胞胎已經演過的金框', async () => {
+test('S3 金框的時間線第一句是那一頁的標題，帶 tlOwn 的是它自己寫的那一句', async () => {
   const bad = [];
   for (const h of [...HISTORICS]) {
     const state = await framed(h);
     const entry = state.timeline.filter((one) => one.kind === 'historic').at(-1);
     if (!entry) { bad.push(h.id + '：時間線沒有那一筆'); continue; }
     const tl = h.tl || [];
-    if (tl.length !== (h.tlOwn ? 2 : 1)) bad.push(h.id + '：tl 的句數不對（帶 tlOwn 兩句，其餘只剩第二句那一句）：' + tl.length + ' 句');
     if (!h.tlOwn) {
       if (entry.text !== h.title) bad.push(h.id + '：時間線第一句不是標題：「' + entry.text + '」，標題是「' + h.title + '」');
       continue;
     }
     if (entry.text !== tl[0]) bad.push(h.id + '：帶 tlOwn，時間線第一句不是 tl 的第一句：「' + entry.text + '」');
+  }
+  assert.equal(bad.length, 0, report('金框的時間線第一句要等於標題；要另寫一句就帶 tlOwn，而且那一句的詞要在標題或內文裡', bad));
+});
+
+test('S3 帶 tlOwn 的金框，tl 寫兩句，其餘的只寫一句', () => {
+  const bad = [];
+  for (const h of [...HISTORICS]) {
+    const tl = h.tl || [];
+    if (tl.length !== (h.tlOwn ? 2 : 1)) bad.push(h.id + '：tl 的句數不對（帶 tlOwn 兩句，其餘只剩第二句那一句）：' + tl.length + ' 句');
+  }
+  assert.equal(bad.length, 0, report('金框的時間線第一句要等於標題；要另寫一句就帶 tlOwn，而且那一句的詞要在標題或內文裡', bad));
+});
+
+test('S3 帶 tlOwn 的金框，自己寫的那一句至少有一個詞在標題或內文裡', async () => {
+  const bad = [];
+  for (const h of [...HISTORICS]) {
+    if (!h.tlOwn) continue;
+    const state = await framed(h);
+    const tl = h.tl || [];
     const body = typeof h.body === 'function' ? h.body(state) : h.body;
     const page = [h.title, ...body].map((line) => strip(String(line))).join('');
     if (!wordsOf(tl[0]).some((word) => page.includes(word))) {
       bad.push(h.id + '：tlOwn 那一句沒有一個詞出現在標題或內文裡：「' + tl[0] + '」');
     }
   }
+  assert.equal(bad.length, 0, report('金框的時間線第一句要等於標題；要另寫一句就帶 tlOwn，而且那一句的詞要在標題或內文裡', bad));
+});
 
+test('S3 結局頁「沒有發生」的金框，雙胞胎里程碑演過好的那一版就不列，演壞的照列', async () => {
+  const bad = [];
   /* 結局頁：其餘金框都演過、只剩那一則；雙胞胎里程碑演過好的那一版（時間線 milestone 那一筆）就不列，壞的那一版照列 */
   for (const [id, key] of [['tenDays', 'earth'], ['ignition', 'mars']]) {
     const h = HISTORICS.find((one) => one.id === id);

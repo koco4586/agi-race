@@ -12,7 +12,7 @@ import { makeState } from '../helpers.mjs';
  *
  * 九則括號裡的字是設計定的，不逐字守、不寫死在這裡：比括號的位置、不空、寬度與不寫金額。三則比換掉的原句不在；
  * 換上的字只有卷軸效果行那一句在快照裡、由 picked-words.test.mjs 的 PW1 逐字守，另兩則換上的字不逐字守是設計定的。
- * fx 直接跑、不經 repriceRun，金額是基準幣值。一條測試，每一則的問題收齊一次報。
+ * fx 直接跑、不經 repriceRun，金額是基準幣值。三條測試，各把自己那幾則的問題收齊一次報。
  * 這一檔不呼叫 enableAuto()：只讀 fx 的回傳字串、state.log 與內文陣列。
  */
 
@@ -57,7 +57,7 @@ async function fxLines(fx) {
   return [...rows, ...state.log].map((row) => strip(String(row)));
 }
 
-test('Y1 沒有選項就扣錢的九則說錢花在哪；三則的字不否認帳上的進帳；資料集稽核的帳是量出來的', async () => {
+test('Y1 沒有選項就扣錢的九則，效果行在金額後面用括號寫錢花在哪', async () => {
   const bad = [];
 
   for (const [where, get] of NINE) {
@@ -69,6 +69,11 @@ test('Y1 沒有選項就扣錢的九則說錢花在哪；三則的字不否認�
     if (why.includes('$')) bad.push(where + '：括號裡寫了金額：' + why);
   }
 
+  assert.deepEqual(bad, [], '\n  ' + bad.join('\n  '));
+});
+
+test('Y1 卷軸、四萬個名字與血品三則，字不否認帳上進的錢', async () => {
+  const bad = [];
   const scroll = await fxLines(byId(HISTORICS_EXTRA, 'herculaneum').fx);
   if (scroll.includes(SCROLL)) bad.push('卷軸：效果行還是原來那句');
   if (!scroll.some((line) => line.includes('資金 +$40M'))) bad.push('卷軸：帳上那一筆進帳不見了');
@@ -79,6 +84,11 @@ test('Y1 沒有選項就扣錢的九則說錢花在哪；三則的字不否認�
   if (blood.body.includes(BLOOD)) bad.push('血品：內文還是原來那句');
   if (!(await fxLines(blood.fx)).some((line) => line.includes('資金 +$15M'))) bad.push('血品：帳上那一筆進帳不見了');
 
+  assert.deepEqual(bad, [], '\n  ' + bad.join('\n  '));
+});
+
+test('Y1 資料集稽核那一則印的帳等於量到的帳，全球監管那一筆也在', async () => {
+  const bad = [];
   const state = await makeState({ riskSeen: true, reg: 44, debt: 30 });
   const was = { ...state };
   const got = GIFT_FOLLOWUPS.gift_dataset_audit.fx(state, {});

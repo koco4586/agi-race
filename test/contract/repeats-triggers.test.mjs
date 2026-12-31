@@ -653,7 +653,7 @@ describe('退休的字', () => {
 describe('獎項只掛遊戲年', () => {
   const at = (year) => ({ year });
 
-  test('R7 honorOf：年份沒到的那一段不印、真人照印；2028 年的名冊、招募、主動來信與預覽那一局的招募都不印還沒到的獎', async () => {
+  test('R7 honorOf 不印年份還沒到的那一段獎名，年份到了就印', () => {
     const okonkwo = member('okonkwo');
     const arakawa = member('arakawa');
     const said = (year, one) => year + ' 年 ' + one.id + ' 的頭銜不對（還沒到的獎那一段不印），實際是「' + honorOf(at(year), one) + '」';
@@ -662,12 +662,17 @@ describe('獎項只掛遊戲年', () => {
     assert.equal(honorOf(at(2028), arakawa), '統計物理與學習', said(2028, arakawa));
     assert.equal(honorOf(at(2030), arakawa), '圖靈獎 2029 · 統計物理與學習', said(2030, arakawa));
     assert.equal(honorOf(at(2033), arakawa), '圖靈獎 2029 · 諾貝爾物理獎 2033 · 統計物理與學習', said(2033, arakawa));
+  });
+
+  test('R7 真人的頭銜照印，不看年份', () => {
     for (const legend of REAL_LEGENDS) {
       for (const year of [2026, 2040]) {
         assert.equal(honorOf(at(year), legend.m), legend.m.honor, year + ' 年真人 ' + legend.m.id + ' 的頭銜該照印、不看年份');
       }
     }
+  });
 
+  test('R7 2028 年的名冊、招募選單與主動來信，都不印還沒到的獎', async () => {
     const FUTURE = ['圖靈獎 2031', '圖靈獎 2029', '圖靈獎 2032'];
     const team = await yearState(2028, { stage: 4 });
     team.staff = ['okonkwo', 'arakawa', 'xie'].map((id) => ({ ...member(id) }));
@@ -686,7 +691,9 @@ describe('獎項只掛遊戲年', () => {
       for (const said of FUTURE) assert.ok(!text.includes(said), where + ' 印了「' + said + '」');
     }
     assert.ok(shown.名冊頁.includes('統計物理與學習') && shown.主動來信.includes('可解釋性'), '頭銜的領域那一段不見了');
+  });
 
+  test('R7 預覽那一局的招募名單，不印還沒到的獎', async () => {
     const { stdout } = await promisify(execFile)(process.execPath,
       [fileURLToPath(new URL('agi-race.mjs', ROOT)), '--preview'],
       { env: { ...process.env, COLS: '100', ROWS: '44' }, maxBuffer: 1 << 25, timeout: 60000 });

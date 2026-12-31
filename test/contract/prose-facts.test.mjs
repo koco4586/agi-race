@@ -90,14 +90,22 @@ const lastQuoted = (line) => {
 };
 
 describe('虛構人物的獎', () => {
-  test('X2 src/ 沒有「八年來第一次」；「圖靈獎」只在真人那一檔或接 2026 以後的年份；瑞德時間線與預覽同一句、不帶獎名', () => {
+  test('X2 src/ 沒有一處寫「八年來第一次」', () => {
+    const bad = [];
+    for (const f of srcFiles()) {
+      const text = fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
+      if (text.includes('八年來第一次')) bad.push(f + '：還寫著「八年來第一次」');
+    }
+    assert.equal(bad.length, 0, report('虛構人物的獎與瑞德時間線那一句', bad));
+  });
+
+  test('X2 「圖靈獎」只在真人那一檔，別處的後面都接 2026 以後的年份', () => {
     const REAL = 'legends/real-people.mjs';
     const AWARD = '圖靈獎';
     const bad = [];
     let dated = 0;
     for (const f of srcFiles()) {
       const text = fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
-      if (text.includes('八年來第一次')) bad.push(f + '：還寫著「八年來第一次」');
       if (f === REAL) continue;
       for (let at = text.indexOf(AWARD); at >= 0; at = text.indexOf(AWARD, at + 1)) {
         const after = text.slice(at + AWARD.length, at + AWARD.length + 5);
@@ -106,6 +114,11 @@ describe('虛構人物的獎', () => {
         else dated++;
       }
     }
+    assert.ok(dated >= 5, '帶年份的「圖靈獎」只掃到 ' + dated + ' 處，探針沒有掃到招募名單');
+    assert.equal(bad.length, 0, report('虛構人物的獎與瑞德時間線那一句', bad));
+  });
+
+  test('X2 瑞德收下那一筆的時間線，跟時間線預覽是同一句', () => {
     const WHO = '艾芙琳·瑞德加入了 Prophecy';
     const notes = ['storylines/reid.mjs', 'preview.mjs'].map((f) => {
       const rows = fs.readFileSync(path.join(SRC_DIR, f), 'utf8').split('\n')
@@ -115,8 +128,19 @@ describe('虛構人物的獎', () => {
     });
     assert.ok(notes[0] && notes[0] !== WHO, 'reid.mjs 那一行讀不到 note');
     assert.equal(notes[1], notes[0], '時間線預覽跟瑞德收下那一筆不是同一句');
+  });
+
+  test('X2 瑞德時間線那一句不帶獎名', () => {
+    const bad = [];
+    const WHO = '艾芙琳·瑞德加入了 Prophecy';
+    const notes = ['storylines/reid.mjs', 'preview.mjs'].map((f) => {
+      const rows = fs.readFileSync(path.join(SRC_DIR, f), 'utf8').split('\n')
+        .filter((line) => line.includes(WHO) && line.includes("'legend'"));
+      assert.equal(rows.length, 1, f + ' 裡記時間線「' + WHO + '」的那一行不是恰好一行：' + rows.length);
+      return lastQuoted(rows[0]);
+    });
+    assert.ok(notes[0] && notes[0] !== WHO, 'reid.mjs 那一行讀不到 note');
     if (/圖靈獎|諾貝爾|費爾茲獎/.test(notes[0])) bad.push('瑞德時間線那一句：帶獎名：' + notes[0]);
-    assert.ok(dated >= 5, '帶年份的「圖靈獎」只掃到 ' + dated + ' 處，探針沒有掃到招募名單');
     assert.equal(bad.length, 0, report('虛構人物的獎與瑞德時間線那一句', bad));
   });
 });

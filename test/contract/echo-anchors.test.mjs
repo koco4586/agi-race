@@ -73,7 +73,7 @@ describe('E1 磐石來信照你做過的事分三支', () => {
 });
 
 describe('E2 回頭補不寫次數、情報第一次、says() 收函式的那一層', () => {
-  test('mend 7 與 9 讀到同一句、不寫次數；情報沒按過讀第一句、按過照原句；fn.marks 是字、對照表讀得到', () => {
+  test('對齊研究「回頭補」那一層不寫次數，mend 7 與 9 讀到同一句', () => {
     const align = ACTIONS.find((one) => one.id === 'align');
     const rung = align.tag({ cap: 90, turn: 1, marks: {} }).join('|');
     const seven = walk(align.tag, { marks: { mend: 7 } });
@@ -86,9 +86,18 @@ describe('E2 回頭補不寫次數、情報第一次、says() 收函式的那一
       const [first7] = seven[i].split('|');
       assert.ok(!/[0-9]/.test(first7) && !first7.includes('第七次'), '回頭補那一層寫了次數：' + first7);
     }
+  });
+
+  test('對齊研究「回頭補」那一層在 fn.marks 裡是兩行字，跟 mend 剛到門檻那一次玩家讀到的相同', () => {
+    const align = ACTIONS.find((one) => one.id === 'align');
+    const rung = align.tag({ cap: 90, turn: 1, marks: {} }).join('|');
+    const seven = walk(align.tag, { marks: { mend: 7 } });
+    const hits = hitsOf(seven, rung);
     const mend = align.tag.marks.find((one) => one[0] === 'mend');
     assert.deepEqual(mend[2], seven[hits[0]].split('|'), 'fn.marks 掛的不是門檻那一次的兩行');
+  });
 
+  test('情報那一層，還沒按過情報讀第一次的那一句，按過才讀原句', () => {
     const spy = ACTIONS.find((one) => one.id === 'espionage');
     const spyRung = spy.tag({ cap: 90, turn: 1, marks: {} }).join('|');
     const fresh = walk(spy.tag, { marks: { cover: 4 }, acts: {} });
@@ -102,7 +111,9 @@ describe('E2 回頭補不寫次數、情報第一次、says() 收函式的那一
       assert.notEqual(first, '這不是第一次。', '還沒按過情報就說不是第一次');
       assert.equal(second, '那份紀錄在某個人的抽屜裡，而他還沒有離職。');
     }
+  });
 
+  test('每一項行動的說明梯子，fn.marks 掛出來的都是字', () => {
     for (const action of ACTIONS.filter((one) => typeof one.tag === 'function')) {
       const ladders = action.tag.ladders ? Object.values(action.tag.ladders) : [action.tag];
       for (const mark of ladders.flatMap((one) => one.marks || [])) {
@@ -110,6 +121,10 @@ describe('E2 回頭補不寫次數、情報第一次、says() 收函式的那一
           action.id + ' 的側寫 ' + mark[0] + ' 掛出來的不是字');
       }
     }
+  });
+
+  test('對照表讀得到對齊研究說明梯子的每一層', () => {
+    const align = ACTIONS.find((one) => one.id === 'align');
     const rungs = capMarks().filter((one) => one.key === 'says').map((one) => one.at);
     assert.ok(align.tag.tiers.length > 0);
     assert.deepEqual(align.tag.tiers.filter((at) => !rungs.includes(at)), [], '對照表上少了對齊研究的層');

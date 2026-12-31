@@ -128,11 +128,15 @@ describe('協議那一行', () => {
 });
 
 describe('欄位的上下界只有一份', () => {
-  test('B4 BOUNDS 與 FIELDS 逐欄相同；clampAll 收的九欄造界外的值，收完等於 FIELDS 的 min／max', async () => {
-    const { FIELDS } = await import('../../src/events.mjs');
-    const { BOUNDS, clampAll } = D;
+  test('B4 derive.mjs 匯出 BOUNDS，這張表沒有原型', () => {
+    const { BOUNDS } = D;
     assert.ok(BOUNDS && typeof BOUNDS === 'object', 'derive.mjs 沒有匯出 BOUNDS');
     assert.equal(Object.getPrototypeOf(BOUNDS), null, 'BOUNDS 要是 Object.create(null)：拿欄名查表，不能查到 toString');
+  });
+
+  test('B4 BOUNDS 的每一欄都在 FIELDS 裡，上下界相同', async () => {
+    const { FIELDS } = await import('../../src/events.mjs');
+    const { BOUNDS } = D;
     for (const [key, [lo, hi]] of Object.entries(BOUNDS)) {
       const field = FIELDS[key];
       assert.ok(field, 'BOUNDS 有 ' + key + '，FIELDS 沒有');
@@ -140,10 +144,19 @@ describe('欄位的上下界只有一份', () => {
       assert.equal(field.max, hi === Infinity ? undefined : hi,
         key + ' 的上界：FIELDS ' + field.max + '，BOUNDS ' + hi + '（沒有上界的 FIELDS 不寫 max）');
     }
+  });
 
+  test('B4 BOUNDS 的欄恰好是 clampAll 收的九欄加公約履約', () => {
+    const { BOUNDS } = D;
     /* clampAll 收的九欄；公約履約不在裡面 */
     const CLAMPED = ['trust', 'reg', 'mood', 'board', 'talent', 'align', 'cap', 'debt', 'compute'];
     assert.deepEqual(Object.keys(BOUNDS).sort(), [...CLAMPED, 'pact'].sort(), 'BOUNDS 的欄不是 clampAll 那九欄加公約履約');
+  });
+
+  test('B4 clampAll 把九欄收回 FIELDS 的上下界，界內的與沒有上界的不動', async () => {
+    const { FIELDS } = await import('../../src/events.mjs');
+    const { clampAll } = D;
+    const CLAMPED = ['trust', 'reg', 'mood', 'board', 'talent', 'align', 'cap', 'debt', 'compute'];
     for (const key of CLAMPED) {
       const { min, max } = FIELDS[key];
       const below = await makeState({ [key]: min - 7.5 });

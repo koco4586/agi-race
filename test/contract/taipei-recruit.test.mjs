@@ -217,30 +217,30 @@ describe('台北那三位與名單', () => {
 });
 
 describe('招募選單的字與大量招募', () => {
-  test('H5 名單上方第一行（有人、沒人）與大量招募的說明：證明之前是台北那一份，之後與另外三格照舊；' +
-       '第二行四種情況都是同一句、42 欄內，主動來信那一頁也是它', async () => {
-    const words = (state) => {
-      const page = hirePage(state);
-      return { desc: page.desc, bulk: page.items[0].tag, someone: named(page).length > 0 };
-    };
+  /* 招募選單那一頁：名單上方那幾行、大量招募的說明、具名的有沒有人 */
+  const words = (state) => {
+    const page = hirePage(state);
+    return { desc: page.desc, bulk: page.items[0].tag, someone: named(page).length > 0 };
+  };
+
+  test('H5 台北第一期演完之前，招募名單上方第一行與大量招募的說明印台北的字，名單上沒有人時第一行換另一句', async () => {
     const pre = words(await ready());
     const preNone = words(allHired(await ready()));
     assert.equal(pre.someone, true, '探針壞了：證明之前三位都在，名單是空的');
     assert.equal(preNone.someone, false, '探針壞了：三位都招過，名單上還有人');
-    const note = pre.desc[1];
-    assert.ok(typeof note === 'string' && note.trim().length > 0, '名單上方第二行是空的');
-    assert.ok(displayWidth(note) <= 42, '名單上方第二行 ' + displayWidth(note) + ' 欄（上限 42）：' + note);
     for (const [where, got] of [['有人', pre], ['沒人', preNone]]) {
-      assert.equal(got.desc.length, 2, where);
       assert.ok(typeof got.desc[0] === 'string' && got.desc[0].length > 0, where + '：那一句是空的');
       assert.ok(!Object.values(ORIGINAL).includes(got.desc[0]), where + '：證明之前印原本那一句');
-      assert.equal(got.desc[1], note, where + '：第二行不是同一句');
       assert.ok(typeof got.bulk === 'string' && got.bulk.length > 0 && got.bulk !== ORIGINAL.bulk,
         where + '：大量招募印原本那一句');
     }
     assert.notEqual(pre.desc[0], preNone.desc[0], '有人與沒人是同一句');
-    assert.ok(![pre.desc[0], preNone.desc[0], ...Object.values(ORIGINAL)].includes(note), '第二行跟第一行同一句');
     assert.equal(pre.bulk, preNone.bulk, '證明之前大量招募的說明，名單上有人與沒人不是同一句');
+  });
+
+  test('H5 台北第一期演完之後與別的開局，招募名單上方第一行與大量招募的說明印原本的字', async () => {
+    const pre = words(await ready());
+    const note = pre.desc[1];
     const cases = [['接受過第一期', { taipeiPhase: 1 }], ['拒絕過第一期', { taipeiDeclined: 1 }],
       ...OTHERS.map((key) => [key, { origin: key }])];
     for (const [where, over] of cases) {
@@ -251,7 +251,27 @@ describe('招募選單的字與大量招募', () => {
       assert.deepEqual(none.desc, [ORIGINAL.none, note], where + '（沒人）');
       assert.deepEqual([some.bulk, none.bulk], [ORIGINAL.bulk, ORIGINAL.bulk], where + '：大量招募');
     }
-    /* 主動來信那一頁：第二行是同一句（台北證明之前來的是三位，之後與另外三格來的是第 2 級以上） */
+  });
+
+  test('H5 招募名單上方的第二行，名單上有人與沒人都是同一句，而且放得下', async () => {
+    const pre = words(await ready());
+    const preNone = words(allHired(await ready()));
+    assert.equal(pre.someone, true, '探針壞了：證明之前三位都在，名單是空的');
+    assert.equal(preNone.someone, false, '探針壞了：三位都招過，名單上還有人');
+    const note = pre.desc[1];
+    assert.ok(typeof note === 'string' && note.trim().length > 0, '名單上方第二行是空的');
+    assert.ok(displayWidth(note) <= 42, '名單上方第二行 ' + displayWidth(note) + ' 欄（上限 42）：' + note);
+    for (const [where, got] of [['有人', pre], ['沒人', preNone]]) {
+      assert.equal(got.desc.length, 2, where);
+      assert.equal(got.desc[1], note, where + '：第二行不是同一句');
+    }
+    assert.ok(![pre.desc[0], preNone.desc[0], ...Object.values(ORIGINAL)].includes(note), '第二行跟第一行同一句');
+  });
+
+  test('H5 主動來信那一頁的第二行，跟招募名單上方的第二行是同一句', async () => {
+    const pre = words(await ready());
+    const note = pre.desc[1];
+    /* 台北證明之前來的是三位，之後與另外三格來的是第 2 級以上 */
     const writer = ROSTER.find((member) => member.tier >= 2);
     for (const [where, over, member] of [['證明之前', {}, local()[0]], ['接受過第一期', { taipeiPhase: 1 }, writer],
       ...OTHERS.map((key) => [key, { origin: key }, writer])]) {
@@ -314,17 +334,17 @@ describe('招募選單的字與大量招募', () => {
 });
 
 describe('主動來信', () => {
-  test('H7 recruitOffer：證明之前只來三位（第 1 級也來）、一般的人不來；證明之後三位不來；' +
-       'turn 與 chance(0.86) 仍在最前面', async () => {
+  /* 來信那一頁標題上的名字（名字互為字尾時取最長的那一個）；沒有人來信回 null */
+  const whoOf = (frames) => {
+    if (!frames.length) return null;
     const people = ROSTER.concat(local());
-    /* 來信那一頁標題上的名字（名字互為字尾時取最長的那一個） */
-    const whoOf = (frames) => {
-      if (!frames.length) return null;
-      const rows = plainOf(frames[0]);
-      const hits = people.filter((member) => rows.some((row) => row.includes(member.name + ' 主動寫信給你')));
-      assert.ok(hits.length, '來信那一頁找不到名字');
-      return hits.reduce((best, member) => (member.name.length > best.name.length ? member : best));
-    };
+    const rows = plainOf(frames[0]);
+    const hits = people.filter((member) => rows.some((row) => row.includes(member.name + ' 主動寫信給你')));
+    assert.ok(hits.length, '來信那一頁找不到名字');
+    return hits.reduce((best, member) => (member.name.length > best.name.length ? member : best));
+  };
+
+  test('H7 主動來信的人，台北第一期演完之前只有三位本土研究員，演完之後這三位與第 1 級的都不來', async () => {
     const SEEDS = Array.from({ length: 150 }, (_, at) => at + 1);
     const pre = await ready();
     const post = await ready({ taipeiPhase: 1 });
@@ -333,8 +353,6 @@ describe('主動來信', () => {
       for (const [where, state] of [['pre', pre], ['post', post]]) {
         const got = await draws(() => recruitOffer(state), '2', seed);
         const who = whoOf(got.frames);
-        assert.equal(!!who, got.first >= 0.86, where + ' 種子 ' + seed + '：有沒有來信不是第一顆亂數決定的');
-        assert.equal(got.used, who ? 2 : 1, where + ' 種子 ' + seed + '：抽亂數的次數變了');
         if (who) came[where].add(who);
       }
     }
@@ -342,11 +360,31 @@ describe('主動來信', () => {
     assert.ok(came.post.size > 0, '探針壞了：證明之後一封都沒有');
     assert.deepEqual([...came.post].filter((member) => LOCAL_IDS.includes(member.id) || member.tier < 2), [],
       '證明之後來了第 1 級或那三位');
+  });
+
+  test('H7 有沒有人主動來信由第一顆亂數決定，有人來才多抽一顆挑是誰', async () => {
+    const SEEDS = Array.from({ length: 150 }, (_, at) => at + 1);
+    const pre = await ready();
+    const post = await ready({ taipeiPhase: 1 });
+    for (const seed of SEEDS) {
+      for (const [where, state] of [['pre', pre], ['post', post]]) {
+        const got = await draws(() => recruitOffer(state), '2', seed);
+        const who = whoOf(got.frames);
+        assert.equal(!!who, got.first >= 0.86, where + ' 種子 ' + seed + '：有沒有來信不是第一顆亂數決定的');
+        assert.equal(got.used, who ? 2 : 1, where + ' 種子 ' + seed + '：抽亂數的次數變了');
+      }
+    }
     const empty = allHired(await ready());
-    const early = await ready({ turn: 4 });
     for (const seed of SEEDS.slice(0, 40)) {
       const none = await draws(() => recruitOffer(empty), '2', seed);
       assert.deepEqual([none.frames.length, none.used], [0, 1], '三位都招過 種子 ' + seed);
+    }
+  });
+
+  test('H7 開局頭幾季不會有人主動來信，也不抽亂數', async () => {
+    const SEEDS = Array.from({ length: 150 }, (_, at) => at + 1);
+    const early = await ready({ turn: 4 });
+    for (const seed of SEEDS.slice(0, 40)) {
       const before = await draws(() => recruitOffer(early), '2', seed);
       assert.deepEqual([before.frames.length, before.used], [0, 0], '第 4 季 種子 ' + seed);
     }
@@ -373,8 +411,7 @@ describe('版面與梯子的形狀', () => {
     }, items, at);
   };
 
-  test('H8 證明之前的行動選單（游標在招募，能力 0～30）與招募選單在 44、96 欄沒有超寬的行；' +
-       '台北那一條四層的字各不相同、96 欄整句放得下', async () => {
+  test('H8 台北第一期演完之前，行動選單與招募選單在寬窄兩種版面都沒有超寬的行', async () => {
     const { taipei } = HIRE.tag.ladders;
     const over = [];
     for (const [cols, width] of [[46, 44], [98, 96]]) {
@@ -399,16 +436,29 @@ describe('版面與梯子的形狀', () => {
             }
           }
         }
-        if (width !== 96) return;
-        for (const at of taipei.tiers) {
-          for (const row of taipei({ cap: at, marks: {} })) {
-            if (displayWidth(row) <= U.screenW - 8) continue;
-            over.push('台北那一條 能力 ' + at + '：' + displayWidth(row) + ' 欄 ' + row);
-          }
-        }
       });
     }
     assert.deepEqual(over, [], over.slice(0, 8).join('\n  '));
+  });
+
+  test('H8 招募研究員的說明，台北那一條的每一句在寬版面都整句放得下', async () => {
+    const { taipei } = HIRE.tag.ladders;
+    const over = [];
+    const [cols, width] = [98, 96];
+    await atCols(cols, async () => {
+      assert.equal(U.screenW, width, '探針壞了：終端開 ' + cols + ' 欄，畫面寬不是 ' + width + ' 欄');
+      for (const at of taipei.tiers) {
+        for (const row of taipei({ cap: at, marks: {} })) {
+          if (displayWidth(row) <= U.screenW - 8) continue;
+          over.push('台北那一條 能力 ' + at + '：' + displayWidth(row) + ' 欄 ' + row);
+        }
+      }
+    });
+    assert.deepEqual(over, [], over.slice(0, 8).join('\n  '));
+  });
+
+  test('H8 招募研究員的說明，台北那一條的四層各不相同', () => {
+    const { taipei } = HIRE.tag.ladders;
     const texts = taipei.tiers.map((at) => taipei({ cap: at, marks: {} }).join('|'));
     assert.equal(new Set(texts).size, 4, '台北那一條有兩層是同一組字');
   });

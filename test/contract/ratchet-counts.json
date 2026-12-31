@@ -22,8 +22,6 @@
     "test/contract/prose-facts.test.mjs": 1,
     "test/contract/refs-facts.test.mjs": 1,
     "test/contract/select-disabled.test.mjs": 1,
-    "test/contract/taipei-line.test.mjs": 8,
-    "test/contract/taipei-recruit.test.mjs": 1,
     "test/contract/terminal-size.test.mjs": 1,
     "test/contract/treaty.test.mjs": 2,
     "test/contract/valuation-license.test.mjs": 1,
@@ -50,8 +48,6 @@
     "test/contract/refs-facts.test.mjs": 1,
     "test/contract/repeats-triggers.test.mjs": 1,
     "test/contract/same-page.test.mjs": 1,
-    "test/contract/taipei-line.test.mjs": 12,
-    "test/contract/taipei-recruit.test.mjs": 3,
     "test/contract/terminal-size.test.mjs": 1,
     "test/contract/trades.test.mjs": 2,
     "test/contract/valuation-license.test.mjs": 1

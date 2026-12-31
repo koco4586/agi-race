@@ -168,13 +168,15 @@ describe('對手那一側', () => {
       }
     }
   });
-  test('pushCare 只收加法、推高夾在 max(CARE_MAX, 現值)；pushAgg 已在 AGG_MAX 之上的一家推高不拉回', () => {
+  test('pushCare 照加法推高，推過 CARE_MAX 就停住，已在上界之上的不拉回', () => {
     /* 起點不同、加的量相同：加法；推過上界停在上界；已經在上界之上的不拉回 */
     for (const [from, add, to] of [[0.6, 0.45, 1.05], [1.2, 0.45, 1.65], [2.9, 0.45, CARE_MAX], [CARE_MAX + 0.4, 0.45, CARE_MAX + 0.4]]) {
       const rival = { care: from };
       pushCare(rival, add);
       near(rival.care, to, 'care ' + from + ' 加 ' + add);
     }
+  });
+  test('pushAgg 推高已在 AGG_MAX 之上的一家，不把它拉回上界', () => {
     const high = { agg: AGG_MAX + 0.1 };
     pushAgg(high, 0.08);
     near(high.agg, AGG_MAX + 0.1, 'agg 已在上界之上');
@@ -197,10 +199,12 @@ describe('對手那一側', () => {
 });
 
 describe('Signatory 第三級送的那一格', () => {
-  test('答應那一項記 safetyGift、別的項不記；checkSafetyChain 那一次不看點數演下一頁、清掉旗標，已在 6 不動', async () => {
+  test('跟 Signatory 的第三級交易，只有答應那一項記 safetyGift', async () => {
     const yes = await runOne('cov_l3', 0);
     assert.equal(yes.state.safetyGift, true);
     for (const k of [1, 2]) assert.notEqual((await runOne('cov_l3', k)).state.safetyGift, true, 'cov_l3 第 ' + (k + 1) + ' 項');
+  });
+  test('checkSafetyChain 碰到 safetyGift 不看點數演下一頁，用過一次就清掉旗標', async () => {
     const state = await probe({ safetyTech: 3, alignInvest: 0, marks: {} });
     await checkSafetyChain(state);
     assert.equal(state.safetyTech, 3, '點數不夠、沒有旗標：不動');
@@ -210,6 +214,8 @@ describe('Signatory 第三級送的那一格', () => {
     assert.equal(state.safetyGift, false);
     await checkSafetyChain(state);
     assert.equal(state.safetyTech, 4, '旗標只用一次');
+  });
+  test('安全研究鏈六頁都演過之後，safetyGift 不再往前、旗標照樣清掉', async () => {
     const top = await probe({ safetyTech: 6, safetyGift: true });
     await checkSafetyChain(top);
     assert.equal(top.safetyTech, 6);

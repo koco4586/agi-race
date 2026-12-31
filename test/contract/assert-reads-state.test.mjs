@@ -722,7 +722,7 @@ describe('寫玩家做過什麼的句子要讀得到那件事', () => {
 });
 
 describe('AR3 離職頁引的那一句照那個人為什麼走', () => {
-  test('AR3 五種局各印那一項對的那一句；loyal 掩蓋兩次走的那一頁印掩蓋那一句；亂數照舊多抽一顆', async () => {
+  test('AR3 離職頁引的那一句照那個人離開的原因挑，有人離開的那一季只多抽一顆亂數', async () => {
     const bad = [];
     for (const [kind, over] of KINDS) {
       const parts = strainParts(await probe(over, crew()));

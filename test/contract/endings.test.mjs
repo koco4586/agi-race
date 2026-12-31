@@ -53,7 +53,7 @@ function askAt(state, pct, debt) {
 }
 
 describe('抵達 AGI 之後的四階：就緒度與安全債', () => {
-  test('安全債很低時，就緒度 0.95 / 0.75 / 0.6 / 0.4 依序是 ALIGNED、NARROW、UNEASY、DOOM_SELF', async () => {
+  test('安全債很低時，取四個由高到低的就緒度，結局依序是 ALIGNED、NARROW、UNEASY、DOOM_SELF', async () => {
     const got = [];
     for (const pct of [95, 75, 60, 40]) {
       const state = await arrived(pct, 0);
@@ -120,7 +120,7 @@ async function everything() {
 }
 
 describe('優先序：問的順序本身就是規則', () => {
-  test('一起抵達 → 自己抵達 → 曙光抵達 → 對手失控 → 對手抵達 → 董事會 → 破產 → 全球暫停 → 時間到 → 沒有結局', async () => {
+  test('好幾種結局的條件同時成立時，checkEnd 照固定的先後只回傳排在最前面的那一種', async () => {
     const { state, wild, safe } = await everything();
     const start = (await makeState()).year;
     const seq = [];

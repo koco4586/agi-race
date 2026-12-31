@@ -339,15 +339,7 @@ describe('對手解散的那一季', () => {
     return assert.fail(`${key} 兩千個種子都沒有解散，這條測不出東西`);
   }
 
-  test('同一個種子：第三級解散推它自己那一句，第二級推 GONE_NEWS；長明第三級不解散、兩句都不推；亂數不多抽', async () => {
-    const cmSeed = await seedFor('changming', 'plain');
-    const [steady, plain] = [await dissolve('changming', 3, cmSeed), await dissolve('changming', 3, cmSeed, 'plain')];
-    assert.equal(steady.rival.alive, true, `長明第三級、種子 ${cmSeed} 解散了`);
-    const said = steady.state.news.map(strip);
-    for (const text of [GONE_NEWS, ...Object.values(RIVAL_GONE3)]) {
-      assert.ok(!said.some((line) => line.endsWith(text)), `長明第三級推了解散句：${text}`);
-    }
-    assert.equal(steady.next, plain.next, '長明：普通一家會解散的那一季，長明多抽或少抽了亂數');
+  test('對手解散的那一季，關係第三級的推它自己那一句，第二級的推 GONE_NEWS', async () => {
     const want = { helion: RIVAL_GONE3.helion, aurelian: RIVAL_GONE3.aurelian, covenant: RIVAL_GONE3.covenant };
     for (const [key, gone3] of Object.entries(want)) {
       assert.ok(typeof gone3 === 'string' && gone3.length, `${key} 第三級解散那一句是空的`);
@@ -358,8 +350,30 @@ describe('對手解散的那一季', () => {
         assert.equal(strip(state.news.at(-1)), rival.name + ' ' + text, `${key} 第 ${lvl} 級解散推錯了句子`);
         assert.equal(state.rivalLast[key].text, text, `${key} 第 ${lvl} 級解散記進 rivalLast 的不對`);
       }
+    }
+  });
+
+  test('關係第三級的對手解散那一季，亂數抽得跟第二級解散一樣多', async () => {
+    for (const key of ['helion', 'aurelian', 'covenant']) {
+      const seed = await seedFor(key);
       const [atTwo, atThree] = [await dissolve(key, 2, seed), await dissolve(key, 3, seed)];
       assert.equal(atThree.next, atTwo.next, `${key}：第三級解散那一季多抽或少抽了亂數`);
     }
+  });
+
+  test('長明在關係第三級不解散，兩種解散句都不推', async () => {
+    const cmSeed = await seedFor('changming', 'plain');
+    const steady = await dissolve('changming', 3, cmSeed);
+    assert.equal(steady.rival.alive, true, `長明第三級、種子 ${cmSeed} 解散了`);
+    const said = steady.state.news.map(strip);
+    for (const text of [GONE_NEWS, ...Object.values(RIVAL_GONE3)]) {
+      assert.ok(!said.some((line) => line.endsWith(text)), `長明第三級推了解散句：${text}`);
+    }
+  });
+
+  test('長明不解散的那一季，亂數抽得跟普通一家解散一樣多', async () => {
+    const cmSeed = await seedFor('changming', 'plain');
+    const [steady, plain] = [await dissolve('changming', 3, cmSeed), await dissolve('changming', 3, cmSeed, 'plain')];
+    assert.equal(steady.next, plain.next, '長明：普通一家會解散的那一季，長明多抽或少抽了亂數');
   });
 });

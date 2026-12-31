@@ -157,7 +157,7 @@ const aggsOf = (state) => state.rivals.map((rival) => [rival.key, rival.agg, riv
 const graceOf = (state) => JSON.stringify([state.grace, state.goodDeeds]);
 
 describe('開局與路由', () => {
-  test('T1 台北那一格的 fx：算力 +4、錢 +9、人才 −4，Heliacal、Signatory 能力與對齊 ×1.7，別的欄位不動', () => {
+  test('T1 台北開局的起始加成：算力與錢增加、人才減少，Heliacal、Signatory 的能力與對齊調高，其餘不動', () => {
     const probe = { compute: 0, talent: 0, trust: 0, money: 0, board: 0, cap: 0, align: 0, mood: 0, debt: 0, reg: 0,
       rivals: newRivals(1) };
     COMPANY_BY_KEY[TP].fx(probe);
@@ -183,13 +183,15 @@ describe('開局與路由', () => {
     }
   });
 
-  test('T2 三個欄位的起點；SG_ROUTE.taipei 是 own、通用兩期對台北不動 state 不抽亂數；' +
-       '走完自己的兩期，通用那三個旗標一直是 false', async () => {
+  test('T2 每一個開局的新局，台北的兩期都還沒接受、也沒拒絕，taipeiLean 是 false', () => {
     for (const co of COMPANIES) {
       const state = newGame(co, DIFFS.normal);
       assert.deepEqual([state.taipeiPhase, state.taipeiDeclined, state.taipeiLean], [0, 0, false],
         co.key + '：newGame 之後 [taipeiPhase, taipeiDeclined, taipeiLean] 該是 [0, 0, false]');
     }
+  });
+
+  test('T2 通用的星際之門兩期碰到台北開局就返回，不改 state、不抽亂數', async () => {
     assert.equal(SG_ROUTE[TP], 'own', 'SG_ROUTE.taipei 該是 own（台北走自己的兩期）');
     for (const [name, fn, over] of [['stargateOffer', stargateOffer, {}],
       ['stargatePhase2', stargatePhase2, { stargate: true }]]) {
@@ -203,6 +205,9 @@ describe('開局與路由', () => {
       assert.equal(JSON.stringify(state), before, name + ' 動到了台北的 state');
       assert.equal(next, plain, name + ' 對台北抽了亂數');
     }
+  });
+
+  test('T2 走完台北自己的兩期，通用星際之門的三個旗標都還是 false', async () => {
     for (const keys of [['1', '1'], ['1', '2'], ['2']]) {
       const state = await ripe();
       for (const key of keys) {
@@ -217,7 +222,7 @@ describe('開局與路由', () => {
 });
 
 describe('第一期', () => {
-  test('T3 證明：能力比活著的 Heliacal、Signatory 低一點不演；turn 7 不演；兩家都解散而且比玩家高照演', async () => {
+  test('T3 台北第一期要季數、能力、地位都到門檻，而且能力不低於還活著的 Heliacal、Signatory 才演', async () => {
     const plays = async (over, setup = () => {}) => {
       const state = await ripe(over);
       setup(state);
@@ -243,7 +248,7 @@ describe('第一期', () => {
     assert.equal(await plays({}, gone), true, 'Heliacal 與 Signatory 都解散、能力比玩家高，沒演');
   });
 
-  test('T4 接受第一期：算力 +8～12、buildQ 9、buildPer 2.2、信任 +5、民意 +5、人才 +8，錢與董事會不動', async () => {
+  test('T4 接受台北第一期：算力、信任、民意、人才增加，之後幾季陸續交貨，錢與董事會信心不動', async () => {
     const { taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const adds = new Set();
     for (let seed = 1; seed <= 40; seed++) {
@@ -267,28 +272,51 @@ describe('第一期', () => {
     assert.ok(adds.has(8) && adds.has(12), '四十個種子沒有碰到 8 與 12：' + [...adds].join('、'));
   });
 
-  test('T5 拒絕第一期：信任 +10、民意 +6、董事會 −12，活著的 agg 最高那一家 agg ×1.22、能力 +4；' +
-       '不記好事；之後地位 6、第 40 季也不演第二期', async () => {
+  test('T5 拒絕台北第一期：信任與民意上升，董事會信心下降，其餘欄位不動', async () => {
+    const state = await ripe();
+    const was = fieldsOf(state);
+    const got = await line(state, '2');
+    assert.equal(got.frames.length, 1, '沒有停在抉擇頁');
+    assert.deepEqual(fieldsOf(state), { ...was, trust: was.trust + 10, mood: was.mood + 6, board: was.board - 12 },
+      '拒絕第一期之後該是信任 +10、民意 +6、董事會 −12，其餘欄位不動');
+  });
+
+  test('T5 拒絕台北第一期：還在的對手裡激進度最高的那一家，激進度與能力上升，其餘對手不動', async () => {
     const state = await ripe();
     /* 解散的 Heliacal agg 最高：被推的是活著的裡最高的長明 */
     const AGG = { helion: 2.0, changming: 1.5, aurelian: 0.9, covenant: 1.1 };
     for (const rival of state.rivals) rival.agg = AGG[rival.key];
     rivalOf(state, 'helion').alive = false;
-    const was = fieldsOf(state);
     const rivalsWas = aggsOf(state);
+    const got = await line(state, '2');
+    assert.equal(got.frames.length, 1, '沒有停在抉擇頁');
+    assert.deepEqual(aggsOf(state), rivalsWas.map(([key, agg, cap]) =>
+      (key === 'changming' ? [key, agg * 1.22, cap + 4] : [key, agg, cap])), '被推的不是活著的 agg 最高那一家');
+  });
+
+  test('T5 拒絕台北第一期不算一件好事', async () => {
+    const state = await ripe();
     const graceWas = graceOf(state);
+    const got = await line(state, '2');
+    assert.equal(got.frames.length, 1, '沒有停在抉擇頁');
+    assert.equal(graceOf(state), graceWas, '拒絕第一期記了好事');
+  });
+
+  test('T5 拒絕台北第一期：記下拒絕過，時間線多一筆 policy，不排陸續交貨', async () => {
+    const state = await ripe();
     const tlCount = state.timeline.length;
     const got = await line(state, '2');
     assert.equal(got.frames.length, 1, '沒有停在抉擇頁');
-    assert.deepEqual(fieldsOf(state), { ...was, trust: was.trust + 10, mood: was.mood + 6, board: was.board - 12 },
-      '拒絕第一期之後該是信任 +10、民意 +6、董事會 −12，其餘欄位不動');
-    assert.deepEqual(aggsOf(state), rivalsWas.map(([key, agg, cap]) =>
-      (key === 'changming' ? [key, agg * 1.22, cap + 4] : [key, agg, cap])), '被推的不是活著的 agg 最高那一家');
     assert.deepEqual([state.taipeiPhase, state.taipeiDeclined, state.buildQ], [0, 1, 0],
       '拒絕第一期之後 [taipeiPhase, taipeiDeclined, buildQ] 該是 [0, 1, 0]');
-    assert.equal(graceOf(state), graceWas, '拒絕第一期記了好事');
     assert.equal(state.timeline.length, tlCount + 1, '時間線不是多一筆');
     assert.equal(state.timeline.at(-1).kind, 'policy', '拒絕第一期的時間線該是 policy');
+  });
+
+  test('T5 拒絕台北第一期之後，地位與季數再高也不再來問', async () => {
+    const state = await ripe();
+    const got = await line(state, '2');
+    assert.equal(got.frames.length, 1, '沒有停在抉擇頁');
     Object.assign(state, { stage: 6, turn: 40 });
     const after = JSON.stringify(state);
     assert.equal((await line(state, '1')).frames.length, 0, '拒絕第一期之後又問了');
@@ -297,7 +325,7 @@ describe('第一期', () => {
 });
 
 describe('第二期', () => {
-  test('T6 只在 taipeiPhase 1、沒拒絕過、stage >= 5 演，錢是 0 也演；證明與第五階同時成立，一次呼叫只演第一期', async () => {
+  test('T6 台北第二期在接受過第一期、沒拒絕過、地位到第五階時才演，錢是 0 也演', async () => {
     for (const over of [{ taipeiPhase: 1, stage: 4 }, { taipeiPhase: 1, stage: 5, taipeiDeclined: 1 }]) {
       const state = await ripe(over);
       const before = JSON.stringify(state);
@@ -307,6 +335,9 @@ describe('第二期', () => {
     const broke = await ripe({ taipeiPhase: 1, stage: 5, money: 0 });
     assert.equal((await line(broke, '1')).frames.length, 1, '錢是 0 沒有演第二期');
     assert.equal(broke.taipeiPhase, 2, '錢是 0 演了第二期之後 taipeiPhase 該是 2');
+  });
+
+  test('T6 台北兩期的條件同時成立時，一季只演一期，先第一期再第二期，演過就不再問', async () => {
     const both = await ripe({ stage: 5 });
     assert.equal((await line(both, '1')).frames.length, 1, '證明與第五階同時成立，那一次不是只演一頁');
     assert.equal(both.taipeiPhase, 1, '同一次呼叫演了兩期');
@@ -315,7 +346,7 @@ describe('第二期', () => {
     assert.equal((await line(both, '1')).frames.length, 0, '第二期演過之後又問了');
   });
 
-  test('T7 接受第二期：算力 +12～18、buildQ 11、buildPer 3.0，長明 agg 經 pushAgg +0.10；taipeiPhase 2', async () => {
+  test('T7 接受台北第二期：算力增加、之後幾季陸續交貨，還在的長明激進度上升，其餘欄位與對手不動', async () => {
     const adds = new Set();
     for (let seed = 1; seed <= 40; seed++) {
       const state = await ripe({ taipeiPhase: 1, stage: 5 });
@@ -349,22 +380,37 @@ describe('第二期', () => {
     assert.equal(gone.taipeiPhase, 2, '長明解散的局接受第二期，taipeiPhase 該是 2');
   });
 
-  test('T8 拒絕第二期：信任 +8、民意 +5、監管 −4、董事會 −8；taipeiDeclined 2；不記好事；之後不再問', async () => {
+  test('T8 拒絕台北第二期：信任與民意上升，監管與董事會信心下降，其餘欄位與對手不動', async () => {
     const state = await ripe({ taipeiPhase: 1, stage: 5 });
     const was = fieldsOf(state);
     const rivalsWas = aggsOf(state);
-    const graceWas = graceOf(state);
-    const tlCount = state.timeline.length;
     assert.equal((await line(state, '2')).frames.length, 1, '沒有停在抉擇頁');
     assert.deepEqual(fieldsOf(state),
       { ...was, trust: was.trust + 8, mood: was.mood + 5, reg: was.reg - 4, board: was.board - 8 },
       '停在第一期之後該是信任 +8、民意 +5、監管 −4、董事會 −8，其餘欄位不動');
+    assert.deepEqual(aggsOf(state), rivalsWas, '停在第一期動到了對手');
+  });
+
+  test('T8 拒絕台北第二期不算一件好事', async () => {
+    const state = await ripe({ taipeiPhase: 1, stage: 5 });
+    const graceWas = graceOf(state);
+    assert.equal((await line(state, '2')).frames.length, 1, '沒有停在抉擇頁');
+    assert.equal(graceOf(state), graceWas, '停在第一期記了好事');
+  });
+
+  test('T8 拒絕台北第二期：停在第一期、記下拒絕過，時間線多一筆 policy，不排新的交貨', async () => {
+    const state = await ripe({ taipeiPhase: 1, stage: 5 });
+    const tlCount = state.timeline.length;
+    assert.equal((await line(state, '2')).frames.length, 1, '沒有停在抉擇頁');
     assert.deepEqual([state.taipeiPhase, state.taipeiDeclined, state.buildQ], [1, 2, 0],
       '停在第一期之後 [taipeiPhase, taipeiDeclined, buildQ] 該是 [1, 2, 0]');
-    assert.deepEqual(aggsOf(state), rivalsWas, '停在第一期動到了對手');
-    assert.equal(graceOf(state), graceWas, '停在第一期記了好事');
     assert.equal(state.timeline.length, tlCount + 1, '時間線不是多一筆');
     assert.equal(state.timeline.at(-1).kind, 'policy', '停在第一期的時間線該是 policy');
+  });
+
+  test('T8 拒絕台北第二期之後，地位與季數再高也不再來問', async () => {
+    const state = await ripe({ taipeiPhase: 1, stage: 5 });
+    assert.equal((await line(state, '2')).frames.length, 1, '沒有停在抉擇頁');
     Object.assign(state, { stage: 6, turn: 40 });
     const after = JSON.stringify(state);
     assert.equal((await line(state, '1')).frames.length, 0, '停在第一期之後又問了');
@@ -373,7 +419,7 @@ describe('第二期', () => {
 });
 
 describe('兩期之後的帳', () => {
-  test('T9 擴建：台北 taipeiPhase 0／1／2 是 price(25)／price(20)／price(15)、實扣等於它；別的開局一律 price(25)', async () => {
+  test('T9 擴建的價錢：台北每接受一期就便宜一截，別的開局不變，選單上的價等於實際扣的錢', async () => {
     /* 選單價要等於 price(base)，按下去扣的錢等於選單價；回傳選單價 */
     const buildCost = async (origin, phase, base) => {
       const state = await makeState({ origin, taipeiPhase: phase });
@@ -413,8 +459,7 @@ describe('兩期之後的帳', () => {
     }
   });
 
-  test('T11 publicTick：一件新事故台北第二期扣 12、那一季可以掉到 −30；第一期與車庫扣 6、夾在 −15；' +
-       '台北第二期沒有新事故的季仍夾在 −15', async () => {
+  test('T11 台北第二期出了新事故的那一季，民意扣兩倍、單季跌幅的上限放寬，其餘情形照一般的扣法', async () => {
     /* 民意 60、能力 40（世界 L4）、落差 5.6、熱度 1、沒有掩蓋：事故以外的項加起來是 0 */
     const moodAfter = async (origin, phase, newInc, over = {}) => {
       const state = await makeState({ origin, taipeiPhase: phase, mood: 60, heat: 1, coverups: 0,
@@ -432,8 +477,7 @@ describe('兩期之後的帳', () => {
     assert.equal(await moodAfter(TP, 2, 0, { coverups: 40 }), 45, '台北第二期沒有新事故的季沒有夾在 −15');
   });
 
-  test('T12 錢連兩季低於 −trainCost：台北第二期 checkEnd 不回 BANKRUPT、brokeQ 照數，第一期與車庫照回；' +
-       'decayQuarter 照扣人才 4、董事會 6，紅字台北第二期是 TAIPEI_BROKE_WARN、其餘是原句', async () => {
+  test('T12 錢連兩季低於破產線，台北接受第二期之後不會破產，沒接受第二期的與車庫照樣破產', async () => {
     const twoQuarters = async (origin, phase) => {
       const state = await makeState({ origin, taipeiPhase: phase, money: -1e6, brokeQ: 0 });
       assert.ok(state.money < -trainCost(state), '探針壞了：錢 ' + state.money + ' 不低於 −trainCost');
@@ -443,18 +487,31 @@ describe('兩期之後的帳', () => {
     for (const [origin, phase] of [[TP, 1], [TP, 0], ['garage', 2]]) {
       assert.deepEqual(await twoQuarters(origin, phase), [null, 1, ['BANKRUPT'], 2], origin + ' 第 ' + phase + ' 期');
     }
-    const quarter = async (origin, phase, money) => {
-      const state = await makeState({ origin, taipeiPhase: phase, money, board: 50, talent: 50 });
-      seedRng(11);
-      try { tickEconomy(state); } finally { unseedRng(); }
-      return state;
-    };
+  });
+
+  /* 帳上有 money 這麼多錢的一局，董事會信心與人才都是 50，跑一次季末結算（decayQuarter 在裡面），回傳跑完的 state */
+  const quarter = async (origin, phase, money) => {
+    const state = await makeState({ origin, taipeiPhase: phase, money, board: 50, talent: 50 });
+    seedRng(11);
+    try { tickEconomy(state); } finally { unseedRng(); }
+    return state;
+  };
+
+  test('T12 錢是負的那一季，台北接受第二期之後照樣扣人才與董事會信心，扣的跟第一期、車庫一樣多', async () => {
     for (const [origin, phase] of [[TP, 2], [TP, 1], ['garage', 2]]) {
       const where = origin + ' 第 ' + phase + ' 期';
       const poor = await quarter(origin, phase, -1e6);
       const rich = await quarter(origin, phase, 1e6);
       assert.ok(Math.abs(rich.talent - poor.talent - 4) < 1e-9, where + '：人才少扣了 ' + (rich.talent - poor.talent));
       assert.ok(Math.abs(rich.board - poor.board - 6) < 1e-9, where + '：董事會少扣了 ' + (rich.board - poor.board));
+    }
+  });
+
+  test('T12 錢是負的那一季，台北接受第二期之後換印自己那一句紅字，第一期與車庫印原本那一句', async () => {
+    for (const [origin, phase] of [[TP, 2], [TP, 1], ['garage', 2]]) {
+      const where = origin + ' 第 ' + phase + ' 期';
+      const poor = await quarter(origin, phase, -1e6);
+      const rich = await quarter(origin, phase, 1e6);
       const [said, other] = origin === TP && phase === 2 ? [TAIPEI_BROKE_WARN, BROKE_WARN] : [BROKE_WARN, TAIPEI_BROKE_WARN];
       assert.ok(poor.news.includes(C.Red + said + C.reset), where + '：紅字不是「' + said + '」');
       assert.ok(!poor.news.some((row) => String(row).includes(other)), where + '：印了另一句');
@@ -462,14 +519,12 @@ describe('兩期之後的帳', () => {
     }
   });
 
-  test('T13 訓練：台北 L0、L1 選單價與實扣是 round0(trainCost × 0.7)、L2 是 round0(trainCost × 0.85)、L3 恢復；' +
-       '車庫不打折；trainCost 兩格相同；儀表板「一次訓練」「這帶來」與資金變紅兩處讀打折後的價', async () => {
+  test('T13 啟動大規模訓練：選單上的價與實際扣的錢都是打折後的價，台北第 3 級起與車庫是原價', async () => {
     for (const cap of [5, 15, 25, 35]) {
       const tp = await makeState({ origin: TP, cap });
       const garage = await makeState({ origin: 'garage', cap });
       const base = trainCost(garage);
       const want = cap < 20 ? round0(base * 0.7) : cap < 30 ? round0(base * 0.85) : base;
-      assert.equal(trainCost(tp), base, '能力 ' + cap + '：trainCost 台北跟車庫不一樣');
       for (const [state, cost] of [[tp, want], [garage, base]]) {
         const where = state.origin + ' 能力 ' + cap;
         assert.equal(TRAIN.costOf(state), cost, where + '：選單價');
@@ -479,6 +534,18 @@ describe('兩期之後的帳', () => {
         assert.equal(was - state.money, cost, where + '：實扣');
       }
     }
+  });
+
+  test('T13 台北的訓練折扣不改 trainCost，跟車庫算出來一樣', async () => {
+    for (const cap of [5, 15, 25, 35]) {
+      const tp = await makeState({ origin: TP, cap });
+      const garage = await makeState({ origin: 'garage', cap });
+      const base = trainCost(garage);
+      assert.equal(trainCost(tp), base, '能力 ' + cap + '：trainCost 台北跟車庫不一樣');
+    }
+  });
+
+  test('T13 儀表板的「一次訓練」與「這帶來」兩處，台北印打折後的訓練價，車庫印原價', async () => {
     for (const cap of [5, 15, 25]) {
       const tp = await makeState({ origin: TP, cap });
       const garage = { ...tp, origin: 'garage' };
@@ -492,6 +559,16 @@ describe('兩期之後的帳', () => {
         assert.ok(board.some((row) => row.includes('這帶來') && row.includes('（' + usd(shown) + '）')),
           where + '：這帶來那一行不是 ' + usd(shown));
       }
+    }
+  });
+
+  test('T13 儀表板與狀態條的資金，台北付得起打折後的訓練價就不變紅，車庫照原價判', async () => {
+    for (const cap of [5, 15, 25]) {
+      const tp = await makeState({ origin: TP, cap });
+      const garage = { ...tp, origin: 'garage' };
+      const off = trainPrice(tp);
+      const full = trainCost(tp);
+      assert.ok(off < full, '能力 ' + cap + '：沒有折扣');
       const money = (off + full) / 2;
       for (const [state, red] of [[{ ...tp, money }, false], [{ ...garage, money }, true]]) {
         const where = state.origin + ' 能力 ' + cap + ' 錢 ' + money;
@@ -546,8 +623,7 @@ describe('陸續交貨、時間線與規則頁', () => {
     }
   });
 
-  test('T15 兩期接受的時間線是 historic、拒絕是 policy；規則頁台北跟車庫、國防部逐字相同，連 null 四份都不提星際之門；' +
-       '三支組頁不寫 state、不抽亂數', async () => {
+  test('T15 台北兩期每做一次決定，時間線就多一筆：接受記成 historic，拒絕記成 policy', async () => {
     for (const keys of [['1', '1'], ['1', '2'], ['2']]) {
       const state = await ripe();
       for (const key of keys) {
@@ -558,16 +634,31 @@ describe('陸續交貨、時間線與規則頁', () => {
         state.stage = 5;
       }
     }
-    /* 規則頁不按開局換：台北那一份跟車庫、國防部那兩份逐字相同（同一個狀態只換開局），四份都不提星際之門 */
-    const rulesText = async (state) => (await draw(() => rulesScreen(state))).join('\n');
+  });
+
+  /* 遊戲說明那一頁印的字（去色碼）；state 是 null 印標題畫面那一份 */
+  const rulesText = async (state) => (await draw(() => rulesScreen(state))).join('\n');
+
+  test('T15 遊戲說明那一頁不按開局換字：台北、車庫、國防部的三份逐字相同', async () => {
+    const tp = await rulesText(await makeState({ origin: TP }));
+    /* 同一個狀態只換開局 */
+    for (const origin of ['garage', 'defense']) {
+      const text = await rulesText(await makeState({ origin }));
+      assert.equal(text, tp, origin + ' 那一份跟台北不一樣');
+    }
+  });
+
+  test('T15 遊戲說明那一頁不提星際之門，標題畫面那一份也不提', async () => {
     const tp = await rulesText(await makeState({ origin: TP }));
     assert.ok(!tp.includes('星際之門'), '台北那一份提到星際之門');
     for (const origin of ['garage', 'defense']) {
       const text = await rulesText(await makeState({ origin }));
-      assert.equal(text, tp, origin + ' 那一份跟台北不一樣');
       assert.ok(!text.includes('星際之門'), origin + ' 那一份提到星際之門');
     }
     assert.ok(!(await rulesText(null)).includes('星際之門'), 'state 是 null 那一份提到星際之門');
+  });
+
+  test('T15 組出台北兩期頁面的三支函式只讀 state，也不抽亂數', async () => {
     const { taipeiAskPage, taipeiDeclinePage, taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const state = await ripe();
     const before = JSON.stringify(state);
@@ -589,12 +680,17 @@ describe('陸續交貨、時間線與規則頁', () => {
 });
 
 describe('兩位傳奇與地位名', () => {
-  test('T16 Asante 台北版 taipeiPhase 1 進池子、0 不進；Halvorsen 台北版 taipeiLean 真進假不進；' +
-       '第一期那一頁接受拒絕都記 taipeiLean；兩頁與錯過的理由讀 alt', async () => {
+  test('T16 傳奇 Asante 的台北版，接受過台北第一期才進候選的池子', async () => {
     assert.equal(legendReady(await ripe({ taipeiPhase: 1 }), ASANTE), true, 'Asante 接受過第一期沒進池子');
     assert.equal(legendReady(await ripe({ taipeiPhase: 0 }), ASANTE), false, 'Asante 沒接受第一期進了池子');
+  });
+
+  test('T16 傳奇 Halvorsen 的台北版，taipeiLean 是 true 才進候選的池子', async () => {
     assert.equal(legendReady(await ripe({ taipeiLean: true }), HALVORSEN), true, 'Halvorsen taipeiLean 真沒進池子');
     assert.equal(legendReady(await ripe({ taipeiLean: false }), HALVORSEN), false, 'Halvorsen taipeiLean 假進了池子');
+  });
+
+  test('T16 台北第一期那一頁出現時算力低於門檻就記下 taipeiLean，接受或拒絕都記', async () => {
     for (const key of ['1', '2']) {
       for (const [compute, lean] of [[22, true], [23, false]]) {
         const state = await ripe({ compute });
@@ -605,6 +701,9 @@ describe('兩位傳奇與地位名', () => {
         assert.equal(state.taipeiLean, lean, where + '：taipeiLean');
       }
     }
+  });
+
+  test('T16 傳奇 Asante 與 Halvorsen 在台北開局，抉擇頁與收下那一頁都印台北版的字', async () => {
     for (const legend of [ASANTE, HALVORSEN]) {
       const alt = legend.alt && legend.alt[TP];
       assert.ok(alt && alt.after && alt.take, legend.id + ' 沒有台北那一版或少了 after、take');
@@ -619,6 +718,9 @@ describe('兩位傳奇與地位名', () => {
       assert.deepEqual([...new Set(titlesOf(result))], [alt.title], legend.id + '：收下那一頁的標題');
       for (const para of alt.after) assert.ok(hasPara(result, para), legend.id + '：收下那一頁少了「' + para + '」');
     }
+  });
+
+  test('T16 錯過傳奇的理由：台北版寫了就印台北版，沒寫的與車庫印原本那一句', async () => {
     const tp = await ripe();
     assert.equal(missOf(tp, HALVORSEN), HALVORSEN.alt[TP].miss, 'Halvorsen 台北的錯過理由');
     assert.equal(missOf(tp, ASANTE), ASANTE.miss, 'Asante 的台北版沒有 miss，要照原本那一句');
@@ -652,30 +754,50 @@ describe('兩位傳奇與地位名', () => {
     }
   });
 
-  test('T17 STAGE_NAMES.taipei 七個、每個 14 欄內、任兩個合計 28 欄內、跟開源那一組不同；車庫國防部 null 讀 STAGES；' +
-       '台北 checkStage 的時間線、儀表板與狀態條的標題列、升階頁大標題用台北那一組', async () => {
+  test('T17 台北的地位名每一階都有一個，沒有空的或佔位，也沒有兩階同名', () => {
     const names = STAGE_NAMES[TP];
     assert.ok(Array.isArray(names), 'STAGE_NAMES 沒有台北');
     assert.equal(names.length, STAGES.length, '台北那一組地位名的個數該跟 STAGES 一樣多');
     for (const name of names) {
       assert.ok(typeof name === 'string' && name.trim() && !name.includes('（佔位'), '地位名是空的或佔位：' + name);
-      assert.ok(U.displayWidth(name) <= 14, name + ' 寬 ' + U.displayWidth(name) + ' 欄');
     }
     assert.equal(new Set(names).size, names.length, '台北那一組有兩階同名');
+  });
+
+  test('T17 台北的地位名不超過寬度上限，最寬的兩個也放得進升階頁的同一行', () => {
+    const names = STAGE_NAMES[TP];
+    for (const name of names) {
+      assert.ok(U.displayWidth(name) <= 14, name + ' 寬 ' + U.displayWidth(name) + ' 欄');
+    }
     const widths = names.map((name) => U.displayWidth(name)).sort((lo, hi) => hi - lo);
     assert.ok(widths[0] + widths[1] <= 28, '最寬的兩個合計 ' + (widths[0] + widths[1]) + ' 欄（升階頁 kicker 44 欄放不下）');
+  });
+
+  test('T17 台北的地位名沒有一個沿用開源開局那一組', () => {
+    const names = STAGE_NAMES[TP];
     assert.notEqual(names, STAGE_NAMES.hangzhou, '台北那一組跟開源那一組是同一個陣列');
     assert.ok(names.every((name) => !STAGE_NAMES.hangzhou.includes(name)), '台北那一組沿用了開源那一組的名字');
+  });
+
+  test('T17 車庫、國防部與沒給開局時，地位名讀共用的那一組', () => {
     const shared = STAGES.map((stage) => stage.n);
     for (const key of ['garage', 'defense', null]) {
       assert.deepEqual(STAGES.map((stage, at) => stageName(key, at)), shared, String(key) + ' 沒有讀共用那一組');
     }
+  });
+
+  test('T17 台北局的儀表板與狀態條，標題列印台北的地位名', async () => {
+    const names = STAGE_NAMES[TP];
     for (let st = 0; st < STAGES.length; st++) {
       const state = await makeState({ origin: TP, stage: st });
       for (const [where, drawOf] of [['header', header], ['statusStrip', statusStrip]]) {
         assert.ok(titleOf(drawOf(state), state).includes(' · ' + names[st]), where + ' 第 ' + st + ' 階的標題列');
       }
     }
+  });
+
+  test('T17 台北局升階時，時間線與升階頁都印台北的地位名', async () => {
+    const names = STAGE_NAMES[TP];
     for (let st = 1; st < STAGES.length; st++) {
       /* 地位 = 能力 × 0.96 + 信任 × 0.24 + 人才 × 0.20 − 20；這樣造出來是門檻 + 1 */
       const state = await makeState({ origin: TP, stage: st - 1, cap: (STAGES[st].at - 1) / 0.96, trust: 50, talent: 50 });
@@ -761,8 +883,7 @@ async function taipeiCells() {
 }
 
 describe('台北那一線的字', () => {
-  test('T18 每一格非空、沒有佔位：兩期的三種頁、四條路的時間線與紀錄、陸續交貨、錢為負、七階、升階頁內文、' +
-       '兩位傳奇台北版、證明之前的招募說明與選單、三位本土研究員', async () => {
+  test('T18 台北那一線玩家看得到的每一格都有字，沒有空的，也沒有還沒換掉的佔位', async () => {
     const cells = await taipeiCells();
     assert.ok(cells.length > 150, '只收到 ' + cells.length + ' 格');
     const bad = cells.filter(([, text, , row]) => typeof text !== 'string' || (!row && !text.trim()) || text.includes('（佔位'))
@@ -773,11 +894,13 @@ describe('台北那一線的字', () => {
     assert.equal(bad.length, 0, report('台北那一線空的、佔位或沒收到的格', bad));
   });
 
-  test('T19 每一格不寬於它的上限；STAGE_BODY.taipei 第 0 階 null、第 1～6 階一段 2～5 行' +
-       '（頭尾不是空行）、六段各不相同、跟開源那一組與 STAGE_EVENTS 的內文不同、升階頁讀它', async () => {
+  test('T19 台北那一線玩家看得到的每一格，都不寬於那一格的上限', async () => {
     const over = (await taipeiCells()).filter(([, text, limit]) => typeof text === 'string' && U.displayWidth(text) > limit)
       .map(([where, text, limit]) => where + '：' + U.displayWidth(text) + ' 欄，上限 ' + limit + '：' + text);
     assert.equal(over.length, 0, report('台北那一線寬於上限的格', over));
+  });
+
+  test('T19 台北的升階頁內文：第 0 階沒有，其餘每階一段，長短合適、頭尾不是空行、各不相同', () => {
     const bodies = STAGE_BODY[TP];
     assert.ok(Array.isArray(bodies) && bodies !== STAGE_BODY.hangzhou, 'STAGE_BODY 沒有台北');
     assert.equal(bodies.length, STAGES.length, 'STAGE_BODY.taipei 的段數該跟 STAGES 一樣多');
@@ -787,12 +910,28 @@ describe('台北那一線的字', () => {
       const where = '第 ' + st + ' 階';
       assert.ok(Array.isArray(body) && body.length >= 2 && body.length <= 5, where + '不是 2～5 行');
       assert.ok(body[0].trim() && body.at(-1).trim(), where + '頭尾是空行');
+    }
+    assert.equal(new Set(bodies.slice(1).map((body) => body.join('|'))).size, STAGES.length - 1, '有兩階同一段');
+  });
+
+  test('T19 台北的升階頁內文，跟共用那一組、開源開局那一組都不相同', () => {
+    const bodies = STAGE_BODY[TP];
+    for (let st = 1; st < STAGES.length; st++) {
+      const body = bodies[st];
+      const where = '第 ' + st + ' 階';
       assert.notDeepEqual(body, STAGE_EVENTS[st].b, where + '等於共用那一段');
       assert.notDeepEqual(body, STAGE_BODY.hangzhou[st], where + '等於開源那一段');
+    }
+  });
+
+  test('T19 台北局升階時，升階頁的內文讀台北那一組', async () => {
+    const bodies = STAGE_BODY[TP];
+    for (let st = 1; st < STAGES.length; st++) {
+      const body = bodies[st];
+      const where = '第 ' + st + ' 階';
       const state = await makeState({ origin: TP, stage: st - 1 });
       assert.deepEqual(stagePage(state, st - 1, st).body, stageBody(state, st, body), where + '的升階頁沒有讀它');
     }
-    assert.equal(new Set(bodies.slice(1).map((body) => body.join('|'))).size, STAGES.length - 1, '有兩階同一段');
   });
 });
 
@@ -823,15 +962,13 @@ async function widestPlainHint(bad) {
 }
 
 describe('台北說明池', () => {
-  test('T20 擴建算力叢集照兩期讀台北四條；訓練與募資第 0～1 級讀台北那兩層；招募短說明證明之前換一句；' +
-       '另外三格照舊；這幾格沒有佔位、不寬於上限、各不相同', async () => {
-    const HIRE = ACTIONS.find((action) => action.id === 'hire');
-    const RAISE = ACTIONS.find((action) => action.id === 'raise');
+  const item = (state, id) => actionItems(state).find((it) => it.value === id);
+  const same = (got, want) => JSON.stringify(got) === JSON.stringify(want);
+
+  test('T20 擴建算力叢集的說明，台北照兩期走到哪裡，讀自己四條裡對應的那一條', async () => {
     const CAPS = [0, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90];
-    const item = (state, id) => actionItems(state).find((it) => it.value === id);
-    const same = (got, want) => JSON.stringify(got) === JSON.stringify(want);
     const bad = [];
-    /* 擴建算力叢集：五種狀態各讀哪一條（停在第一期讀第一期那一條） */
+    /* 五種狀態各讀哪一條（停在第一期讀第一期那一條） */
     const worlds = [[{}, 'taipei-pre'], [{ taipeiPhase: 1 }, 'taipei-p1'], [{ taipeiPhase: 1, taipeiDeclined: 2 }, 'taipei-p1'],
       [{ taipeiPhase: 2 }, 'taipei-p2'], [{ taipeiDeclined: 1 }, 'taipei-declined']];
     const tpLadders = ['taipei-pre', 'taipei-p1', 'taipei-p2', 'taipei-declined'].map((key) => BUILD.tag.ladders[key]);
@@ -840,12 +977,27 @@ describe('台北說明池', () => {
       const state = await makeState({ origin: TP, cap, ...over });
       if (!same(item(state, 'compute').tag, BUILD.tag.ladders[key](state))) bad.push('擴建算力叢集 ' + JSON.stringify(over) + ' 能力 ' + cap + '：沒有讀 ' + key);
     }
+    assert.equal(bad.length, 0, report('台北說明池讀錯梯子、量不到、放不下或重複的', bad));
+  });
+
+  test('T20 擴建算力叢集的說明，別的開局讀不到台北那四條', async () => {
+    const CAPS = [0, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90];
+    const bad = [];
+    const tpLadders = ['taipei-pre', 'taipei-p1', 'taipei-p2', 'taipei-declined'].map((key) => BUILD.tag.ladders[key]);
+    assert.ok(tpLadders.every((fn) => typeof fn === 'function' && Array.isArray(fn.tiers)), 'tag.ladders 沒有台北那四條');
     const tpRows = new Set(tpLadders.flatMap((fn) => fn.tiers.map((at) => JSON.stringify(fn({ cap: at, marks: {} })))));
     for (const key of OTHERS) for (const cap of CAPS) for (const over of [{}, { taipeiPhase: 1 }, { taipeiPhase: 2 }]) {
       const state = await makeState({ origin: key, cap, ...over });
       if (tpRows.has(JSON.stringify(item(state, 'compute').tag))) bad.push('擴建算力叢集 ' + key + ' 能力 ' + cap + '：讀到台北那一條');
     }
-    /* 訓練與募資：taipeiEarly（跟訓練打七折同一個判斷）讀台北那兩層，其餘讀原本那一條 */
+    assert.equal(bad.length, 0, report('台北說明池讀錯梯子、量不到、放不下或重複的', bad));
+  });
+
+  test('T20 訓練與募資的說明，台北第 0～1 級讀台北那兩層，第 2 級起與別的開局讀一般那一條', async () => {
+    const RAISE = ACTIONS.find((action) => action.id === 'raise');
+    const CAPS = [0, 5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90];
+    const bad = [];
+    /* taipeiEarly（跟訓練打七折同一個判斷）讀台北那兩層，其餘讀原本那一條 */
     for (const action of [TRAIN, RAISE]) {
       const { general, taipei } = action.tag.ladders || {};
       assert.ok(general && taipei, action.id + ' 的 tag 沒有掛 general 與 taipei');
@@ -857,13 +1009,26 @@ describe('台北說明池', () => {
         if (taipeiEarly(state) !== (key === TP && cap < 20)) bad.push(action.id + ' ' + key + ' 能力 ' + cap + '：taipeiEarly 是 ' + taipeiEarly(state));
       }
     }
-    /* 招募的短說明：證明之前換一句；接受或拒絕過第一期與另外三格讀原句 */
+    assert.equal(bad.length, 0, report('台北說明池讀錯梯子、量不到、放不下或重複的', bad));
+  });
+
+  test('T20 招募的短說明，台北第一期演完之前換一句，演完之後與別的開局讀原句', async () => {
+    const bad = [];
     const ORIG_HINT = '名單取決於你的聲望';
     const hintOf = async (over) => strip(item(await makeState({ cap: 10, ...over }), 'hire').hint);
     if ((await hintOf({ origin: TP })).endsWith(ORIG_HINT)) bad.push('招募短說明 台北證明之前：還是原句');
     for (const over of [{ origin: TP, taipeiPhase: 1 }, { origin: TP, taipeiDeclined: 1 }, ...OTHERS.map((key) => ({ origin: key }))]) {
       if (!(await hintOf(over)).endsWith(ORIG_HINT)) bad.push('招募短說明 ' + JSON.stringify(over) + '：不是原句');
     }
+    assert.equal(bad.length, 0, report('台北說明池讀錯梯子、量不到、放不下或重複的', bad));
+  });
+
+  test('T20 台北說明池的每一句都有字、放得下，而且沒有兩句相同', async () => {
+    const HIRE = ACTIONS.find((action) => action.id === 'hire');
+    const RAISE = ACTIONS.find((action) => action.id === 'raise');
+    const bad = [];
+    const tpLadders = ['taipei-pre', 'taipei-p1', 'taipei-p2', 'taipei-declined'].map((key) => BUILD.tag.ladders[key]);
+    assert.ok(tpLadders.every((fn) => typeof fn === 'function' && Array.isArray(fn.tiers)), 'tag.ladders 沒有台北那四條');
     /* 台北那一份的格：沒有佔位、不寬於上限、一層兩行、各不相同 */
     const hintW = await widestPlainHint(bad);
     const cells = [];
@@ -883,11 +1048,11 @@ describe('台北說明池', () => {
     assert.equal(bad.length, 0, report('台北說明池讀錯梯子、量不到、放不下或重複的', bad));
   });
 
-  test('T21 Dean 的人才虹吸：證明之前、接受第一期、拒絕第一期，名單上只剩三位本土研究員的其中一位時都抽得到他；' +
-       '虹吸開著，三位的價是 wage(cost × 0.7)', async () => {
+  test('T21 Dean 的人才虹吸，台北第一期演完之前與之後，三位本土研究員都抽得到', async () => {
     const general = ROSTER.filter((member) => member.tier <= 3);
     for (const [where, over] of [['證明之前', {}], ['接受第一期', { taipeiPhase: 1 }], ['拒絕第一期', { taipeiDeclined: 1 }]]) {
       for (const member of TAIPEI_ROSTER) {
+        /* 其他人都招過了，名單上只剩 member 這一位 */
         const others = [...general, ...TAIPEI_ROSTER].filter((one) => one.id !== member.id);
         let got = false;
         for (let seed = 1; seed <= 400 && !got; seed++) {
@@ -900,6 +1065,13 @@ describe('台北說明池', () => {
           got = state.staff.at(-1).id === member.id;
         }
         assert.ok(got, where + '：四百個種子都沒有把 ' + member.id + ' 虹吸過來');
+      }
+    }
+  });
+
+  test('T21 人才虹吸開著時，招募三位本土研究員的價打七折，沒開時是原價', async () => {
+    for (const [where, over] of [['證明之前', {}], ['接受第一期', { taipeiPhase: 1 }], ['拒絕第一期', { taipeiDeclined: 1 }]]) {
+      for (const member of TAIPEI_ROSTER) {
         const state = await makeState({ origin: TP, ...over });
         assert.equal(hireCost({ ...state, deanSiphon: true }, member), wage(state, member.cost * 0.7), where + ' ' + member.id + ' 虹吸開著的價');
         assert.equal(hireCost({ ...state, deanSiphon: false }, member), wage(state, member.cost), where + ' ' + member.id + ' 虹吸沒開的價');

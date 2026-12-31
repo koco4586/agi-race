@@ -164,7 +164,7 @@ describe('選項名後面那一格', () => {
     { label: '只有名字', value: 'e', tag: '說明' },
   ];
 
-  test('S6 96 與 44 欄：✗ 與 hint 前面恰好一個半形空格、四列從同一欄起；只有名字的列不補；每一列不超寬', () => {
+  test('S6 選項名與 ✗ 或 hint 之間恰好一個半形空格，每一列的 ✗ 與 hint 從同一欄起', () => {
     try {
       for (const cols of [100, 46]) {
         fixTerm(cols, 44);
@@ -177,13 +177,54 @@ describe('選項名後面那一格', () => {
             const where = cols + ' 欄、游標在第 ' + (idx + 1) + ' 項、第 ' + (k + 1) + ' 列';
             const row = rows.find((line) => line.slice(4, 8) === ' ' + (k + 1) + '. ');
             assert.ok(row, where + '：找不到那一列');
-            assert.ok(displayWidth(row) <= U.screenW, where + ' 超寬：' + row);
-            if (!it.hint && !it.reason) {
-              assert.equal(displayWidth(row), at, where + ' 只有名字卻多了尾巴：「' + row + '」');
-              return;
-            }
+            if (!it.hint && !it.reason) return;
             assert.equal(charAt(row, at), ' ', where + ' 選項名後面不是半形空格：' + row);
             assert.equal(charAt(row, at + 1), it.disabled ? '✗' : it.hint[0], where + ' 尾巴不是從同一欄起：' + row);
+          });
+        }
+      }
+    } finally {
+      fixTerm(100, 44);
+      U.syncW();
+    }
+  });
+
+  test('S6 只有名字的列，名字欄後面不補空格', () => {
+    try {
+      for (const cols of [100, 46]) {
+        fixTerm(cols, 44);
+        U.syncW();
+        const at = 8 + U.labelWidth();                 // 前導四欄、編號兩欄、「. 」兩欄、名字欄
+        assert.equal(U.labelWidth(), cols === 100 ? 24 : 12);
+        for (let idx = 0; idx < 4; idx++) {
+          const rows = T.menuLines({ title: '你要怎麼做？' }, ITEMS, idx).map(strip);
+          ITEMS.forEach((it, k) => {
+            const where = cols + ' 欄、游標在第 ' + (idx + 1) + ' 項、第 ' + (k + 1) + ' 列';
+            const row = rows.find((line) => line.slice(4, 8) === ' ' + (k + 1) + '. ');
+            assert.ok(row, where + '：找不到那一列');
+            if (it.hint || it.reason) return;
+            assert.equal(displayWidth(row), at, where + ' 只有名字卻多了尾巴：「' + row + '」');
+          });
+        }
+      }
+    } finally {
+      fixTerm(100, 44);
+      U.syncW();
+    }
+  });
+
+  test('S6 96 與 44 欄的選單，每一列都不超寬', () => {
+    try {
+      for (const cols of [100, 46]) {
+        fixTerm(cols, 44);
+        U.syncW();
+        for (let idx = 0; idx < 4; idx++) {
+          const rows = T.menuLines({ title: '你要怎麼做？' }, ITEMS, idx).map(strip);
+          ITEMS.forEach((it, k) => {
+            const where = cols + ' 欄、游標在第 ' + (idx + 1) + ' 項、第 ' + (k + 1) + ' 列';
+            const row = rows.find((line) => line.slice(4, 8) === ' ' + (k + 1) + '. ');
+            assert.ok(row, where + '：找不到那一列');
+            assert.ok(displayWidth(row) <= U.screenW, where + ' 超寬：' + row);
           });
         }
       }

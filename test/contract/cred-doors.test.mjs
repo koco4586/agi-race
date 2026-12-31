@@ -45,7 +45,7 @@ async function once(state) {
 }
 
 describe('D1 條件與一次', () => {
-  test('只差公信力的第一季演一頁、記 seen.cred_doors；公信力夠了不演；四個條件少一個不演；演過不再演；不抽亂數', async () => {
+  test('只差公信力就能推動全球共管協議時，演一次說明公信力不夠的那一頁；除了記下演過，不改 state、不抽亂數', async () => {
     const state = await shut();
     assert.ok(credibility(state) < 38, '探針壞了：公信力 ' + credibility(state));
     assert.equal(ACTION_ACCORD.unlock(state), false, '那個狀態下共管不該在選單上');

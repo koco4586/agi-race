@@ -88,8 +88,7 @@ describe('開源提案', () => {
     return runs;
   }
 
-  test('N3 這一格領先不超過門檻時每一次都選完整開源：osOpen +25、osCount +1、osPicks 多一筆 full；' +
-       '超過時完整開源或學術機構（osOpen +12）；門檻兩邊都演到；車庫那一格選過別項', async () => {
+  test('N3 無人值守的開源提案，開源開局領先不超過門檻只選完整開源，超過才會選學術機構', async () => {
     const limit = OS_GATED_OPEN[HZ];
     const runs = await play(HZ, 24);
     for (const { lead, got } of runs) {

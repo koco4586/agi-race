@@ -293,7 +293,7 @@ function clearedBetween(snaps, pool, from, to) {
 }
 
 describe('O5 一局裡同一句不重印', () => {
-  test('O5 100 場：pickFresh 念過的池子裡同一句印第二次之前，那一池已經整池念過一輪；週期句照 PERIODIC 跳過', async () => {
+  test('O5 同一局裡同一句要再印一次，那一池的句子得先全部念過一輪，登記成週期句的除外', async () => {
     /* 週期句的白名單：derive.mjs 的 PERIODIC，池子上帶 periodic */
     assert.ok(Array.isArray(PERIODIC) && PERIODIC.length >= 6, 'derive.mjs 沒有 PERIODIC，或登記的週期池不到六池');
     const periodic = [];

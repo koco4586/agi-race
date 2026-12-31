@@ -188,7 +188,8 @@ describe('結算句的安全債印實際減掉的量', () => {
     }
   });
 
-  test('紅隊演練（actions.mjs）：安全債 50、3.65、0，不到 1 印「沒找到新問題，但紅隊主管不敢說真的沒有」；行尾是對齊那一段', async () => {
+  /* 紅隊演練是 actions.mjs 的 redteam */
+  test('紅隊演練的結算句印實際減掉的安全債與對齊的增加；安全債減不到 1 時改印沒找到新問題', async () => {
     const redteam = byId(ACTIONS, 'redteam');
     await threeRows(32, async (debt) => {
       const state = await makeState({ talent: 100, debt, money: 1e9 });
@@ -405,7 +406,8 @@ describe('結算句的安全債印實際減掉的量', () => {
     ]);
   });
 
-  test('Sanjay Ghemawat 也來當顧問（real-people.mjs 的 dean_sanjay）：能力與安全債那兩段接在人才之後，董事會信心起另一行', async () => {
+  /* 這一則是 real-people.mjs 的 DEAN_FOLLOWUPS 裡鍵是 dean_sanjay 的那一格 */
+  test('Sanjay Ghemawat 來當顧問的結算句印實際減掉的安全債、沒有減就不印，董事會信心另起一行', async () => {
     const TAIL = SPLIT + '董事會信心 +8、公眾信任 +5' +
       SPLIT + '每季安全債 -4（他們兩個一起，才是完整的那一套）';
     await threeRows(16, (debt) => runFx(DEAN_FOLLOWUPS.dean_sanjay.fx, { debt }, whole), ({ cap }) => [
@@ -508,7 +510,7 @@ describe('結算句的安全債印實際減掉的量', () => {
     ]);
   });
 
-  test('effect() 的帳：安全債減掉的那一段照 debtDropText，不到 1 連同「、」一起不印、已經是 0 印到底的那一句；加的那一邊照印', async () => {
+  test('effect() 的結算句照實際加減的量印安全債，減不到 1 就不印，原本就是 0 的印「已是 0」', async () => {
     for (const [decl, debt, want] of [
       [{ debt: -6 }, 30, '安全債 -6'], [{ debt: -6 }, 3.65, '安全債 -3.7'], [{ debt: -6 }, 1, '安全債 -1'],
       [{ debt: -6 }, 0.95, ''], [{ debt: -6 }, 0.4, ''], [{ debt: -6 }, 0, '安全債 ' + LEDGER_ZERO.floor],
@@ -524,7 +526,8 @@ describe('結算句的安全債印實際減掉的量', () => {
     }
   });
 
-  test('公約那一處（accord.mjs 的 landedLine，pactJointRun 第一項）：安全債那一段照 debtDropText，不到 1 連同「、」一起不印', async () => {
+  /* 結算句由 accord.mjs 的 landedLine 組；拿 pactJointRun 的第一項量 */
+  test('公約事件的結算句印實際減掉的安全債，減不到 1 就連同前面的「、」一起不印', async () => {
     const { fx } = byId(PACT_EVENTS, 'pactJointRun').opts[0];
     const tail = '、公眾信任 +10、董事會信心 -8　／　其他締約方的能力被拉近';
     for (const [debt, part] of [[30, '、安全債 -12'], [3.65, '、安全債 -3.7'], [1, '、安全債 -1'], [0.95, ''], [0.4, ''], [0, '']]) {
@@ -534,7 +537,8 @@ describe('結算句的安全債印實際減掉的量', () => {
     }
   });
 
-  test('三邊同一支：同一個扣之前，effect() 的帳、landedLine 與 debtDropText 印同一段（落在半格與門檻邊上也一樣；已經是 0 時 effect() 印到底的那一句）', async () => {
+  /* 量的那幾個安全債含落在半格與門檻 1 邊上的。已經是 0 時只有 effect() 印到底的那一句，另外兩處不印 */
+  test('扣之前的安全債相同、而且大於 0 時，effect()、公約事件的結算句與 debtDropText 印同一段', async () => {
     const debtOf = (line) => line.split('、').find((one) => one.startsWith('安全債')) || '';
     const { fx } = byId(PACT_EVENTS, 'pactJointRun').opts[0];
     for (const debt of [30, 12.95, 3.65, 1.05, 1, 0.96, 0.95, 0.5, 0.04, 0]) {

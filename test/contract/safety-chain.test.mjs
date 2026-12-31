@@ -58,7 +58,7 @@ describe('安全研究鏈：點數與走階', () => {
     }
   });
 
-  test('三個來源相加：季數 × 2 + mend + open 剛好到門檻就走，差一點不走；open 跟 mend 一樣一點算一點', async () => {
+  test('安全研究鏈的三個來源相加算點數，剛好到門檻就走一階，差一點不走', async () => {
     for (const [lv, at] of chain().entries()) {
       const invest = Math.floor(at / 4);
       const rest = at - invest * 2;

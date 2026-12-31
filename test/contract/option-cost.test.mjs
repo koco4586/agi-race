@@ -189,7 +189,7 @@ describe('兩條支出曲線', () => {
     return state;
   }
 
-  test('repriceRun 的支出看 mild：沒帶 mild 走 giftInflation、true 走 smallSpendInflation、「wage」走 wageInflation；進帳一律 giftInflation', async () => {
+  test('repriceRun 的支出照 mild 挑漲價曲線，進帳不管 mild 都走 giftInflation', async () => {
     for (const cap of [20, 50, 80]) {
       for (const [mild, curve] of [[undefined, giftInflation], [true, smallSpendInflation], ['wage', wageInflation]]) {
         const out = await moved(cap, -1, mild);

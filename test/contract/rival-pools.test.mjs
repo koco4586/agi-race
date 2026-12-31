@@ -87,7 +87,7 @@ describe('對手拜訪格：四家 × 兩次', () => {
 });
 
 describe('組裝的順序', () => {
-  test('RIVAL_EVENTS 與 RIVAL_VISITS 的 id 照 helion、aurelian、covenant、changming 接起來', () => {
+  test('RIVAL_EVENTS 與 RIVAL_VISITS 照固定的四家順序接起來，每一家從第一格排到最後一格', () => {
     assert.deepEqual(RIVAL_EVENTS.map((e) => e.id), ['hel_l1', 'hel_l2', 'hel_l3', 'aur_l1', 'aur_l2', 'aur_l3',
       'cov_l1', 'cov_l2', 'cov_l3', 'cm_l1', 'cm_l2', 'cm_l3']);
     assert.deepEqual(RIVAL_VISITS.map((e) => e.id), ['hel_visit1', 'hel_visit2', 'aur_visit1', 'aur_visit2',

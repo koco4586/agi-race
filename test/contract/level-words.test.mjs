@@ -32,15 +32,21 @@ describe('能力等級與代數', () => {
     assert.deepEqual(hits, [], '寫死的代數：\n  ' + hits.join('\n  '));
   });
 
-  test('L2 斷線那一則不寫「實驗」；Hassabis 不說已經證明能做研究；L2 那一格的標題不寫自己做研究', () => {
+  test('L2 斷線二十六小時那一則，kicker 與效果行都不寫「實驗」', () => {
     const quiet = HISTORICS_EXTRA.find((one) => one.id === 'quietHours');
     assert.ok(quiet, '找不到 quietHours');
     assert.ok(!quiet.kicker.includes('實驗'), 'kicker 還寫「實驗」：' + quiet.kicker);
     const fx = quiet.fx({ mood: 50, trust: 50, board: 50, money: 1e4, reg: 40, debt: 10 }).map(String).join(' ');
     assert.ok(!fx.includes('實驗'), '效果行還寫「實驗」：' + fx);
+  });
+
+  test('L2 Hassabis 到來那一頁不說你們的模型已經證明能做研究', () => {
     const hassabis = REAL_LEGENDS.find((one) => one.id === 'hassabis');
     assert.ok(hassabis, '找不到 Hassabis');
     assert.ok(!hassabis.body.join('').includes('已經證明了它可以做研究'), 'Hassabis 還說「你們已經證明了它可以做研究」');
+  });
+
+  test('L2 里程碑 assistant 的標題不寫自己做研究，那是能力等級 L4 的事', () => {
     const assistant = MILESTONES.find((one) => one.key === 'assistant');
     for (const kind of ['good', 'bad']) {
       assert.ok(!assistant[kind].title.includes('自己做研究'), 'assistant ' + kind + ' 的標題還寫自己做研究');

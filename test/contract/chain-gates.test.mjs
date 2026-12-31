@@ -99,7 +99,7 @@ async function drawn(run, pool, cd, e, cap) {
   return Boolean(state.seen[e.id]);
 }
 
-test('minorEvent 與 chainEvent 照 inPool 抽：能力 until − 1 抽得到、到 until 抽不到', async () => {
+test('小事件與連鎖事件抽籤時看能力上限 until：能力沒到上限抽得到，到了就抽不到', async () => {
   /* 連鎖池沒有掛 until 的那一則；借 datacenter_town 掛一下，跑完拿掉 */
   const town = find('datacenter_town');
   assert.ok(town, 'datacenter_town 不在 CHAINS 裡');

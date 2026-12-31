@@ -126,22 +126,37 @@ function literalsOf(src) {
 const versionsOf = (one) => (typeof one === 'string' ? [one] : Object.values(one));
 
 describe('RF 現實的事一題一句正本', () => {
-  test('RF 每一題一個錨、正本命中自己的錨；src/ 裡 refs.mjs 以外的字面值不准命中；每一題都有讀者；會變的事帶時點', () => {
-    const bad = [];
+  test('RF FACTS 沒有原型，每一題在 ANCHORS 裡恰好有一個認它的正規表示式', () => {
     assert.ok(FACTS && Object.getPrototypeOf(FACTS) === null, 'FACTS 不在或有原型');
     assert.deepEqual(Object.keys(FACTS).sort(), Object.keys(ANCHORS).sort(), 'FACTS 的題目跟錨的題目不同');
+  });
+
+  test('RF FACTS 每一題的正本都有字，而且 ANCHORS 裡那一題的正規表示式認得它', () => {
+    const bad = [];
     for (const [key, one] of Object.entries(FACTS)) {
       const versions = versionsOf(one);
       if (!versions.length || !versions.every((v) => typeof v === 'string' && v.trim())) bad.push(key + '：正本不是非空的字');
       if (!versions.some((v) => ANCHORS[key].test(v))) bad.push(key + '：正本沒有命中自己的錨 ' + ANCHORS[key]);
+    }
+    assert.deepEqual(bad, []);
+  });
+
+  test('RF 會變的事，正本帶「至 20…」那一型的時點', () => {
+    const bad = [];
+    for (const [key, one] of Object.entries(FACTS)) {
+      const versions = versionsOf(one);
       if (CHANGING.includes(key) && !versions.some((v) => v.includes('至 20'))) bad.push(key + '：會變的事沒有帶「至 20…」的時點');
     }
-    const readers = Object.fromEntries(Object.keys(FACTS).map((key) => [key, 0]));
+    assert.deepEqual(bad, []);
+  });
+
+  test('RF 現實的事只准寫在 refs.mjs：src/ 別處的字串不准另寫 FACTS 裡的任何一題', () => {
+    const bad = [];
     let scanned = 0;
     for (const file of srcFiles()) {
       if (file === 'refs.mjs') continue;
       const src = fs.readFileSync(path.join(SRC_DIR, file), 'utf8');
-      const { out, kind } = literalsOf(src);
+      const { out } = literalsOf(src);
       scanned += out.length;
       for (const { text, line } of out) {
         for (const [key, anchor] of Object.entries(ANCHORS)) {
@@ -149,13 +164,24 @@ describe('RF 現實的事一題一句正本', () => {
           if (m) bad.push(RF_MSG + '：' + file + ':' + line + ' ' + key + '「' + m[0] + '」');
         }
       }
+    }
+    assert.ok(scanned > 5000, '只掃到 ' + scanned + ' 個字面值');
+    assert.deepEqual(bad, []);
+  });
+
+  test('RF 每一題在 refs.mjs 以外都有讀者，讀的題目都在 FACTS 裡', () => {
+    const bad = [];
+    const readers = Object.fromEntries(Object.keys(FACTS).map((key) => [key, 0]));
+    for (const file of srcFiles()) {
+      if (file === 'refs.mjs') continue;
+      const src = fs.readFileSync(path.join(SRC_DIR, file), 'utf8');
+      const { kind } = literalsOf(src);
       for (const m of src.matchAll(/\bfact\(\s*'([^']+)'/g)) {
         if (kind[m.index] !== 'c') continue;
         if (m[1] in readers) readers[m[1]]++;
         else bad.push(file + ' 讀了 FACTS 沒有的題目：' + m[1]);
       }
     }
-    assert.ok(scanned > 5000, '只掃到 ' + scanned + ' 個字面值');
     for (const [key, n] of Object.entries(readers)) if (!n) bad.push(key + '：refs.mjs 以外沒有讀者');
     assert.deepEqual(bad, []);
   });

@@ -168,7 +168,7 @@ describe('兩頁版面的來回', () => {
     assert.deepEqual(await key(run, undefined, 'left'), pages[0], '第一頁按 ← 應該停在第一頁');
   }));
 
-  test('→、Enter、數字 2 翻過最後一頁，或前面幾頁按 q 先到最後一頁再按 Enter：回到按 ← 之前那一幀、游標還在第 2 項、沒有選',
+  test('抉擇頁：按 ← 回去讀內文、再翻過最後一頁，回到按 ← 之前的同一幀與游標，那一下按鍵不算選擇',
     () => onLong(async (run) => {
       await toMenu(run);
       const menu = await key(run, undefined, 'down');
@@ -436,7 +436,7 @@ describe('結束選單', () => {
       assert.deepEqual(shown.flatMap(solid), solid(aftermathLines(state, 'UNITED').map(strip)), '翻到的字不是整份結算頁');
     }));
 
-  test('翻過最後一頁（→、Enter、數字 2）或前面幾頁按 q 先到最後一頁再按 Enter：回到按 ← 之前那一幀、游標還在第 2 項、沒有選',
+  test('結束選單：按 ← 回去看結算頁、再翻過最後一頁，回到按 ← 之前的同一幀與游標，那一下按鍵不算選擇',
     () => onEnd('UNITED', async (run) => {
       await toMenu(run);
       const menu = await key(run, undefined, 'down');
@@ -467,7 +467,7 @@ describe('結束選單', () => {
 
 describe('分頁按 q 跳到最後一頁', () => {
   /* 結局頁「你沒有走到的那些」會抽亂數：種子同 audit.mjs 的 collectEnding，收完第一幀就 unseedRng() */
-  test('結局頁：第一頁按 q 是最後一頁、沒有返回；第 N−1 頁按 Enter 是同一幀；最後一頁按 q 才返回', async () => {
+  test('結局頁在前面幾頁按 q 只跳到最後一頁，在最後一頁按 q 才離開', async () => {
     size(80, 24);
     const state = aftermathProbe('helion', true);
     seedRng(20260919);

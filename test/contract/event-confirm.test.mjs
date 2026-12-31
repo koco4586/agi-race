@@ -76,22 +76,43 @@ const cursorIn = (lines) => lines.map(strip).filter((l) => l.includes('❯')).po
 /* ═══════════ 旗標本身 ═══════════ */
 
 describe('confirm: number 的兩件事', () => {
-  test('提示行：帶 back 是 ← 那一句、不帶是數字鍵那一句、帶 back 沒拔 Enter 是 Enter 那一句，最窄的終端放得下，--ascii 下 ← 換成 <', () => {
+  test('選單的提示行分三句，看按 ← 能不能回內文、按 Enter 能不能送出', () => {
+    fixTerm(40, 44);
+    U.syncW();
+    const menu = { title: '你要怎麼做？', allowQuit: false, confirm: 'number' };
+    const lines = T.menuLines({ ...menu, back: async () => {} }, ITEMS, 0);
+    const last = strip(lines[lines.length - 1]);
+    assert.equal(last.trim(), EVENT_HINT);
+    const plain = T.menuLines(menu, ITEMS, 0);
+    assert.equal(strip(plain[plain.length - 1]).trim(), NUMBER_HINT, '沒有內文可回的選項頁，提示行照舊');
+    const enter = T.menuLines({ title: '接下來？', allowQuit: false, back: async () => {} }, ITEMS, 0);
+    const enterLast = strip(enter[enter.length - 1]);
+    assert.equal(enterLast.trim(), ENTER_BACK_HINT, '帶 back、Enter 還在的選單');
+    fixTerm(100, 44);
+    U.syncW();
+  });
+
+  test('帶 back 的兩句提示行，在最窄的終端放得下', () => {
     fixTerm(40, 44);
     U.syncW();
     assert.equal(U.screenW, 44, 'screenW 的下限應該是 44');
     const menu = { title: '你要怎麼做？', allowQuit: false, confirm: 'number' };
     const lines = T.menuLines({ ...menu, back: async () => {} }, ITEMS, 0);
     const last = strip(lines[lines.length - 1]);
-    assert.equal(last.trim(), EVENT_HINT);
     assert.ok(U.displayWidth(last) <= U.screenW,
       `提示行 ${U.displayWidth(last)} 欄，超過 ${U.screenW} 欄 —— paint() 是從上面砍的`);
-    const plain = T.menuLines(menu, ITEMS, 0);
-    assert.equal(strip(plain[plain.length - 1]).trim(), NUMBER_HINT, '沒有內文可回的選項頁，提示行照舊');
     const enter = T.menuLines({ title: '接下來？', allowQuit: false, back: async () => {} }, ITEMS, 0);
     const enterLast = strip(enter[enter.length - 1]);
-    assert.equal(enterLast.trim(), ENTER_BACK_HINT, '帶 back、Enter 還在的選單');
     assert.equal(U.displayWidth(enterLast), 36, '帶 back、Enter 還在的那一句含縮排應該是 36 欄');
+    fixTerm(100, 44);
+    U.syncW();
+  });
+
+  test('--ascii 時，提示行的 ← 換成 <', () => {
+    fixTerm(40, 44);
+    U.syncW();
+    const menu = { title: '你要怎麼做？', allowQuit: false, confirm: 'number' };
+    const lines = T.menuLines({ ...menu, back: async () => {} }, ITEMS, 0);
     const written = [];
     const write = process.stdout.write;
     const was = T.SAFE;

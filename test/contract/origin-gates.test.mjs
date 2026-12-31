@@ -145,8 +145,7 @@ function unlockNews(state) {
 }
 
 describe('台北開局的偷情報是灰項', () => {
-  test('G1 台北：那一項是灰的、理由是自己那一句（barredWhy.taipei，一行、不超寬、沒有佔位、不是預設句）、' +
-       '說明是閘門那兩行；actionItems 不寫 state', () => {
+  test('G1 台北開局的偷情報是灰項，理由與說明印閘門自己的字、錢不夠時也一樣，列選單不改 state', () => {
     const gate = gateOf();
     const state = opening('taipei');
     const before = JSON.stringify(state);
@@ -192,14 +191,14 @@ describe('台北開局的出口管制是灰項', () => {
   const exportItem = (state) => actionItems(state).find((it) => it.value === 'export');
   const EXPORT_LINE = '新的行動：' + ACTION_EXPORT.label;
 
-  test('G16 台北：曙光揭露之後出口管制是灰項、理由是 barredWhy.taipei、說明是閘門那兩行，揭露之前不在選單上；' +
-       '照能力分層（跟通用那一條同一組切點）、每層兩行、不超寬、沒有佔位；車庫與國防部可選、說明是原本那條梯子', () => {
+  test('G16 台北的出口管制，曙光揭露之前不在選單上', () => {
+    assert.equal(exportItem(opening('taipei')), undefined, '曙光揭露之前出口管制就在選單上');
+  });
+
+  test('G16 台北的出口管制在曙光揭露之後是灰項，理由與說明印閘門自己的字', () => {
     const gate = ACTION_EXPORT.barred && ACTION_EXPORT.barred.taipei;
     const why = ACTION_EXPORT.barredWhy && ACTION_EXPORT.barredWhy.taipei;
     assert.equal(typeof gate, 'function', '出口管制沒有台北的閘門');
-    assert.equal(gate.axis, 'cap', '閘門說明不是照能力換層');
-    assert.deepEqual(gate.tiers, ACTION_EXPORT.tag.tiers, '閘門說明的切點跟通用那一條不同');
-    assert.equal(exportItem(opening('taipei')), undefined, '曙光揭露之前出口管制就在選單上');
     for (let stage = 0; stage < STAGES.length; stage++) {
       const state = revealedAt('taipei', stage);
       const it = exportItem(state);
@@ -207,8 +206,24 @@ describe('台北開局的出口管制是灰項', () => {
       assert.equal(it.reason, why, '地位 ' + stage + '：行內理由不是 barredWhy.taipei');
       assert.deepEqual(it.tag, gate(state), '地位 ' + stage + '：說明不是閘門那兩行');
     }
+  });
+
+  test('G16 台北出口管制的灰項說明照能力換層，切點跟通用那一條相同', () => {
+    const gate = ACTION_EXPORT.barred && ACTION_EXPORT.barred.taipei;
+    assert.equal(typeof gate, 'function', '出口管制沒有台北的閘門');
+    assert.equal(gate.axis, 'cap', '閘門說明不是照能力換層');
+    assert.deepEqual(gate.tiers, ACTION_EXPORT.tag.tiers, '閘門說明的切點跟通用那一條不同');
+  });
+
+  test('G16 台北出口管制的灰項說明，相鄰兩層不是同一組字', () => {
+    const gate = ACTION_EXPORT.barred && ACTION_EXPORT.barred.taipei;
     const layers = layersOf(gate, 'taipei');
     layers.forEach((lines, i) => { if (i) assert.notDeepEqual(lines, layers[i - 1], '第 ' + (i + 1) + ' 層跟前一層是同一組字'); });
+  });
+
+  test('G16 台北出口管制的灰項說明，每一層兩行、不超寬、沒有佔位', () => {
+    const gate = ACTION_EXPORT.barred && ACTION_EXPORT.barred.taipei;
+    const layers = layersOf(gate, 'taipei');
     const bad = [];
     for (const [i, lines] of layers.entries()) {
       const at = '第 ' + (i + 1) + ' 層：';
@@ -218,10 +233,19 @@ describe('台北開局的出口管制是灰項', () => {
         if (displayWidth(strip(line)) > TAG_W) bad.push(at + displayWidth(strip(line)) + ' 欄，上限 ' + TAG_W + '：' + line);
       }
     }
+    assert.equal(bad.length, 0, report('台北出口管制灰項的說明（每一層）與行內理由', bad));
+  });
+
+  test('G16 台北出口管制的行內理由是一行字，不超寬、沒有佔位', () => {
+    const why = ACTION_EXPORT.barredWhy && ACTION_EXPORT.barredWhy.taipei;
+    const bad = [];
     if (typeof why !== 'string' || !why.trim() || why.includes('\n') || why.includes('（佔位') || displayWidth(why) > WHY_W) {
       bad.push('行內理由：不是一行、空的、佔位或超過 ' + WHY_W + ' 欄：' + why);
     }
     assert.equal(bad.length, 0, report('台北出口管制灰項的說明（每一層）與行內理由', bad));
+  });
+
+  test('G16 車庫與國防部的出口管制可選，說明是原本那條梯子', () => {
     for (const key of ['garage', 'defense']) {
       const state = revealedAt(key);
       const it = exportItem(state);
@@ -230,19 +254,30 @@ describe('台北開局的出口管制是灰項', () => {
     }
   });
 
-  test('G17 台北：曙光揭露那一季不推出口管制的通知、不記 unlocked.export；曙光第一份簡報不印出口管制那一行，' +
-       '其餘效果行跟車庫相同；車庫與國防部照推、照印', () => {
+  test('G17 台北在曙光揭露那一季不推出口管制的通知，也不記成已解鎖', () => {
     const taipei = revealedAt('taipei');
     taipei.unlocked = {};
     assert.ok(!unlockNews(taipei).some((line) => line.includes(ACTION_EXPORT.label)), '台北推了出口管制的通知');
     assert.ok(!taipei.unlocked.export, '台北記了 unlocked.export');
+  });
+
+  test('G17 台北的曙光第一份簡報不印出口管制那一行', () => {
     const tpFx = dawnReportPage(revealedAt('taipei'), 1).fx;
     assert.ok(!tpFx.includes(EXPORT_LINE), '台北的曙光第一份簡報印了出口管制那一行');
+  });
+
+  test('G17 車庫與國防部在曙光揭露那一季照推出口管制的通知，記成已解鎖', () => {
     for (const key of ['garage', 'defense']) {
       const state = revealedAt(key);
       state.unlocked = {};
       assert.ok(unlockNews(state).some((line) => line.includes(ACTION_EXPORT.label)), key + ' 沒有推出口管制');
       assert.equal(state.unlocked.export, true, key + ' 沒有記 unlocked.export');
+    }
+  });
+
+  test('G17 車庫與國防部的曙光第一份簡報，跟台北的只差出口管制那一行', () => {
+    const tpFx = dawnReportPage(revealedAt('taipei'), 1).fx;
+    for (const key of ['garage', 'defense']) {
       const fx = dawnReportPage(revealedAt(key), 1).fx;
       assert.ok(fx.includes(EXPORT_LINE), key + ' 沒有出口管制那一行');
       assert.deepEqual(fx.filter((line) => line !== EXPORT_LINE), tpFx, key + ' 其餘的效果行跟台北不一樣');
@@ -275,36 +310,73 @@ describe('閘門說明的形狀', () => {
 });
 
 describe('灰項說明照能力分層', () => {
-  test('G19 台北的偷情報與出口管制、開源那一格的出口管制：照能力換層、切點跟通用那一條相同；每層兩行、不超寬、沒有佔位；' +
-       '層與層不同、不抄通用那一層、台北與開源那一格同一層不同', () => {
+  test('G19 台北與開源開局的灰項說明照能力換層，切點跟通用那一條相同', () => {
+    const gates = [['台北偷情報', ESP.barred.taipei, ESP.tag, 'taipei'],
+      ['台北出口管制', ACTION_EXPORT.barred.taipei, ACTION_EXPORT.tag, 'taipei'],
+      ['開源出口管制', ACTION_EXPORT.barred.hangzhou, ACTION_EXPORT.tag, 'hangzhou']];
+    for (const [where, gate, general] of gates) {
+      assert.equal(typeof gate, 'function', where + '沒有閘門');
+      assert.equal(gate.axis, 'cap', where + '不是照能力換層');
+      assert.deepEqual(gate.tiers, general.tiers, where + '的切點跟通用那一條不同');
+    }
+  });
+
+  test('G19 台北與開源開局的灰項說明，每一層兩行、不超寬、沒有佔位', () => {
     const gates = [['台北偷情報', ESP.barred.taipei, ESP.tag, 'taipei'],
       ['台北出口管制', ACTION_EXPORT.barred.taipei, ACTION_EXPORT.tag, 'taipei'],
       ['開源出口管制', ACTION_EXPORT.barred.hangzhou, ACTION_EXPORT.tag, 'hangzhou']];
     const bad = [];
-    const seen = new Map();
-    for (const [where, gate, general, key] of gates) {
-      assert.equal(typeof gate, 'function', where + '沒有閘門');
-      assert.equal(gate.axis, 'cap', where + '不是照能力換層');
-      assert.deepEqual(gate.tiers, general.tiers, where + '的切點跟通用那一條不同');
+    for (const [where, gate, , key] of gates) {
       const layers = layersOf(gate, key);
-      const plain = layersOf(general, key);
       layers.forEach((lines, i) => {
         const at = where + ' 第 ' + (i + 1) + ' 層：';
         if (lines.length !== ACT_TAG_ROWS) bad.push(at + lines.length + ' 行，該是 ' + ACT_TAG_ROWS + ' 行');
         for (const line of lines) {
           if (!line.trim() || line.includes('（佔位')) bad.push(at + '空的或佔位：' + line);
           if (displayWidth(strip(line)) > TAG_W) bad.push(at + displayWidth(strip(line)) + ' 欄，上限 ' + TAG_W + '：' + line);
-          if (plain[i].includes(line)) bad.push(at + '抄了通用那一層：' + line);
-          if (seen.has(line) && seen.get(line) !== where) bad.push(at + '跟' + seen.get(line) + '同一句：' + line);
-          seen.set(line, where);
         }
+      });
+    }
+    assert.equal(bad.length, 0, report('三個灰項的說明照能力分層（每一個灰項、每一層）', bad));
+  });
+
+  test('G19 台北與開源開局的灰項說明，相鄰兩層不是同一組字', () => {
+    const gates = [['台北偷情報', ESP.barred.taipei, ESP.tag, 'taipei'],
+      ['台北出口管制', ACTION_EXPORT.barred.taipei, ACTION_EXPORT.tag, 'taipei'],
+      ['開源出口管制', ACTION_EXPORT.barred.hangzhou, ACTION_EXPORT.tag, 'hangzhou']];
+    const bad = [];
+    for (const [where, gate, , key] of gates) {
+      const layers = layersOf(gate, key);
+      layers.forEach((lines, i) => {
+        const at = where + ' 第 ' + (i + 1) + ' 層：';
         if (i && JSON.stringify(lines) === JSON.stringify(layers[i - 1])) bad.push(at + '跟前一層相同');
       });
     }
     assert.equal(bad.length, 0, report('三個灰項的說明照能力分層（每一個灰項、每一層）', bad));
   });
 
-  test('G21 --audit 的台北灰項掃描：偷情報與出口管制在 44、96 欄各把 barred.taipei 的 tiers 每一層畫一次', async () => {
+  test('G19 台北與開源開局的灰項說明不抄通用那一條，幾個灰項之間也沒有同一句', () => {
+    const gates = [['台北偷情報', ESP.barred.taipei, ESP.tag, 'taipei'],
+      ['台北出口管制', ACTION_EXPORT.barred.taipei, ACTION_EXPORT.tag, 'taipei'],
+      ['開源出口管制', ACTION_EXPORT.barred.hangzhou, ACTION_EXPORT.tag, 'hangzhou']];
+    const bad = [];
+    const seen = new Map();
+    for (const [where, gate, general, key] of gates) {
+      const layers = layersOf(gate, key);
+      const plain = layersOf(general, key);
+      layers.forEach((lines, i) => {
+        const at = where + ' 第 ' + (i + 1) + ' 層：';
+        for (const line of lines) {
+          if (plain[i].includes(line)) bad.push(at + '抄了通用那一層：' + line);
+          if (seen.has(line) && seen.get(line) !== where) bad.push(at + '跟' + seen.get(line) + '同一句：' + line);
+          seen.set(line, where);
+        }
+      });
+    }
+    assert.equal(bad.length, 0, report('三個灰項的說明照能力分層（每一個灰項、每一層）', bad));
+  });
+
+  test('G21 --audit 在寬窄兩種版面，把台北偷情報與出口管制兩個灰項的每一層說明各畫一次', async () => {
     const { taipeiActSweep } = await import('../../src/audit.mjs');
     const tp = opening('taipei');
     tp.dawn.revealed = true;
@@ -327,8 +399,7 @@ describe('灰項說明照能力分層', () => {
 });
 
 describe('台北證明那一季的兩組字', () => {
-  test('G20 領先一截（taipeiAhead）的局：第一期抉擇頁標題、金框第一句、Halvorsen 台北版那三句讀「還高」那一組；' +
-       '沒有領先一截讀原句「追平」那一組', async () => {
+  test('G20 台北第一期的頁面與 Halvorsen 那一頁：領先一截的局印「還高」那一組字，其餘印「追平」那一組', async () => {
     const { taipeiAskPage, taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const halvorsen = LEGENDS.find((one) => one.id === 'halvorsen').alt.taipei;
     const was = { title: '你們追平了美國最好的那一個', gold: '評測結果在星期五公布。你們的分數，排在美國最好的那一個旁邊。',
@@ -385,10 +456,14 @@ describe('國防部開局的公開呼籲是灰項', () => {
     }
   });
 
-  test('G8 閘門說明至少兩層、最低層與最高層不同；每一層正好兩行、沒有空句子、不超寬；表沒有原型', () => {
+  test('G8 國防部公開呼籲的閘門說明至少兩層，最低層與最高層不同', () => {
     const layers = layersOf(appealGate(), 'defense');
     assert.ok(layers.length >= 2, `閘門說明只有 ${layers.length} 層，不會隨階段換`);
     assert.notDeepEqual(layers[0], layers[layers.length - 1], '最低層跟最高層是同一組字');
+  });
+
+  test('G8 國防部公開呼籲的閘門說明，每一層正好兩行、沒有空句子、不超寬', () => {
+    const layers = layersOf(appealGate(), 'defense');
     for (const [i, lines] of layers.entries()) {
       assert.ok(Array.isArray(lines) && lines.length === ACT_TAG_ROWS, `第 ${i + 1} 層不是 ${ACT_TAG_ROWS} 行`);
       for (const line of lines) {
@@ -397,12 +472,15 @@ describe('國防部開局的公開呼籲是灰項', () => {
         assert.ok(w <= TAG_W, `第 ${i + 1} 層有一行 ${w} 欄：${line}`);
       }
     }
+  });
+
+  test('G8 公開呼籲的閘門表沒有原型', () => {
     assertNoProto(APPEAL.barred, '公開呼籲');
   });
 });
 
 describe('灰項的預設句', () => {
-  test('G18 查不到自己那一句時印的預設句只有一個（derive.mjs 的 BARRED_WHY）：行動、事件選項、開源提案三處都印它', () => {
+  test('G18 灰項查不到自己的理由時，行動、事件選項、開源提案三處都印同一句預設理由', () => {
     assert.ok(typeof BARRED_WHY === 'string' && BARRED_WHY.trim() && !BARRED_WHY.includes('\n'), '預設句不是一行字');
     assert.ok(displayWidth(BARRED_WHY) <= WHY_W, '預設句 ' + displayWidth(BARRED_WHY) + ' 欄');
     assert.equal(barredReason(), BARRED_WHY, '行動那一側（國防部的公開呼籲）');
@@ -596,7 +674,7 @@ describe('以開局為鍵的表', () => {
 });
 
 describe('被閘掉的行動不推通知', () => {
-  test('G12 國防部、世界 L2：不推公開呼籲、不記進 state.unlocked、不寫 state.log；業界安全協定照推', () => {
+  test('G12 國防部開局被閘掉的公開呼籲不推解鎖通知、也不記進 state，業界安全協定照推', () => {
     const state = atWorld('defense', 2);
     state.log = [];
     const news = unlockNews(state);

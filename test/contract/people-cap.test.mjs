@@ -353,7 +353,7 @@ async function sanjayChoices() {
 }
 
 describe('人物到來是一個抉擇', () => {
-  test('C3 按 2：記下這一季、不入隊、數字不動、時間線一筆、婉拒頁是 declined、之後不再來；按 1 照舊入隊；兩頁的內文與標題', async () => {
+  test('C3 每一位人物（傳奇、瑞德、Sanjay）到來先問收不收：婉拒不入隊、數字不動、記下這一季與一筆時間線，收下就入隊', async () => {
     await legendChoices();
     await reidChoices();
     await sanjayChoices();

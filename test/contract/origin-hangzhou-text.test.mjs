@@ -283,14 +283,11 @@ describe('W2 開局選單的說明兩行', () => {
       allowQuit: false, items }, items };
   };
   for (const cols of [46, 98]) {
-    test('COLS ' + cols + '：選中這一格與台北畫兩行（第二行加粗）；選中車庫與國防部第二列空白；四個位置行數相同；' +
-         '名字右邊的 hint 只有這一格、台北與國防部、照 tone 上色、沒被截', async () => {
+    test('COLS ' + cols + '：選中的開局底下固定兩列說明，第二列加粗，說明只有一行的第二列空白，行數不跳', async () => {
       await atCols(cols, () => {
         const { opts, items } = menu();
         const heights = new Set();
         assert.deepEqual(COMPANIES.filter((co) => Array.isArray(co.tag)).map((co) => co.key), [HZ, 'taipei'], '說明兩行的格');
-        assert.deepEqual(COMPANIES.filter((co) => co.hint).map((co) => co.key), [HZ, 'taipei', 'defense'],
-          '帶 hint 的格該是這一格、台北與國防部（國防部那一句講那一格還沒做完）');
         COMPANIES.forEach((co, idx) => {
           const lines = T.menuLines(opts, items, idx);
           heights.add(lines.length);
@@ -309,17 +306,31 @@ describe('W2 開局選單的說明兩行', () => {
             assert.equal(strip(second).trim(), '', co.key + ' 的第二列不是空白');
           }
           if (co.key === HZ) assert.deepEqual(co.tag, [OPENING, FLIP], '這一格的說明兩行不是定稿');
+        });
+        assert.equal(heights.size, 1, '游標換格時選單的行數會跳：' + [...heights].join('／'));
+      });
+    });
+
+    test('COLS ' + cols + '：名字右邊的 hint 只有開源、台北與國防部三個開局有，照 tone 上色、沒被截', async () => {
+      await atCols(cols, () => {
+        const { opts, items } = menu();
+        assert.deepEqual(COMPANIES.filter((co) => co.hint).map((co) => co.key), [HZ, 'taipei', 'defense'],
+          '帶 hint 的格該是這一格、台北與國防部（國防部那一句講那一格還沒做完）');
+        COMPANIES.forEach((co, idx) => {
+          const lines = T.menuLines(opts, items, idx);
+          const at = lines.findIndex((line) => strip(line).includes('❯'));
+          const label = strip(fit(co.label, U.labelWidth()));
+          assert.ok(at >= 0 && strip(lines[at]).includes(label), co.key + '：找不到選中的那一列');
           if (co.hint) assert.ok(lines[at].includes(C[co.tone] + co.hint + C.reset), co.key + ' 的 hint：' + strip(lines[at]));
           else assert.ok(strip(lines[at]).trimEnd().endsWith(label.trimEnd()), co.key + ' 的名字右邊有字：' + strip(lines[at]));
         });
-        assert.equal(heights.size, 1, '游標換格時選單的行數會跳：' + [...heights].join('／'));
       });
     });
   }
 });
 
 describe('W3 openingLine', () => {
-  test('這一格回開局句；台北回原本那一句（說明第一行）；車庫與國防部回原本那一句（說明一行）', () => {
+  test('openingLine 回開局說明的第一行，說明只有一行的開局就回那一行', () => {
     assert.equal(openingLine(COMPANY_BY_KEY[HZ]), OPENING, '這一格的 openingLine 不是開局句');
     const tp = COMPANY_BY_KEY.taipei;
     assert.ok(Array.isArray(tp.tag) && tp.tag[0] === TP_OPENING, '台北說明的第一行不是原本那一句');
@@ -430,7 +441,7 @@ describe('W6 新寫的字的折行', () => {
 });
 
 describe('W7 金框 twoSigma 的回呼', () => {
-  test('這一格比車庫多一處、一或兩個連在一起的元素（一行字）；另外三格跟車庫逐字相同；不寫 state、不抽亂數', async () => {
+  test('金框 twoSigma 的內文，開源開局比車庫開局多一行回呼，組內文不改 state、不抽亂數', async () => {
     const garage = bodyOf(TWO_SIGMA.body, await mid('garage'), {});
     const hzState = await mid(HZ);
     const before = JSON.stringify(hzState);
@@ -444,6 +455,10 @@ describe('W7 金框 twoSigma 的回呼', () => {
     assert.deepEqual([...hz.slice(0, p), ...hz.slice(p + extra)], garage, '多出來的不是連在一起的一處');
     const added = hz.slice(p, p + extra).filter((para) => para.trim());
     assert.equal(added.length, 1, '多出來的不是一行字：' + JSON.stringify(hz.slice(p, p + extra)));
+  });
+
+  test('金框 twoSigma 的內文，別的開局跟車庫開局逐字相同', async () => {
+    const garage = bodyOf(TWO_SIGMA.body, await mid('garage'), {});
     for (const key of OTHERS) assert.deepEqual(bodyOf(TWO_SIGMA.body, await mid(key), {}), garage, key + '：金框 twoSigma 的內文跟車庫不同');
   });
 });
@@ -578,7 +593,7 @@ describe('W9 三拍：第 n 次開源提案演過才出第 n 拍，一季最多�
     assert.equal(osBeatPage(await mid('garage'), 1), null, '車庫組得出三拍的頁');
   });
 
-  test('(e) loop.mjs 的 gameLoop：osBeatEvent 在 checkStage 之後、季度結算頁之前；openSourceEvent 在結算頁之後', () => {
+  test('(e) gameLoop 一季裡先升公司地位，再演先前開源提案的後續頁，再畫季度結算頁，最後才是開源提案', () => {
     const src = fs.readFileSync(path.join(SRC_DIR, 'loop.mjs'), 'utf8');
     const loop = src.slice(src.indexOf('export async function gameLoop'));
     const calls = ['await checkStage(state)', 'await osBeatEvent(state)', 'await reportScreen(state)', 'await openSourceEvent(state)'];
@@ -596,20 +611,31 @@ describe('W9 三拍：第 n 次開源提案演過才出第 n 拍，一季最多�
 });
 
 describe('W10 權重請願第 2 項與聽證會第 3 項的灰字', () => {
-  test('地位 0～6：optionItems 畫的說明是那一層的逐字、切在地位 3；權重請願第 1 項、聽證會第 1、2 項按得到', async () => {
+  test('地位 0～6：開源開局的權重請願第 2 項與聽證會第 3 項，灰字逐字照定稿，到地位 3 換成另一句', async () => {
     const state = await mid(HZ);
-    const DISABLED = { weights_petition: [false, true, true], open_weights_hearing: [false, false, true] };
     for (const [id, nth, low, high] of GREY_LAYERS) {
       const e = MINOR.find((one) => one.id === id);
       const tags = [];
       for (let stage = 0; stage <= 6; stage++) {
         const items = optionItems({ ...state, stage }, e);
         const where = id + ' 地位 ' + stage;
-        assert.deepEqual(items.map((it) => it.disabled), DISABLED[id], where + '：哪幾項按得到跟該有的不同');
         assert.equal(items[nth - 1].tag, stage < 3 ? low : high, where + ' 第 ' + nth + ' 項的說明');
         tags.push(items[nth - 1].tag);
       }
       assert.notEqual(tags[0], tags[6], id + ' 地位 0 與地位 6 的說明相同');
+    }
+  });
+
+  test('地位 0～6：開源開局在權重請願第 1 項與聽證會第 1、2 項按得到，其餘是灰項', async () => {
+    const state = await mid(HZ);
+    const DISABLED = { weights_petition: [false, true, true], open_weights_hearing: [false, false, true] };
+    for (const [id] of GREY_LAYERS) {
+      const e = MINOR.find((one) => one.id === id);
+      for (let stage = 0; stage <= 6; stage++) {
+        const items = optionItems({ ...state, stage }, e);
+        const where = id + ' 地位 ' + stage;
+        assert.deepEqual(items.map((it) => it.disabled), DISABLED[id], where + '：哪幾項按得到跟該有的不同');
+      }
     }
   });
 });

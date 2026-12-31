@@ -211,7 +211,7 @@ async function press(seed, good) {
 const lastTl = (run) => run.state.timeline[run.state.timeline.length - 1];
 
 describe('K3 轉了、是真的', () => {
-  test('能力 −8~16、安全投入 ×1.35、激進度 ×0.88、安全債 ×0.30、記仇；履約 −7、信任 +8；各記一筆', async () => {
+  test('轉鑰匙叫停對手、通報屬實：對手能力、激進度、安全債下降，安全投入上升並記仇，信任加分、履約扣分', async () => {
     const seed = await findSeed(async (seed) => (await press(seed, true)).state.haltReal === true);
     const { state, rival, before, was } = await press(seed, true);
     const drop = was.cap - rival.cap;
@@ -234,7 +234,7 @@ describe('K3 轉了、是真的', () => {
 });
 
 describe('K4 轉了、是誤判', () => {
-  test('能力照降、安全投入／激進度／安全債不動、記仇；信任 −6、履約 −7；時間線的字跟真的不同', async () => {
+  test('轉鑰匙叫停對手、通報是誤判：對手只降能力並記仇，信任與履約都扣分，時間線寫的跟通報屬實時不同', async () => {
     const seed = await findSeed(async (seed) => (await press(seed, true)).state.haltReal === false);
     const real = await press(await findSeed(async (seed) => (await press(seed, true)).state.haltReal === true), true);
     const { state, rival, before, was } = await press(seed, true);
@@ -258,7 +258,7 @@ describe('K5 不轉', () => {
     return run.state.haltReal === real && run.state.haltAsked > 0 && !run.state.haltCount;
   };
 
-  test('通報是真的，這一季結束在 RIVAL_DOOM；是誤判，什麼都沒發生；兩份都記下送過、時間線一項、後續不多印字', async () => {
+  test('不轉鑰匙：通報屬實的局這一季以 RIVAL_DOOM 收場，誤判的局什麼都沒發生，兩種都算送過一次通報', async () => {
     const real = await press(await findSeed(held(true)), false);
     assert.equal(real.rival.pendingDoom, true, '不轉、通報是真的，卻沒有排終局');
     assert.equal(checkEnd(real.state)[0], 'RIVAL_DOOM');
@@ -362,9 +362,15 @@ describe('K6 一場一次與用過之後', () => {
     assert.equal(stream.indexOf(signed.next) - at, 3, '沒簽約那一份抽了自動暫停的亂數');
   };
 
-  test('送過之後不再送；自動暫停不推 haltWho、不記時間線、沒中不動；沒簽約的局不抽它的亂數', async () => {
+  test('第 41 條的通報一場只送一次，轉過鑰匙之後，對手再嚴重也不再送', async () => {
     await once();
+  });
+
+  test('通報用過之後，自動暫停照樣降對手的能力，但不算你轉了鑰匙、不記時間線；沒停下時什麼都不動', async () => {
     await auto();
+  });
+
+  test('沒簽約的局，對手的嚴重事故直接是終局，不抽自動暫停的亂數', async () => {
     await unsigned();
   });
 });
@@ -422,8 +428,11 @@ describe('K7 監測格', () => {
     }
   };
 
-  test('簽約中活著的對手列印風險等級的字與顏色、不印數字；沒簽約或解散的沒有；對手頁多一行；不超寬', async () => {
+  test('簽約中還在的對手，儀表板那一行印風險等級的字與它的顏色，寬窄兩種版面都不超寬', async () => {
     await signedRows();
+  });
+
+  test('沒簽約的局與已解散的對手沒有監測格，對手頁上簽約中還在的對手各多一行', async () => {
     await otherRows();
   });
 });
@@ -510,8 +519,11 @@ describe('K8 五頁組頁', () => {
     assert.ok(HALT_AUTO_NEWS.endsWith('。'), '自動暫停那一則沒有以「。」收尾');
   };
 
-  test('五頁純讀不抽亂數、框照轉不轉與真假、kicker 照開頭與寬；四家各畫不超寬、每段折完末行至少三字；自動暫停那一則 ≤ 84 欄', async () => {
+  test('第 41 條的抉擇頁與四種結果頁只讀 state、不抽亂數，框照結果分，kicker 都以「歷史級抉擇」開頭', async () => {
     await pure();
+  });
+
+  test('第 41 條的五頁與自動暫停那則新聞，代進四家的名字都不超寬，每一段折行後最後一行至少三個字', async () => {
     await drawn();
   });
 });

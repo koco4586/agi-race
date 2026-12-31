@@ -62,14 +62,17 @@ function menuAt(state, rows) {
 }
 
 describe('建議的終端大小', () => {
-  test('Z1 兩句寫的是 TERM_SIZE；欄數是版面到頂的那一個、--audit 不超寬；列數是最滿的儀表板一行都不丟的最小值', async () => {
+  test('Z1 說明頁與 README 寫的欄數與列數，就是 TERM_SIZE 的那兩個數', () => {
     const { cols, rows } = TERM_SIZE;
     const section = RULE_SECTIONS.find((one) => one.id === 'terminal');
     assert.ok(section && section.when === null, '說明頁沒有 terminal 那一段（基底段）');
     for (const [where, text] of [['說明頁', section.text], ['README', README]]) {
       assert.ok(text.includes(cols + ' 欄') && text.includes(rows + ' 列'), where + '那一句沒有寫 ' + cols + ' 欄、' + rows + ' 列');
     }
+  });
 
+  test('Z1 建議的欄數是版面寬度到頂的最小值，少一欄就窄一欄', () => {
+    const { cols } = TERM_SIZE;
     fixTerm(cols, 44);
     U.syncW();
     const wide = U.screenW;
@@ -80,7 +83,10 @@ describe('建議的終端大小', () => {
     U.syncW();
     assert.equal(wide, 96, cols + ' 欄的版面寬度應該到頂（96）');
     assert.equal(narrow, 95, cols - 1 + ' 欄的版面應該窄一欄（TERM_SIZE.cols 不是最小的那一個）');
+  });
 
+  test('Z1 --audit 在建議的欄數一行都不超寬', async () => {
+    const { cols } = TERM_SIZE;
     const env = { ...process.env, COLS: String(cols) };
     delete env.ROWS;
     const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL('agi-race.mjs', ROOT)), '--audit'],
@@ -92,7 +98,10 @@ describe('建議的終端大小', () => {
     const stop = said.find((line) => line.startsWith('AUDIT ERROR')) || said.at(-1) || '（一行字都沒印）';
     assert.ok(m, '--audit 沒有印超寬的行數；--audit 印了 ' + said.length + ' 行字，停在「' + stop.trim() + '」');
     assert.equal(Number(m[1]), 0, cols + ' 欄的 --audit 有 ' + m[1] + ' 行超寬');
+  });
 
+  test('Z1 建議的列數是最滿的儀表板一行都不丟的最小值，少一列就丟一行', () => {
+    const { rows } = TERM_SIZE;
     const state = heaviest();
     const full = header(state).length;
     const at = menuAt(state, rows);

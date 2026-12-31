@@ -55,7 +55,7 @@ const FIXED = Object.assign(Object.create(null), {
 });
 
 describe('對齊效率', () => {
-  test('AE1 對齊的加法只走 alignDecay（或 effect()）：gainDecay(state.align) 與定值的直接寫入都在名單上', () => {
+  test('AE1 src/ 裡對齊的加法都走 alignDecay，沒走的只准是名單上那幾處', () => {
     const kept = Object.create(null);
     const fixed = Object.create(null);
     for (const rel of srcFiles()) {
@@ -114,7 +114,26 @@ describe('對齊效率', () => {
     near((await run({ cap: 3 }, 0.1)).cap, 3 * gainDecay(70), '能力不乘');
   });
 
-  test('AE3 長明：每一項扣 RULED 那一筆、對齊不動、結算句、hint 與對手頁同一個數；全答應停在下限；魯莽版不扣', async () => {
+  test('AE3 長明的每一項交易照作者定的數扣對齊效率，對齊的面額不動', async () => {
+    const CUTS = [['cm_l2', 0, RULED.L2], ['cm_l2', 1, RULED.L2 / 2], ['cm_visit1', 0, RULED.V1], ['cm_visit1', 1, RULED.V1 / 2],
+      ['cm_visit2', 0, RULED.V2], ['cm_visit2', 1, RULED.V2 / 2], ...(RULED.L3 > 0 ? [['cm_l3', 0, RULED.L3]] : [])];
+    for (const [id, k, cut] of CUTS) {
+      const state = await makeState({ cap: 70, align: 60, alignSeen: true });
+      const opt = cell(id).opts[k];
+      opt.fx(state);
+      const what = id + ' 第 ' + (k + 1) + ' 項';
+      near(1 - alignEff(state), cut, what + ' 扣的效率');
+      near(state.align, 60, what + ' 的對齊');
+    }
+    if (RULED.L3 === 0) {
+      const l3 = await makeState({ cap: 70, align: 60, alignSeen: true });
+      cell('cm_l3').opts[0].fx(l3);
+      near(l3.align, 51, '第三級照付對齊的面額 -9');
+      assert.equal(alignEff(l3), 1, '第三級不扣效率');
+    }
+  });
+
+  test('AE3 長明每一項的結算句與 hint，寫的是扣掉的那個百分比', async () => {
     const CUTS = [['cm_l2', 0, RULED.L2], ['cm_l2', 1, RULED.L2 / 2], ['cm_visit1', 0, RULED.V1], ['cm_visit1', 1, RULED.V1 / 2],
       ['cm_visit2', 0, RULED.V2], ['cm_visit2', 1, RULED.V2 / 2], ...(RULED.L3 > 0 ? [['cm_l3', 0, RULED.L3]] : [])];
     for (const [id, k, cut] of CUTS) {
@@ -122,37 +141,52 @@ describe('對齊效率', () => {
       const opt = cell(id).opts[k];
       const line = strip(String(opt.fx(state)));
       const what = id + ' 第 ' + (k + 1) + ' 項';
-      near(1 - alignEff(state), cut, what + ' 扣的效率');
-      near(state.align, 60, what + ' 的對齊');
       assert.ok(line.startsWith(ALIGN_EFF_LABEL + ' -' + pctOf(cut) + '%'), what + ' 的結算句：' + line);
       assert.ok(strip(opt.hint).includes(ALIGN_EFF_LABEL + ' −' + pctOf(cut) + '%'), what + ' 的 hint：' + opt.hint);
+    }
+  });
+
+  test('AE3 對齊的解說頁演過之前，長明的結算句不印對齊效率，效率照扣', async () => {
+    const CUTS = [['cm_l2', 0, RULED.L2], ['cm_l2', 1, RULED.L2 / 2], ['cm_visit1', 0, RULED.V1], ['cm_visit1', 1, RULED.V1 / 2],
+      ['cm_visit2', 0, RULED.V2], ['cm_visit2', 1, RULED.V2 / 2], ...(RULED.L3 > 0 ? [['cm_l3', 0, RULED.L3]] : [])];
+    for (const [id, k, cut] of CUTS) {
+      const opt = cell(id).opts[k];
+      const what = id + ' 第 ' + (k + 1) + ' 項';
       const early = await makeState({ cap: 70, align: 60, alignSeen: false });
       assert.ok(!strip(String(opt.fx(early) || '')).includes(ALIGN_EFF_LABEL), what + '：對齊的解說頁之前結算句不印效率');
       near(1 - alignEff(early), cut, what + '：解說頁之前照扣');
     }
+  });
+
+  test('AE3 長明的交易全部答應，對齊效率停在下限', async () => {
     const all = await makeState({ cap: 70, align: 60, alignSeen: true });
     const ids = ['cm_l2', 'cm_visit1', 'cm_visit2', ...(RULED.L3 > 0 ? ['cm_l3'] : [])];
     for (const id of ids) cell(id).opts[0].fx(all);
     near(alignEff(all), Math.max(RULED.FLOOR, 1 - RULED.L2 - RULED.V1 - RULED.V2 - RULED.L3), ids.length + ' 筆全答應');
+  });
+
+  test('AE3 對齊效率已經在下限時，長明的結算句寫已在下限', async () => {
     const deep = await makeState({ cap: 70, align: 60, alignSeen: true, alignCut: 0.9 });
     assert.ok(strip(String(cell('cm_l2').opts[0].fx(deep))).startsWith(ALIGN_EFF_LABEL + ' ' + ALIGN_EFF_FLOOR_WORD), '已在下限');
-    if (RULED.L3 === 0) {
-      const l3 = await makeState({ cap: 70, align: 60, alignSeen: true });
-      cell('cm_l3').opts[0].fx(l3);
-      near(l3.align, 51, '第三級照付對齊的面額 -9');
-      assert.equal(alignEff(l3), 1, '第三級不扣效率');
-    }
+  });
+
+  test('AE3 魯莽版答應長明的交易，不扣對齊效率', async () => {
     for (const [id, k] of [['cm_l2', 0], ['cm_l2', 1], ['cm_l3', 0], ['cm_visit1', 0], ['cm_visit1', 1]]) {
       const rash = await makeState({ cap: 70, align: 60, alignSeen: true, reckless: true });
       cell(id).opts[k].fx(rash);
       assert.equal(alignEff(rash), 1, id + ' 第 ' + (k + 1) + ' 項（魯莽版）不扣效率');
     }
+  });
+
+  test('AE3 長明第二次拜訪沒有魯莽版，兩版都扣對齊效率', async () => {
     for (const [k, cut] of [[0, RULED.V2], [1, RULED.V2 / 2]]) {
       const rash = await makeState({ cap: 70, align: 60, alignSeen: true, reckless: true });
       cell('cm_visit2').opts[k].fx(rash);
       near(1 - alignEff(rash), cut, 'cm_visit2 第 ' + (k + 1) + ' 項沒有魯莽版，兩版都扣');
     }
-    /* 對手頁：長明那一塊在效率扣過之後多一行，數是 alignEff；沒扣過、解說頁之前不印；46、98 欄不超寬 */
+  });
+
+  test('AE3 對手頁長明那一塊印的對齊效率，是 alignEff 那個數', async () => {
     const base = await makeState({ cap: 70, align: 60, alignSeen: true });
     base.rel = { ...base.rel, changming: 2 };
     for (const cols of [46, 98]) {
@@ -163,10 +197,36 @@ describe('對齊效率', () => {
       for (const cut of [0.05, 0.16]) {
         const state = { ...base, alignCut: cut };
         assert.ok(text(state).includes(want(state)), cols + ' 欄、扣 ' + cut + '：對手頁沒有「' + want(state) + '」');
-        for (const line of rivalPages(state).flat()) assert.ok(displayWidth(strip(line)) <= cols, cols + ' 欄超寬：' + strip(line));
       }
+    }
+    fixTerm(100, 44);
+    syncW();
+  });
+
+  test('AE3 對齊效率沒扣過、或對齊的解說頁演過之前，對手頁不印對齊效率', async () => {
+    const base = await makeState({ cap: 70, align: 60, alignSeen: true });
+    base.rel = { ...base.rel, changming: 2 };
+    for (const cols of [46, 98]) {
+      fixTerm(cols, 60);
+      syncW();
+      const text = (state) => rivalPages(state).flat().map((line) => strip(line).trim()).join('');
       assert.ok(!text(base).includes(ALIGN_EFF_LABEL), cols + ' 欄、沒扣過：不印');
       assert.ok(!text({ ...base, alignCut: 0.1, alignSeen: false }).includes(ALIGN_EFF_LABEL), cols + ' 欄、解說頁之前：不印');
+    }
+    fixTerm(100, 44);
+    syncW();
+  });
+
+  test('AE3 對手頁多了對齊效率那一行，46 與 98 欄都不超寬', async () => {
+    const base = await makeState({ cap: 70, align: 60, alignSeen: true });
+    base.rel = { ...base.rel, changming: 2 };
+    for (const cols of [46, 98]) {
+      fixTerm(cols, 60);
+      syncW();
+      for (const cut of [0.05, 0.16]) {
+        const state = { ...base, alignCut: cut };
+        for (const line of rivalPages(state).flat()) assert.ok(displayWidth(strip(line)) <= cols, cols + ' 欄超寬：' + strip(line));
+      }
     }
     fixTerm(100, 44);
     syncW();

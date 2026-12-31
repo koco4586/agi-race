@@ -422,7 +422,7 @@ describe('對手頁的分頁', () => {
   /* 44 列扣掉 PAGE_FIXED 15 行，區塊有 29 行。最高那一塊是排在最後、帶著最近一則的 Signatory：
      96 欄 TIERS 與 OPEN 都是 8 行（連空行 9 行），一頁三家；44 欄 OPEN 新聞折成兩行，
      11 行連空行 12 行，一頁兩家。第一塊 Heliacal 在 96 欄 6 行、44 欄 8 行，連空行除得出四家、三家 */
-  test('一頁幾家看最高那一塊：24 列一頁一家；44 列時 44 欄 OPEN 一頁兩家，96 欄 TIERS 與 OPEN 都是一頁三家', () => {
+  test('對手頁一頁放幾家，照最高的那一塊與終端的高度、寬度算', () => {
     for (const cols of [46, 98]) {
       assert.deepEqual(pagesAt(cols, 24, OPEN).map(heads), [1, 1, 1, 1, 1], `${cols} 欄、24 列`);
     }

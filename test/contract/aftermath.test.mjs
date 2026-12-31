@@ -99,17 +99,22 @@ describe('哪些局出頁、每一塊什麼時候印', () => {
     assert.equal(page.split('第二級　').length - 1, 3, '三家各一行「第二級　第 N 季」');
   });
 
-  test('帳只印非零的項：演過 0 格、某一欄是 0、整本帳是空的，那一項都不印；那一項是演過幾格（relPlays），拜訪到上限才接 VISIT_TOP', () => {
+  test('帳上演過幾格那一項照 relPlays 印次數，拜訪到上限才接 VISIT_TOP', () => {
     /* 探針那一家演過五格（升三級、拜訪兩次）：那一項印的是五格，不是拜訪的兩次；拜訪到了上限，接 VISIT_TOP */
     const full = text(collectAftermath('UNITED', 'helion', true));
     assert.deepEqual(playsRows(full), [PLAYS_LABEL + '　5 次' + VISIT_TOP], '那一項不是演過的五格、或拜訪到頂沒接 VISIT_TOP');
     const probe = aftermathProbe('helion', true);
     probe.relTrades.helion = 1;
     probe.relPlays.helion = 4;
+    const page = text(aftermathLines(probe, 'UNITED'));
+    assert.deepEqual(playsRows(page), [PLAYS_LABEL + '　4 次'], '拜訪沒到頂還接了 VISIT_TOP');
+  });
+
+  test('帳上是零的項不印：某一欄是 0、整本帳是空的、演過 0 格', () => {
+    const probe = aftermathProbe('helion', true);
     probe.relGot.helion = { compute: 3, talent: 0 };
     probe.relGave.helion = { money: 0, trust: 0.02 };
     const page = text(aftermathLines(probe, 'UNITED'));
-    assert.deepEqual(playsRows(page), [PLAYS_LABEL + '　4 次'], '拜訪沒到頂還接了 VISIT_TOP');
     assert.ok(page.includes('它給你的　算力 +3'));
     for (const word of ['你付出去', '人才', '資金', '公眾信任']) assert.ok(!page.includes(word), word);
     probe.relPlays.helion = 0;
@@ -212,7 +217,7 @@ describe('哪些局出頁、每一塊什麼時候印', () => {
 });
 
 describe('日期', () => {
-  test('「第 N 季」是存的 turn + 1；第三級那一行讀 relAt[那一家][3]、第二級讀 [2]；年季照存的 y / q 印', () => {
+  test('結算頁印跟對手的關係升到各級的日期，照存下來的那一季：第幾季讀 turn，年季讀 y 與 q，不從 turn 換算', () => {
     const probe = aftermathProbe('helion', true);
     assert.deepEqual([probe.relAt.helion[3].turn, probe.relAt.changming[2].turn], [44, 26], '前提：探針存的 turn');
     const rows = (lines) => lines.map((line) => strip(line).trim());

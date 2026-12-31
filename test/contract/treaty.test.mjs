@@ -102,7 +102,7 @@ describe('T1 成功率照關係、監管與公信力算，上限 0.85', () => {
    * 公信力那一項讀遊戲自己的 credibility()（÷180），不在這裡抄一份式子：事故怎麼扣公信力是公信力自己的規矩，
    * 由 credibility-text.test.mjs 守；這一條守的是成功率怎麼讀它、讀關係與監管、夾在上限
    */
-  test('三組手算的狀態逐一相等；解散的家、關係 1 的家不算；推到上限是 0.85', async () => {
+  test('業界安全協定的成功率照關係、監管與公信力相加、到上限為止，解散的與關係第一級的對手不加分', async () => {
     const calm = await table({ trust: 40, align: 20, incidents: 0, coverups: 0, reg: 15 });
     near(treatyOdds(calm), 0.22 + credibility(calm) / 180 + 15 / 150, '沒有關係的那一組');
     /* 關係第二級以上還在的只有 helion（2）與 covenant（3） */
@@ -135,7 +135,7 @@ describe('T2 抽籤：第三級那一家必簽，其餘一家擲一次亂數', (
 });
 
 describe('T3 簽約率：帶敵意的三成五，其餘照審慎度', () => {
-  test('帶敵意的那一家兩千次簽 30%~40%，不帶的照 care：helion（care 0.42，signOdds 0.526）47.6%~57.6%', async () => {
+  test('業界安全協定的簽約抽兩千次：Heliacal 帶敵意時約三成五會簽，不帶敵意時接近照審慎度（care）算的機率', async () => {
     /* 只留 helion 與 covenant：helion 的 care 較低，保底落在 covenant，helion 簽不簽只來自抽籤 */
     const state = await table();
     byKey(state, 'changming').alive = false;
@@ -195,7 +195,7 @@ describe('T3 簽約率：帶敵意的三成五，其餘照審慎度', () => {
 });
 
 describe('T4 一家都沒抽中時，最審慎的那一家保底簽', () => {
-  test('一家都沒抽中：還在的家裡 care 最高的那一家簽；同值取排前面的；解散的不算', async () => {
+  test('業界安全協定一家都沒抽中時，由還在的對手裡審慎度（care）最高的那一家簽，一樣高就取排前面的', async () => {
     const state = await table();
     assert.deepEqual(drawSeeded(state, SEED_NONE), ['covenant'], 'care 最高的是 covenant（agg 最高的是 helion）');
     byKey(state, 'aurelian').care = 1.5;
@@ -208,7 +208,7 @@ describe('T4 一家都沒抽中時，最審慎的那一家保底簽', () => {
 });
 
 describe('T5 第一次簽成：簽的家收斂、算一件好事、寫時間線', () => {
-  test('簽的家 agg ×0.88、care ×1.22 夾在 CARE_MAX、清掉敵意；沒簽的家敵意還在；好事、時間線、兩句', async () => {
+  test('業界安全協定第一次簽成：簽的對手激進度下降、審慎度上升、消掉敵意，沒簽的不變，玩家加信任、算一件好事', async () => {
     /* helion 第三級必簽；changming、aurelian 帶敵意抽中；covenant 帶敵意沒抽中 */
     const state = await table({}, { helion: 3 });
     for (const rival of state.rivals) rival.hostile = true;
@@ -268,7 +268,7 @@ describe('T7 簽成之後換成維持協定，續簽與新加入', () => {
     assert.deepEqual(state.unlocked, unlocked, '簽成之後 state.unlocked 變了');
   });
 
-  test('成功一次：簽的家 agg ×0.95、care 不動、敵意清掉；信任 +2；好事與時間線不變；成員印續簽、第一次簽的印新加入並記進成員', async () => {
+  test('維持業界安全協定成功：簽的對手只降激進度、消掉敵意，玩家加信任、不算好事，第一次簽的對手記進成員', async () => {
     /* helion 帶敵意抽中、changming 沒中、aurelian 抽中、covenant 帶敵意沒中；成員是 helion 與 covenant */
     const state = await table({ treatySigned: true, treatyMembers: ['helion', 'covenant'] });
     byKey(state, 'helion').hostile = true;
@@ -317,13 +317,10 @@ describe('T7 簽成之後換成維持協定，續簽與新加入', () => {
 });
 
 describe('T8 破局之後冷卻，第三季才能再談', () => {
-  test('第 N 季破局：推兩季仍然灰，第三季推完才能再談；信任 +1、失敗 +1；維持協定的破局一樣', async () => {
+  test('業界安全協定破局之後，推過三季才能再談，第一次協定與維持協定都一樣', async () => {
     for (const signed of [false, true]) {
       const state = await table({ treatySigned: signed });
-      const trust = state.trust;
       runSeeded(state, SEED_LOSE);
-      assert.equal(state.trust, trust + 1, (signed ? '維持協定' : '第一次協定') + '破局，公眾信任該 +1，實際 ' + (state.trust - trust));
-      assert.equal(state.treatyFails, 1, (signed ? '維持協定' : '第一次協定') + '破局一次，失敗次數該是 1');
       assert.equal(TREATY.can(state), false, '破局那一季還能按');
       U.seedRng(9);
       try {
@@ -336,10 +333,20 @@ describe('T8 破局之後冷卻，第三季才能再談', () => {
       assert.equal(TREATY.can(state), true, '第 N+3 季還不能談');
     }
   });
+
+  test('業界安全協定破局一次，信任加分、失敗次數加一，第一次協定與維持協定都一樣', async () => {
+    for (const signed of [false, true]) {
+      const state = await table({ treatySigned: signed });
+      const trust = state.trust;
+      runSeeded(state, SEED_LOSE);
+      assert.equal(state.trust, trust + 1, (signed ? '維持協定' : '第一次協定') + '破局，公眾信任該 +1，實際 ' + (state.trust - trust));
+      assert.equal(state.treatyFails, 1, (signed ? '維持協定' : '第一次協定') + '破局一次，失敗次數該是 1');
+    }
+  });
 });
 
 describe('T9 破局時退出的那一家怎麼挑', () => {
-  test('還在、不是第三級、agg 最高；同值取排前面的；破局句帶它的短名；簽成之後先挑成員，挑不到成員印拒絕加入', async () => {
+  test('業界安全協定破局時，退出的是還在、關係沒到第三級的對手裡激進度最高的，一樣高就取排前面的', async () => {
     const state = await table();
     assert.equal(treatyExit(state).key, 'helion', 'agg 最高、還在、不是第三級的是 Heliacal，該由它退出');
     state.rel.helion = 3;
@@ -348,9 +355,18 @@ describe('T9 破局時退出的那一家怎麼挑', () => {
     assert.equal(treatyExit(state).key, 'covenant', '解散的家不退出');
     byKey(state, 'aurelian').agg = 0.85;
     assert.equal(treatyExit(state).key, 'aurelian', '同值要取排前面的');
+  });
+
+  test('業界安全協定破局的那一句，寫出退出那一家的短名', async () => {
+    const state = await table();
+    state.rel.helion = 3;
+    byKey(state, 'changming').alive = false;
+    byKey(state, 'aurelian').agg = 0.85;
     runSeeded(state, SEED_LOSE);
     assert.ok(lastLine(state).includes(shortName(byKey(state, 'aurelian'))), '破局句沒有短名：' + lastLine(state));
+  });
 
+  test('業界安全協定簽成之後破局，由成員裡激進度最高的那一家退出，並從成員拿掉', async () => {
     /* 簽成之後：成員是 aurelian 與 covenant，agg 最高的 helion 不是成員 —— 退出的是成員裡 agg 最高的 covenant，
        走失敗句梯子、從成員拿掉 */
     const signed = await table({ treatySigned: true, treatyMembers: ['aurelian', 'covenant'] });
@@ -359,6 +375,9 @@ describe('T9 破局時退出的那一家怎麼挑', () => {
     assert.equal(lastLine(signed), TREATY_BREAKS[0](shortName(byKey(signed, 'covenant'))),
       '簽成之後第一次破局，該印失敗句梯子第一格、帶 Signatory 的短名，實際是「' + lastLine(signed) + '」');
     assert.deepEqual(signed.treatyMembers, ['aurelian'], '退出的成員沒有拿掉');
+  });
+
+  test('業界安全協定簽成之後破局，沒有成員可以退出時，改印別家拒絕加入，照樣算一次破局', async () => {
     /* 唯一的成員是第三級（不退出）：挑其餘的家裡 agg 最高的 helion，它沒簽過，印拒絕加入；失敗次數照加 */
     const outside = await table({ treatySigned: true, treatyMembers: ['aurelian'] }, { aurelian: 3 });
     assert.equal(treatyExit(outside).key, 'helion', '唯一的成員是第三級時，該挑其餘的家裡 agg 最高的 Heliacal');

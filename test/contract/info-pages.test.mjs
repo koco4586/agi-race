@@ -117,7 +117,7 @@ const ACCORD_PROBES = [[74, 99], [76, 99], [74, 100], [76, 100]]
   .map(([align, accord]) => ({ align, accord, cap: 40, trust: 0, incidents: 0, coverups: 0, openReports: 0 }));
 
 describe('純資訊頁弱化', () => {
-  test('eventScreen 畫的不帶框的頁：kicker 不上色、沒有 ◆、不加粗；標題白字不加粗；內文白字；其餘照舊', async () => {
+  test('eventScreen 把沒有框的資訊頁畫成弱化的樣子：kicker 沒有 ◆、不上色，kicker 與標題都不加粗', async () => {
     const state = await makeState();
     await atTerm(100, 200, async () => {
       const head = statusStrip(state);

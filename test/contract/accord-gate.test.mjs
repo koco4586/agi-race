@@ -62,18 +62,25 @@ const accordRows = (state) => {
 };
 
 describe('R1 共管協議要能力到 L4 才推得動', () => {
-  test('公信力 38、共管 99：能力 39.9 不開、40 開；公信力 37：能力 40 也不開；揭露頁跟 unlock 一致', async () => {
+  test('推動全球共管協議，公信力夠而且能力到 L4 才解鎖', async () => {
     for (const [cap, align, open] of [[39.9, 76, false], [40, 76, true], [40, 74, false], [55, 76, true]]) {
       const state = await revealed(cap, align);
       const where = `能力 ${cap}、公信力 ${credibility(state)}`;
       assert.equal(ACTION_ACCORD.unlock(state), open, where + '：unlock 不對');
+    }
+  });
+
+  test('曙光計畫第一份簡報，推得動全球共管協議時才印「新的行動」那一行', async () => {
+    for (const [cap, align, open] of [[39.9, 76, false], [40, 76, true], [40, 74, false], [55, 76, true]]) {
+      const state = await revealed(cap, align);
+      const where = `能力 ${cap}、公信力 ${credibility(state)}`;
       assert.equal(accordRows(state)[0] === OPEN, open, where + '：揭露頁跟 unlock 對不上');
     }
   });
 });
 
 describe('R2 揭露頁共管推不動那一行寫缺什麼', () => {
-  test('推不動是一行：公信力不夠以原句收尾；公信力夠、能力沒到 L4 是另一句；能力到了、共管 100 跟公信力不夠同一行', async () => {
+  test('曙光計畫第一份簡報：全球共管協議推不動時只印一行，寫著缺的是公信力還是能力', async () => {
     const short = accordRows(await revealed(39, 74));
     assert.equal(short.length, 1, '公信力 37、能力 39：共管那一段不是一行：' + JSON.stringify(short));
     const gate = short[0].slice(ACCORD.length);

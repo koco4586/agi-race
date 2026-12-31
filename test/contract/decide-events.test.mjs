@@ -105,7 +105,7 @@ async function play(id, state, decide, seed) {
 const bare = (state) => { const copy = JSON.parse(JSON.stringify(state)); delete copy.decided; return copy; };
 
 describe('D1 無人值守走第一項', () => {
-  test('D1 四則各兩種錢、兩顆種子：走 decideEvent 跟改前那一支跑完，state（decided 以外）與之後的亂數逐位元相同', async () => {
+  test('D1 無人值守時，事件有沒有帶 decide 跑完都一樣：state 只差 decided 記下第一項，之後的亂數相同', async () => {
     let runs = 0;
     for (const [id] of EVENTS) {
       for (const seed of [1, 301]) {
@@ -184,11 +184,14 @@ describe('D2 每一項的效果與結果頁', () => {
 });
 
 describe('D3 維也納第一項的說明照開局讀', () => {
-  test('D3 開源那一格說明讀 HZ_FIRST、HZ_LIST＋通用版最後一個逗號後的句尾、普查五鍵等於 HZ_*；其餘開局讀自己的表或通用版，內文不含兩版說明', async () => {
+  test('D3 開源開局那張歷史事件換字表只有普查五句與 ignition 兩句，普查五句逐字等於定稿', () => {
     /* 那張表另外只有 ignition 那一則的兩鍵：兩鍵都在、是字，其餘的鍵恰好是普查那五句 */
     const { siteLine, ignitionTl, ...census } = HISTORIC_ORIGIN_WORDS.hangzhou;
     assert.ok(typeof siteLine === 'string' && typeof ignitionTl === 'string', '開源那一格沒有 ignition 那兩鍵');
     assert.deepEqual(census, { censusFirst: HZ_FIRST, censusList: HZ_LIST, ...HZ_PAGE });
+  });
+
+  test('D3 維也納第一項的說明，每個開局讀自己的表，查不到就讀通用版', async () => {
     const garage = decideItems(await makeState({ origin: 'garage' }), CENSUS, '金框')[0].tag;
     const tail = garage[1].slice(garage[1].lastIndexOf('，') + 1);
     assert.ok(garage[1].includes('，') && tail.length > 0, '通用版第二行沒有句尾');
@@ -198,6 +201,13 @@ describe('D3 維也納第一項的說明照開局讀', () => {
       const words = HISTORIC_ORIGIN_WORDS[origin] || {};
       const want = [words.censusFirst || garage[0], words.censusList ? words.censusList + tail : garage[1]];
       assert.deepEqual(decideItems(state, CENSUS, '金框')[0].tag, want, origin);
+    }
+  });
+
+  test('D3 維也納抉擇頁的內文，不再有第一項說明的那幾句', async () => {
+    const garage = decideItems(await makeState({ origin: 'garage' }), CENSUS, '金框')[0].tag;
+    for (const origin of ['garage', 'defense', 'taipei', 'hangzhou']) {
+      const state = await makeState({ origin });
       const body = bodyOf(CENSUS.body, state, {}).join('');
       for (const line of [HZ_FIRST, HZ_LIST, ...garage]) assert.ok(!body.includes(line), origin + ' 的內文還有：' + line);
     }
@@ -211,8 +221,11 @@ describe('VX 疫苗那封信', () => {
   const CHAIN = CHAIN_FOLLOWUPS.hist_biosec;
   const textOf = (rows) => rows.map((row) => strip(row)).join('\n');
 
-  test('VX 兩項；第一項的施加等於原本那一支；抽屜那一句只在第一項；回聲搬進第二項；連鎖照你選的那一項讀兩版、回過信的扣得少', async () => {
+  test('VX 疫苗那封信有兩項可以選', () => {
     assert.equal(VACCINE.decide.length, 2, '疫苗那一則不是兩項');
+  });
+
+  test('VX 疫苗那封信選第一項，效果跟這一則沒有選項時一樣：同一顆種子，state 與之後的亂數都相同', async () => {
     assert.equal(VACCINE.decide[0].fx, undefined, '第一項帶了自己的 fx（它應該就是那一則的 fx）');
 
     /* 第一項的施加：走 decideEvent 跟拿掉 decide 的那一支，同一顆種子跑完 state 與之後的亂數逐位元相同 */
@@ -223,14 +236,17 @@ describe('VX 疫苗那封信', () => {
       assert.equal(now.next, old.next, '種子 ' + seed + '：多抽或少抽了亂數');
       assert.equal(now.state.decided.thirtyDays, 0);
     }
+  });
 
+  test('VX 抉擇頁的內文沒有回信那一段回聲，側寫 open 九次也沒有', async () => {
     /* 抉擇頁的內文：回信那一段回聲不在了（側寫 open 九次也不在） */
     const open = await stateFor('thirtyDays', {});
     open.marks = { ...open.marks, open: 9 };
     const choice = textOf(bodyOf(VACCINE.body, open, {}));
     assert.ok(!choice.includes(ASKED) && !choice.includes('唯一一家'), '抉擇頁的內文還有回信那一段回聲');
+  });
 
-    /* 兩項的結果頁：抽屜那一句只在第一項；回聲只在第二項，回答那一句只在側寫 open 八次以上的局；「唯一一家」都不在 */
+  test('VX 放進抽屜那一句只在第一項的結算句', async () => {
     const pages = [];
     for (const i of [0, 1]) {
       const state = await stateFor('thirtyDays');
@@ -240,21 +256,62 @@ describe('VX 疫苗那封信', () => {
     }
     assert.ok(pages[0].fx.includes(DRAWER), '第一項的結算句沒有抽屜那一句');
     assert.ok(!pages[1].fx.includes(DRAWER), '第二項的結算句還印抽屜那一句');
+  });
+
+  test('VX 回信那一段回聲只在第二項的結果頁', async () => {
+    const pages = [];
+    for (const i of [0, 1]) {
+      const state = await stateFor('thirtyDays');
+      state.marks = { ...state.marks, open: 9 };
+      const page = decideApply(state, VACCINE, null, '金框', i);
+      pages.push({ fx: textOf(page.fx), body: textOf(bodyOf(page.body, state, {})), state });
+    }
     assert.ok(!pages[0].body.includes(ASKED) && pages[1].body.includes(ASKED), '回信那一段回聲不是只在第二項');
+    for (const page of pages) assert.ok(!page.body.includes('唯一一家') && !page.fx.includes('唯一一家'), '還有「唯一一家」');
+  });
+
+  test('VX 第二項的結果頁，對方回答那一句只在側寫 open 八次以上的局', async () => {
+    const pages = [];
+    for (const i of [0, 1]) {
+      const state = await stateFor('thirtyDays');
+      state.marks = { ...state.marks, open: 9 };
+      const page = decideApply(state, VACCINE, null, '金框', i);
+      pages.push({ fx: textOf(page.fx), body: textOf(bodyOf(page.body, state, {})), state });
+    }
     assert.ok(pages[1].body.split('\n').length === 3, '第二項（側寫 open 九次）的結果頁不是三行：' + pages[1].body);
     const quiet = await stateFor('thirtyDays');
     assert.equal(textOf(bodyOf(decideApply(quiet, VACCINE, null, '金框', 1).body, quiet, {})).split('\n').length, 2,
       '側寫 open 不到八次的局，回答那一句還在');
-    for (const page of pages) assert.ok(!page.body.includes('唯一一家') && !page.fx.includes('唯一一家'), '還有「唯一一家」');
+  });
 
-    /* 連鎖：兩版只差最後一行之前那一行；沒記的局（沒演過、或改前的路）讀抽屜那一版；選了第二項讀回信那一版 */
+  test('VX 五季後的連鎖照你選的那一項讀兩版，只差最後一行之前那一行', async () => {
+    const pages = [];
+    for (const i of [0, 1]) {
+      const state = await stateFor('thirtyDays');
+      state.marks = { ...state.marks, open: 9 };
+      const page = decideApply(state, VACCINE, null, '金框', i);
+      pages.push({ fx: textOf(page.fx), body: textOf(bodyOf(page.body, state, {})), state });
+    }
     const drawer = bodyOf(CHAIN.b, pages[0].state, {});
     const replied = bodyOf(CHAIN.b, pages[1].state, {});
     assert.equal(drawer.length, replied.length);
     const differ = drawer.map((row, i) => (row === replied[i] ? -1 : i)).filter((i) => i >= 0);
     assert.deepEqual(differ, [drawer.length - 2], '兩版不是只差最後一行之前那一行');
-    assert.deepEqual(bodyOf(CHAIN.b, await makeState(), {}), drawer, '沒記 decided 的局不是讀抽屜那一版');
+  });
 
+  test('VX 沒有記下選了哪一項的局，連鎖讀放進抽屜那一版', async () => {
+    const pages = [];
+    for (const i of [0, 1]) {
+      const state = await stateFor('thirtyDays');
+      state.marks = { ...state.marks, open: 9 };
+      const page = decideApply(state, VACCINE, null, '金框', i);
+      pages.push({ fx: textOf(page.fx), body: textOf(bodyOf(page.body, state, {})), state });
+    }
+    const drawer = bodyOf(CHAIN.b, pages[0].state, {});
+    assert.deepEqual(bodyOf(CHAIN.b, await makeState(), {}), drawer, '沒記 decided 的局不是讀抽屜那一版');
+  });
+
+  test('VX 回過信的局，連鎖扣的信任與加的安全債都比較少，其餘照原數', async () => {
     /* 連鎖的效果：回過信的信任 -2、安全債 +2，其餘照原數；放進抽屜的照原數 */
     const BASE = { reg: 4, mood: -5 };
     for (const [i, want] of [[0, { ...BASE, trust: -5, debt: 5 }], [1, { ...BASE, trust: -2, debt: 2 }]]) {

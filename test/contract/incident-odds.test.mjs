@@ -41,11 +41,18 @@ async function rate(over, n = 300) {
 }
 
 describe('玩家事故機率', () => {
-  test('risk 0 一次都不出；risk 100 落在設計區間 0.25~0.6；risk 100 至少是 risk 50 的 2.5 倍', async () => {
+  test('risk 0 一次事故都不出', async () => {
     assert.equal(await rate({ risk: 0 }), 0);
+  });
+
+  test('risk 100 的出事率：不能零事故，也不能每一季都出事', async () => {
+    const high = await rate({ risk: 100 });
+    assert.ok(high >= 0.25 && high <= 0.6, `risk 100 的出事率是 ${high}，設計區間 0.25~0.6`);
+  });
+
+  test('risk 越高，事故機率加速往上：risk 100 至少是 risk 50 的 2.5 倍', async () => {
     const high = await rate({ risk: 100 });
     const mid = await rate({ risk: 50 });
-    assert.ok(high >= 0.25 && high <= 0.6, `risk 100 的出事率是 ${high}，設計區間 0.25~0.6`);
     assert.ok(high >= mid * 2.5, `risk 100 是 ${high}、risk 50 是 ${mid}，不到 2.5 倍`);
   });
 

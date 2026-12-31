@@ -62,9 +62,13 @@ describe('F1 落差地板的值是作者定的 7', () => {
 });
 
 describe('F2 地板管得到的三格照地板判好壞', () => {
-  test('at × 0.30 比地板小的恰好是 memory、assistant、multimodal；落差在地板加亂數之下判好、之上判壞', async () => {
+  test('落差地板只管得到 memory、assistant、multimodal 三格里程碑', () => {
     const under = MILESTONES.filter((one) => one.at * 0.30 < MILESTONE_GAP_FLOOR).map((one) => one.key);
     assert.deepEqual(under, ['memory', 'assistant', 'multimodal'], '地板管得到的格變了：milestones.mjs 那一段說明要跟著改');
+  });
+
+  test('地板管得到的三格，落差剛好低於地板加那一次的亂數判好，剛好高於判壞', async () => {
+    const under = MILESTONES.filter((one) => one.at * 0.30 < MILESTONE_GAP_FLOOR).map((one) => one.key);
     for (const key of under) {
       for (const seed of SEEDS) {
         const draw = drawOf(seed);

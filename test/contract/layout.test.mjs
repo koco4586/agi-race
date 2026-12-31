@@ -294,7 +294,7 @@ describe('遊戲說明', () => {
     }
   });
 
-  test('標題畫面印基底段（onTitle 是 false 的除外）與提示行、沒有解鎖段；局中不印提示行；全部打開時四個開局同一頁、每一段照表的順序印', async () => {
+  test('標題畫面的遊戲說明只印基底段與提示行，不印解鎖段', async () => {
     assert.deepEqual(rulesSections(null).map((section) => section.id), titleIds().concat(RULE_TITLE_HINT.id), '標題畫面的段不對');
     const title = await draw(46, null);
     for (const section of RULE_SECTIONS) {
@@ -302,42 +302,90 @@ describe('遊戲說明', () => {
         : section.onTitle === false ? '：標題畫面印了局中才印的段' : '：標題畫面少了基底段'));
     }
     assert.ok(shown(title, RULE_TITLE_HINT), '標題畫面沒有提示行');
+  });
+
+  test('局中的遊戲說明不印標題畫面那一行提示', async () => {
+    for (const co of COMPANIES) {
+      const page = await draw(46, await probe(unlockIds(), co.key));
+      assert.ok(!shown(page, RULE_TITLE_HINT), co.key + '：局中印了標題畫面的提示行');
+    }
+  });
+
+  test('解鎖段全部打開時，四個開局的遊戲說明是同一頁', async () => {
     let first = null;
     for (const co of COMPANIES) {
       const page = await draw(46, await probe(unlockIds(), co.key));
       if (first === null) first = page.lines.join('\n');
       assert.equal(page.lines.join('\n'), first, co.key + ' 畫出來跟第一個開局不一樣');
-      assert.ok(!shown(page, RULE_TITLE_HINT), co.key + '：局中印了標題畫面的提示行');
+    }
+  });
+
+  test('解鎖段全部打開時，遊戲說明的每一段照 RULE_SECTIONS 的順序印', async () => {
+    for (const co of COMPANIES) {
+      const page = await draw(46, await probe(unlockIds(), co.key));
       const at = RULE_SECTIONS.map((section) => page.lines.findIndex((l) => l.trim() === page.rowsOf(section.text)[0]));
       assert.ok(at.every((n, i) => n > 0 && (i === 0 || n > at[i - 1])), co.key + '：有段沒印，或順序不是照表');
     }
   });
 
-  test('24 列：本文補空行、等級表從下一頁開頭只印名字；46 欄不超寬、每段不超過它的行數上限、標題畫面本文 12 行以內；沒有金額', async () => {
+  test('遊戲說明在 46 欄的終端沒有一行超寬', async () => {
     for (const [name, state] of [['標題畫面', null], ['全部打開', await probe(unlockIds())]]) {
       const page = await draw(46, state);
       const over = page.lines.filter((l) => displayWidth(l) > 44);
       assert.deepEqual(over, [], name + '：超寬');
+    }
+  });
+
+  test('遊戲說明的等級表從一頁的開頭開始印', async () => {
+    for (const [name, state] of [['標題畫面', null], ['全部打開', await probe(unlockIds())]]) {
+      const page = await draw(46, state);
       const at = page.lines.findIndex((l) => l.trim() === '能力等級');
       assert.ok(at > 0 && at % (PER + 1) === 1, name + '：等級表不是從某一頁的開頭開始（第 ' + at + ' 行）');
+    }
+  });
+
+  test('遊戲說明的等級表只印等級的名字，不印描述', async () => {
+    for (const [name, state] of [['標題畫面', null], ['全部打開', await probe(unlockIds())]]) {
+      const page = await draw(46, state);
       const text = page.lines.join('\n');
       for (const level of LEVELS) {
         assert.ok(text.includes(level.n), name + '：等級表少了 ' + level.n);
         assert.ok(!text.includes(level.d), name + '：等級表印了描述');
       }
+    }
+  });
+
+  test('遊戲說明的等級表在局中標出現在那一級，標題畫面不標', async () => {
+    for (const [name, state] of [['標題畫面', null], ['全部打開', await probe(unlockIds())]]) {
+      const page = await draw(46, state);
       const marked = page.lines.filter((l) => l.includes('❯')).map((l) => l.trim());
       assert.deepEqual(marked, state ? ['❯ ' + LEVELS[levelOf(state.cap)].n] : [], name + '：標的那一級不對');
+    }
+  });
+
+  test('遊戲說明那一頁上沒有金額', async () => {
+    for (const [name, state] of [['標題畫面', null], ['全部打開', await probe(unlockIds())]]) {
+      const page = await draw(46, state);
+      const text = page.lines.join('\n');
       assert.ok(!/[$][0-9]/.test(text), name + '：頁上有金額');
+    }
+  });
+
+  test('遊戲說明的每一段，折行之後不超過自己的行數上限', async () => {
+    for (const [, state] of [['標題畫面', null], ['全部打開', await probe(unlockIds())]]) {
+      const page = await draw(46, state);
       for (const section of RULE_SECTIONS.concat(RULE_TITLE_HINT)) {
         assert.ok(page.rowsOf(section.text).length <= section.rows, section.id + '：44 欄超過 ' + section.rows + ' 行');
       }
-      if (!state) {
-        const body = page.lines.slice(3, PER + 1);
-        while (body.length && !body[0].trim()) body.shift();
-        while (body.length && !body.at(-1).trim()) body.pop();
-        assert.ok(body.length <= 12, '標題畫面本文 ' + body.length + ' 行（要 12 行以內）');
-      }
     }
+  });
+
+  test('標題畫面的遊戲說明，本文在 12 行以內', async () => {
+    const page = await draw(46, null);
+    const body = page.lines.slice(3, PER + 1);
+    while (body.length && !body[0].trim()) body.shift();
+    while (body.length && !body.at(-1).trim()) body.pop();
+    assert.ok(body.length <= 12, '標題畫面本文 ' + body.length + ' 行（要 12 行以內）');
   });
 });
 

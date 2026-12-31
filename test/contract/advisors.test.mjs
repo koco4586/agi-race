@@ -304,7 +304,7 @@ async function missedFor(keep) {
 }
 
 describe('A1 真人那幾筆帶 advisor 旗標，虛構的都沒有', () => {
-  test('四位的 m 與 Sanjay 推進名冊那一筆帶 advisor；虛構的都沒有；考據不寫「以上為真實事實」', async () => {
+  test('四位真人與 Sanjay 在名冊上的那一筆都帶 advisor 旗標', async () => {
     assert.equal(REAL_LEGENDS.length, 4, '真人傳奇不是四位：' + REAL_LEGENDS.map((legend) => legend.id).join('、'));
     assert.deepEqual(REAL_LEGENDS.map((legend) => legend.m.advisor), [true, true, true, true], '四位真人名冊那一筆（m）有一位沒帶 advisor');
     const state = await makeState();
@@ -312,26 +312,40 @@ describe('A1 真人那幾筆帶 advisor 旗標，虛構的都沒有', () => {
     const sanjay = state.staff.at(-1);
     assert.equal(sanjay.id, 'sanjay', '前提：dean_sanjay 推進名冊的最後一位不是 Sanjay，是 ' + sanjay.id);
     assert.equal(sanjay.advisor, true, 'Sanjay 推進名冊那一筆沒帶 advisor');
+  });
+
+  test('虛構的傳奇、研究員與瑞德都不帶 advisor 旗標', () => {
     const fictional = [...LEGENDS.filter((legend) => !legend.real).map((legend) => legend.m), ...ROSTER, REID];
     assert.ok(fictional.length > 20, '虛構的那一份沒有收齊');
     const flaggedFiction = fictional.filter((member) => member.advisor).map((member) => member.id);
     assert.equal(flaggedFiction.length, 0, '虛構的人帶了 advisor：' + flaggedFiction.join('、'));
+  });
+
+  test('四位真人的考據不寫「以上為真實事實」', () => {
     const claimed = REAL_LEGENDS.filter((legend) => legend.ref.includes('以上為真實事實')).map((legend) => legend.id);
     assert.equal(claimed.length, 0, '真人的考據寫了「以上為真實事實」：' + claimed.join('、'));
   });
 });
 
 describe('A2 數值照整份名冊', () => {
-  test('一位顧問加兩位研究員的加總，等於三位都當研究員算的；兩支照名冊順序分開；真人名冊那一筆沒有 cap', async () => {
+  test('研究員與顧問分開列成兩份，照名冊的順序', async () => {
     const state = await makeState();
     state.staff = [lin(), person('jdean'), oko()];
     assert.deepEqual(researchers(state).map((member) => member.id), ['lin', 'okonkwo'], '研究員那一支不是照名冊順序、只列研究員');
     assert.deepEqual(advisors(state).map((member) => member.id), ['jdean'], '顧問那一支不是只列顧問');
+  });
+
+  test('一位顧問加兩位研究員的數值加總，等於三位都當研究員算的', async () => {
+    const state = await makeState();
+    state.staff = [lin(), person('jdean'), oko()];
     const totals = (st) => [staffCap(st), staffAlign(st), sum(st, 'money'), sum(st, 'talent'), sum(st, 'debtCut')];
     const flagged = totals(state);
     state.staff = state.staff.map(asResearcher);
     assert.deepEqual(flagged, totals(state), '一位顧問加兩位研究員的加總（能力、對齊、資金、人才、安全債減免）跟三位都當研究員算的不同');
     assert.ok(flagged[4] >= person('jdean').debtCut && person('jdean').debtCut > 0, '探針的顧問沒有安全債減免，量不到');
+  });
+
+  test('四位真人與 Sanjay 在名冊上的那一筆沒有 cap 欄位', async () => {
     const capped = [...REAL_LEGENDS.map((legend) => legend.m), await sanjayMember()].filter((member) => 'cap' in member);
     assert.equal(capped.length, 0, '真人名冊那一筆還有 cap：' + capped.map((member) => member.id).join('、'));
   });
@@ -429,7 +443,7 @@ const leftRows = (lines) => {
 const realNames = () => [...REAL_LEGENDS.map((legend) => legend.m.name), 'Sanjay Ghemawat'];
 
 describe('A4 名冊頁把研究員與顧問分開列，顧問一段段尾印虛構聲明', () => {
-  test('研究員清單只列研究員，底下說明研究員是虛構的；顧問一段：現任印效果行、結束合作的一行在現任之後、段尾白字；已離職只列研究員', async () => {
+  test('名冊頁的研究員清單只列研究員，底下一行說明研究員是虛構的', async () => {
     const state = await makeState({ riskSeen: true });
     state.staff = [lin(), person('jdean'), oko()];
     state.lostStaff = [{ ...person('hinton'), wentTo: 'Heliacal Dynamics' }, { ...ROSTER[1], wentTo: 'Aurelian Systems' }];
@@ -440,25 +454,63 @@ describe('A4 名冊頁把研究員與顧問分開列，顧問一段段尾印虛�
     const list = lines.slice(0, note).join('\n');
     assert.ok(list.includes('林韻如') && list.includes('Dr. Amara Okonkwo'), '研究員清單少了研究員：' + list);
     assert.ok(!list.includes('Jeff Dean'), '顧問列進了研究員清單');
+  });
+
+  test('名冊頁的現任顧問自成一段、印效果行，道德星等只印在研究員那幾行', async () => {
+    const state = await makeState({ riskSeen: true });
+    state.staff = [lin(), person('jdean'), oko()];
+    state.lostStaff = [{ ...person('hinton'), wentTo: 'Heliacal Dynamics' }, { ...ROSTER[1], wentTo: 'Aurelian Systems' }];
+    const raw = await draw(() => rosterScreen(state));
+    const lines = raw.map(strip);
+    const note = lines.findIndex((line) => line === '   ' + ADVISOR_WORDS.fictional);
     const section = lines.findIndex((line, at) => at > note && line === '  ' + ADVISOR_WORDS.section);
     const dean = lines.findIndex((line) => line.startsWith('   Jeff Dean'));
-    const fiction = raw.findIndex((line) => line.includes(C.Wht + FICTION_LINE + C.reset));
-    const left = lines.indexOf('  已離職');
     assert.ok(section > note && dean > section, `顧問那一段不在說明之後：${section} ${dean}`);
     assert.ok(lines[dean + 1].includes('安全債 -' + person('jdean').debtCut + '/季'), `顧問那一段沒有效果行：${lines[dean + 1]}`);
     assert.ok(!lines[dean + 1].includes('訓練'), `顧問的效果行還有訓練乘數：${lines[dean + 1]}`);
     assert.ok(!/道德|★/.test(lines[dean]), `顧問那一段替真人評了道德：${lines[dean]}`);
     assert.ok(lines.find((line) => line.startsWith('   林韻如')).includes('道德 ★'), '研究員那一行的道德星等不見了');
+  });
+
+  test('名冊頁結束合作的顧問排在現任顧問之後，只印一行、不寫現在在哪', async () => {
+    const state = await makeState({ riskSeen: true });
+    state.staff = [lin(), person('jdean'), oko()];
+    state.lostStaff = [{ ...person('hinton'), wentTo: 'Heliacal Dynamics' }, { ...ROSTER[1], wentTo: 'Aurelian Systems' }];
+    const raw = await draw(() => rosterScreen(state));
+    const lines = raw.map(strip);
+    const dean = lines.findIndex((line) => line.startsWith('   Jeff Dean'));
+    const fiction = raw.findIndex((line) => line.includes(C.Wht + FICTION_LINE + C.reset));
     /* 結束合作的那一位：緊接在現任的兩行之後、一行，下一行就是段尾的白字聲明（沒有效果行） */
     const gone = lines.findIndex((line) => line.startsWith('   Geoffrey Hinton'));
     assert.equal(gone, dean + 2, `結束合作的那一位不在顧問那一段、現任之後：\n${lines.join('\n')}`);
     assert.ok(lines[gone].includes(ADVISOR_WORDS.ended) && !lines[gone].includes('現在在'), '結束合作的那一位沒有印合作結束、或印了現在在哪：' + lines[gone]);
     assert.equal(fiction, gone + 1, '結束合作的那一位底下不是段尾的白字聲明');
+  });
+
+  test('名冊頁顧問一段的最後一行是白字的虛構聲明，整頁只印一次', async () => {
+    const state = await makeState({ riskSeen: true });
+    state.staff = [lin(), person('jdean'), oko()];
+    state.lostStaff = [{ ...person('hinton'), wentTo: 'Heliacal Dynamics' }, { ...ROSTER[1], wentTo: 'Aurelian Systems' }];
+    const raw = await draw(() => rosterScreen(state));
+    const lines = raw.map(strip);
+    const fiction = raw.findIndex((line) => line.includes(C.Wht + FICTION_LINE + C.reset));
+    const gone = lines.findIndex((line) => line.startsWith('   Geoffrey Hinton'));
+    assert.equal(fiction, gone + 1, '結束合作的那一位底下不是段尾的白字聲明');
+    assert.equal(lines.filter((line) => line.includes(FICTION_LINE)).length, 1, '名冊頁的虛構聲明不是恰好一行');
+  });
+
+  test('名冊頁的「已離職」只列研究員，排在顧問一段之後', async () => {
+    const state = await makeState({ riskSeen: true });
+    state.staff = [lin(), person('jdean'), oko()];
+    state.lostStaff = [{ ...person('hinton'), wentTo: 'Heliacal Dynamics' }, { ...ROSTER[1], wentTo: 'Aurelian Systems' }];
+    const raw = await draw(() => rosterScreen(state));
+    const lines = raw.map(strip);
+    const fiction = raw.findIndex((line) => line.includes(C.Wht + FICTION_LINE + C.reset));
+    const left = lines.indexOf('  已離職');
     assert.ok(left > fiction, '已離職不在顧問那一段之後');
     const leftText = leftRows(lines).join('\n');
     assert.ok(leftText.includes('Sofia Brenner') && leftText.includes('現在在 Aurelian'), '已離職那一段少了離職的研究員或她的去向：' + leftText);
     for (const name of realNames()) assert.ok(!leftText.includes(name), `已離職列了真人：\n${leftText}`);
-    assert.equal(lines.filter((line) => line.includes(FICTION_LINE)).length, 1, '名冊頁的虛構聲明不是恰好一行');
   });
 
   test('沒有現任顧問、只有結束合作的顧問：顧問一段照印（段名、一位一行、段尾白字），已離職只列研究員', async () => {
@@ -617,7 +669,7 @@ describe('A7 儀表板「Dean 說」只印他說過的話、照出處印', () =>
     }
   });
 
-  test('(c)(e) 那一行：不帶虛構聲明，照「—— 場合，年份」印出處；自帶引號的譯句不再包一層；放得下一字不截，放不下整行不印', async () => {
+  test('儀表板「Dean 說」那一行放得下就整句加出處照印，放不下就整行不印', async () => {
     const state = await makeState({ deanSiphon: true });
     const seen = { fit: 0, gone: 0, quoted: 0 };
     for (const cols of [46, 98]) {
@@ -629,7 +681,6 @@ describe('A7 儀表板「Dean 說」只印他說過的話、照出處印', () =>
           const quoted = quote.zh.startsWith('「');
           if (quoted) seen.quoted++;
           const full = '  Dean 說  ' + (quoted ? quote.zh : '「' + quote.zh + '」') + ' —— ' + quote.venue + '，' + yearOf(quote.date);
-          if (row) assert.ok(!row.includes('「「'), '兩層引號：' + row);
           if (displayWidth(full) <= U.screenW - 2) {
             assert.equal(row, full, `${cols} 欄：放得下卻沒有一字不截地印整句加出處`);
             seen.fit++;
@@ -637,11 +688,36 @@ describe('A7 儀表板「Dean 說」只印他說過的話、照出處印', () =>
             assert.equal(row, undefined, `${cols} 欄放不下，不該印：${row}`);
             seen.gone++;
           }
-          if (row) assert.ok(!row.includes(FICTION_LINE) && !row.includes('虛構'), '「Dean 說」那一行帶了虛構聲明：' + row);
         }
       });
     }
     assert.ok(seen.fit > 0 && seen.gone > 0 && seen.quoted > 0, `三支沒有都走到：${JSON.stringify(seen)}`);
+  });
+
+  test('儀表板「Dean 說」的譯句自己以引號開頭時，外面不再包一層引號', async () => {
+    const state = await makeState({ deanSiphon: true });
+    for (const cols of [46, 98]) {
+      await atCols(cols, () => {
+        for (const quote of DEAN_QUOTES) {
+          state.deanQuip = quote;
+          const row = recapLines(state).map(strip).find((line) => line.includes('Dean 說'));
+          if (row) assert.ok(!row.includes('「「'), '兩層引號：' + row);
+        }
+      });
+    }
+  });
+
+  test('儀表板「Dean 說」那一行不帶虛構聲明', async () => {
+    const state = await makeState({ deanSiphon: true });
+    for (const cols of [46, 98]) {
+      await atCols(cols, () => {
+        for (const quote of DEAN_QUOTES) {
+          state.deanQuip = quote;
+          const row = recapLines(state).map(strip).find((line) => line.includes('Dean 說'));
+          if (row) assert.ok(!row.includes(FICTION_LINE) && !row.includes('虛構'), '「Dean 說」那一行帶了虛構聲明：' + row);
+        }
+      });
+    }
   });
 
   test('(d) pickDeanQuip 只抽一次亂數，抽到的是池子裡的一筆', async () => {
@@ -661,19 +737,36 @@ describe('A7 儀表板「Dean 說」只印他說過的話、照出處印', () =>
 });
 
 describe('A8 人才虹吸那一則帶 real、寫顧問，時間線那一筆也帶 real', () => {
-  test('虹吸那一則與 DEAN_LORE 那一則帶 real、字不接標記，其餘照舊是字串；時間線帶 real；寫「顧問」、不寫「一起工作」', async () => {
+  test('人才虹吸的兩則新聞與時間線那一筆都帶 real', async () => {
     const got = await siphonRuns();
     assert.ok(got.siphon && got.lore, '掃了 600 顆種子，兩支沒有都走到');
     assert.equal(got.siphon.news.real, true, '虹吸那一則沒有帶 real');
     assert.equal(got.lore.real, true, 'DEAN_LORE 那一則沒有帶 real');
-    const news = strip(got.siphon.news);
-    assert.ok(news.includes('顧問') && !news.includes('一起工作'), '虹吸那一則沒寫顧問、或寫了一起工作：' + news);
-    for (const one of [news, strip(got.lore)]) assert.ok(!one.includes('虛構'), `新聞接了標記：${one}`);
+    const { entry } = got.siphon;
+    assert.equal(entry.real, true, '虹吸那一筆時間線沒帶 real');
+  });
+
+  test('跟人才虹吸同一季的其餘新聞照舊是字串，不帶 real', async () => {
+    const got = await siphonRuns();
+    assert.ok(got.siphon && got.lore, '掃了 600 顆種子，兩支沒有都走到');
     assert.ok(got.others.length > 0, '探針沒有收到同一季其餘的新聞');
     const notText = got.others.filter((one) => typeof one !== 'string').map(strip);
     assert.equal(notText.length, 0, report('同一季其餘的新聞不再是字串', notText));
+  });
+
+  test('人才虹吸的兩則新聞，字裡不接虛構標記', async () => {
+    const got = await siphonRuns();
+    assert.ok(got.siphon && got.lore, '掃了 600 顆種子，兩支沒有都走到');
+    const news = strip(got.siphon.news);
+    for (const one of [news, strip(got.lore)]) assert.ok(!one.includes('虛構'), `新聞接了標記：${one}`);
+  });
+
+  test('人才虹吸的新聞、時間線與 Dean 那一頁都寫「顧問」，不寫「一起工作」', async () => {
+    const got = await siphonRuns();
+    assert.ok(got.siphon && got.lore, '掃了 600 顆種子，兩支沒有都走到');
+    const news = strip(got.siphon.news);
+    assert.ok(news.includes('顧問') && !news.includes('一起工作'), '虹吸那一則沒寫顧問、或寫了一起工作：' + news);
     const { entry, member } = got.siphon;
-    assert.equal(entry.real, true, '虹吸那一筆時間線沒帶 real');
     assert.ok(entry.text.includes(member.name) && entry.text.includes('顧問') && !entry.text.includes('一起工作'),
       '虹吸那一筆時間線沒有名字、沒寫顧問、或寫了一起工作：' + entry.text);
     const state = await makeState({ cap: 60 });
@@ -907,23 +1000,41 @@ const END_IN = Object.assign(Object.create(null), { jdean: 'after', hinton: 'bod
 const arrangementOf = (legend) => legend.take.tag;
 
 describe('A13 顧問安排是合作那一項的說明文字', () => {
-  test('四位：take.tag 是那一句（一到兩句、寫到「顧問」），不在 body 也不在 after；起點最後一段是 Hinton、Hassabis body 與 Jeff、Bengio after 的最後一個元素；body、after、take.tag 都沒有加入、入職、到職、員工', () => {
+  test('四位真人合作那一項的說明文字是顧問安排那一句，一到兩句、寫到「顧問」', () => {
     for (const legend of REAL_LEGENDS) {
       const said = arrangementOf(legend);
       assert.equal(typeof said, 'string', `${legend.id}：合作那一項沒有說明文字`);
       const sentences = said.split('。').filter((part) => part.trim()).length;
       assert.ok(sentences >= 1 && sentences <= 2, `${legend.id}：顧問安排那一句是 ${sentences} 句`);
       assert.ok(said.includes('顧問'), `${legend.id}：那一句沒有寫到顧問`);
+    }
+  });
+
+  test('顧問安排那一句不重複寫在抉擇頁與合作之後那一頁的內文裡', () => {
+    for (const legend of REAL_LEGENDS) {
+      const said = arrangementOf(legend);
+      assert.equal(typeof said, 'string', `${legend.id}：合作那一項沒有說明文字`);
       assert.ok(!legend.body.includes(said) && !legend.after.includes(said), `${legend.id}：那一句還留在內文裡`);
+    }
+  });
+
+  test('四位真人到來的故事，收尾那一段是抉擇頁或合作之後那一頁內文的最後一段', () => {
+    for (const legend of REAL_LEGENDS) {
       const part = legend[END_IN[legend.id]];
       assert.equal(part.at(-1), BODY_END[legend.id], `${legend.id}：起點最後一段不是 ${END_IN[legend.id]} 的最後一個元素`);
+    }
+  });
+
+  test('四位真人的內文與顧問安排那一句，都不寫加入、入職、到職、員工', () => {
+    for (const legend of REAL_LEGENDS) {
+      const said = arrangementOf(legend);
       const all = [...legend.body, ...legend.after, said].join('');
       for (const word of ['加入', '入職', '到職', '員工']) assert.ok(!all.includes(word), `${legend.id}：字裡有「${word}」`);
     }
   });
 
   for (const cols of [46, 98]) {
-    test(`${cols - 2} 欄：抉擇頁游標停在合作那一項，底下的說明文字接起來是那一句、每一行不超寬；合作之後那一頁沒有那一句；起點最後一段之後緊接聲明（抉擇頁）或第一行效果行（合作之後）`, async () => {
+    test(`${cols - 2} 欄：四位真人的抉擇頁，合作那一項底下把顧問安排那一句印得完整、不超寬`, async () => {
       for (const legend of REAL_LEGENDS) {
         const said = arrangementOf(legend);
         assert.ok(said.length > 0, `${legend.id}：沒有顧問安排那一句`);
@@ -935,7 +1046,6 @@ describe('A13 顧問安排是合作那一項的說明文字', () => {
                    end: rowsOf([BODY_END[legend.id]]).at(-1), width: U.screenW };
         }, 400);
         const ask = got.ask.map(strip);
-        const result = got.result.map(strip);
         const at = ask.findLastIndex((line) => line.includes('❯') && /\b1\.\s/.test(line));
         const next = ask.findIndex((line, k) => k > at && /^\s*2\.\s/.test(line));
         assert.ok(at >= 0 && next > at, `${legend.id}：抉擇頁找不到游標停在合作那一項的選單：\n${ask.join('\n')}`);
@@ -943,7 +1053,36 @@ describe('A13 顧問安排是合作那一項的說明文字', () => {
         assert.equal(rows.map((line) => line.trimStart()).join(''), said, `${legend.id}：合作那一項的說明文字不是那一句`);
         const wideRows = rows.filter((line) => displayWidth(line) > got.width);
         assert.equal(wideRows.length, 0, report(`${legend.id}：說明文字超寬`, wideRows));
+      }
+    });
+
+    test(`${cols - 2} 欄：四位真人合作之後那一頁，不再印顧問安排那一句`, async () => {
+      for (const legend of REAL_LEGENDS) {
+        const said = arrangementOf(legend);
+        assert.ok(said.length > 0, `${legend.id}：沒有顧問安排那一句`);
+        const state = await makeState({ cap: 60, money: 1e6, cancerGift: 2 });
+        /* 400 列：整頁畫在同一頁，中間不夾分頁的狀態列 */
+        const got = await atCols(cols, async () => {
+          const rowsOf = (texts) => texts.flatMap((text) => wrap(text, U.screenW - 6)).map((row) => '   ' + strip(row));
+          return { ...(await choicePages(() => grantLegend(state, legend))),
+                   end: rowsOf([BODY_END[legend.id]]).at(-1), width: U.screenW };
+        }, 400);
+        const result = got.result.map(strip);
         assert.ok(!squash(result.join('')).includes(squash(said)), `${legend.id}：合作之後那一頁印了那一句`);
+      }
+    });
+
+    test(`${cols - 2} 欄：四位真人到來的故事收尾之後，緊接虛構聲明或第一行效果行，沒有夾字`, async () => {
+      for (const legend of REAL_LEGENDS) {
+        const state = await makeState({ cap: 60, money: 1e6, cancerGift: 2 });
+        /* 400 列：整頁畫在同一頁，中間不夾分頁的狀態列 */
+        const got = await atCols(cols, async () => {
+          const rowsOf = (texts) => texts.flatMap((text) => wrap(text, U.screenW - 6)).map((row) => '   ' + strip(row));
+          return { ...(await choicePages(() => grantLegend(state, legend))),
+                   end: rowsOf([BODY_END[legend.id]]).at(-1), width: U.screenW };
+        }, 400);
+        const ask = got.ask.map(strip);
+        const result = got.result.map(strip);
         const fxColor = '   ' + (legend.always ? C.Mag : C.Grn);
         const firstFx = got.result.findIndex((line) => line.startsWith(fxColor));
         assert.ok(firstFx > 0, `${legend.id}：合作之後那一頁沒有效果行`);

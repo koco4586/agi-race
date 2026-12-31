@@ -189,7 +189,7 @@ describe('開源提案', () => {
     throw new Error('開源提案三百次都沒有停在選單上，探針壞了');
   }
 
-  test('N3 openSourceEvent 畫的選單（領先在門檻以內）：這一格三項灰、行內理由是那一句不是資金不足；車庫那一格四項都不灰', async () => {
+  test('N3 領先在門檻以內的開源提案選單：開源開局三項灰、印自己的理由而不是資金不足，車庫開局四項都不灰', async () => {
     seedRng(3);
     try {
       const hz = await atLead(HZ, LIMIT);

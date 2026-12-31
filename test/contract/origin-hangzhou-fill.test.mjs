@@ -160,7 +160,7 @@ describe('F2 讀名字的地方', () => {
     assert.equal(bad.length, 0, report('這幾處讀的是共用那一組名字，不看開局', bad));
   });
 
-  test('這一格階 0~6：header 與 statusStrip 的標題列帶這一組的名字；同一份 state 換成車庫是共用那一組', async () => {
+  test('header 與 statusStrip 的標題列照開局印公司地位的名字：開源開局印自己那一組，車庫開局印共用那一組', async () => {
     for (let st = 0; st < STAGES.length; st++) {
       const hz = await mid(HZ, { stage: st, osPicks: ['full'] });
       const garage = { ...hz, origin: 'garage' };
@@ -235,7 +235,7 @@ describe('F3 升階那一頁在這一格讀這一格的名字與內文', () => {
 });
 
 describe('F4 這一格的名字與新寫的段落放得下、折行不切開英數', () => {
-  test('44 欄：任兩階的 kicker、名字標題、header 與 statusStrip 的標題列、行動選單地位那一行都放得下', async () => {
+  test('44 欄：開源開局每一階的名字在升階頁、標題列與行動選單地位那一行都放得下、不被截掉', async () => {
     const bad = [];
     await atCols(46, async () => {
       const hz = await mid(HZ);

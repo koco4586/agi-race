@@ -319,7 +319,7 @@ describe('W2 開局選單的說明兩行', () => {
 });
 
 describe('W3 openingLine', () => {
-  test('這一格回開局句；台北回原本那一句（說明第一行）；車庫與國防部回原本那一句（說明一行）', () => {
+  test('openingLine 回開局說明的第一行，說明只有一行的開局就回那一行', () => {
     assert.equal(openingLine(COMPANY_BY_KEY[HZ]), OPENING, '這一格的 openingLine 不是開局句');
     const tp = COMPANY_BY_KEY.taipei;
     assert.ok(Array.isArray(tp.tag) && tp.tag[0] === TP_OPENING, '台北說明的第一行不是原本那一句');
@@ -578,7 +578,7 @@ describe('W9 三拍：第 n 次開源提案演過才出第 n 拍，一季最多�
     assert.equal(osBeatPage(await mid('garage'), 1), null, '車庫組得出三拍的頁');
   });
 
-  test('(e) loop.mjs 的 gameLoop：osBeatEvent 在 checkStage 之後、季度結算頁之前；openSourceEvent 在結算頁之後', () => {
+  test('(e) gameLoop 一季裡先升公司地位，再演先前開源提案的後續頁，再畫季度結算頁，最後才是開源提案', () => {
     const src = fs.readFileSync(path.join(SRC_DIR, 'loop.mjs'), 'utf8');
     const loop = src.slice(src.indexOf('export async function gameLoop'));
     const calls = ['await checkStage(state)', 'await osBeatEvent(state)', 'await reportScreen(state)', 'await openSourceEvent(state)'];

@@ -247,7 +247,7 @@ async function pressDawn(seed, good, over = {}) {
 }
 
 describe('N5 轉曙光', () => {
-  test('能力 −8~16、真的那一次推進速度 ×0.88；履約 −7；信任 +8／−6；haltWho 記 dawn；曙光不記仇', async () => {
+  test('轉鑰匙叫停曙光計畫：曙光的能力與公約履約下降，推進速度與信任看通報真假，曙光不記仇', async () => {
     for (const real of [true, false]) {
       const seed = await findSeed(async (seed) => (await pressDawn(seed, true)).state.haltReal === real);
       const { state, before } = await pressDawn(seed, true);

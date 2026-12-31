@@ -105,7 +105,7 @@ async function play(id, state, decide, seed) {
 const bare = (state) => { const copy = JSON.parse(JSON.stringify(state)); delete copy.decided; return copy; };
 
 describe('D1 無人值守走第一項', () => {
-  test('D1 四則各兩種錢、兩顆種子：走 decideEvent 跟改前那一支跑完，state（decided 以外）與之後的亂數逐位元相同', async () => {
+  test('D1 無人值守時，事件有沒有帶 decide 跑完都一樣：state 只差 decided 記下第一項，之後的亂數相同', async () => {
     let runs = 0;
     for (const [id] of EVENTS) {
       for (const seed of [1, 301]) {

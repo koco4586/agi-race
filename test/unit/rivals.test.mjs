@@ -96,7 +96,7 @@ describe('relScore：四家各讀各的', () => {
 });
 
 describe('全面揭露過的對手扣好感', () => {
-  test('帶 hostile 的那一家少 HOSTILE_PTS（10），Heliacal 是兩條路取高之後再扣；別家不變，state.rel 不動', async () => {
+  test('帶 hostile 的對手扣關係分數，Heliacal 先取側寫與估值較高的那個分數再扣，別家的分數與四家的等級都不動', async () => {
     const state = await makeState({ marks: { cover: 3, open: 1, invite: 2 }, valTier: 2, osOpen: 37 });
     state.rel.helion = 2;
     const before = Object.fromEntries(KEYS.map((k) => [k, relScore(state, k)]));

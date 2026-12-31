@@ -75,7 +75,7 @@ describe('印在畫面上的落差與對齊不出界', () => {
 });
 
 describe('協議那一行', () => {
-  test('B2 揭露前不畫；揭露後畫；推過的進度回到 0 照畫一行；拒簽與沒推過不畫', async () => {
+  test('B2 協議那一行只在曙光揭露之後、推過共管又沒有拒簽時才畫，進度掉回 0 也照畫', async () => {
     const state = await makeState({ accord: 10 });
     state.dawn.revealed = false;
     assert.equal(rowOf(header(state), '協議'), '', '曙光揭露之前就畫了協議那一行');

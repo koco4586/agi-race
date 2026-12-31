@@ -338,7 +338,7 @@ describe('A2 數值照整份名冊', () => {
 });
 
 describe('A3 時間線不寫加入', () => {
-  test('四位那一筆是 advisorTl、帶 real；虛構傳奇照舊；Sanjay 那一筆帶 real、附註沒有「加入」（都在抉擇頁按了第一項）', async () => {
+  test('時間線上真人那幾筆帶 real 標記、不寫「加入」；虛構傳奇那一筆照舊寫「加入」、不帶標記', async () => {
     for (const { legend, entry } of await grantEntries()) {
       assert.equal(typeof legend.advisorTl, 'string', `${legend.id}：沒有 advisorTl（時間線那一句）`);
       assert.ok(legend.advisorTl.includes(legend.m.name.split(' ').pop()), `${legend.id}：advisorTl 沒有名字`);
@@ -874,7 +874,7 @@ describe('A11 真人的條目在窄欄畫得完整，虛構聲明只印在頁層
 });
 
 describe('A12 回聲不念顧問', () => {
-  test('最後一位是顧問：兩則都不念他，badge_level3 印沒有人離開那一段；是研究員：照念；空的：沒有人離開那一段', async () => {
+  test('rival_poach 與 badge_level3 只在最後離開的是研究員時念他的名字，是顧問或沒有人離開就不念', async () => {
     const poach = MINOR.find((one) => one.id === 'rival_poach');
     const badge = MINOR.find((one) => one.id === 'badge_level3');
     const bank = '「我剛進來的時候，這裡像大學。現在像銀行。」';

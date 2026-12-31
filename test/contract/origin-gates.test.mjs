@@ -145,8 +145,7 @@ function unlockNews(state) {
 }
 
 describe('台北開局的偷情報是灰項', () => {
-  test('G1 台北：那一項是灰的、理由是自己那一句（barredWhy.taipei，一行、不超寬、沒有佔位、不是預設句）、' +
-       '說明是閘門那兩行；actionItems 不寫 state', () => {
+  test('G1 台北開局的偷情報是灰項，理由與說明印閘門自己的字、錢不夠時也一樣，列選單不改 state', () => {
     const gate = gateOf();
     const state = opening('taipei');
     const before = JSON.stringify(state);
@@ -304,7 +303,7 @@ describe('灰項說明照能力分層', () => {
     assert.equal(bad.length, 0, report('三個灰項的說明照能力分層（每一個灰項、每一層）', bad));
   });
 
-  test('G21 --audit 的台北灰項掃描：偷情報與出口管制在 44、96 欄各把 barred.taipei 的 tiers 每一層畫一次', async () => {
+  test('G21 --audit 在寬窄兩種版面，把台北偷情報與出口管制兩個灰項的每一層說明各畫一次', async () => {
     const { taipeiActSweep } = await import('../../src/audit.mjs');
     const tp = opening('taipei');
     tp.dawn.revealed = true;
@@ -327,8 +326,7 @@ describe('灰項說明照能力分層', () => {
 });
 
 describe('台北證明那一季的兩組字', () => {
-  test('G20 領先一截（taipeiAhead）的局：第一期抉擇頁標題、金框第一句、Halvorsen 台北版那三句讀「還高」那一組；' +
-       '沒有領先一截讀原句「追平」那一組', async () => {
+  test('G20 台北第一期的頁面與 Halvorsen 那一頁：領先一截的局印「還高」那一組字，其餘印「追平」那一組', async () => {
     const { taipeiAskPage, taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const halvorsen = LEGENDS.find((one) => one.id === 'halvorsen').alt.taipei;
     const was = { title: '你們追平了美國最好的那一個', gold: '評測結果在星期五公布。你們的分數，排在美國最好的那一個旁邊。',
@@ -402,7 +400,7 @@ describe('國防部開局的公開呼籲是灰項', () => {
 });
 
 describe('灰項的預設句', () => {
-  test('G18 查不到自己那一句時印的預設句只有一個（derive.mjs 的 BARRED_WHY）：行動、事件選項、開源提案三處都印它', () => {
+  test('G18 灰項查不到自己的理由時，行動、事件選項、開源提案三處都印同一句預設理由', () => {
     assert.ok(typeof BARRED_WHY === 'string' && BARRED_WHY.trim() && !BARRED_WHY.includes('\n'), '預設句不是一行字');
     assert.ok(displayWidth(BARRED_WHY) <= WHY_W, '預設句 ' + displayWidth(BARRED_WHY) + ' 欄');
     assert.equal(barredReason(), BARRED_WHY, '行動那一側（國防部的公開呼籲）');
@@ -596,7 +594,7 @@ describe('以開局為鍵的表', () => {
 });
 
 describe('被閘掉的行動不推通知', () => {
-  test('G12 國防部、世界 L2：不推公開呼籲、不記進 state.unlocked、不寫 state.log；業界安全協定照推', () => {
+  test('G12 國防部開局被閘掉的公開呼籲不推解鎖通知、也不記進 state，業界安全協定照推', () => {
     const state = atWorld('defense', 2);
     state.log = [];
     const news = unlockNews(state);

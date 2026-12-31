@@ -55,7 +55,7 @@ const FIXED = Object.assign(Object.create(null), {
 });
 
 describe('對齊效率', () => {
-  test('AE1 對齊的加法只走 alignDecay（或 effect()）：gainDecay(state.align) 與定值的直接寫入都在名單上', () => {
+  test('AE1 src/ 裡對齊的加法都走 alignDecay，沒走的只准是名單上那幾處', () => {
     const kept = Object.create(null);
     const fixed = Object.create(null);
     for (const rel of srcFiles()) {

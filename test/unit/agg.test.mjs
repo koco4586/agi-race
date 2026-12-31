@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 const { AGG_FLOOR, AGG_MAX, CARE_MAX, pushAgg } = await import('../../src/core/agg.mjs');
 
 describe('pushAgg：推高不會把已經超過上限的拉回來', () => {
-  test('1.7 推 +0.05 還是 1.7；1.7 推 −0.05 是 1.65；1.0 推 +2 停在 AGG_MAX', () => {
+  test('pushAgg 往上推停在 AGG_MAX，原本就高過它的維持原值、往下推照樣會降', () => {
     const high = { agg: 1.7 };
     pushAgg(high, 0.05);
     assert.equal(high.agg, 1.7, '推高一筆把 1.7 拉成了 ' + high.agg);
@@ -26,7 +26,7 @@ describe('pushAgg：推高不會把已經超過上限的拉回來', () => {
 });
 
 describe('pushAgg：往下推停在 AGG_FLOOR；care 的上界是 CARE_MAX', () => {
-  test('0.50 推 −0.2 是 0.45；0.40 推 −0.1 還是 0.40；0.40 推 +0.1 是 0.50', () => {
+  test('pushAgg 往下推停在 AGG_FLOOR，原本就低於它的維持原值、往上推照樣會升；CARE_MAX 是 3', () => {
     assert.equal(AGG_FLOOR, 0.45);
     assert.equal(CARE_MAX, 3.0);
     const mid = { agg: 0.5 };

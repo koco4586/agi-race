@@ -157,7 +157,7 @@ const aggsOf = (state) => state.rivals.map((rival) => [rival.key, rival.agg, riv
 const graceOf = (state) => JSON.stringify([state.grace, state.goodDeeds]);
 
 describe('開局與路由', () => {
-  test('T1 台北那一格的 fx：算力 +4、錢 +9、人才 −4，Heliacal、Signatory 能力與對齊 ×1.7，別的欄位不動', () => {
+  test('T1 台北開局的起始加成：算力與錢增加、人才減少，Heliacal、Signatory 的能力與對齊調高，其餘不動', () => {
     const probe = { compute: 0, talent: 0, trust: 0, money: 0, board: 0, cap: 0, align: 0, mood: 0, debt: 0, reg: 0,
       rivals: newRivals(1) };
     COMPANY_BY_KEY[TP].fx(probe);
@@ -217,7 +217,7 @@ describe('開局與路由', () => {
 });
 
 describe('第一期', () => {
-  test('T3 證明：能力比活著的 Heliacal、Signatory 低一點不演；turn 7 不演；兩家都解散而且比玩家高照演', async () => {
+  test('T3 台北第一期要季數、能力、地位都到門檻，而且能力不低於還活著的 Heliacal、Signatory 才演', async () => {
     const plays = async (over, setup = () => {}) => {
       const state = await ripe(over);
       setup(state);
@@ -243,7 +243,7 @@ describe('第一期', () => {
     assert.equal(await plays({}, gone), true, 'Heliacal 與 Signatory 都解散、能力比玩家高，沒演');
   });
 
-  test('T4 接受第一期：算力 +8～12、buildQ 9、buildPer 2.2、信任 +5、民意 +5、人才 +8，錢與董事會不動', async () => {
+  test('T4 接受台北第一期：算力、信任、民意、人才增加，之後幾季陸續交貨，錢與董事會信心不動', async () => {
     const { taipeiGoldPage } = await import('../../src/storylines/taipei.mjs');
     const adds = new Set();
     for (let seed = 1; seed <= 40; seed++) {
@@ -315,7 +315,7 @@ describe('第二期', () => {
     assert.equal((await line(both, '1')).frames.length, 0, '第二期演過之後又問了');
   });
 
-  test('T7 接受第二期：算力 +12～18、buildQ 11、buildPer 3.0，長明 agg 經 pushAgg +0.10；taipeiPhase 2', async () => {
+  test('T7 接受台北第二期：算力增加、之後幾季陸續交貨，還在的長明激進度上升，其餘欄位與對手不動', async () => {
     const adds = new Set();
     for (let seed = 1; seed <= 40; seed++) {
       const state = await ripe({ taipeiPhase: 1, stage: 5 });
@@ -373,7 +373,7 @@ describe('第二期', () => {
 });
 
 describe('兩期之後的帳', () => {
-  test('T9 擴建：台北 taipeiPhase 0／1／2 是 price(25)／price(20)／price(15)、實扣等於它；別的開局一律 price(25)', async () => {
+  test('T9 擴建的價錢：台北每接受一期就便宜一截，別的開局不變，選單上的價等於實際扣的錢', async () => {
     /* 選單價要等於 price(base)，按下去扣的錢等於選單價；回傳選單價 */
     const buildCost = async (origin, phase, base) => {
       const state = await makeState({ origin, taipeiPhase: phase });
@@ -413,8 +413,7 @@ describe('兩期之後的帳', () => {
     }
   });
 
-  test('T11 publicTick：一件新事故台北第二期扣 12、那一季可以掉到 −30；第一期與車庫扣 6、夾在 −15；' +
-       '台北第二期沒有新事故的季仍夾在 −15', async () => {
+  test('T11 台北第二期出了新事故的那一季，民意扣兩倍、單季跌幅的上限放寬，其餘情形照一般的扣法', async () => {
     /* 民意 60、能力 40（世界 L4）、落差 5.6、熱度 1、沒有掩蓋：事故以外的項加起來是 0 */
     const moodAfter = async (origin, phase, newInc, over = {}) => {
       const state = await makeState({ origin, taipeiPhase: phase, mood: 60, heat: 1, coverups: 0,
@@ -761,8 +760,7 @@ async function taipeiCells() {
 }
 
 describe('台北那一線的字', () => {
-  test('T18 每一格非空、沒有佔位：兩期的三種頁、四條路的時間線與紀錄、陸續交貨、錢為負、七階、升階頁內文、' +
-       '兩位傳奇台北版、證明之前的招募說明與選單、三位本土研究員', async () => {
+  test('T18 台北那一線玩家看得到的每一格都有字，沒有空的，也沒有還沒換掉的佔位', async () => {
     const cells = await taipeiCells();
     assert.ok(cells.length > 150, '只收到 ' + cells.length + ' 格');
     const bad = cells.filter(([, text, , row]) => typeof text !== 'string' || (!row && !text.trim()) || text.includes('（佔位'))

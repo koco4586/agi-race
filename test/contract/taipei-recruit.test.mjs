@@ -131,8 +131,7 @@ const allHired = (state) => ({ ...state, staff: local().map((member) => ({ ...me
 const noneLeft = (state) => ({ ...state, lostStaff: ROSTER.map((member) => ({ ...member })) });
 
 describe('招募研究員的說明', () => {
-  test('H1 證明之前讀台北那一條（L0～L3 各一層、L4 讀 L3）；接受或拒絕過第一期與另外三格讀原本那一條；' +
-       'tag.ladders 是 general 與 taipei', async () => {
+  test('H1 招募研究員的說明：台北第一期演完之前讀台北那一條，演完之後與別的開局讀一般那一條', async () => {
     const { ladders } = HIRE.tag;
     assert.deepEqual(Object.keys(ladders), ['general', 'taipei'],
       '招募研究員那一項的 tag.ladders 不是 general 與 taipei 兩條');
@@ -156,8 +155,7 @@ describe('招募研究員的說明', () => {
 });
 
 describe('台北那三位與名單', () => {
-  test('H2 TAIPEI_ROSTER 三人：級別、地位、公信力、價碼、帶的那一項與量、人才、道德敏感度照這一條寫死的表；' +
-       '不在 ROSTER 裡、id 不撞', () => {
+  test('H2 台北三位本土研究員的條件、價碼與能力等於測試裡寫死的表，而且不在一般名單裡', () => {
     const ABILITY = ['cap', 'align', 'money', 'debtCut', 'voice'];
     const shape = (member) => ({
       id: member.id, tier: member.tier, stage: member.stage, cred: member.cred, cost: member.cost,
@@ -179,8 +177,7 @@ describe('台北那三位與名單', () => {
     assert.deepEqual(ROSTER.filter((member) => local().includes(member)), [], 'ROSTER 裡有那三位');
   });
 
-  test('H3 證明之前具名的只有三位（一般名單夠格的人不出現）；證明成立、那一頁還沒演仍是三位；' +
-       '那一頁演完（接受或拒絕）之後是一般名單', async () => {
+  test('H3 台北第一期演完之前，招募名單上具名的只有三位本土研究員，演完之後換成一般名單', async () => {
     for (const [where, probe] of [['還沒證明（第 ' + (SG1_TURN - 1) + ' 季）', await ready()],
       ['證明成立、那一頁還沒演', await ripe()]]) {
       const general = named(hirePage(twin(probe, 'garage')));
@@ -264,8 +261,7 @@ describe('招募選單的字與大量招募', () => {
     }
   });
 
-  test('H6 證明之前大量招募：人才 +6～11、對手能力一個都沒動、少抽挖人那一顆亂數，付的是台北的價；' +
-       '證明之後與車庫 +9～15、照舊挖', async () => {
+  test('H6 台北第一期演完之前，大量招募比較便宜、加的人才較少、不挖對手的人，演完之後跟車庫一樣', async () => {
     const bulkOf = async (over, seed) => {
       const state = await ready(over);
       const caps = state.rivals.map((rival) => rival.cap);

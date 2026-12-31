@@ -220,7 +220,7 @@ describe('R7 長明兩格', () => {
     assert.deepEqual(redLines(none), []);
   });
 
-  test('拜訪第一格：上一季做過印原句；更早做過換掉「上一季」；沒做過兩句都換、不講紅隊', async () => {
+  test('長明第一次拜訪提到紅隊的兩句：上一季做過印原句，更早或這一季做過不說「上一季」，沒做過不提紅隊', async () => {
     const e = byId(RIVAL_VISITS, 'cm_visit1');
     const last = await at(2, { turn: 30 });
     last.rtLast = 29;

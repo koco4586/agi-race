@@ -273,7 +273,7 @@ describe('recomputeRisk：風險是落差與安全債算出來的', () => {
     }
   });
 
-  test('量級：每一點安全債 0.45~1.8、每一點落差 0.67~2.7（設計意圖：兩個都是決定出不出事的主項；現值 0.90 / 1.35）', async () => {
+  test('安全債與落差都是決定出不出事的主項：每多一點，風險升的量要夠大、又不過頭', async () => {
     const perDebt = ((await risk(40, 34, 30)) - (await risk(40, 34, 20))) / 10;
     const perGap = ((await risk(50, 30, 10)) - (await risk(50, 40, 10))) / 10;
     assert.ok(perDebt >= 0.45 && perDebt <= 1.8, `每一點安全債讓風險動了 ${perDebt}`);

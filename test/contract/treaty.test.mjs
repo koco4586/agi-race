@@ -102,7 +102,7 @@ describe('T1 成功率照關係、監管與公信力算，上限 0.85', () => {
    * 公信力那一項讀遊戲自己的 credibility()（÷180），不在這裡抄一份式子：事故怎麼扣公信力是公信力自己的規矩，
    * 由 credibility-text.test.mjs 守；這一條守的是成功率怎麼讀它、讀關係與監管、夾在上限
    */
-  test('三組手算的狀態逐一相等；解散的家、關係 1 的家不算；推到上限是 0.85', async () => {
+  test('業界安全協定的成功率照關係、監管與公信力相加、到上限為止，解散的與關係第一級的對手不加分', async () => {
     const calm = await table({ trust: 40, align: 20, incidents: 0, coverups: 0, reg: 15 });
     near(treatyOdds(calm), 0.22 + credibility(calm) / 180 + 15 / 150, '沒有關係的那一組');
     /* 關係第二級以上還在的只有 helion（2）與 covenant（3） */
@@ -135,7 +135,7 @@ describe('T2 抽籤：第三級那一家必簽，其餘一家擲一次亂數', (
 });
 
 describe('T3 簽約率：帶敵意的三成五，其餘照審慎度', () => {
-  test('帶敵意的那一家兩千次簽 30%~40%，不帶的照 care：helion（care 0.42，signOdds 0.526）47.6%~57.6%', async () => {
+  test('業界安全協定的簽約抽兩千次：Heliacal 帶敵意時約三成五會簽，不帶敵意時接近照審慎度（care）算的機率', async () => {
     /* 只留 helion 與 covenant：helion 的 care 較低，保底落在 covenant，helion 簽不簽只來自抽籤 */
     const state = await table();
     byKey(state, 'changming').alive = false;
@@ -195,7 +195,7 @@ describe('T3 簽約率：帶敵意的三成五，其餘照審慎度', () => {
 });
 
 describe('T4 一家都沒抽中時，最審慎的那一家保底簽', () => {
-  test('一家都沒抽中：還在的家裡 care 最高的那一家簽；同值取排前面的；解散的不算', async () => {
+  test('業界安全協定一家都沒抽中時，由還在的對手裡審慎度（care）最高的那一家簽，一樣高就取排前面的', async () => {
     const state = await table();
     assert.deepEqual(drawSeeded(state, SEED_NONE), ['covenant'], 'care 最高的是 covenant（agg 最高的是 helion）');
     byKey(state, 'aurelian').care = 1.5;
@@ -208,7 +208,7 @@ describe('T4 一家都沒抽中時，最審慎的那一家保底簽', () => {
 });
 
 describe('T5 第一次簽成：簽的家收斂、算一件好事、寫時間線', () => {
-  test('簽的家 agg ×0.88、care ×1.22 夾在 CARE_MAX、清掉敵意；沒簽的家敵意還在；好事、時間線、兩句', async () => {
+  test('業界安全協定第一次簽成：簽的對手激進度下降、審慎度上升、消掉敵意，沒簽的不變，玩家加信任、算一件好事', async () => {
     /* helion 第三級必簽；changming、aurelian 帶敵意抽中；covenant 帶敵意沒抽中 */
     const state = await table({}, { helion: 3 });
     for (const rival of state.rivals) rival.hostile = true;
@@ -268,7 +268,7 @@ describe('T7 簽成之後換成維持協定，續簽與新加入', () => {
     assert.deepEqual(state.unlocked, unlocked, '簽成之後 state.unlocked 變了');
   });
 
-  test('成功一次：簽的家 agg ×0.95、care 不動、敵意清掉；信任 +2；好事與時間線不變；成員印續簽、第一次簽的印新加入並記進成員', async () => {
+  test('維持業界安全協定成功：簽的對手只降激進度、消掉敵意，玩家加信任、不算好事，第一次簽的對手記進成員', async () => {
     /* helion 帶敵意抽中、changming 沒中、aurelian 抽中、covenant 帶敵意沒中；成員是 helion 與 covenant */
     const state = await table({ treatySigned: true, treatyMembers: ['helion', 'covenant'] });
     byKey(state, 'helion').hostile = true;

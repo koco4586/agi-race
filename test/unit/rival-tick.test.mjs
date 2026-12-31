@@ -129,7 +129,7 @@ async function seasons(seed, turns, plainAt = -1) {
 const near = (got, want, msg) => assert.ok(Math.abs(got - want) < 1e-9, `${msg}：${got} 與 ${want}`);
 
 describe('長明每三季放一次', () => {
-  test('連跑六季：成長存進 bank、能力不動，第 2、5 季放出那三季的總和、bank 歸零；debt 照當季的成長；普通一家每季直接加', async () => {
+  test('長明的成長先存進 bank、每三季整筆放進能力，安全債照當季的成長加，普通一家每季直接加能力', async () => {
     const seed = 1;
     const { start, after: steady } = await seasons(seed, 6);
     assert.equal(start.bank, 0, '長明開局的 bank 不是 0');
@@ -173,7 +173,7 @@ async function riskAt(seed, debt) {
 }
 
 describe('對手的風險讀它自己的安全債', () => {
-  test('同一家同一季只差 debt：多的那一份風險高，每一點 debt 0.4~1.6（設計意圖：debt 是 care 進風險的兩條路之一；現值 0.8）', async () => {
+  test('對手的安全債每多一點，風險就跟著升：care 影響風險有兩條路，安全債是其中一條', async () => {
     for (let seed = 1; seed <= 8; seed++) {
       const [low, high] = [await riskAt(seed, 4), await riskAt(seed, 8)];
       assert.equal(high.cap, low.cap, `種子 ${seed}：兩份的能力不一樣，比的不只是 debt`);

@@ -208,7 +208,7 @@ describe('進度到 100 先問，選了「簽署」才簽', () => {
 });
 
 describe('不簽', () => {
-  test('記下拒簽；活著的每一家 agg −0.18、曙光 base ×0.55；沒簽、進度不動；時間線多一筆深紅框', async () => {
+  test('拒簽全球共管協議：記下拒簽，還在的對手激進度與曙光的推進速度下降，共管進度不動', async () => {
     const state = await fullState(100);
     const before = JSON.parse(JSON.stringify(state));
     await refuse(state);

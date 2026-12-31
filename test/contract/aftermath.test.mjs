@@ -212,7 +212,7 @@ describe('哪些局出頁、每一塊什麼時候印', () => {
 });
 
 describe('日期', () => {
-  test('「第 N 季」是存的 turn + 1；第三級那一行讀 relAt[那一家][3]、第二級讀 [2]；年季照存的 y / q 印', () => {
+  test('結算頁印跟對手的關係升到各級的日期，照存下來的那一季：第幾季讀 turn，年季讀 y 與 q，不從 turn 換算', () => {
     const probe = aftermathProbe('helion', true);
     assert.deepEqual([probe.relAt.helion[3].turn, probe.relAt.changming[2].turn], [44, 26], '前提：探針存的 turn');
     const rows = (lines) => lines.map((line) => strip(line).trim());

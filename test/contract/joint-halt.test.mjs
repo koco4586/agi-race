@@ -211,7 +211,7 @@ async function press(seed, good) {
 const lastTl = (run) => run.state.timeline[run.state.timeline.length - 1];
 
 describe('K3 轉了、是真的', () => {
-  test('能力 −8~16、安全投入 ×1.35、激進度 ×0.88、安全債 ×0.30、記仇；履約 −7、信任 +8；各記一筆', async () => {
+  test('轉鑰匙叫停對手、通報屬實：對手能力、激進度、安全債下降，安全投入上升並記仇，信任加分、履約扣分', async () => {
     const seed = await findSeed(async (seed) => (await press(seed, true)).state.haltReal === true);
     const { state, rival, before, was } = await press(seed, true);
     const drop = was.cap - rival.cap;
@@ -234,7 +234,7 @@ describe('K3 轉了、是真的', () => {
 });
 
 describe('K4 轉了、是誤判', () => {
-  test('能力照降、安全投入／激進度／安全債不動、記仇；信任 −6、履約 −7；時間線的字跟真的不同', async () => {
+  test('轉鑰匙叫停對手、通報是誤判：對手只降能力並記仇，信任與履約都扣分，時間線寫的跟通報屬實時不同', async () => {
     const seed = await findSeed(async (seed) => (await press(seed, true)).state.haltReal === false);
     const real = await press(await findSeed(async (seed) => (await press(seed, true)).state.haltReal === true), true);
     const { state, rival, before, was } = await press(seed, true);
@@ -258,7 +258,7 @@ describe('K5 不轉', () => {
     return run.state.haltReal === real && run.state.haltAsked > 0 && !run.state.haltCount;
   };
 
-  test('通報是真的，這一季結束在 RIVAL_DOOM；是誤判，什麼都沒發生；兩份都記下送過、時間線一項、後續不多印字', async () => {
+  test('不轉鑰匙：通報屬實的局這一季以 RIVAL_DOOM 收場，誤判的局什麼都沒發生，兩種都算送過一次通報', async () => {
     const real = await press(await findSeed(held(true)), false);
     assert.equal(real.rival.pendingDoom, true, '不轉、通報是真的，卻沒有排終局');
     assert.equal(checkEnd(real.state)[0], 'RIVAL_DOOM');

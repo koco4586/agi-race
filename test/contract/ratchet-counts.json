@@ -1,8 +1,6 @@
 {
   "以哪一次改動命名的測試檔": {},
   "名字裡有兩個以上分號的測試": {
-    "test/contract/accord-gate.test.mjs": 1,
-    "test/contract/accord-reveal.test.mjs": 1,
     "test/contract/advisors.test.mjs": 7,
     "test/contract/align-eff.test.mjs": 1,
     "test/contract/community.test.mjs": 1,
@@ -10,8 +8,6 @@
     "test/contract/echo-ago.test.mjs": 1,
     "test/contract/echo-anchors.test.mjs": 1,
     "test/contract/incident-odds.test.mjs": 1,
-    "test/contract/joint-halt-reach.test.mjs": 5,
-    "test/contract/joint-halt.test.mjs": 3,
     "test/contract/layout.test.mjs": 2,
     "test/contract/level-words.test.mjs": 1,
     "test/contract/money-why.test.mjs": 1,
@@ -23,7 +19,6 @@
     "test/contract/refs-facts.test.mjs": 1,
     "test/contract/select-disabled.test.mjs": 1,
     "test/contract/terminal-size.test.mjs": 1,
-    "test/contract/treaty.test.mjs": 2,
     "test/contract/valuation-license.test.mjs": 1,
     "test/unit/news-repeat.test.mjs": 1
   },
@@ -36,7 +31,6 @@
     "test/contract/decide-events.test.mjs": 1,
     "test/contract/event-confirm.test.mjs": 1,
     "test/contract/incident-odds.test.mjs": 1,
-    "test/contract/joint-halt.test.mjs": 1,
     "test/contract/layout.test.mjs": 2,
     "test/contract/milestone-floor.test.mjs": 1,
     "test/contract/origin-gates.test.mjs": 3,

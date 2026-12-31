@@ -157,17 +157,32 @@ describe('N1 必出', () => {
 });
 
 describe('N2 三個選項', () => {
-  test('頂回去記下 dawnWatch，另外兩項不記；三項的結算句都接了尾巴；dawnWatched 要簽約中', async () => {
+  test('談判桌上國防豁免那一則標成必出', () => {
     const e = TALK_EVENTS.find((one) => one.id === 'talkDefense');
     assert.equal(e.must, true, '談判那一則沒有標必出');
+  });
+
+  test('國防豁免那一則，頂回去才記下 dawnWatch，另外兩項不記', async () => {
+    const e = TALK_EVENTS.find((one) => one.id === 'talkDefense');
     const want = [true, false, false];
     for (const [i, opt] of e.opts.entries()) {
       const state = await makeState({ accord: 60 });
-      const line = opt.fx(state);
+      opt.fx(state);
       assert.equal(!!state.dawnWatch, want[i], `第 ${i + 1} 項的 dawnWatch`);
+    }
+  });
+
+  test('國防豁免那一則，三個選項的結算句都用那一項的 tail 收尾', async () => {
+    const e = TALK_EVENTS.find((one) => one.id === 'talkDefense');
+    for (const [i, opt] of e.opts.entries()) {
+      const state = await makeState({ accord: 60 });
+      const line = opt.fx(state);
       const tail = opt.fx.decl.tail;
       assert.ok(tail && String(line).endsWith(tail), `第 ${i + 1} 項的結算句沒有接尾巴：${line}`);
     }
+  });
+
+  test('頂回去過國防豁免的局，簽約之後曙光計畫才算在聯合監測裡', async () => {
     const state = await makeState({ dawnWatch: true });
     assert.equal(dawnWatched(state), false, '沒簽約也算在監測裡');
     state.united = true;
@@ -179,29 +194,53 @@ describe('N3 監測格', () => {
   /* 曙光那一列 */
   const dawnRow = (state, lines) => lines.find((line) => strip(line).includes(state.dawn.name));
 
-  test('在監測裡印監測格、不印「不受國際監管拘束」；不在監測裡照舊；對手頁同；44／96 欄不超寬', async () => {
+  /* 儀表板每一行過 fit：曙光計畫那一行比螢幕寬就截掉尾巴、不挪到下一行，這一點是設計定的；字在 98 欄核，寬度 46、98 兩種都核 */
+
+  test('曙光計畫在聯合監測裡時，監測格印它的風險等級，字用那一級的顏色', async () => {
     const watched = await watchedState();
     const [tint, word] = riskWord(dawnRisk(watched.dawn));
     assert.equal(strip(dawnCell(watched)), '監測 ' + word);
     assert.ok(dawnCell(watched).includes(tint + word), '等級字前面不是它的顏色');
+  });
+
+  test('曙光計畫在聯合監測裡時，儀表板那一行印監測格，不印「不受國際監管拘束」', async () => {
+    const watched = await watchedState();
+    const [, word] = riskWord(dawnRisk(watched.dawn));
+    await atSize(98, 50, () => {
+      const row = strip(dawnRow(watched, header(watched)));
+      assert.ok(row.includes('監測 ' + word) && !row.includes('不受國際監管拘束'), `儀表板：${row}`);
+    });
+  });
+
+  test('曙光計畫不在聯合監測裡時沒有監測格，儀表板那一行印「不受國際監管拘束」', async () => {
     const plain = await signedState();
     plain.dawn.revealed = true;
     const unsigned = await makeState({ turn: 30, dawnWatch: true });
     unsigned.dawn.revealed = true;
-    /* 儀表板每一行過 fit：曙光計畫那一行比螢幕寬就截掉尾巴、不挪到下一行，這一點是設計定的；字在 98 欄核，寬度 46、98 兩種都核 */
     await atSize(98, 50, () => {
-      const row = strip(dawnRow(watched, header(watched)));
-      assert.ok(row.includes('監測 ' + word) && !row.includes('不受國際監管拘束'), `儀表板：${row}`);
       for (const other of [plain, unsigned]) {
         const one = strip(dawnRow(other, header(other)));
         assert.ok(one.includes('不受國際監管拘束') && !one.includes('監測 '), `不在監測裡：${one}`);
         assert.equal(dawnCell(other), '');
       }
     });
+  });
+
+  test('曙光計畫在聯合監測裡時，對手頁也印它的監測格', async () => {
+    const watched = await watchedState();
+    const [, word] = riskWord(dawnRisk(watched.dawn));
     for (const cols of [46, 98]) {
       await atSize(cols, 50, () => {
         const page = rivalPages(watched).flat().map(strip);
         assert.ok(page.some((line) => line.includes('能力') && line.includes('監測 ' + word)), `${cols} 欄對手頁沒有曙光的監測格`);
+      });
+    }
+  });
+
+  test('曙光計畫在聯合監測裡時，儀表板與對手頁在寬窄兩種版面都沒有超寬的行', async () => {
+    const watched = await watchedState();
+    for (const cols of [46, 98]) {
+      await atSize(cols, 50, () => {
         fits(header(watched), cols + ' 欄儀表板');
         fits(rivalPages(watched).flat(), cols + ' 欄對手頁');
       });
@@ -284,7 +323,7 @@ describe('N6 不轉曙光', () => {
 });
 
 describe('N7 演練那一行', () => {
-  test('三個選項記下 drillSeat；三種抉擇頁不同；空窗而通報是真的，能力回退減半、效果行多一行', async () => {
+  test('第 41 條演練的三個選項，前兩項記下值班席補上了，第三項記下空窗沒有補', async () => {
     const drill = PACT_EVENTS.find((one) => one.id === 'pactDrill');
     const seats = [];
     for (const opt of drill.opts) {
@@ -293,13 +332,24 @@ describe('N7 演練那一行', () => {
       seats.push(state.drillSeat);
     }
     assert.deepEqual(seats, ['seat', 'seat', 'gap']);
+  });
+
+  test('第 41 條的抉擇頁，沒演練過、值班席補上、空窗沒補，三種的字各不相同', async () => {
     const state = await signedState();
     const rival = state.rivals[0];
     const pages = ['', 'seat', 'gap'].map((seat) => haltAskPage({ ...state, drillSeat: seat }, rival).story().map(strip).join('\n'));
     assert.equal(new Set(pages).size, 3, '補了、空窗、沒演練過三種抉擇頁有兩種一樣');
+  });
+
+  test('第 41 條鑰匙轉晚了的那一頁，比準時轉的那一頁多一行效果', async () => {
+    const state = await signedState();
+    const rival = state.rivals[0];
     const late = haltPressPage(state, rival, { drop: 6, rg: 5, real: true, late: true });
     const plain = haltPressPage(state, rival, { drop: 6, rg: 5, real: true });
     assert.equal(late.fx.length, plain.fx.length + 1, '轉晚了那一頁沒有多一行');
+  });
+
+  test('第 41 條演練的空窗沒補，轉鑰匙時通報屬實，對手的能力只降值班席補上時的一半', async () => {
     const press = async (seed, seat) => {
       const one = await signedState({ drillSeat: seat });
       const target = one.rivals[2];
@@ -373,13 +423,16 @@ describe('N9 按在你身上', () => {
     return { state, before };
   };
 
-  test('停：能力 −3~6、安全債 ×0.7、履約 +6；不停而對方轉了：能力 −3~6、履約 −7、信任 −6；沒轉什麼都沒動', async () => {
+  test('第 41 條，對方通報你、你停下那一輪：能力與安全債下降，公約履約度上升', async () => {
     const stop = await run(1, true);
     const drop = stop.before.cap - stop.state.cap;
     assert.ok(drop >= 3 && drop <= 6, `停：能力扣了 ${drop}`);
     assert.ok(Math.abs(stop.state.debt - stop.before.debt * 0.7) < 1e-9, '停：安全債');
     assert.equal(stop.state.pact, stop.before.pact + 6);
     assert.equal(lastTl(stop.state).kind, 'historic');
+  });
+
+  test('第 41 條，對方通報你、你不停而對方轉了鑰匙：能力、公約履約度與信任下降，安全債不動', async () => {
     const forcedSeed = await findSeed(async (seed) => {
       const one = await run(seed, false);
       return one.state.pact < one.before.pact;
@@ -391,6 +444,9 @@ describe('N9 按在你身上', () => {
     assert.equal(forced.state.trust, forced.before.trust - 6);
     assert.equal(forced.state.debt, forced.before.debt);
     assert.equal(lastTl(forced.state).kind, 'crimson');
+  });
+
+  test('第 41 條，對方通報你、你不停而對方也沒轉鑰匙：能力、公約履約度、信任與安全債都不動', async () => {
     const keptSeed = await findSeed(async (seed) => {
       const one = await run(seed, false);
       return one.state.cap === one.before.cap && one.state.pact === one.before.pact;
@@ -399,11 +455,28 @@ describe('N9 按在你身上', () => {
     assert.equal(kept.state.trust, kept.before.trust);
     assert.equal(kept.state.debt, kept.before.debt);
     assert.equal(lastTl(kept.state).kind, 'historic');
+  });
+
+  test('第 41 條，對方通報你之後，三種結果都記下送過、不再排著，時間線剛好多一筆', async () => {
+    const stop = await run(1, true);
+    const forcedSeed = await findSeed(async (seed) => {
+      const one = await run(seed, false);
+      return one.state.pact < one.before.pact;
+    });
+    const forced = await run(forcedSeed, false);
+    const keptSeed = await findSeed(async (seed) => {
+      const one = await run(seed, false);
+      return one.state.cap === one.before.cap && one.state.pact === one.before.pact;
+    });
+    const kept = await run(keptSeed, false);
     for (const one of [stop, forced, kept]) {
       assert.equal(one.state.selfHalt, false, '演完沒有清 selfHalt');
       assert.equal(one.state.selfAsked, one.before.turn, '沒有記 selfAsked');
       assert.equal(one.state.timeline.length, one.before.timeline.length + 1, '時間線不是剛好多一項');
     }
+  });
+
+  test('第 41 條，沒有排對方通報的季，state 不變，也不抽亂數', async () => {
     const idle = await signedState();
     assert.deepEqual(await measure(idle, () => selfHaltEvent(idle)), { same: true, drew: false }, '沒排的季也動了東西');
   });
@@ -420,10 +493,8 @@ describe('N10 組頁', () => {
     return body.filter((row, i) => row && (i === body.length - 1 || !body[i + 1]));
   };
 
-  test('按在你身上四頁與曙光兩頁：不寫 state、不抽亂數；兩項 stop／keep；框；不超寬、末行至少三個字', async () => {
+  test('第 41 條，對方通報你與曙光計畫被通報的那幾頁，組頁不改 state、不抽亂數', async () => {
     const state = await watchedState();
-    const results = { halted: selfResultPage('halted', { drop: 4.4, debtPart: '' }),
-      forced: selfResultPage('forced', { drop: 4.4 }), kept: selfResultPage('kept') };
     const dawnPress = (real) => haltPressPage(state, state.dawn, { drop: 12.3, rg: 5, real });
     const calls = [
       ['selfAskPage', () => selfAskPage(state).story()],
@@ -432,23 +503,60 @@ describe('N10 組頁', () => {
       ['曙光轉了兩頁', () => [true, false].map((real) => eventLines(dawnPress(real), state, {}, true))],
     ];
     for (const [name, fn] of calls) assert.deepEqual(await measure(state, fn), { same: true, drew: false }, name);
+  });
+
+  test('第 41 條，對方通報你的抉擇頁：兩項是停與不停，第一項標成好的選擇，只認數字鍵、不能退出', async () => {
+    const state = await watchedState();
     const ask = selfAskPage(state);
     assert.deepEqual(ask.items.map((it) => it.value), ['stop', 'keep']);
     assert.equal(ask.items[0].good, true);
     assert.deepEqual([ask.allowQuit, ask.confirm], [false, 'number']);
+  });
+
+  test('第 41 條，對方通報你的那幾頁：抉擇頁與你停下是金框，對方轉了是深紅框，都沒轉不帶框', async () => {
+    const state = await watchedState();
+    const results = { halted: selfResultPage('halted', { drop: 4.4, debtPart: '' }),
+      forced: selfResultPage('forced', { drop: 4.4 }), kept: selfResultPage('kept') };
+    const ask = selfAskPage(state);
     const story = ask.story().map(strip);
     assert.ok(story[3].trim().startsWith('╔') && story[4].includes('★  '), '抉擇頁的標題不在金框裡');
     assert.deepEqual(['halted', 'forced', 'kept'].map((kind) => [!!results[kind].gold, !!results[kind].crimson]),
       [[true, false], [false, true], [false, false]]);
+  });
+
+  test('第 41 條，曙光計畫被通報的抉擇頁，每一段都查得到字', async () => {
+    const state = await watchedState();
     assert.ok(!haltAskPage(state, state.dawn).story().join('').includes('undefined'), '曙光的抉擇頁有一段查不到');
+  });
+
+  test('第 41 條，曙光計畫被通報的抉擇頁，轉鑰匙那一項的短說明跟對手被通報時不同', async () => {
+    const state = await watchedState();
     assert.notEqual(haltAskPage(state, state.dawn).items[0].hint, haltAskPage(state, state.rivals[0]).items[0].hint,
       '曙光那一份第一項的 hint 跟四家一樣');
+  });
+
+  test('第 41 條，對方通報你與曙光計畫被通報的那幾頁，寬窄兩種版面都沒有超寬的行', async () => {
+    const state = await watchedState();
+    const results = { halted: selfResultPage('halted', { drop: 4.4, debtPart: '' }),
+      forced: selfResultPage('forced', { drop: 4.4 }), kept: selfResultPage('kept') };
+    const dawnPress = (real) => haltPressPage(state, state.dawn, { drop: 12.3, rg: 5, real });
     for (const cols of [46, 98]) {
       await atSize(cols, 44, () => {
         fits(selfAskPage(state).story(), cols + ' 欄按在你身上的抉擇頁');
         for (const kind of ['halted', 'forced', 'kept']) fits(eventLines(results[kind], state, {}, true), cols + ' 欄 ' + kind);
         fits(haltAskPage(state, state.dawn).story(), cols + ' 欄曙光的抉擇頁');
         for (const real of [true, false]) fits(eventLines(dawnPress(real), state, {}, true), cols + ' 欄曙光轉了');
+      });
+    }
+  });
+
+  test('第 41 條，對方通報你與曙光計畫被通報的那幾頁，每一段折行後最後一行至少三個字', async () => {
+    const state = await watchedState();
+    const results = { halted: selfResultPage('halted', { drop: 4.4, debtPart: '' }),
+      forced: selfResultPage('forced', { drop: 4.4 }), kept: selfResultPage('kept') };
+    const dawnPress = (real) => haltPressPage(state, state.dawn, { drop: 12.3, rg: 5, real });
+    for (const cols of [46, 98]) {
+      await atSize(cols, 44, () => {
         const texts = [];
         for (const page of [...Object.values(results), dawnPress(true), dawnPress(false)]) texts.push(...page.body);
         const rows = lastRows(texts, U.screenW - 6).map((row) => strip(row).trim())

@@ -62,11 +62,18 @@ const accordRows = (state) => {
 };
 
 describe('R1 共管協議要能力到 L4 才推得動', () => {
-  test('公信力 38、共管 99：能力 39.9 不開、40 開；公信力 37：能力 40 也不開；揭露頁跟 unlock 一致', async () => {
+  test('推動全球共管協議，公信力夠而且能力到 L4 才解鎖', async () => {
     for (const [cap, align, open] of [[39.9, 76, false], [40, 76, true], [40, 74, false], [55, 76, true]]) {
       const state = await revealed(cap, align);
       const where = `能力 ${cap}、公信力 ${credibility(state)}`;
       assert.equal(ACTION_ACCORD.unlock(state), open, where + '：unlock 不對');
+    }
+  });
+
+  test('曙光計畫第一份簡報，推得動全球共管協議時才印「新的行動」那一行', async () => {
+    for (const [cap, align, open] of [[39.9, 76, false], [40, 76, true], [40, 74, false], [55, 76, true]]) {
+      const state = await revealed(cap, align);
+      const where = `能力 ${cap}、公信力 ${credibility(state)}`;
       assert.equal(accordRows(state)[0] === OPEN, open, where + '：揭露頁跟 unlock 對不上');
     }
   });

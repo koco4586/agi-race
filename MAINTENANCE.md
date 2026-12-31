@@ -54,9 +54,9 @@
 | 測試 | 條數（tap 的 `# pass`） |
 |---|---:|
 | `test/unit/` | 267 |
-| `test/contract/` | 1118 |
+| `test/contract/` | 1149 |
 | `test/regression/` | 58 |
-| 合計（`npm test`） | 1443 |
+| 合計（`npm test`） | 1474 |
 <!-- /gen:tests -->
 
 兩張都是 `tools/doc-blocks.mjs` 產的：上面那張數 `.mjs`，加了或刪了檔就跑 `npm run check -- --fast --write`；這一張是一鍵檢查完整那一次跑三層時收的，加了或刪了測試就跑 `npm run check -- --write`。行數不寫：每一筆都會變，要看就跑 `find src -name '*.mjs' | xargs wc -l`。

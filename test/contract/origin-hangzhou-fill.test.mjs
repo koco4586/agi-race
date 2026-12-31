@@ -134,11 +134,14 @@ const deskLine = (state) => '民意：' + moodWord(state.mood)[1] + '　　你�
 const EVENTS = [...MINOR, ...CHAINS, ...Object.values(CHAIN_FOLLOWUPS)].filter((e) => e && Array.isArray(e.opts));
 
 describe('F1 公司地位七階在這一格讀這一格自己那一組名字', () => {
-  test('STAGE_NAMES.hangzhou 逐字是那七個、表沒有原型；stageName 對這一格回這一組，查不到的開局回 STAGES 的名字', () => {
-    assert.ok(STAGE_NAMES && Object.getPrototypeOf(STAGE_NAMES) === null, 'STAGE_NAMES 不在或有原型');
+  test('開源開局的七個公司地位名字逐字照定稿，stageName 回的也是這七個名字', () => {
     assert.deepEqual(STAGE_NAMES[HZ], NAMES, 'STAGE_NAMES.hangzhou 不是定稿那七個名字');
     assert.equal(NAMES.length, STAGES.length, '名字的階數跟 STAGES 對不上');
     assert.deepEqual(NAMES.map((name, i) => stageName(HZ, i)), NAMES, 'stageName 對這一格回的不是這一組名字');
+  });
+
+  test('沒有自己那一組名字的開局，stageName 回 STAGES 的共用名字', () => {
+    assert.ok(STAGE_NAMES && Object.getPrototypeOf(STAGE_NAMES) === null, 'STAGE_NAMES 不在或有原型');
     const shared = STAGES.map((stage) => stage.n);
     const misses = [...KEYS.filter((key) => !(key in STAGE_NAMES)), null, undefined, 'toString', 'constructor'];
     assert.ok(misses.length >= 6, '查不到的開局少了');
@@ -176,7 +179,7 @@ describe('F2 讀名字的地方', () => {
 });
 
 describe('F3 升階那一頁在這一格讀這一格的名字與內文', () => {
-  test('stagePage：這一格階 1~6 標題是名字、內文是 STAGE_BODY 那一段、沒有佔位與這一格沒有的東西；另外三格照 STAGE_EVENTS', async () => {
+  test('stagePage：開源開局的大標題是那一階的名字，內文是 STAGE_BODY 那一段', async () => {
     assert.ok(STAGE_BODY && Object.getPrototypeOf(STAGE_BODY) === null, 'STAGE_BODY 不在或有原型');
     assert.equal(STAGE_BODY[HZ].length, STAGES.length, 'STAGE_BODY 這一格的段數跟 STAGES 的階數對不上');
     assert.equal(STAGE_BODY[HZ][0], null, '第 0 階沒有升階頁');
@@ -187,16 +190,38 @@ describe('F3 升階那一頁在這一格讀這一格的名字與內文', () => {
       assert.equal(page.kicker, '公司地位 · ' + NAMES[st - 1] + ' → ' + NAMES[st], where + '的 kicker');
       assert.equal(page.title, NAMES[st], where + '的標題');
       assert.deepEqual(page.body, STAGE_BODY[HZ][st], where + '的內文不是 STAGE_BODY 那一段');
+    }
+  });
+
+  test('stagePage：開源開局每一階的內文有字、沒有佔位、不提這個開局沒有的東西', async () => {
+    const hz = await mid(HZ, { osPicks: ['full'] });
+    for (let st = 1; st < STAGES.length; st++) {
+      const page = stagePage(hz, st - 1, st);
+      const where = '第 ' + st + ' 階';
       assert.ok(Array.isArray(page.body) && page.body.some((para) => para.trim()), where + '的內文是空的');
       const text = [page.title, ...page.body].join('\n');
       assert.ok(!text.includes('（佔位'), where + '還有佔位');
       for (const word of NOT_HERE) assert.ok(!text.includes(word), where + '寫到「' + word + '」');
+    }
+  });
+
+  test('stagePage：沒有自己那一組名字的開局照 STAGE_EVENTS 印標題與內文', async () => {
+    const hz = await mid(HZ, { osPicks: ['full'] });
+    for (let st = 1; st < STAGES.length; st++) {
+      const where = '第 ' + st + ' 階';
       for (const key of OTHERS.filter((key) => !(key in STAGE_NAMES))) {
         const other = stagePage({ ...hz, origin: key }, st - 1, st);
         assert.equal(other.title, STAGE_EVENTS[st].t, key + ' ' + where + '的標題');
         assert.deepEqual(other.body, STAGE_EVENTS[st].b, key + ' ' + where + '的內文');
         assert.equal(other.kicker, '公司地位 · ' + stageName(key, st - 1) + ' → ' + stageName(key, st), key + ' ' + where + '的 kicker');
       }
+    }
+  });
+
+  test('stagePage：台北開局的大標題是那一階的名字，內文讀台北那一組、照季換字', async () => {
+    const hz = await mid(HZ, { osPicks: ['full'] });
+    for (let st = 1; st < STAGES.length; st++) {
+      const where = '第 ' + st + ' 階';
       /* 台北有自己那一組名字與內文：大標題是名字，內文是 STAGE_BODY.taipei 那一段，讀季的那幾句照 state.q 換（stageBody） */
       const tp = { ...hz, origin: 'taipei' };
       const taipei = stagePage(tp, st - 1, st);
@@ -207,9 +232,40 @@ describe('F3 升階那一頁在這一格讀這一格的名字與內文', () => {
     }
   });
 
-  test('checkStage：這一格升一階，畫面有 kicker 的兩個名字、名字標題、那一段內文，時間線記這一格的名字；' +
-       '同一份 state 換成車庫，數值變化逐欄相同', async () => {
+  test('checkStage 升一階畫的那一頁印著開源開局前後兩階的名字、名字標題與這一階的內文', async () => {
     const squash = (text) => text.replace(/\s+/g, '');
+    for (let st = 1; st < STAGES.length; st++) {
+      /* 地位 = 能力 × 0.96 + 信任 × 0.24 + 人才 × 0.20 − 20；這樣造出來是門檻 + 1 */
+      const over = { stage: st - 1, cap: (STAGES[st].at - 1) / 0.96, trust: 50, talent: 50, osPicks: ['full'] };
+      const hz = await mid(HZ, over);
+      const lines = await draw(() => checkStage(hz));
+      const where = '第 ' + st + ' 階';
+      assert.equal(hz.stage, st, where + '：探針沒有升上去');
+      assert.ok(lines.some((line) => line.includes('公司地位 · ' + NAMES[st - 1] + ' → ' + NAMES[st])), where + '的 kicker');
+      assert.ok(lines.some((line) => line.trim() === NAMES[st]), where + '沒有名字那一行標題');
+      const shown = squash(lines.join(''));
+      for (const para of STAGE_BODY[HZ][st]) assert.ok(shown.includes(squash(para)), where + '少了「' + para + '」');
+    }
+  });
+
+  test('checkStage 升一階，時間線記的名字照開局：開源開局記自己的，車庫開局記共用的', async () => {
+    for (let st = 1; st < STAGES.length; st++) {
+      /* 地位 = 能力 × 0.96 + 信任 × 0.24 + 人才 × 0.20 − 20；這樣造出來是門檻 + 1 */
+      const over = { stage: st - 1, cap: (STAGES[st].at - 1) / 0.96, trust: 50, talent: 50, osPicks: ['full'] };
+      const hz = await mid(HZ, over);
+      const garage = await mid('garage', over);
+      hz.timeline = [];
+      garage.timeline = [];
+      await draw(() => checkStage(hz));
+      await draw(() => checkStage(garage));
+      const where = '第 ' + st + ' 階';
+      assert.equal(hz.stage, st, where + '：探針沒有升上去');
+      assert.equal(hz.timeline.at(-1).text, 'Prophecy 成為「' + NAMES[st] + '」', where + '的時間線');
+      assert.equal(garage.timeline.at(-1).text, 'Prophecy 成為「' + STAGES[st].n + '」', where + '車庫的時間線');
+    }
+  });
+
+  test('checkStage 升一階的數值變化，開源開局跟車庫開局逐欄相同', async () => {
     const numbers = (state) => JSON.stringify({ ...state, origin: '', timeline: state.timeline.length });
     for (let st = 1; st < STAGES.length; st++) {
       /* 地位 = 能力 × 0.96 + 信任 × 0.24 + 人才 × 0.20 − 20；這樣造出來是門檻 + 1 */
@@ -219,16 +275,10 @@ describe('F3 升階那一頁在這一格讀這一格的名字與內文', () => {
       hz.timeline = [];
       garage.timeline = [];
       assert.equal(numbers(hz), numbers(garage), '兩份探針一開始就不一樣');
-      const lines = await draw(() => checkStage(hz));
+      await draw(() => checkStage(hz));
       await draw(() => checkStage(garage));
       const where = '第 ' + st + ' 階';
       assert.equal(hz.stage, st, where + '：探針沒有升上去');
-      assert.ok(lines.some((line) => line.includes('公司地位 · ' + NAMES[st - 1] + ' → ' + NAMES[st])), where + '的 kicker');
-      assert.ok(lines.some((line) => line.trim() === NAMES[st]), where + '沒有名字那一行標題');
-      const shown = squash(lines.join(''));
-      for (const para of STAGE_BODY[HZ][st]) assert.ok(shown.includes(squash(para)), where + '少了「' + para + '」');
-      assert.equal(hz.timeline.at(-1).text, 'Prophecy 成為「' + NAMES[st] + '」', where + '的時間線');
-      assert.equal(garage.timeline.at(-1).text, 'Prophecy 成為「' + STAGES[st].n + '」', where + '車庫的時間線');
       assert.equal(numbers(hz), numbers(garage), where + '：這一格的數值變化跟車庫不一樣');
     }
   });
@@ -259,7 +309,7 @@ describe('F4 這一格的名字與新寫的段落放得下、折行不切開英�
     assert.equal(bad.length, 0, report('44 欄放不下或被截掉的名字與標題列', bad));
   });
 
-  test('升階頁六段、開源提案頁的標題與內文、事實行兩支、回聲行：38 欄折完末行至少三個字，screenW 44~96 不切開英數', async () => {
+  test('開源開局的升階頁與開源提案頁，每一段 38 欄折完末行至少三個字', async () => {
     const state = await mid(HZ);
     const paras = new Map();
     for (let st = 1; st < STAGES.length; st++) {
@@ -285,6 +335,35 @@ describe('F4 這一格的名字與新寫的段落放得下、折行不切開英�
       if (!para.trim()) continue;
       const rows = wrap(para, 38);
       if (rows.length > 1 && letters(rows.at(-1)) < 3) bad.push(where + '：38 欄末行只剩「' + rows.at(-1) + '」：' + para);
+    }
+    assert.ok(paras.size >= 30, '只收到 ' + paras.size + ' 段');
+    assert.equal(bad.length, 0, report('38 欄折完末行太短或切開英數的段落', bad));
+  });
+
+  test('開源開局的升階頁與開源提案頁，每一段在畫面 44～96 欄寬都不切開英數', async () => {
+    const state = await mid(HZ);
+    const paras = new Map();
+    for (let st = 1; st < STAGES.length; st++) {
+      STAGE_BODY[HZ][st].forEach((para, k) => paras.set(strip(para), '升階頁第 ' + st + ' 階第 ' + (k + 1) + ' 段'));
+    }
+    const labels = openSourcePage(state, 1).items.map((it) => it.label);
+    const leaders = [...state.rivals.map((rival) => rival.name), '任何對手'];
+    const facts = [];
+    for (const leader of leaders) for (const picked of labels) for (const lead of [0, 2, 4.1, 12, 88.8]) {
+      /* 上一代的能力到不了 100（能力 100 遊戲就結束），最寬的數是 99.9 */
+      for (const [lastGen, ordinal] of [[17, '最強'], [51.8, '第二強'], [99.9, '第六強'], [99.9, '第 7 強']]) {
+        facts.push({ lastGen, ordinal, lead, dominant: lead > 4, narrow: lead > 0 && lead <= 4, leader, picked });
+      }
+    }
+    OS_PAGES.forEach((page, idx) => {
+      for (const fact of facts) {
+        paras.set(strip(page.title(state, fact)), '開源提案第 ' + (idx + 1) + ' 次的標題');
+        for (const para of page.body(state, fact)) paras.set(strip(para), '開源提案第 ' + (idx + 1) + ' 次');
+      }
+    });
+    const bad = [];
+    for (const [para, where] of paras) {
+      if (!para.trim()) continue;
       for (let sw = 44; sw <= 96; sw++) {
         const hits = alnumSplits(para, wrap(para, sw - 6));
         if (hits.length) bad.push(where + '：screenW ' + sw + ' 切開英數：' + hits.join('') + ' ' + para);
@@ -299,8 +378,7 @@ describe('F5 開源提案頁的通用字', () => {
   /* story 裡考據那一行的前一行（內文之後的空行）是第幾行 */
   const cutOf = (story) => story.findIndex((line) => strip(line).trim().startsWith('考據')) - 1;
 
-  test('三頁 × 四個開局 × 領先與不領先 × 上一次四種：沒有佔位，通用的那一部分四個開局逐字相同；' +
-       '事實行帶上一代能力與世界排名，領先那一支帶最強那一家、領先幾點與黃字', async () => {
+  test('開源提案三頁在每一個開局都沒有佔位', async () => {
     const base = await mid('garage');
     const lead = { ...base, dawn: { ...base.dawn, cap: 10 },
       rivals: base.rivals.map((rival) => ({ ...rival, cap: rival.key === 'changming' ? 30 : 20 })) };
@@ -315,6 +393,24 @@ describe('F5 開源提案頁的通用字', () => {
       for (const key of KEYS) {
         const page = pages[key];
         assert.ok(!page.title.includes('（佔位') && !page.story.map(strip).join('\n').includes('（佔位'), key + ' ' + where + '還有佔位');
+      }
+    }
+  });
+
+  test('開源提案三頁通用的標題與內文，四個開局逐字相同', async () => {
+    const base = await mid('garage');
+    const lead = { ...base, dawn: { ...base.dawn, cap: 10 },
+      rivals: base.rivals.map((rival) => ({ ...rival, cap: rival.key === 'changming' ? 30 : 20 })) };
+    const trail = { ...base, rivals: base.rivals.map((rival) => ({ ...rival, cap: 60 })) };
+    assert.ok(openSourcePage(lead, 1).dominant && !openSourcePage(trail, 1).dominant, '探針沒有造出領先與不領先兩支');
+    const values = openSourcePage(base, 1).items.map((it) => it.value);
+    for (const probe of [lead, trail]) for (const value of values) for (let n = 1; n <= 3; n++) {
+      const states = Object.fromEntries(KEYS.map((key) => [key, { ...probe, origin: key, osPicks: [value] }]));
+      const pages = Object.fromEntries(KEYS.map((key) => [key, openSourcePage(states[key], n)]));
+      const plain = pages.garage;
+      const where = '第 ' + n + ' 次（' + (plain.dominant ? '領先' : '不領先') + '，上一次 ' + value + '）';
+      for (const key of KEYS) {
+        const page = pages[key];
         const extra = OS_EXTRA[key]
           ? OS_EXTRA[key](states[key], page.fact, n).flatMap((para) => wrap(para, U.screenW - 6)).map((row) => '   ' + row) : [];
         const cut = cutOf(page.story);
@@ -322,15 +418,79 @@ describe('F5 開源提案頁的通用字', () => {
         assert.deepEqual([...page.story.slice(0, cut - extra.length), ...page.story.slice(cut)], plain.story,
           key + ' ' + where + '：通用的那一部分跟車庫不一樣');
       }
+    }
+  });
+
+  test('開源提案三頁畫出來的內文就是 OS_PAGES 那一份', async () => {
+    const base = await mid('garage');
+    const lead = { ...base, dawn: { ...base.dawn, cap: 10 },
+      rivals: base.rivals.map((rival) => ({ ...rival, cap: rival.key === 'changming' ? 30 : 20 })) };
+    const trail = { ...base, rivals: base.rivals.map((rival) => ({ ...rival, cap: 60 })) };
+    assert.ok(openSourcePage(lead, 1).dominant && !openSourcePage(trail, 1).dominant, '探針沒有造出領先與不領先兩支');
+    const values = openSourcePage(base, 1).items.map((it) => it.value);
+    for (const probe of [lead, trail]) for (const value of values) for (let n = 1; n <= 3; n++) {
+      const states = Object.fromEntries(KEYS.map((key) => [key, { ...probe, origin: key, osPicks: [value] }]));
+      const pages = Object.fromEntries(KEYS.map((key) => [key, openSourcePage(states[key], n)]));
+      const plain = pages.garage;
+      const where = '第 ' + n + ' 次（' + (plain.dominant ? '領先' : '不領先') + '，上一次 ' + value + '）';
       const paras = OS_PAGES[n - 1].body(states.garage, plain.fact);
       const rendered = paras.flatMap((para) => wrap(para, U.screenW - 6)).map((row) => '   ' + row);
       assert.deepEqual(plain.story.slice(5, 5 + rendered.length), rendered, where + '：畫出來的不是 OS_PAGES 那一份');
-      const [fact, branch] = paras.slice(1, 3);
+    }
+  });
+
+  test('開源提案的事實行寫著上一代能力與世界排名', async () => {
+    const base = await mid('garage');
+    const lead = { ...base, dawn: { ...base.dawn, cap: 10 },
+      rivals: base.rivals.map((rival) => ({ ...rival, cap: rival.key === 'changming' ? 30 : 20 })) };
+    const trail = { ...base, rivals: base.rivals.map((rival) => ({ ...rival, cap: 60 })) };
+    assert.ok(openSourcePage(lead, 1).dominant && !openSourcePage(trail, 1).dominant, '探針沒有造出領先與不領先兩支');
+    const values = openSourcePage(base, 1).items.map((it) => it.value);
+    for (const probe of [lead, trail]) for (const value of values) for (let n = 1; n <= 3; n++) {
+      const states = Object.fromEntries(KEYS.map((key) => [key, { ...probe, origin: key, osPicks: [value] }]));
+      const pages = Object.fromEntries(KEYS.map((key) => [key, openSourcePage(states[key], n)]));
+      const plain = pages.garage;
+      const where = '第 ' + n + ' 次（' + (plain.dominant ? '領先' : '不領先') + '，上一次 ' + value + '）';
+      const paras = OS_PAGES[n - 1].body(states.garage, plain.fact);
+      const [fact] = paras.slice(1, 3);
       assert.ok(fact.includes(String(round1(plain.fact.lastGen))) && fact.includes(plain.fact.ordinal), where + '的事實行：' + fact);
+    }
+  });
+
+  test('領先很大時，開源提案事實行的下一句是黃字，寫著最強那一家與領先幾點', async () => {
+    const base = await mid('garage');
+    const lead = { ...base, dawn: { ...base.dawn, cap: 10 },
+      rivals: base.rivals.map((rival) => ({ ...rival, cap: rival.key === 'changming' ? 30 : 20 })) };
+    const trail = { ...base, rivals: base.rivals.map((rival) => ({ ...rival, cap: 60 })) };
+    assert.ok(openSourcePage(lead, 1).dominant && !openSourcePage(trail, 1).dominant, '探針沒有造出領先與不領先兩支');
+    const values = openSourcePage(base, 1).items.map((it) => it.value);
+    for (const probe of [lead, trail]) for (const value of values) for (let n = 1; n <= 3; n++) {
+      const states = Object.fromEntries(KEYS.map((key) => [key, { ...probe, origin: key, osPicks: [value] }]));
+      const pages = Object.fromEntries(KEYS.map((key) => [key, openSourcePage(states[key], n)]));
+      const plain = pages.garage;
+      const where = '第 ' + n + ' 次（' + (plain.dominant ? '領先' : '不領先') + '，上一次 ' + value + '）';
+      const paras = OS_PAGES[n - 1].body(states.garage, plain.fact);
+      const [, branch] = paras.slice(1, 3);
       if (plain.dominant) {
         assert.ok(branch.startsWith(C.Yel), where + '領先那一支不是黃字');
         assert.ok(branch.includes(plain.fact.leader) && branch.includes(String(round1(plain.fact.lead))), where + '：領先那一支沒有帶最強那一家或領先幾點：' + branch);
       }
+    }
+  });
+
+  test('第 2、3 次開源提案多一行回聲，寫著上一次選的那一項', async () => {
+    const base = await mid('garage');
+    const lead = { ...base, dawn: { ...base.dawn, cap: 10 },
+      rivals: base.rivals.map((rival) => ({ ...rival, cap: rival.key === 'changming' ? 30 : 20 })) };
+    const trail = { ...base, rivals: base.rivals.map((rival) => ({ ...rival, cap: 60 })) };
+    assert.ok(openSourcePage(lead, 1).dominant && !openSourcePage(trail, 1).dominant, '探針沒有造出領先與不領先兩支');
+    const values = openSourcePage(base, 1).items.map((it) => it.value);
+    for (const probe of [lead, trail]) for (const value of values) for (let n = 1; n <= 3; n++) {
+      const states = Object.fromEntries(KEYS.map((key) => [key, { ...probe, origin: key, osPicks: [value] }]));
+      const pages = Object.fromEntries(KEYS.map((key) => [key, openSourcePage(states[key], n)]));
+      const plain = pages.garage;
+      const where = '第 ' + n + ' 次（' + (plain.dominant ? '領先' : '不領先') + '，上一次 ' + value + '）';
+      const paras = OS_PAGES[n - 1].body(states.garage, plain.fact);
       if (n > 1) assert.ok(paras.some((para) => para.includes(plain.fact.picked)), where + '沒有回聲行');
     }
   });
@@ -421,11 +581,9 @@ describe('F6 這一格每一個灰項印自己的一句行內理由', () => {
 describe('F7 擴建算力叢集的說明在這一格讀這一格自己那一條', () => {
   const compute = ACTIONS.find((a) => a.id === 'compute');
 
-  test('這一格在能力 0、10、…、90 讀自己那一條的第 k 層：十層、各兩行、各不相同、每行 66 欄以內、沒有佔位；旗標不影響', async () => {
+  test('開源開局的算力說明是一級一層的十層，每層兩行、放得下、沒有佔位、各不相同', () => {
     const ladder = COMPUTE_BY_ORIGIN && COMPUTE_BY_ORIGIN[HZ];
     assert.equal(typeof ladder, 'function', 'COMPUTE_BY_ORIGIN 沒有這一格');
-    assert.ok(Object.getPrototypeOf(COMPUTE_BY_ORIGIN) === null, 'COMPUTE_BY_ORIGIN 有原型');
-    assert.equal(compute.tag.ladders[HZ], ladder, 'tag.ladders 沒有掛這一條');
     assert.deepEqual(ladder.tiers, CAPS, '不是一級一層的十層');
     const layers = CAPS.map((cap) => ladder({ cap, marks: {} }));
     for (const [k, lines] of layers.entries()) {
@@ -436,6 +594,14 @@ describe('F7 擴建算力叢集的說明在這一格讀這一格自己那一條'
       }
     }
     assert.equal(new Set(layers.map((lines) => lines.join('|'))).size, CAPS.length, '有兩層是同一組字');
+  });
+
+  test('行動選單的算力說明照能力讀開源開局自己那一條，星際之門的旗標不影響', async () => {
+    const ladder = COMPUTE_BY_ORIGIN && COMPUTE_BY_ORIGIN[HZ];
+    assert.equal(typeof ladder, 'function', 'COMPUTE_BY_ORIGIN 沒有這一格');
+    assert.ok(Object.getPrototypeOf(COMPUTE_BY_ORIGIN) === null, 'COMPUTE_BY_ORIGIN 有原型');
+    assert.equal(compute.tag.ladders[HZ], ladder, 'tag.ladders 沒有掛這一條');
+    const layers = CAPS.map((cap) => ladder({ cap, marks: {} }));
     for (const [k, cap] of CAPS.entries()) for (const flags of FLAGS) {
       const state = await mid(HZ, { cap, ...flags });
       assert.deepEqual(actionItems(state).find((it) => it.value === 'compute').tag, layers[k],

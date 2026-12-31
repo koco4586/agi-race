@@ -1,5 +1,6 @@
 import { menuBodyH, paged, select } from './core/term.mjs';
-import { C, chance, rand, randFloat, randInt, round0, round1, screenW, termRows, usd, usdUp, wrap } from './core/util.mjs';
+import { bodyRows, C, chance, rand, randFloat, randInt, refRows, round0 } from './core/util.mjs';
+import { round1, termRows, usd, usdUp } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
 import { clampAll, giftInflation, repriceRun, repriceTxt, say, smallSpendInflation, trainCost } from './derive.mjs';
 import { alignDecay, alignShown, BARRED_WHY, debtDropText, debtShown, gainDecay, wageInflation } from './derive.mjs';
@@ -21,7 +22,7 @@ import { tl } from './timeline.mjs';
  *   choiceEvent()   畫成一頁抉擇，等玩家按鍵；考據照開局換字（refOf 讀 refBy）
  *   repriceRun()    跑 fx，把它動到的金額一起換算
  *   remember / tl   記進選擇的記憶層與時間線
- * later(state, n, id, data) 排程一個 n 季之後回來找你的後續事件。
+ * later(state, turns, id, data) 排程一個 turns 季之後回來找你的後續事件。
  *
  * 檔案後半是**宣告式效果**（FIELDS 與 effect()）—— 內容檔寫 fx 的那個詞彙表。
  * 它落在這裡而不是自己一個模組，是因為它要用的函式散在 derive / accord /
@@ -34,19 +35,19 @@ import { tl } from './timeline.mjs';
 export const EC = { red: C.Red, yellow: C.Yel, green: C.Grn, cyan: C.Cyn, gold: C.gold, gray: C.gray, magenta: C.Mag };
 
 export function autoColor(k) {
-  const t = k || '';
-  if (t.indexOf('事故') >= 0 || t.indexOf('基建') >= 0 || t.indexOf('訴訟') >= 0) return C.Yel;
-  if (t.indexOf('內部') >= 0 || t.indexOf('人才') >= 0) return C.Mag;
-  if (t.indexOf('政治') >= 0 || t.indexOf('治理') >= 0) return C.Cyn;
-  if (t.indexOf('社群') >= 0 || t.indexOf('科研') >= 0) return C.Grn;
+  const text = k || '';
+  if (text.indexOf('事故') >= 0 || text.indexOf('基建') >= 0 || text.indexOf('訴訟') >= 0) return C.Yel;
+  if (text.indexOf('內部') >= 0 || text.indexOf('人才') >= 0) return C.Mag;
+  if (text.indexOf('政治') >= 0 || text.indexOf('治理') >= 0) return C.Cyn;
+  if (text.indexOf('社群') >= 0 || text.indexOf('科研') >= 0) return C.Grn;
   return C.Cyn;
 }
 
 export function weighted(pool, wf) {
-  const w = wf || ((e) => e.w || 1);
-  const tot = pool.reduce((a, e) => a + w(e), 0);
-  let r = rand() * tot;
-  for (const e of pool) { r -= w(e); if (r <= 0) return e; }
+  const weightOf = wf || ((e) => e.w || 1);
+  const tot = pool.reduce((total, e) => total + weightOf(e), 0);
+  let remaining = rand() * tot;
+  for (const e of pool) { remaining -= weightOf(e); if (remaining <= 0) return e; }
   return pool[pool.length - 1];
 }
 
@@ -71,9 +72,9 @@ const evWeight = (state) => (e) => (e.w || 1) * afterBoost(e, state);
  * 方向從 cost 認：會扣錢的選項一律有 cost，而且等於它扣的數字
  * （option-cost 那條守著），所以沒有 cost 又寫了金額的就是進帳型。
  */
-const optionK = (state, o) => {
-  if (!o.cost) return giftInflation(state);
-  return o.wage ? wageInflation(state) : smallSpendInflation(state);
+const optionK = (state, opt) => {
+  if (!opt.cost) return giftInflation(state);
+  return opt.wage ? wageInflation(state) : smallSpendInflation(state);
 };
 
 /* 選項扣款走哪一條曲線，就是 repriceRun 的第四個參數：掛 wage: true 的是 'wage'（人的曲線），其餘是 true（零花錢）。 */
@@ -81,7 +82,7 @@ export const optionCurve = (opt) => (opt.wage ? 'wage' : true);
 
 /*
  * 選項的名字與說明照開局換字：labelBy／tagBy 是以 state.origin 為鍵的表（沒有原型，形狀同 barredWhy，值是一行字），
- * 查得到讀它，查不到讀 o.label／o.tag。只讀 state.origin。
+ * 查得到讀它，查不到讀 opt.label／opt.tag。只讀 state.origin。
  */
 const labelOf = (state, opt) => (opt.labelBy && opt.labelBy[state.origin]) || opt.label;
 const tagOf = (state, opt) => (opt.tagBy && opt.tagBy[state.origin]) || opt.tag;
@@ -111,27 +112,28 @@ export const refOf = (state, e) => (e.refBy && e.refBy[state.origin]) || e.ref;
  * 開局閘掉的那一項永遠是灰的。
  */
 export function optionItems(state, e) {
-  const bars = e.opts.map((o) => o.barred && o.barred[state.origin]);
-  const items = e.opts.map((o, i) => {
-    const k = optionK(state, o);
+  const bars = e.opts.map((opt) => opt.barred && opt.barred[state.origin]);
+  const items = e.opts.map((opt, i) => {
+    const k = optionK(state, opt);
     const bar = bars[i];
-    const why = o.barredWhy && o.barredWhy[state.origin];
+    const why = opt.barredWhy && opt.barredWhy[state.origin];
     // 留一點緩衝，別讓單一選擇直接送走你
-    const need = o.cost ? round0(o.cost * k) + trainCost(state) * 0.5 : 0;
+    const need = opt.cost ? round0(opt.cost * k) + trainCost(state) * 0.5 : 0;
     return {
-      label: labelOf(state, o), hint: repriceTxt(o.hint, k), tag: bar ? bar(state) : repriceTxt(tagOf(state, o), k),
-      value: i, good: o.good,
-      disabled: !!bar || !!(o.cost && state.money < need),
-      reason: bar ? why || BARRED_WHY : o.cost ? '資金不足（需 ' + usdUp(need) + '：選項加半次訓練的錢）' : '',
+      label: labelOf(state, opt), hint: repriceTxt(opt.hint, k),
+      tag: bar ? bar(state) : repriceTxt(tagOf(state, opt), k),
+      value: i, good: opt.good,
+      disabled: !!bar || !!(opt.cost && state.money < need),
+      reason: bar ? why || BARRED_WHY : opt.cost ? '資金不足（需 ' + usdUp(need) + '：選項加半次訓練的錢）' : '',
     };
   });
   if (items.every((it) => it.disabled)) items.forEach((it, i) => { if (!bars[i]) it.disabled = false; });
   return items;
 }
 
-/* 排程一個 n 季之後回來找你的後續事件 */
-export function later(state, n, id, data) {
-  state.pending.push({ at: state.turn + n, id, data: data || {} });
+/* 排程一個 turns 季之後回來找你的後續事件 */
+export function later(state, turns, id, data) {
+  state.pending.push({ at: state.turn + turns, id, data: data || {} });
 }
 
 /* ═══════════ 宣告式效果 ═══════════
@@ -374,7 +376,7 @@ function applyEffect(state, decl, data) {
 /*
  * 把一份效果宣告變成一個 fx 函式。呼叫端完全不必知道有這件事 ——
  * 拿到的東西跟手寫的 fx 一樣是 `(state, data) => 摘要`，
- * 所以 repriceRun(state, () => o.fx(state, data), …) 那十幾處一行都不用動。
+ * 所以 repriceRun(state, () => opt.fx(state, data), …) 那十幾處一行都不用動。
  *
  * 宣告會掛回函式身上（fn.decl）。memory.mjs 的 marksOf() 讀的是它 ——
  * 掃原始碼推不出側寫，施加器的原始碼裡一個 state.trust += 都沒有。
@@ -401,13 +403,13 @@ export function effect(decl) {
  */
 const SAFE_MARK = { open: 2, mend: 2, cover: -2, defer: -1 };
 const safePolicy = (e) => (!process.env.SAFE ? undefined : (ok) => {
-  const score = (o) => {
-    const opt = e.opts[o.i] || {};
-    let s = opt.good ? 1 : 0;
-    for (const m of marksOf(opt)) s += SAFE_MARK[m] || 0;
-    return s;
+  const score = (slot) => {
+    const opt = e.opts[slot.i] || {};
+    let points = opt.good ? 1 : 0;
+    for (const mark of marksOf(opt)) points += SAFE_MARK[mark] || 0;
+    return points;
   };
-  return ok.reduce((a, b) => (score(b) > score(a) ? b : a));
+  return ok.reduce((top, one) => (score(one) > score(top) ? one : top));
 });
 
 /*
@@ -426,13 +428,13 @@ export async function choiceEvent(state, e, data, kind) {
   story.push('');
   story.push('  ' + C.bold + C.Wht + title + C.reset);
   story.push('');
-  for (const p of body) for (const l of wrap(p, screenW - 6)) story.push('   ' + l);
+  story.push(...bodyRows(body));
   if (real) story.push('', fictionRow());
   /* 考據照開局換字（refOf） */
   const ref = refOf(state, e);
   if (ref) {
     if (!real) story.push('');
-    for (const l of wrap('考據　' + ref, screenW - 8)) story.push('   ' + C.gray + l + C.reset);
+    story.push(...refRows(ref));
   }
   const optH = e.opts.length + 6;
   let headLines = strip.concat(story);
@@ -444,31 +446,32 @@ export async function choiceEvent(state, e, data, kind) {
   const head = () => headLines;
   const items = optionItems(state, e);
   /* ← 回去讀內文：兩頁版面回到內文的最後一頁，同頁版面是拿掉選項的同一頁 */
-  const v = await select({ header: head, title: '你要怎麼做？', allowQuit: false, items,
-                           confirm: 'number', policy: safePolicy(e), back: () => paged(strip, story, Infinity) });
-  const i = typeof v === 'number' ? v : 0;
-  const o = e.opts[i] || e.opts[0];
+  const picked = await select({ header: head, title: '你要怎麼做？', allowQuit: false, items,
+                                confirm: 'number', policy: safePolicy(e), back: () => paged(strip, story, Infinity) });
+  const i = typeof picked === 'number' ? picked : 0;
+  const opt = e.opts[i] || e.opts[0];
   /* 選項名照開局換字（labelOf）：選單、時間線、結算句與記憶裡的名字是同一個 */
-  const label = labelOf(state, o);
-  const shown = label === o.label ? o : { ...o, label };
+  const label = labelOf(state, opt);
+  const shown = label === opt.label ? opt : { ...opt, label };
   const prof = { ...(state.marks || {}) };                // 這一次之前的你
   remember(state, kind || 'minor', e.id, i, shown, title);   // 這一行讓每一個選項都留下痕跡
   const before = snapshot(state);
-  const fx0 = repriceRun(state, () => o.fx(state, data), '選項', optionCurve(o)) || '';
+  const fx0 = repriceRun(state, () => opt.fx(state, data), '選項', optionCurve(opt)) || '';
   /* 先收進定義域 —— weighOutcome 彎的是差額，而信任 99 的時候 +7 只有 +1 進得去。 */
   clampAll(state);
-  const w = weighOutcome(state, o, prof, before);        // 同一個選項，你不同就不一樣
-  clampAll(state);                                       // bend 會把值推出去，再收一次
+  const profileNote = weighOutcome(state, opt, prof, before);    // 同一個選項，你不同就不一樣
+  clampAll(state);                                               // bend 會把值推出去，再收一次
   /*
    * 回頭補那一支（memory.mjs 的 weighOutcome 放大安全債的那一段「安全債 ±N → ±M」）揭露頁演過之前不接進結算句與時間線（揭露頁講完安全債是什麼之前就先提它，玩家不知道它是什麼）；
    * why 照印、bend 照寫回。接的時候「；」之前拿掉左邊結尾的「。」（bendJoin）
    */
-  const bend = w && !(w.fx.startsWith(FIELDS.debt.label + ' ') && !debtShown(state)) ? w.fx : '';
+  const bend = profileNote && !(profileNote.fx.startsWith(FIELDS.debt.label + ' ') && !debtShown(state))
+    ? profileNote.fx : '';
   const fx = bend ? bendJoin(fx0, bend) : fx0;
   tl(state, kind || 'minor', title, label + (fx ? '　→　' + fx : ''));
   say(state, '▸ ' + title + '：' + label, col);
   if (fx) say(state, '  ' + fx, C.gray);
-  if (w) say(state, '  ' + w.why, C.Yel);
+  if (profileNote) say(state, '  ' + profileNote.why, C.Yel);
   return fx;
 }
 
@@ -493,10 +496,10 @@ export async function minorEvent(state) {
 
 /* 有後續掛在上面的關鍵事件，不能讓機率把它吃掉 */
 export async function forcedChains(state) {
-  const must = [{ id: 'paed_onc', at: 12, ok: (x) => x.cap >= 34 && x.stage >= 2 }];
-  for (const m of must) {
-    if (state.seen[m.id] || state.turn < m.at || !m.ok(state)) continue;
-    const e = CHAINS.find((x) => x.id === m.id);
+  const must = [{ id: 'paed_onc', at: 12, ok: () => state.cap >= 34 && state.stage >= 2 }];
+  for (const forced of must) {
+    if (state.seen[forced.id] || state.turn < forced.at || !forced.ok()) continue;
+    const e = CHAINS.find((event) => event.id === forced.id);
     if (!e) continue;
     state.seen[e.id] = true;
     state.chainCd = 2;
@@ -519,24 +522,24 @@ export async function chainEvent(state) {
 /* 到期的後續事件：你三年前的那個決定回來了 */
 export async function runPending(state) {
   if (!state.pending.length) return;
-  const due = state.pending.filter((p) => p.at <= state.turn);
+  const due = state.pending.filter((queued) => queued.at <= state.turn);
   if (!due.length) return;
-  state.pending = state.pending.filter((p) => p.at > state.turn);
-  for (const p of due) {
-    const f = CHAIN_FOLLOWUPS[p.id];
+  state.pending = state.pending.filter((queued) => queued.at > state.turn);
+  for (const queued of due) {
+    const f = CHAIN_FOLLOWUPS[queued.id];
     if (!f) continue;
     /* 決定型（帶 decide）的先演抉擇頁：第一項就是 f.fx 那一支，無人值守按它、不抽亂數 */
-    if (f.decide) { await decideEvent(state, f, p.data, '後續'); continue; }
-    if (f.opts) { await choiceEvent(state, f, p.data, 'chain'); continue; }
+    if (f.decide) { await decideEvent(state, f, queued.data, '後續'); continue; }
+    if (f.opts) { await choiceEvent(state, f, queued.data, 'chain'); continue; }
     /* 帶 arrive 的（人物到來）先演抉擇頁：回 false 是婉拒，那一頁它自己演完了，這一筆就到這裡 */
-    if (f.arrive && !(await f.arrive(state, p.data))) continue;
-    const title = typeof f.t === 'function' ? f.t(state, p.data) : f.t;
+    if (f.arrive && !(await f.arrive(state, queued.data))) continue;
+    const title = typeof f.t === 'function' ? f.t(state, queued.data) : f.t;
     const before = state.money;
     /*
      * 扣款跟事件選項同一條曲線：帶 wage: true 的後續（買的是人的價碼）走 wageInflation（第四個參數 'wage'），
      * 其餘走 smallSpendInflation（true）；金框排出去的帳單也是
      */
-    let fx = f.fx ? (repriceRun(state, () => f.fx(state, p.data), '後續', f.wage ? 'wage' : true) || '') : '';
+    let fx = f.fx ? (repriceRun(state, () => f.fx(state, queued.data), '後續', f.wage ? 'wage' : true) || '') : '';
     fx += emergencyFloor(state, before);
     clampAll(state);
     tl(state, 'chain', title, fx, !!f.real);
@@ -553,7 +556,7 @@ export async function runPending(state) {
       real: !!f.real,
       ref: f.ref,
       color: EC[f.color] || C.Yel,
-    }, p.data);
+    }, queued.data);
   }
 }
 

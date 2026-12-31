@@ -35,7 +35,7 @@ await import('../../src/registry.mjs');
 const { COMPANIES } = await import('../../src/state.mjs');
 const { SG1_TURN } = await import('../../src/storylines/stargate.mjs');
 const { ACTIONS, ACT_TAG_ROWS } = await import('../../src/actions.mjs');
-const { dateStr, wage } = await import('../../src/derive.mjs');
+const { gameDate, wage } = await import('../../src/derive.mjs');
 const { header, statusStrip } = await import('../../src/dashboard.mjs');
 const { actionItems } = await import('../../src/loop.mjs');
 const RS = await import('../../src/roster.mjs');
@@ -371,7 +371,7 @@ describe('版面與梯子的形狀', () => {
     return T.menuLines({
       compact: true, titleOptional: true,
       header: () => header(state, T.menuBudget(items.length, true, ACT_TAG_ROWS)),
-      title: dateStr(state) + '：這一季，你要做什麼？',
+      title: gameDate(state) + '：這一季，你要做什麼？',
       desc: ['民意：' + mc + mw + C.reset + '　　你的地位：' + C.Blu +
         stageName(state.origin, state.stage, stageOpened(state)) + C.reset],
     }, items, at);

@@ -35,18 +35,18 @@ export function publicTick(state) {
   state.lastWorldCap = wcap;
 
   state.heat *= 0.82;
-  let d = (60 - state.mood) * 0.16;              // 民意會慢慢回到中間
-  d -= Math.max(0, speed - 2.8) * 0.70;      // 「比預期更快」才會嚇到人
-  d -= Math.max(0, lvl - 4) * 0.35;          // 等級越高，存在性焦慮越重
-  d -= Math.max(0, gapOf(state) - 14) * 0.10;    // 業界的落差是公開資訊
+  let moodShift = (60 - state.mood) * 0.16;              // 民意會慢慢回到中間
+  moodShift -= Math.max(0, speed - 2.8) * 0.70;      // 「比預期更快」才會嚇到人
+  moodShift -= Math.max(0, lvl - 4) * 0.35;          // 等級越高，存在性焦慮越重
+  moodShift -= Math.max(0, gapOf(state) - 14) * 0.10;    // 業界的落差是公開資訊
   const backed = taipeiPhaseOf(state) === 2;  // 台北第二期之後：你的失敗是全島的失敗
-  d -= newInc * 6 * (backed ? 2 : 1);            // 出事最傷
-  d -= state.coverups * 0.8;
-  if (state.trust > 70) d += 1.0;
+  moodShift -= newInc * 6 * (backed ? 2 : 1);            // 出事最傷
+  moodShift -= state.coverups * 0.8;
+  if (state.trust > 70) moodShift += 1.0;
   if (readiness(state) >= 0.80) state.cleanQ++;
   if (chance(0.40)) state.news.push(C.gray + flavorNews(state, lvl) + C.reset);
-  if (newInc === 0 && state.heat < 0.3) d += 1.6;    // 平安無事的季度會累積信心
-  state.mood = clamp(state.mood + clamp(d, backed && newInc > 0 ? -30 : -15, 10), 0, 100);
+  if (newInc === 0 && state.heat < 0.3) moodShift += 1.6;    // 平安無事的季度會累積信心
+  state.mood = clamp(state.mood + clamp(moodShift, backed && newInc > 0 ? -30 : -15, 10), 0, 100);
 
   // 民意直接推動監管：這是「大眾強制監管機關介入」的自動版本
   let rd = 0;
@@ -132,7 +132,7 @@ export async function checkLevelUp(state) {
   state.worldLevel = lvl;
   if (lvl >= 10 || !LEVEL_REACTIONS[lvl]) return;
 
-  const R = LEVEL_REACTIONS[lvl];
+  const reaction = LEVEL_REACTIONS[lvl];
   const scared = gapOf(state) > 16 || state.heat > 1.1 || state.coverups > 0 || state.mood < 34;
   const body = levelBody(state, lvl, scared);
   const shift = scared ? -(3 + lvl * 0.6) : (6 + lvl * 0.6);
@@ -140,11 +140,11 @@ export async function checkLevelUp(state) {
   const regShift = scared ? round0(2 + lvl * 0.8) : -1;
   state.reg = clamp(state.reg + regShift, 0, 100);
 
-  tl(state, 'level', '全球最強模型跨入 ' + LEVELS[lvl].n, R.t);
+  tl(state, 'level', '全球最強模型跨入 ' + LEVELS[lvl].n, reaction.t);
   await eventScreen(state, {
-    ref: R.r,
+    ref: reaction.r,
     kicker: '能力等級 ' + prev + ' → ' + lvl + ' · 世界的反應',
-    title: R.t,
+    title: reaction.t,
     body,
     fx: ['民意 ' + (shift > 0 ? '+' : '') + round1(shift) + '、全球監管 ' + (regShift > 0 ? '+' : '') + regShift],
     color: scared ? C.Yel : C.Grn,
@@ -443,9 +443,9 @@ export const stageBody = (state, st, body) => {
  * 能力、信任或人才之後掉了，名聲不跟著退回。一季只更新一次，這一點是設計定的。
  */
 export async function checkStage(state) {
-  const v = statureOf(state);
+  const stature = statureOf(state);
   let st = 0;
-  for (let i = 0; i < STAGES.length; i++) if (v >= STAGES[i].at) st = i;
+  for (let i = 0; i < STAGES.length; i++) if (stature >= STAGES[i].at) st = i;
   if (st <= state.stage) return;
   const prev = state.stage;
   state.stage = st;

@@ -1,6 +1,6 @@
 import { levelOf, LEVELS } from './core/levels.mjs';
 import { capBegin, capEnd, flush, out, paged } from './core/term.mjs';
-import { C, screenW, syncW, termRows, titleRule, wrap } from './core/util.mjs';
+import { bodyRows, C, syncW, termRows, titleRule } from './core/util.mjs';
 import { readinessShown } from './derive.mjs';
 
 /* ═══════════ 遊戲說明 ═══════════
@@ -155,7 +155,7 @@ export async function rulesScreen(state) {
   rulesSections(state).forEach((section, i) => {
     if (i) out();
     /* text 是兩行的陣列時一行一行折，中間不空行 */
-    for (const line of [].concat(section.text)) for (const row of wrap(line, screenW - 6)) out('   ' + row);
+    for (const row of bodyRows([].concat(section.text))) out(row);
   });
   flush();
   const lines = capEnd(prev);
@@ -166,9 +166,9 @@ export async function rulesScreen(state) {
   out('  ' + C.bold + '能力等級' + C.reset);
   out();
   const cur = levelOf(state ? state.cap : 0);
-  LEVELS.forEach((l, i) => {
+  LEVELS.forEach((level, i) => {
     const on = state && i === cur;
-    out('   ' + (on ? C.Cyn + '❯ ' : '  ') + (on ? C.bold : C.gray) + l.n + C.reset);
+    out('   ' + (on ? C.Cyn + '❯ ' : '  ') + (on ? C.bold : C.gray) + level.n + C.reset);
   });
   out();
   flush();

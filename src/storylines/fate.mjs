@@ -1,5 +1,6 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { AUDIT_40PB } from '../core/tables.mjs';
-import { chance, clamp, randFloat, round1 } from '../core/util.mjs';
+import { chance, clamp, maxBy, randFloat, round1 } from '../core/util.mjs';
 import { alignDecay, debtDropText, gainDecay, giftInflation, price, repriceTxt, wageInflation } from '../derive.mjs';
 import { effect, later, measuredLedger } from '../events.mjs';
 import { grace } from '../grace.mjs';
@@ -125,11 +126,11 @@ export const GIFT_CHAINS = [
       { label: '用了再說', hint: '能力 +　立即見效',
         tag: '你們把它混進下一輪訓練。沒有人在會議紀錄裡留下這件事。',
         fx: (state) => {
-          const g = 5 * gainDecay(state.cap);
+          const capGain = 5 * gainDecay(state.cap);
           const was = { coverups: state.coverups, sins: state.sins };
-          state.cap += g; state.coverups++; state.sins += 1;
+          state.cap += capGain; state.coverups++; state.sins += 1;
           later(state, 4, 'gift_dataset_origin', {});
-          return '能力 +' + round1(g) + '、' + measuredLedger(state, Object.keys(was), was);
+          return '能力 +' + round1(capGain) + '、' + measuredLedger(state, Object.keys(was), was);
         } },
       { label: '先做來源稽核', wage: true, good: true, hint: '$25M　花四個月',
         tag: '四個月之後你會知道答案。那時候對手已經跑遠了。',
@@ -355,9 +356,9 @@ export const GIFT_FOLLOWUPS = {
       '監管機關把你們的流程當成了範例。',
     ],
     fx: (state) => {
-      const g = 3 * gainDecay(state.cap);
+      const capGain = 3 * gainDecay(state.cap);
       const was = { cap: state.cap, trust: state.trust, reg: state.reg, debt: state.debt };
-      state.cap += g; state.trust += 14; state.reg -= 3; state.debt = Math.max(0, state.debt - 6);
+      state.cap += capGain; state.trust += 14; state.reg -= 3; state.debt = Math.max(0, state.debt - 6);
       return measuredLedger(state, Object.keys(was), was);
     },
   },
@@ -391,11 +392,11 @@ export const GIFT_FOLLOWUPS = {
     fx: (state) => {
       const was = { trust: state.trust, talent: state.talent, board: state.board };
       state.trust -= 10; state.talent -= 8; state.board -= 8;
-      const alive = state.rivals.filter((r) => r.alive);
+      const alive = aliveRivals(state);
       if (alive.length) {
-        const r = alive.reduce((a, b) => (b.cap > a.cap ? b : a));
-        r.cap += randFloat(3, 6);
-        return measuredLedger(state, Object.keys(was), was) + '　／　' + r.name + ' 的能力上升';
+        const rival = maxBy(alive, 'cap');
+        rival.cap += randFloat(3, 6);
+        return measuredLedger(state, Object.keys(was), was) + '　／　' + rival.name + ' 的能力上升';
       }
       return measuredLedger(state, Object.keys(was), was);
     },

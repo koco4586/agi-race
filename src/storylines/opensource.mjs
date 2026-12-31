@@ -1,6 +1,8 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { stageName, stageOpened } from '../core/tables.mjs';
 import { paged, select } from '../core/term.mjs';
-import { C, chance, clamp, padL, pick, round1, screenW, strip, termRows, usd, wrap } from '../core/util.mjs';
+import { bodyRows, C, chance, clamp, maxBy, padL, pick, round1, screenW } from '../core/util.mjs';
+import { strip, termRows, usd, wrapRows } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { acct, alignDecay, BARRED_WHY, clampAll, debtDropText, price, repriceRun, say } from '../derive.mjs';
 import { debtQuietTail } from '../derive.mjs';
@@ -13,7 +15,7 @@ import { tl } from '../timeline.mjs';
 import { SECRETS } from './secret.mjs';
 
 /* ═══════════ 上一代模型的開源提案 ═══════════
- * 一場最多演 OS_MAX 次，一次一頁：第 n 次演 OS_PAGES 的第 n 格，第二、三頁讀得到上一次選了什麼
+ * 一場最多演 OS_MAX 次，一次一頁：第 nth 次演 OS_PAGES 的第 nth 格，第二、三頁讀得到上一次選了什麼
  * （state.osPicks 的最後一筆）。賭注隨你的領先幅度自動放大：當你跑得夠遠，你的「上一代」
  * 就是全世界第二強的模型。事實行與完整開源的說明分三支：不領先、小幅領先（領先 0 到 4 點）、領先很大（4 點以上）。
  * 選完整開源的那一季，Antecessor 推一則回應新聞（economy.mjs 的 osReplyNews）；結算句寫被拉近的對手家數，
@@ -38,22 +40,22 @@ const OS_FULL_PULL = 0.4;
  */
 function lastGenRank(state) {
   const lastGen = lastGenOf(state);
-  const others = state.rivals.filter((r) => r.alive).map((r) => r.cap);
+  const others = aliveRivals(state).map((rival) => rival.cap);
   if (state.dawn.revealed) others.push(state.dawn.cap);
-  const all = [state.cap, ...others].sort((a, b) => b - a);
+  const all = [state.cap, ...others].sort((left, right) => right - left);
   let rank = 1;
-  for (const c of all) if (c > lastGen) rank++;
+  for (const cap of all) if (cap > lastGen) rank++;
   const best = others.length ? Math.max(...others) : 0;
   return { lastGen, rank, best, lead: Math.max(0, lastGen - best) };
 }
 
 /*
  * 選完整開源那一次寫進善行紀錄的那一句（善意回報第三頁那封信念它），讀那一次上一代的排名：rank 2（上一代只輸給
- * 你們現在這一版）是原本那一句，其餘名次是 FULL_DEED_OTHER，ordinal 是 openSourcePage 的名次字。
+ * 你們現在這一版）是原本那一句，其餘名次是 fullDeedWithOrdinal，ordinal 是 openSourcePage 的名次字。
  */
 const FULL_DEED_SECOND = '把上一代模型的權重完整公開，即使那是世界第二強的模型';
-const FULL_DEED_OTHER = (ordinal) => '把上一代模型的權重完整公開，當時它是世界' + ordinal;
-export const fullDeed = (rank, ordinal) => (rank === 2 ? FULL_DEED_SECOND : FULL_DEED_OTHER(ordinal));
+const fullDeedWithOrdinal = (ordinal) => '把上一代模型的權重完整公開，當時它是世界' + ordinal;
+export const fullDeed = (rank, ordinal) => (rank === 2 ? FULL_DEED_SECOND : fullDeedWithOrdinal(ordinal));
 
 /*
  * 三頁共用的兩段：上一代能力與世界排名；第二段分三支 —— 領先很大（dominant）黃字、講比跑最快那一家強幾點，
@@ -70,7 +72,7 @@ const factLines = (fact) => [
 const echoLine = (fact) => (fact.picked ? ['「' + fact.picked + '」是上一次的回答；這一次，他們又來了。'] : []);
 
 /*
- * 三次各一頁，第 n 次演第 n 格。title 與 body 收 state 與這一次的事實 fact：
+ * 三次各一頁，第 nth 次演第 nth 格。title 與 body 收 state 與這一次的事實 fact：
  *   lastGen 上一代能力 · ordinal 世界排名的字 · lead 領先幅度 · dominant 領先大於 4 · narrow 領先大於 0、不大於 4
  *   leader 跑最快那一家的名字 · picked 上一次選的那一項的 label（還沒選過是空字串）
  * body 一段一個元素：那一次的內文，接事實行兩行（factLines），第二、三次再接回聲行（echoLine）。
@@ -163,7 +165,7 @@ const HZ_EXTRA_LATER = [
 ];
 
 /*
- * 按開局多出來的一段，鍵是 state.origin：接在第 n 頁的內文之後、考據之前，照內文的寬度折行。
+ * 按開局多出來的一段，鍵是 state.origin：接在第 nth 頁的內文之後、考據之前，照內文的寬度折行。
  * 值是 (state, fact, nth) => 段落陣列，fact 是那一頁的事實（見 OS_PAGES 上面的欄位說明）、nth 是第幾次。
  * 查不到的開局沒有這一段。
  */
@@ -173,7 +175,7 @@ export const OS_EXTRA = Object.assign(Object.create(null), {
 });
 
 /*
- * 第 n 次開源提案那一頁（n 是 1~3）。回傳：
+ * 第 nth 次開源提案那一頁（nth 是 1~3）。回傳：
  *   title    標題的純文字（太高先翻頁之後，留在選單上方的就是它）
  *   story    kicker、標題、內文、這個開局多出來的那一段（OS_EXTRA）、考據組好的行（帶色碼、縮排與折行）
  *   items    四個選項；OS_BARRED 查得到的開局，完整開源以外三項帶 disabled、reason 與換掉的 tag
@@ -182,7 +184,7 @@ export const OS_EXTRA = Object.assign(Object.create(null), {
  *   gen / ordinal / dominant / gated   fx 要用的事實：lastGenRank 的結果、世界排名的字、領先大於 4、學術沙盒的價碼
  * 不寫 state、不抽亂數。
  */
-export function openSourcePage(state, n) {
+export function openSourcePage(state, nth) {
   const gen = lastGenRank(state);
   const ordinal = ['', '最強', '第二強', '第三強', '第四強', '第五強', '第六強'][gen.rank] || ('第 ' + gen.rank + ' 強');
   const dominant = gen.lead > 4;
@@ -214,24 +216,22 @@ export function openSourcePage(state, n) {
       it.tag = OS_GATED_TAG[state.origin] || it.tag;
       continue;
     }
-    Object.assign(it, { disabled: true, reason: why[it.value] || BARRED_WHY, tag: bar(state, n, it) });
+    Object.assign(it, { disabled: true, reason: why[it.value] || BARRED_WHY, tag: bar(state, nth, it) });
   }
 
   const picks = state.osPicks;
   const last = items.find((it) => it.value === picks[picks.length - 1]);
   const fact = { lastGen: gen.lastGen, ordinal, lead: gen.lead, dominant, narrow, picked: last ? last.label : '',
-    leader: (state.rivals.filter((r) => r.alive).sort((a, b) => b.cap - a.cap)[0] || { name: '任何對手' }).name };
-  const page = OS_PAGES[n - 1];
+    leader: (maxBy(aliveRivals(state), 'cap') || { name: '任何對手' }).name };
+  const page = OS_PAGES[nth - 1];
   const title = page.title();
-  const story = ['', '  ' + C.Cyn + C.bold + '◆ 開源提案 · 第 ' + n + ' 次' + C.reset, '',
+  const story = ['', '  ' + C.Cyn + C.bold + '◆ 開源提案 · 第 ' + nth + ' 次' + C.reset, '',
                  '  ' + C.bold + C.Wht + title + C.reset, ''];
   const extra = OS_EXTRA[state.origin];
-  const paras = [...page.body(state, fact), ...(extra ? extra(state, fact, n) : [])];
-  for (const p of paras) for (const l of wrap(p, screenW - 6)) story.push('   ' + l);
+  const paras = [...page.body(state, fact), ...(extra ? extra(state, fact, nth) : [])];
+  story.push(...bodyRows(paras));
   story.push('');
-  for (const l of wrap('考據　開放權重的利弊是這個領域的真實爭論：Kapoor et al.《On the Societal Impact of Open Foundation Models》(2024) 系統性地拆解了邊際風險；Solaiman《The Gradient of Generative AI Release》(2023) 則把「開放」拆成六個層級。以數百名外部群眾工作者做紅隊、公開近四萬筆攻擊資料的實例，見 Ganguli et al.《Red Teaming Language Models to Reduce Harms》(Anthropic, 2022)。', screenW - 8)) {
-    story.push('   ' + C.gray + l + C.reset);
-  }
+  story.push(...wrapRows('考據　開放權重的利弊是這個領域的真實爭論：Kapoor et al.《On the Societal Impact of Open Foundation Models》(2024) 系統性地拆解了邊際風險；Solaiman《The Gradient of Generative AI Release》(2023) 則把「開放」拆成六個層級。以數百名外部群眾工作者做紅隊、公開近四萬筆攻擊資料的實例，見 Ganguli et al.《Red Teaming Language Models to Reduce Harms》(Anthropic, 2022)。', screenW - 8, '   ', C.gray));
   return { title, story, items, fact, gen, ordinal, dominant, gated };
 }
 
@@ -243,18 +243,18 @@ export async function openSourceEvent(state) {
   state.osCd = 7;
   state.osCount = (state.osCount || 0) + 1;
 
-  const { title, story, items, gen: g, ordinal, dominant, gated } = openSourcePage(state, state.osCount);
+  const { title, story, items, gen: standing, ordinal, dominant, gated } = openSourcePage(state, state.osCount);
 
   const sbar = statusStrip(state);
   let headLines = sbar.concat(story);
   if (headLines.length + items.length + 6 > termRows() - 1) {
     await paged(sbar, story);
     headLines = sbar.concat(['', '  ' + C.bold + C.Wht + title + C.reset,
-                              '', '   ' + C.gray + '上一代能力 ' + round1(g.lastGen) +
+                              '', '   ' + C.gray + '上一代能力 ' + round1(standing.lastGen) +
                               '　現在世界排名：' + ordinal + C.reset]);
   }
 
-  const v = await select({
+  const picked = await select({
     header: () => headLines,
     title: '你要怎麼回應？',
     allowQuit: false,
@@ -271,12 +271,12 @@ export async function openSourceEvent(state) {
   const OSPT = { full: 25, gated: 12, paper: 0, refuse: -15 };
   /* 地位的名字在答過第一次之前可能是另一個（core/tables.mjs 的 STAGE_NAMES_UNOPENED）：答之前記下來，結算句寫翻過來的那一刻 */
   const was = stageName(state.origin, state.stage, stageOpened(state));
-  state.osOpen += OSPT[v];
-  state.osPicks.push(v);
+  state.osOpen += OSPT[picked];
+  state.osPicks.push(picked);
 
   let fx = '';
   const debtAt = state.debt;
-  if (v === 'full') {
+  if (picked === 'full') {
     const prior = { mood: state.mood, trust: state.trust, reg: state.reg };
     state.mood += 14; state.trust += 12; state.reg = clamp(state.reg - 6, 0, 100);
     const ag = 5 * alignDecay(state);
@@ -284,24 +284,24 @@ export async function openSourceEvent(state) {
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 12);
     let jumped = 0;
-    for (const r of state.rivals) {
-      if (!r.alive || r.cap >= g.lastGen) continue;
-      r.cap += (g.lastGen - r.cap) * OS_FULL_PULL;
-      r.care *= 1.08;
+    for (const rival of state.rivals) {
+      if (!rival.alive || rival.cap >= standing.lastGen) continue;
+      rival.cap += (standing.lastGen - rival.cap) * OS_FULL_PULL;
+      rival.care *= 1.08;
       jumped++;
     }
-    const dawnPulled = state.dawn.revealed && state.dawn.cap < g.lastGen;
+    const dawnPulled = state.dawn.revealed && state.dawn.cap < standing.lastGen;
     if (dawnPulled) {
-      state.dawn.cap += (g.lastGen - state.dawn.cap) * 0.45;
+      state.dawn.cap += (standing.lastGen - state.dawn.cap) * 0.45;
       state.dawn.base *= 1.05;
     }
-    grace(state, fullDeed(g.rank, ordinal));
+    grace(state, fullDeed(standing.rank, ordinal));
     const debtPart = debtDropText(debtWas, state.debt, state);
     fx = measuredLedger(state, Object.keys(prior), prior) + '、對齊 +' + round1(ag) + (debtPart ? '、' + debtPart : '');
     if (jumped) fx += '　／　' + jumped + ' 家對手的能力被拉到接近你的上一代';
     if (dawnPulled) fx += '　／　曙光計畫的能力被拉到接近你的上一代，速度小幅上升';
     osReplyNews(state);
-  } else if (v === 'gated') {
+  } else if (picked === 'gated') {
     state.money -= gated; acct(state, '事件', -gated);
     const prior = { mood: state.mood, trust: state.trust };
     state.mood += 7; state.trust += 6;
@@ -313,14 +313,14 @@ export async function openSourceEvent(state) {
     fx = '資金 -' + usd(gated) + '、' + measuredLedger(state, Object.keys(prior), prior) + '、對齊 +' + round1(ag) +
       (debtPart ? '、' + debtPart : '');
     if (chance(0.28)) {
-      const alive = state.rivals.filter((r) => r.alive && r.cap < g.lastGen);
+      const alive = state.rivals.filter((rival) => rival.alive && rival.cap < standing.lastGen);
       if (alive.length) {
-        const r = pick(alive);
-        r.cap += (g.lastGen - r.cap) * 0.30;
-        fx += '　／　' + C.Red + '其中一份副本外流到了 ' + r.name + C.reset;
+        const gainer = pick(alive);
+        gainer.cap += (standing.lastGen - gainer.cap) * 0.30;
+        fx += '　／　' + C.Red + '其中一份副本外流到了 ' + gainer.name + C.reset;
       }
     }
-  } else if (v === 'paper') {
+  } else if (picked === 'paper') {
     const prior = { mood: state.mood, trust: state.trust };
     state.mood -= 5; state.trust -= 2;
     fx = measuredLedger(state, Object.keys(prior), prior) + '（但你保住了領先）';
@@ -337,15 +337,15 @@ export async function openSourceEvent(state) {
   fx = debtQuietTail(state, fx, debtAt, state.debt);
   clampAll(state);
   tl(state, 'minor', title,
-     items.find((x) => x.value === v).label + '　→　' + strip(fx));
-  say(state, '▸ 開源提案：' + items.find((x) => x.value === v).label, C.Cyn);
+     items.find((item) => item.value === picked).label + '　→　' + strip(fx));
+  say(state, '▸ 開源提案：' + items.find((item) => item.value === picked).label, C.Cyn);
   say(state, '  ' + fx, C.gray);
 }
 
 /*
  * 三拍，鍵是 state.origin（表沒有原型）；現在只有開源那一家。一拍一頁：id 是 state.seen 的鍵，kicker、title、
  * body（一句一段）畫成沒有選項、沒有框的那一種頁；news 是同一季結算頁「業界動態」底下的那一行。
- * 第 n 次開源提案演過之後的下一季出第 n 拍，照陣列的次序（osBeatEvent）。
+ * 第 nth 次開源提案演過之後的下一季出第 nth 拍，照陣列的次序（osBeatEvent）。
  */
 export const OS_BEATS = Object.assign(Object.create(null), {
   hangzhou: [
@@ -387,7 +387,7 @@ export function osBeatPage(state, nth) {
 
 /*
  * 三拍的掛鉤，loop.mjs 在公司地位那一頁之後、季度結算頁之前呼叫。該出的那一拍＝還沒出過的第一拍，
- * 而且開源提案已經演過那麼多次（第 n 拍要 state.osCount >= n）；一季最多一拍。openSourceEvent 排在結算頁之後，
+ * 而且開源提案已經演過那麼多次（第 nth 拍要 state.osCount >= nth）；一季最多一拍。openSourceEvent 排在結算頁之後，
  * 所以開源那一季不出、下一季出。演法：一頁（osBeatPage）、新聞版推進 state.news（economy.mjs 的 osBeatNews，
  * 緊接著的結算頁把它印在「業界動態」底下）、時間線一項（public，不帶 note）。
  * 只寫 state.seen、state.news、state.timeline，不抽亂數；沒有 OS_BEATS 的開局第一行就返回。
@@ -409,7 +409,7 @@ export async function osBeatEvent(state) {
 /*
  * 開源那一格的社群回饋：開源提案演過之後，一群人替你做事 —— 能力 +、安全債 −、對齊 +；做成一頁、沒有選項是設計定的。
  * 這一格不觸發星際之門（stargate.mjs 的 SG_ROUTE），這一則是它的補法：別的開局拿到一座園區，這一格拿到一群人。
- * 第 n 次演 COMMUNITY 那一格的第 n 頁。條件與量是作者定的數：
+ * 第 nth 次演 COMMUNITY 那一格的第 nth 頁。條件與量是作者定的數：
  *   COMMUNITY_MOOD   民意要到多少（季度結算頁之前那一刻的 state.mood）
  *   COMMUNITY_MAX    一場最多幾次（也不超過那一格的頁數）
  *   COMMUNITY_CD     演完之後幾季不演（下一次最早在 COMMUNITY_CD + 1 季之後）
@@ -424,11 +424,11 @@ const COMMUNITY_CD = 4;
 const COMMUNITY_GAIN = { cap: 3, debt: 8, align: 3 };
 const COMMUNITY_STEP = 1;
 
-/* 第 n 次給的量：第一次的三樣乘 COMMUNITY_STEP 的 n − 1 次方，取一位小數；安全債是減的。 */
-function communityGain(n) {
-  const k = Math.pow(COMMUNITY_STEP, n - 1);
-  const r = (x) => Math.round(x * k * 10) / 10;
-  return { cap: r(COMMUNITY_GAIN.cap), debt: -r(COMMUNITY_GAIN.debt), align: r(COMMUNITY_GAIN.align) };
+/* 第 nth 次給的量：第一次的三樣乘 COMMUNITY_STEP 的 nth − 1 次方，取一位小數；安全債是減的。 */
+function communityGain(nth) {
+  const k = Math.pow(COMMUNITY_STEP, nth - 1);
+  const scaled = (value) => Math.round(value * k * 10) / 10;
+  return { cap: scaled(COMMUNITY_GAIN.cap), debt: -scaled(COMMUNITY_GAIN.debt), align: scaled(COMMUNITY_GAIN.align) };
 }
 
 /*

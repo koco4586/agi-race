@@ -12,7 +12,7 @@ import { compare, draw, explain, readSnap } from '../../tools/snapshot.mjs';
  * 真正扣款的是 fx 自己。所以 cost 唯一正確的值，就是「fx 實際扣的那個數字」（基準幣值）。
  *
  * hint / tag 一律換算，換不換不讀 cost；乘數的分岔跟結算那一側同一個：
- * choiceEvent 把 optionCurve(o) 當 repriceRun 的第四個參數，這裡的探針也傳它。進帳型的選項
+ * choiceEvent 把 optionCurve(opt) 當 repriceRun 的第四個參數，這裡的探針也傳它。進帳型的選項
  * （hint 寫「$30M 進帳」那種）**不掛 cost**：cost 的語意是「你要先有這麼多餘裕」，
  * 掛上去等於說「錢不夠不能收禮」，擋掉的理由還會印成「資金不足」。
  *

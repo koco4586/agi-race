@@ -1,7 +1,7 @@
 import { levelOf } from './core/levels.mjs';
 import { flush, menuLines, NOPAUSE, out, select } from './core/term.mjs';
-import { AUTO, bar, BARW2, C, displayWidth, pad, round0, screenW } from './core/util.mjs';
-import { strip, syncW, termRows, titleRule, wrap } from './core/util.mjs';
+import { AUTO, bar, C, displayWidth, maxBy, pad, round0, screenW, shortBarWidth, wrapRows } from './core/util.mjs';
+import { strip, syncW, termRows, titleRule } from './core/util.mjs';
 import { dawnCell, dawnGauge, monitorCell, rivalGauge, statusStrip } from './dashboard.mjs';
 import { ALIGN_EFF_LABEL, alignEff, alignShown, clampAll, leader, valuation } from './derive.mjs';
 import { choiceEvent } from './events.mjs';
@@ -153,9 +153,6 @@ function visitFor(state, key, visits) {
   return e ? { e, key, over: relScore(state, key) - THRESH[key][1], up: false } : null;
 }
 
-/* 候選裡分數超出門檻最多的那一個；同分留先進來的，也就是 state.rivals 裡排前面的那一家。沒有候選是 undefined。 */
-const best = (cands) => cands.reduce((top, cand) => (cand.over > top.over ? cand : top), cands[0]);
-
 /* 帳記的欄位。往上是它給你的（relGot）、往下是你付出去的（relGave）；安全債反過來，往下才是它給你的。 */
 const BOOK_FIELDS = ['money', 'compute', 'cap', 'align', 'talent', 'trust', 'board', 'debt'];
 
@@ -218,7 +215,8 @@ export async function rivalEvent(state, pools = DEFAULT_POOLS) {
   const keys = readyKeys(state);
   const ups = keys.map((key) => upgradeFor(state, key, pools.events)).filter(Boolean);
   const visits = ups.length ? [] : keys.map((key) => visitFor(state, key, pools.visits)).filter(Boolean);
-  const cand = best(ups.length ? ups : visits);
+  /* 同分留先進來的，也就是 state.rivals 裡排前面的那一家；沒有候選是 null */
+  const cand = maxBy(ups.length ? ups : visits, 'over');
   if (cand) await play(state, cand);
 }
 
@@ -319,7 +317,7 @@ function aggCareLine(state, rival) {
 }
 
 /* 一段灰字，照版面寬度折行、縮排四格。 */
-const grayRows = (text) => wrap(text, screenW - 6).map((row) => '    ' + C.gray + row + C.reset);
+const grayRows = (text) => wrapRows(text, screenW - 6, '    ', C.gray);
 
 /*
  * 寬版面：等級的字最長的那個也接得上名字那一行（screenW 50 以上）。
@@ -346,10 +344,10 @@ function headRow(state, rival, tail) {
 function favorRow(state, rival) {
   const lvl = state.rel[rival.key];
   const label = '    ' + C.Wht + (rival.key === 'changming' ? CM_LABEL : '好感') + C.reset + ' ';
-  if (lvl === 3) return label + bar(1, 1, BARW2(), C.Wht);
+  if (lvl === 3) return label + bar(1, 1, shortBarWidth(), C.Wht);
   const thr = THRESH[rival.key][lvl];
   const score = round0(relScore(state, rival.key));
-  return label + bar(score, thr, BARW2(), C.Wht) + ' ' + score + C.gray + ' / ' + thr + C.reset;
+  return label + bar(score, thr, shortBarWidth(), C.Wht) + ' ' + score + C.gray + ' / ' + thr + C.reset;
 }
 
 /* 好感那一行接上等級的字；接上去超過 screenW - 2 就讓等級的字自己一行。level 是空字串就不接。 */
@@ -377,7 +375,7 @@ function lastNewsRows(state, rival) {
 /* motto 照版面寬度折行：寬版面作者寫的兩句各自起行，窄版面兩句直接相接（每句都以「。」結尾）成一段。 */
 function mottoRows(rival, tint) {
   const lines = wide() ? rival.motto : [rival.motto.join('')];
-  return lines.flatMap((line) => wrap(line, screenW - 6).map((row) => '    ' + tint + row + C.reset));
+  return lines.flatMap((line) => wrapRows(line, screenW - 6, '    ', tint));
 }
 
 /* Signatory 好感那一行底下那一行（SIG_NOTE，灰字）：對齊研究上選單前後各一句；第三級不印分數，這一行也不印。 */

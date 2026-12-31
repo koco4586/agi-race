@@ -38,4 +38,6 @@ export const LEVELS = [
   { n: 'L10 AGI',           d: '全面超越人類的通用智能。' },
 ];
 export const levelOf = (cap) => clamp(Math.floor(cap / 10), 0, 10);
-export const worldCap = (state) => Math.max(state.cap, ...state.rivals.filter((r) => r.alive).map((r) => r.cap), 0);
+/** 還在的對手，照 state.rivals 的順序；解散的那幾家不算。 */
+export const aliveRivals = (state) => state.rivals.filter((rival) => rival.alive);
+export const worldCap = (state) => Math.max(state.cap, ...aliveRivals(state).map((rival) => rival.cap), 0);

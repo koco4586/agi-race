@@ -109,7 +109,7 @@ describe('進度條：加分頂在 96，最後那一筆永遠由你簽', () => {
   });
 
   test('已經在 96 以上的時候，加分不會反過來把它壓下來', () => {
-    /* Math.min(96, v + d) 單獨用會把 98 壓成 96 —— 那是扣分，不是加分 */
+    /* Math.min(96, accord + accordShift) 單獨用會把 98 壓成 96 —— 那是扣分，不是加分 */
     for (const from of [97, 98, 99, 100]) {
       const state = { accord: from };
       nudgeAccord(state, 9);

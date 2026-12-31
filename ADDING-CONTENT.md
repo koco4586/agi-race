@@ -172,7 +172,7 @@
 | `b` / `body` 寫成函式，每一個渲染點都吃得下：解開它的只有 `screens.mjs` 的 `bodyOf()`，沒有呼叫端先把函式呼叫掉再傳下去（直傳資料表欄位的渲染點現在 11 個） | `event-body.test.mjs` |
 | 選項的 `barred`：以開局（`state.origin`）為鍵、沒有原型的表（`Object.assign(Object.create(null), {…})`），值是 `(state) => 一行`。查得到的那個開局，這一項是灰項、說明換成那一行。**只准一行**：事件頁的分頁算式假設每項說明一行。每個被閘的開局至少留一項沒被閘的選項；一頁全部灰的時候 `optionItems` 整批解開，只解開因為錢不夠而灰的，閘掉的那一項永遠是灰的 | `origin-gates.test.mjs` |
 | **跟玩家在哪裡有關的字都掛起源旗標**：把玩家放進某一個國家的字（那一國的機構、職稱、政黨、州名、報紙）不寫死。原字留在原位、查不到讀原字；那個開局的版本寫進那個模組的 `*_ORIGIN_WORDS`（以開局為鍵、沒有原型，值是 `{ 短鍵: 字 }`，上一行註解列每一個短鍵換的是哪一句），內文與標題寫成 `(state) => …` 在畫的那一刻查表；選項的名字與說明走那一項的 `labelBy`／`tagBy`（形狀同 `barredWhy`，值是一行字，選單、時間線、結算句與記憶讀同一個名字）。不能寫成函式的那幾種在抽到或畫出來之後照原字換：`t` 要留字串的業界動態帶 `word`（`flavorText`）、行動選單的說明梯子包一層 `swapLines`、抽句的池子走 `phaseLine`／`setbackLine`。每一格各寫自己那一版：`hangzhou` 是開源那一格的，`taipei` 是台北自己的物件、短鍵是 `hangzhou` 的短鍵裡有台北版的那幾個（只有開源那一格換的那一句台北讀原字），不指到別格。新的一張 `*_ORIGIN_WORDS` 要匯出：`origin-gates.test.mjs` 的 G15 從 `src/` 的匯出走，不必在那一條另外列 | `origin-gates.test.mjs` G15 · `origin-words.test.mjs` |
-| **`label` 不能超過 24 欄。** `LABEL_W()` 是 `max(12, min(24, screenW - 38))`，所以這是所有終端寬度都一樣的硬上限（12 個全形字），超過被無聲截成 `…`。`--audit` 抓不到（截斷之後不算超寬）。小事件（併完的整個 `MINOR`）有測試量；連鎖、後續、金框與對手那幾池的選項沒有一條通用的，寫在那幾池的要自己量 `displayWidth(label)` | `late-content.test.mjs`「選項的 label 不超過 24 欄 —— 超過會被無聲截斷」（小事件）；其餘池子**沒有**通用的一條 |
+| **`label` 不能超過 24 欄。** `labelWidth()` 是 `max(12, min(24, screenW - 38))`，所以這是所有終端寬度都一樣的硬上限（12 個全形字），超過被無聲截成 `…`。`--audit` 抓不到（截斷之後不算超寬）。小事件（併完的整個 `MINOR`）有測試量；連鎖、後續、金框與對手那幾池的選項沒有一條通用的，寫在那幾池的要自己量 `displayWidth(label)` | `late-content.test.mjs`「選項的 label 不超過 24 欄 —— 超過會被無聲截斷」（小事件）；其餘池子**沒有**通用的一條 |
 | **選項順序會影響平衡統計** —— 第一個選項會被模擬 AI 選中 81%，見 MAINTENANCE 的『模擬 AI 的偏誤』 | **沒有** |
 | **`fx` 裡寫死的金額是基準幣值**，執行時換算成當下的價碼（走 `repriceRun`：事件選項與自動結算的後續，支出乘 `smallSpendInflation(state)`，選項與後續掛 `wage: true` 的乘 `wageInflation(state)`；輿論、金框本身、傳奇、安全鏈、隱藏事件的支出也乘 `giftInflation(state)`（跟收入同一條）；收入一律乘 `giftInflation(state)`），連同 `hint` / `tag` 裡的 `$NNM` 一起改。不要自己先乘一個係數 | **沒有** |
 
@@ -283,7 +283,7 @@ fx: effect({ money: -12, debt: -9, board: -3 })
 | | |
 |---|---|
 | 簽後事件動什麼 | `state.pact`（履約度 0~100），它管兩件事：公約撐不撐得住（掉到 8 就實質失效），與第 41 條的通報用過之後、嚴重的對手被自動停下的機率。第 41 條的通報一場只送一次，鑰匙在玩家這一邊（`storylines/accord.mjs` 的 `jointHaltEvent`）；談判那一則國防豁免（`talkDefense`）必出，頂回去的局簽約之後曙光計畫也在聯合監測裡，那一份通報也送得到它。紅隊報告第 41 頁那一句印出來的那一季，對方會照第 41 條送一份給你（一場一次，`selfHaltEvent`）。兩種通報排好之後、同一季稍後公約失效的，那一季不演、不算送過。演練（`pactDrill`）選了明年再談，那一份通報落在值班席的空窗裡。簽約之後每一季有一成機率，一家對手的激進度被推回一點（`pushRival`） |
-| 談判事件動什麼 | `state.accord`，而且**一律走 `nudgeAccord(state, d)`，不要自己 `clamp`**：加分頂在 96、扣分能扣到 0，只有行動本身能把進度條推到 100，`accordSign()` 是保險絲（`test/unit/accord.test.mjs` 四組全守著） |
+| 談判事件動什麼 | `state.accord`，而且**一律走 `nudgeAccord(state, accordShift)`，不要自己 `clamp`**：加分頂在 96、扣分能扣到 0，只有行動本身能把進度條推到 100，`accordSign()` 是保險絲（`test/unit/accord.test.mjs` 四組全守著） |
 | 加成不要給大 | 100 是一個門檻，末端每一點的邊際值都被放大 —— 推進是行動的工作，事件問的是守不守得住。量到的數字在 MAINTENANCE 的『數值規則』 |
 
 ---
@@ -383,7 +383,7 @@ tag: saysOn('accord', [ … ]),    // 照別的進度條分層
 
 | 規則 | 守它的測試 |
 |---|---|
-| 分派用的 `tag` 要自己掛 `axis`、`ladders` 與 `tiers`。那些欄位是 `says()` 留在它回傳的函式上的，而「擴建算力叢集」的 `tag`（`actions.mjs` 的 `COMPUTE_TAG`）是一支挑梯子的箭頭函式：`tiers` 是四條子梯子的聯集，`ladders` 是四條各自的層（兆元級那一條的第一層在 L4），問「第一層對不對」只能問 `ladders` | `content.test.mjs`「每一條梯子都說得出自己掛在哪一條軸、有哪幾層」「每一條梯子的第一層 = 它登場的那一級」 |
+| 分派用的 `tag` 要自己掛 `axis`、`ladders` 與 `tiers`。那些欄位是 `says()` 留在它回傳的函式上的，而「擴建算力叢集」的 `tag`（`actions.mjs` 的 `computeTag`）是一支挑梯子的箭頭函式：`tiers` 是四條子梯子的聯集，`ladders` 是四條各自的層（兆元級那一條的第一層在 L4），問「第一層對不對」只能問 `ladders` | `content.test.mjs`「每一條梯子都說得出自己掛在哪一條軸、有哪幾層」「每一條梯子的第一層 = 它登場的那一級」 |
 | 講到一件事的那幾層，要等那件事發生了才讀得到。「擴建算力叢集」的四條梯子照星際之門的三個旗標換（見下表），不照 cap 分層：第一期要季數、能力、地位三道門檻都過而且玩家簽了才成立，第二期看地位、季數與錢，不看能力 | `content.test.mjs`「選單不能提到玩家還沒遇到的東西」的三條 |
 | 掛了側寫的梯子，層與側寫都成立的那一季抽一個。**抽用的是 (季, 梯子) 的雜湊不是 `chance()`** —— 碰亂數流會讓整場的種子位移，而這是純顯示的改動 | `test/unit/memory.test.mjs`「側寫跟層抽一個 —— 走過一整場，兩邊都會出現」「同一季同一條梯子，問幾次都同一個答案」；`content.test.mjs`「走過一整場，層與側寫各至少佔三分之一」「連續的季不會黏在同一邊 —— 那是雪崩不夠的徵兆」 |
 | 兩行同一個灰，翻轉那一行加粗、不換顏色：這兩行是選項的註解，待在灰的那一層 | `layout.test.mjs`「兩行說明的視覺層次」 |
@@ -401,7 +401,7 @@ tag: saysOn('accord', [ … ]),    // 照別的進度條分層
 | `stargateDeclined` | `COMPUTE_DECLINED`（L1~L9） | 種子 1~300 裡 22 場（7%）走到 |
 
 **改 tag 行數要動三個地方，少一個就壞：** ① `actions.mjs` 的 `ACT_TAG_ROWS`（現在是 2）；
-② `core/term.mjs` 的 `menuBodyH(n, compact, tagRows)` —— `menuLines` 用所有項目裡最多的那個
+② `core/term.mjs` 的 `menuBodyH(itemCount, compact, tagRows)` —— `menuLines` 用所有項目裡最多的那個
 tag 當固定保留行數，預算不跟著算的話選單會高出 `tagRows - 1` 行，而 `paint()` 是從上面砍的，
 儀表板的頭幾行會安靜地不見；③ 兩個呼叫端 `loop.mjs` 與 `audit.mjs` 都要把 `ACT_TAG_ROWS`
 傳進 `menuBudget()`。
@@ -481,7 +481,7 @@ miss 在結局那一頁長成這樣
 | | |
 |---|---|
 | 常駐旗標要跟著人走 | 傳奇人物給了常駐旗標（Jeff Dean 的 `deanSiphon` / `deanTail`）就在他的 `m` 物件上寫 `grants: ['deanSiphon', 'deanTail']`，`roster.mjs` 的離職處理會關掉它們。**沒有測試守。** 沒有這個的話，「掩蓋第二次他就會走」在機制上是沒有重量的：人走了，人才虹吸、招募折扣、事故尾端保護全部還在 |
-| 離職規則分兩條 | 一般員工每季季尾依那時的團隊道德壓力（`strainOf(state)`，這一季的行動之後）× `ethic` 擲骰；那一季行動選單那一刻（`state.strainMenu`，`loop.mjs` 在 `actionMenu` 之前記）或季尾那時沒有警告（`dashboard.mjs` 的 `strainTier` 第 0 檔，1.6 以下）就不擲：選單上看過警告才會有人走，看到警告的那一季把壓力降回去就不擲；離開還會把 `cap` 帶去對手那裡（`r.cap += m.cap * 22`；名冊那一筆沒有 `cap` 的，帶走的是 0）。帶 `loyal: true` 的不擲骰，從他到職那天起（`sinceCoverups`）你再掩蓋兩次他就走。一般員工那一條 `defection.test.mjs` 的 DF6 守（兩個時點、機率讀季尾的），loyal 那一條 `assert-reads-state.test.mjs` 的 AR3 守（掩蓋兩次就走、不擲骰） |
+| 離職規則分兩條 | 一般員工每季季尾依那時的團隊道德壓力（`strainOf(state)`，這一季的行動之後）× `ethic` 擲骰；那一季行動選單那一刻（`state.strainMenu`，`loop.mjs` 在 `actionMenu` 之前記）或季尾那時沒有警告（`dashboard.mjs` 的 `strainTier` 第 0 檔，1.6 以下）就不擲：選單上看過警告才會有人走，看到警告的那一季把壓力降回去就不擲；離開還會把 `cap` 帶去對手那裡（`rival.cap += member.cap * 22`；名冊那一筆沒有 `cap` 的，帶走的是 0）。帶 `loyal: true` 的不擲骰，從他到職那天起（`sinceCoverups`）你再掩蓋兩次他就走。一般員工那一條 `defection.test.mjs` 的 DF6 守（兩個時點、機率讀季尾的），loyal 那一條 `assert-reads-state.test.mjs` 的 AR3 守（掩蓋兩次就走、不擲骰） |
 | 為什麼要分開 | 照一般規則擲骰，Dean 在壓力大的季度會被骰走，他給的常駐旗標與第三個名額跟著沒了 —— 那跟玩家做了什麼無關。帶 `loyal: true` 的只有 Dean 與 Sanjay，走不走只看你掩蓋了幾次 |
 | 寫到真實人物（`legends/real-people.mjs` 的每一位）：每一格標 `real: true`，名冊那一筆帶 `advisor: true`、不帶 `cap`（能力寫成到來那一次給的 `capUp`，效果行印「能力 +」實際量），時間線那一句寫在 `advisorTl`；`test/contract/real-people.test.mjs`、`advisors.test.mjs` 與 `people-cap.test.mjs` 守 | 一律以「來信或來訪、擔任顧問」呈現：到來那一頁是合作／婉拒，婉拒的時間線那一筆也帶 `real`；時間線不寫加入、名冊頁另列顧問一段（不印道德星等，不替真實的人評分；結束合作的也在這一段，不進「已離職」）、人數不算顧問、離職頁不寫去了哪一家；數值照整份名冊算 · 虛構聲明只有一句 `FICTION_LINE`（`core/tables.mjs`）：整頁的畫面在考據行正上方印成一行白字（`screens.mjs` 的 `fictionRow`）；時間線那一筆傳 `tl` 的 `real`、業界動態那一則推帶 `real` 的 String 物件（`economy.mjs` 的 `realNews`），那一頁時間線與那一季的業界動態頂上就印一行灰字，那一筆、那一則本身不接標記；新的畫面或句子寫到他們，接上其中一種 · `REAL_LEGENDS` 那幾位的顧問安排那一句是抉擇頁合作那一項的說明文字（`take.tag`），不留在 `body`、不進 `after`，結果頁不印；44 與 96 欄都整句看得到（`advisors.test.mjs` A13、`people-cap.test.mjs` C4） · `ref` 只列出處與事實，不寫「虛構」（測試會擋） · 儀表板「Dean 說」只用 `derive.mjs` 的 `DEAN_QUOTES`：他公開說過、查得到出處的話，一句一筆帶連結，不收編造的句子 · 只寫公開可查證的成就、不要讓他們替任何立場背書、引用迷因或軼事要在文本裡就標明它是笑話 —— 這三條沒有測試守，只能靠自律 |
 
@@ -540,7 +540,7 @@ miss 在結局那一頁長成這樣
 | 沒有測試守的 | |
 |---|---|
 | 版面 | 三行：**標題自己一行，作者與出處合併成第二行，簡介縮排在下面。** 出處靠右對齊會跑版（標題一長就把它擠到下一行） |
-| 組名 | **要短。** 主題選單的標籤欄是 `LABEL_W()`：寬終端 24 欄，44 欄的終端只有 12 欄，超過被無聲截成 `…`（44 欄時現在有 8 組被截）；灰字的「N 篇」前面留一格空白，接在標籤欄後面。副標放 `note` |
+| 組名 | **要短。** 主題選單的標籤欄是 `labelWidth()`：寬終端 24 欄，44 欄的終端只有 12 欄，超過被無聲截成 `…`（44 欄時現在有 8 組被截）；灰字的「N 篇」前面留一格空白，接在標籤欄後面。副標放 `note` |
 | `t` | 留**完整的正式標題**，那是查得到的那個名字。顯示不下時渲染器先砍冒號後的副標，還是太長才 `fit()` |
 | `by` | 存**完整的顯示字串**（三人以上「第一位 et al.」、兩人「甲 & 乙」）。渲染器直接印，不會自己補 et al. —— 補了會印出「Vaswani et al. et al.」。條約與機構文件省略 |
 | `at` | 用**正式發表**那一年，不是預印本上傳年。arXiv 編號不用寫，渲染器會從 `url` 認出來接在後面 |

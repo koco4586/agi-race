@@ -300,14 +300,14 @@ export const legendCount = (state) =>
   Object.keys(state.legends).filter((k) => k !== 'jdean').length + (state.reid ? 1 : 0);
 
 /*
- * 從 m 現算出來的常駐效果 —— 目前只有每季津貼一項，因為只有它是金額。
+ * 從 member 現算出來的常駐效果 —— 目前只有每季津貼一項，因為只有它是金額。
  *
  * 它不能寫在 fx 的字串裡：fx 的回傳值會被 repriceRun 用 giftInflation 再乘一次，
  * 而這筆津貼入帳走的是 revenueInflation。寫死在字串裡的話，cap 62 那一頁印
  * $4.7B，名冊頁與帳上是 $10B —— 同一筆錢，兩個數字，而且都不會變紅。
  */
-export const legendPerkLines = (state, m) => (m.money
-  ? [C.gold + '每季 +' + usd(staffIncome(state, m.money)) + '：這一位帶進來的營收，跟著紀元一起長大。' + C.reset]
+export const legendPerkLines = (state, member) => (member.money
+  ? [C.gold + '每季 +' + usd(staffIncome(state, member.money)) + '：這一位帶進來的營收，跟著紀元一起長大。' + C.reset]
   : []);
 
 /* 這一位在這個開局的另一版（alt 以 state.origin 為鍵）；沒有就是 undefined */
@@ -406,45 +406,48 @@ const LEGEND_PRONOUN = Object.assign(Object.create(null), {
  * 收下才入隊、加人才、跑 fx（那一版帶 fx 跑它的，沒帶跑原本的）、記時間線，結果頁的內文是那一版的 after、
  * 標題是那一版的 title。
  */
-export async function grantLegend(state, L) {
-  const alt = altOf(state, L);
-  const page = swapPage(state, aheadPage(state, alt || L));
-  const kind = L.always ? 'rainbow' : 'legend';
-  const who = { take: page.take || L.take, pass: page.pass || L.pass, declined: page.declined || L.declined };
-  const ask = { kicker: L.kicker, gold: !L.always, rainbow: !!L.always, title: L.choiceTitle || page.title,
-    body: page.body, real: !!L.real, ref: (alt && alt.ref) || L.ref, color: L.always ? C.Mag : C.Grn };
-  if (!(await personAsk(state, L.id, ask, who))) {
-    await personPass(state, kind, L.m.name, ask, who);
+export async function grantLegend(state, legend) {
+  const alt = altOf(state, legend);
+  const page = swapPage(state, aheadPage(state, alt || legend));
+  const kind = legend.always ? 'rainbow' : 'legend';
+  const who = { take: page.take || legend.take, pass: page.pass || legend.pass,
+    declined: page.declined || legend.declined };
+  const ask = { kicker: legend.kicker, gold: !legend.always, rainbow: !!legend.always,
+    title: legend.choiceTitle || page.title,
+    body: page.body, real: !!legend.real, ref: (alt && alt.ref) || legend.ref, color: legend.always ? C.Mag : C.Grn };
+  if (!(await personAsk(state, legend.id, ask, who))) {
+    await personPass(state, kind, legend.m.name, ask, who);
     return;
   }
-  state.legends[L.id] = true;
-  state.staff.push({ ...L.m });
-  state.talent += L.m.talent || 0;
-  const priced = repriceRun(state, () => ((alt && alt.fx) || L.fx)(state), '傳奇');
+  state.legends[legend.id] = true;
+  state.staff.push({ ...legend.m });
+  state.talent += legend.m.talent || 0;
+  const priced = repriceRun(state, () => ((alt && alt.fx) || legend.fx)(state), '傳奇');
   /* 風險揭露頁演過之前，效果行只拿掉「　每季安全債 −N」那一段、其餘照印（那一頁講完之前先印它的數，玩家不知道它是什麼）；每季的效果照算 */
   const fx = debtShown(state) ? priced : priced.map((line) => line.replace(/　每季安全債 [-−][0-9]+/g, ''));
   clampAll(state);
   /* 真實人物是顧問：時間線那一筆寫他自己那一句（advisorTl）、帶 real；虛構的傳奇照舊寫加入 */
-  if (L.m.advisor) tl(state, kind, L.advisorTl, L.m.honor, true);
-  else tl(state, kind, L.m.name + ' 加入了 Prophecy', L.m.honor);
-  const why = C.gray + (L.always ? '這不是機率。這是你自己選來的。'
-                                 : (LEGEND_PRONOUN[L.id] || '他') + '之所以會來，是因為你走的是這條路。') + C.reset;
+  if (legend.m.advisor) tl(state, kind, legend.advisorTl, legend.m.honor, true);
+  else tl(state, kind, legend.m.name + ' 加入了 Prophecy', legend.m.honor);
+  const why = C.gray + (legend.always
+    ? '這不是機率。這是你自己選來的。'
+    : (LEGEND_PRONOUN[legend.id] || '他') + '之所以會來，是因為你走的是這條路。') + C.reset;
   await eventScreen(state, {
     ...ask,
     title: page.title,
     body: page.after,
-    fx: [...fx, ...legendPerkLines(state, L.m), why],
+    fx: [...fx, ...legendPerkLines(state, legend.m), why],
   });
 }
 
 export async function checkOtherLegends(state) {
   noteReady(state);
   // 彩虹級：條件一成立就必定觸發，不受上限與機率影響；婉拒過（legendMet 記過）的這一局不再來
-  for (const L of LEGENDS) {
-    if (!L.always || state.legends[L.id] || state.legendMet[L.id] !== undefined) continue;
-    if (state.staff.some((x) => x.id === L.id)) continue;
-    if (!L.cond(state)) continue;
-    await grantLegend(state, L);
+  for (const legend of LEGENDS) {
+    if (!legend.always || state.legends[legend.id] || state.legendMet[legend.id] !== undefined) continue;
+    if (state.staff.some((member) => member.id === legend.id)) continue;
+    if (!legend.cond(state)) continue;
+    await grantLegend(state, legend);
     return;
   }
   const got = legendCount(state);
@@ -469,17 +472,19 @@ export async function checkOtherLegends(state) {
   const scale = Math.pow(0.45, got) * early;
 
   const pool = [];
-  for (const L of LEGENDS) {
-    if (L.always || state.legends[L.id] || state.legendMet[L.id] !== undefined) continue;   // 來過的不再進池子
-    if (state.staff.some((x) => x.id === L.id)) continue;
-    if (!legendNeeds(state, L)) continue;
-    if (L.cond && !L.want && !L.cond(state)) continue;   // 只寫 cond 沒寫 want 的保險絲；LEGENDS 裡目前一個都沒有
-    const w = Math.min(1, appeal(state, L) * scale);
-    if (w > POOL_MIN) pool.push({ L, w });
+  for (const legend of LEGENDS) {
+    if (legend.always || state.legends[legend.id]
+      || state.legendMet[legend.id] !== undefined) continue;   // 來過的不再進池子
+    if (state.staff.some((member) => member.id === legend.id)) continue;
+    if (!legendNeeds(state, legend)) continue;
+    if (legend.cond && !legend.want
+      && !legend.cond(state)) continue;   // 只寫 cond 沒寫 want 的保險絲；LEGENDS 裡目前一個都沒有
+    const weight = Math.min(1, appeal(state, legend) * scale);
+    if (weight > POOL_MIN) pool.push({ L: legend, w: weight });
   }
   if (!pool.length) return;
-  if (!chance(1 - pool.reduce((a, x) => a * (1 - x.w), 1))) return;
-  let r = rand() * pool.reduce((a, x) => a + x.w, 0);
-  for (const x of pool) { r -= x.w; if (r <= 0) { await grantLegend(state, x.L); return; } }
+  if (!chance(1 - pool.reduce((product, entry) => product * (1 - entry.w), 1))) return;
+  let remaining = rand() * pool.reduce((total, entry) => total + entry.w, 0);
+  for (const entry of pool) { remaining -= entry.w; if (remaining <= 0) { await grantLegend(state, entry.L); return; } }
   await grantLegend(state, pool[pool.length - 1].L);
 }

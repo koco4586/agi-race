@@ -449,7 +449,7 @@ export const MINOR_EXTRA2 = [
         fx: (state) => {
           const was = { money: state.money, board: state.board, trust: state.trust };
           state.money -= 10; state.board -= 3; state.trust += 2;
-          for (const r of state.rivals) if (r.alive) r.cap += 0.2;
+          for (const rival of state.rivals) if (rival.alive) rival.cap += 0.2;
           return measuredLedger(state, Object.keys(was), was) + '（還是外流了一點）';
         } },
       { label: '不管，收下這一筆', hint: '$18M 進帳　對手變強',
@@ -457,7 +457,7 @@ export const MINOR_EXTRA2 = [
         fx: (state) => {
           const was = { money: state.money, board: state.board };
           state.money += 18; state.board += 5;
-          for (const r of state.rivals) if (r.alive) r.cap += 0.7;
+          for (const rival of state.rivals) if (rival.alive) rival.cap += 0.7;
           state.dawn.base *= 1.03;
           return measuredLedger(state, Object.keys(was), was) + '（對手與曙光計畫都變強了）';
         } },
@@ -948,7 +948,7 @@ export const MINOR_EXTRA2 = [
           const debtWas = state.debt;
           const was = { money: state.money, trust: state.trust, talent: state.talent };
           state.money -= 10; state.debt = Math.max(0, state.debt - 5); state.trust += 5; state.talent += 2;
-          for (const r of state.rivals) if (r.alive) r.care *= 1.04;
+          for (const rival of state.rivals) if (rival.alive) rival.care *= 1.04;
           const debtPart = debtDropText(debtWas, state.debt, state);
           return measuredLedger(state, ['money'], was) + (debtPart ? '、' + debtPart : '')
             + '、' + measuredLedger(state, ['trust', 'talent'], was);
@@ -1223,7 +1223,7 @@ export const MINOR_EXTRA2 = [
         fx: (state) => {
           const was = { money: state.money, trust: state.trust, reg: state.reg, board: state.board };
           state.money -= 10; state.trust += 8; state.reg += 3; state.board -= 5;
-          for (const r of state.rivals) if (r.alive) r.care *= 1.05;
+          for (const rival of state.rivals) if (rival.alive) rival.care *= 1.05;
           return measuredLedger(state, Object.keys(was), was) + '（業界整體更謹慎）';
         } },
       { label: '把基準交給獨立機構維護', hint: '$14M　信任 +　對齊 +',

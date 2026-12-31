@@ -303,14 +303,14 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 
 | | 規則 | 誰守 | 上限 |
 |---|---|---|---|
-| R2 | 大寫留給值，要呼叫的匯出一律小駝峰 | ESLint `no-restricted-syntax` | 記數檔 |
-| R3 | 單字元的名字只准白名單 `i` `j` `k` `e` `f` `C` | ESLint `id-length` | 記數檔 |
-| R4 | 匯出的名字不以 `Str`、`Dict`、`List`、`Arr`、`Num`、`Obj` 結尾 | ESLint `no-restricted-syntax`（跟 R2 同一條、記同一個數） | 記數檔 |
+| R2 | 大寫留給值，要呼叫的匯出一律小駝峰 | ESLint `no-restricted-syntax` | 一處都不准有 |
+| R3 | 單字元的名字只准白名單 `i` `j` `k` `e` `f` `C` | ESLint `id-length` | 一處都不准有 |
+| R4 | 匯出的名字不以 `Str`、`Dict`、`List`、`Arr`、`Num`、`Obj` 結尾 | ESLint `no-restricted-syntax`（跟 R2 同一條） | 一處都不准有 |
 | R7 | 內層的名字不准蓋掉外層同名的（import 進來的與外層的區域名字都算） | ESLint `no-shadow` | 一處都不准有 |
 | 棘輪 | 頂層匯出上面要有緊鄰的說明：數「沒有緊鄰說明的頂層匯出」 | `style.test.mjs` | 底下產的表 |
 | R10 | 每個模組的檔頭至少三行 | `style.test.mjs` | 鎖 0 |
 | R11 | TODO 寫成 `TODO: <連結或人> - <要做什麼>` | `style.test.mjs` | 鎖格式（全專案 0 個） |
-| R12 | 一個函式的判斷點不超過 40 | ESLint `complexity`（`max: 41`：它從 1 起算；巢狀的函式各算各的） | 記數檔 |
+| R12 | 一個函式的判斷點不超過 40 | ESLint `complexity`（`max: 41`：它從 1 起算；巢狀的函式各算各的） | 一處都不准有 |
 | 棘輪 | 程式碼行不超過 120 顯示欄：數「超過 120 欄的程式碼行」 | `style.test.mjs` | 底下產的表 |
 | R18 | import 的模組路徑與大括號內的名字都照字母排、不分大小寫，`node:` 與 `src/` 的模組之間空一行；順序錯了跑 `npm run lint -- --fix`，逗號後面少的那一格自己補 | ESLint 的外掛 `simple-import-sort/imports` | 一處都不准有 |
 | R19 | 縮排兩格、不用 tab | `style.test.mjs` | 鎖 0 |
@@ -322,8 +322,8 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 <!-- gen:ratchets -->
 | 棘輪（`style.test.mjs`） | 上限（`BASE`） | 實測 |
 |---|---:|---:|
-| 沒有緊鄰說明的頂層匯出 | 123 | 123 |
-| 超過 120 欄的程式碼行 | 43 | 43 |
+| 沒有緊鄰說明的頂層匯出 | 122 | 122 |
+| 超過 120 欄的程式碼行 | 37 | 37 |
 <!-- /gen:ratchets -->
 
 `eslint.config.mjs` 的第一塊另外開了一批四區（`src/`、`test/`、`tools/`、`agi-race.mjs`）都掃的：寫錯了不一定會當掉的那一類
@@ -333,10 +333,10 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 
 | | `style.test.mjs` | ESLint |
 |---|---|---|
-| 記在哪 | 各條 `describe` 裡的 `BASE`。棘輪是「現在有幾個，不准更多」，鎖 0 是一個都不准有 | `eslint-suppressions.json`（記數檔）：每個檔、每條規則一個數，ESLint 產、不手改。沒記進去的規則一處都不准有 |
+| 記在哪 | 各條 `describe` 裡的 `BASE`。棘輪是「現在有幾個，不准更多」，鎖 0 是一個都不准有 | `eslint-suppressions.json`（記數檔）：每個檔、每條規則一個數，ESLint 產、不手改。沒記進去的規則一處都不准有；現在是空的，每一條都是一處都不准有 |
 | 多一處 | 實測要恰好等於 `BASE`：多一處就紅 | 任何一個檔多一處就紅（結束碼 1），從一個檔搬到另一個檔也紅 |
 | 清掉了 | 也紅，訊息講是哪一條、把 `BASE` 收到幾：**清掉就把 `BASE` 改成新的實測值**，跟著 commit（上限與實測並排在上面那張產的表）。`--write` 不替它改，改之前一鍵檢查完整那一次不過 | 紅（結束碼 2）：跑 `npm run lint -- --prune-suppressions`，記數檔跟著 commit |
-| 擋不到 | 同一次改動裡清掉一處又多一處（數沒變） | 同一個檔裡清掉一處又多一處；R2 與 R4 記同一個數，同一個檔裡一邊少一邊多。設定檔被改鬆：上面那張表交給 ESLint 的那幾條，由一鍵檢查的 ESLint 那一項做體檢（每一條餵一段寫錯的程式、檔名掛在 `src/core/` 底下，被拿掉、範圍改窄到掃不到 `src/core/`、選項調寬到放過那一段都不過；餵的那幾段在 `tools/check.mjs` 的 `PROBES`）；範圍改窄但還掃得到 `src/core/` 的，被排掉的檔有記數才不過（`eslint .` 結束碼 2）；四區那一批拿掉一條現在 0 處的、或那幾條選項調寬而那一段照樣報（例如 `id-length` 的白名單多一個 `q` 以外的字母），不會紅 |
+| 擋不到 | 同一次改動裡清掉一處又多一處（數沒變） | 同一個檔裡清掉一處又多一處。設定檔被改鬆：上面那張表交給 ESLint 的那幾條，由一鍵檢查的 ESLint 那一項做體檢（每一條餵一段寫錯的程式、檔名掛在 `src/core/` 底下，被拿掉、範圍改窄到掃不到 `src/core/`、選項調寬到放過那一段都不過；餵的那幾段在 `tools/check.mjs` 的 `PROBES`）；範圍改窄但還掃得到 `src/core/` 的，被排掉的檔有記數才不過（`eslint .` 結束碼 2）；四區那一批拿掉一條現在 0 處的、或那幾條選項調寬而那一段照樣報（例如 `id-length` 的白名單多一個 `q` 以外的字母），不會紅 |
 | 量實測 | 每一條棘輪各用 `t.diagnostic` 印一行「棘輪「超過 120 欄的程式碼行」上限 N 實測 N」，一鍵檢查的測試那一項從 tap 收、照引號裡的名字寫進上面那張產的表（名字列在 `tools/doc-blocks.mjs` 的 `RATCHETS`）；那一行的字改了，慢的區塊那一項不過、講是哪一個沒印 | 記數檔就是實測 |
 
 **改名或搬一個有記數的檔**：舊路徑的數用不到了、新路徑的違規沒記，`npm run lint` 結束碼 1。
@@ -358,7 +358,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | `AGENTS.md` | 給來改這個倉庫的 coding agent：做哪一件事之前先翻這兩份維護文件的哪一節，與做錯了也沒有檢查會紅的幾件事 |
 | `CLAUDE.md` | 只有一行 `@AGENTS.md`：讀 `CLAUDE.md` 的工具也讀到 `AGENTS.md` 那一份 |
 | `package.json` | `type: module`、engines、scripts、`devDependencies`（維護用的套件，准哪幾個在『先知道這幾件事』的依賴那一列）。永遠不要有 dependencies |
-| `package-lock.json` · `eslint.config.mjs` · `eslint-suppressions.json` | 鎖住維護用的套件與它們帶進來的套件的版本（`npm ci` 照它裝）· ESLint 的規則 · 帶上限那幾條的記數檔（『會擋你的東西』的風格規則那一段） |
+| `package-lock.json` · `eslint.config.mjs` · `eslint-suppressions.json` | 鎖住維護用的套件與它們帶進來的套件的版本（`npm ci` 照它裝）· ESLint 的規則 · ESLint 的記數檔，現在是空的（『會擋你的東西』的風格規則那一段） |
 | `tsconfig.json` · `tools/node-names.d.ts` · `knip.jsonc` | 型別檢查的設定 · 宣告 `src/` 用到的 Node 名字的那一份 · `knip` 的設定（『會擋你的東西』的一鍵檢查那一段） |
 | `.gitattributes` | 換行規則 · `.editorconfig` 編輯器風格 · `.gitignore` `node_modules/`、系統與編輯器的雜物、`.claude/` 底下本機的設定檔 |
 
@@ -394,10 +394,10 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 
 | 檔案 | 職責 |
 |---|---|
-| `core/util.mjs` | `C` 色碼、`clamp`/`randFloat`/`randInt`/`pick`/`chance`、`ramp`/`aff`、亂數插座 `seedRng`/`unseedRng`/`rand`、全形寬度 `displayWidth`/`pad`/`padL`/`fit`、`LABEL_W`、折行 `wrap`（中日文逐字斷行：不切開英數；收尾標點不落在行首，連著兩個也一直往前退到不是為止，`wrap-alnum.test.mjs` (c)）、`strip`、`usd`、`screenW` 與 `syncW`、`termRows`、載入時凍結的 `ARGV`/`AUTO`/`SIM_N`/`SIM_DIFF`/`SIM_SEED`。**這個檔案 import 數 = 0，請維持** |
+| `core/util.mjs` | `C` 色碼、`clamp`/`randFloat`/`randInt`/`pick`/`chance`、一份清單裡某一欄最大的那一筆 `maxBy`、`ramp`/`aff`、亂數插座 `seedRng`/`unseedRng`/`rand`、全形寬度 `displayWidth`/`pad`/`padL`/`fit`、`labelWidth`、折行 `wrap`（中日文逐字斷行：不切開英數；收尾標點不落在行首，連著兩個也一直往前退到不是為止，`wrap-alnum.test.mjs` (c)）、折好的每一行接上縮排與顏色的 `wrapRows`（畫一頁的內文用 `bodyRows`、考據行用 `refRows`，縮排與寬度寫在這兩支裡）、`strip`、`usd`、`screenW` 與 `syncW`、`termRows`、載入時凍結的 `ARGV`/`AUTO`/`SIM_N`/`SIM_DIFF`/`SIM_SEED`。**這個檔案 import 數 = 0，請維持** |
 | `core/term.mjs` | 輸出緩衝 `out`/`flush`（內部的 `paint`）、鍵盤 `select`（游標停著的那一項放不下的字由右往左滾：三個時間 `SCROLL_DELAY_MS`/`SCROLL_STEP_MS`/`SCROLL_HOLD_MS`，一幀畫什麼的純函式 `sliceCols`/`scrollPlan`/`scrollAt`，測試換時鐘用 `setScrollClock`；全遊戲唯一的計時器在這裡）、分頁 `paged`、有內文的抉擇頁 `storySelect`、畫面收集 `capBegin`/`capEnd`、`goldBox`/`crimsonBox`/`rainbowBox`、`menuLines`（第四個參數是滾動的那一幀，不帶就是沒滾的樣子）/`menuBodyH`/`menuBudget`、`SAFE`/`setSafe`、`NOPAUSE`/`setNoPause`、超連結 `link`、`bye` |
 | `core/tables.mjs` | 七個查表：`AGI` 能力終點、`TL_STYLE` 時間線樣式、`STAGES` 公司地位門檻與共用那一組名字、`STAGE_NAMES`／`STAGE_NAMES_UNOPENED`／`stageName`（按開局換的地位名字，查不到回共用那一組；還沒答過開源提案時某幾階換一個名字，`stageName` 的第三個參數決定；`src/` 讀地位名字一律走 `stageName`，傳 `stageOpened(state)`）、`ACCORD_PHASES`／`accordPhase`、`moodWord`、`AUDIT_40PB`（那份 40PB 資料集來源稽核的頁數、結論、來歷三句：稽核結果頁、集體訴訟、布魯塞爾、創作者訴訟四頁讀同一份，一句自己一個內文元素，`same-page.test.mjs` S4；兩場訴訟後演的那一則，來歷那一句換成回指上一場，`repeats-triggers.test.mjs` R22）；另有兩個常數：`FICTION_LINE`（真實人物的虛構聲明，全遊戲只有這一句：整頁的畫面印成一行白字，時間線的一頁有帶 `real` 的條目時頂上、季報的業界動態在第一則帶 `real` 的那一則前面印成一行灰字）、`SAME`（開局變體表台北那一格讀通用版是有意的就寫它，值是 `null`）。讀 `state` 的只有 `stageOpened`（`state.osPicks` 有一筆以上） |
-| `core/levels.mjs` | `LEVELS` L0~L10、`levelOf`、`worldCap` |
+| `core/levels.mjs` | `LEVELS` L0~L10、`levelOf`、還在的對手 `aliveRivals`、你與還在的對手裡最高的能力 `worldCap` |
 | `core/agg.mjs` | `AGG_MAX`、`AGG_FLOOR` 與 `pushAgg`：對手 `agg` 加減一筆，推高時上限取 `max(AGG_MAX, 現值)`，往下推下限取 `min(現值, max(AGG_FLOOR, 推完))`，已經越界的一家不拉回；`CARE_MAX`：對手 `care` 的上界，`economy.mjs` 的 `rivalEcho` 夾到它，業界安全協定第一次簽成乘上去的那一筆不超過它；`pushCare`：對手 `care` 加一筆（只收加法），推高時上限取 `max(CARE_MAX, 現值)`，Heliacal 與長明兩家的交易用（`rival-helion.mjs`、`rival-changming.mjs`） |
 
 ### 規則層
@@ -405,7 +405,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | 檔案 | 職責 |
 |---|---|
 | `state.mjs` | `DIFFS` 難度、`COMPANIES` 四個開局（`key` 是 `hangzhou` / `garage` / `taipei` / `defense`，寫進 `state.origin`；`tag` 是開局選單上的說明，一行的字串或兩行的陣列，開場那一頁只印第一行 `openingLine`；台北、開源那一格與國防部另有 `hint`（開局選單上名字右邊那一句；國防部那一句講那一格還沒做完）與 `tone`（它的顏色，C 表的鍵名））與 `COMPANY_BY_KEY`、`newGame`（全部欄位唯一的定義處，開局的 `fx` 在這裡套；協定的成員 `treatyMembers` 與第一次簽成那一季的能力 `treatyCap` 也在這裡；共管進「查核附件」那一階（50）那一季的 `annexTurn`：`storylines/accord.mjs` 的 `accordStageEvent` 寫，批准程序進場頁「花了幾季」那一句讀，只給字讀）、`newRivals`（四家各有 `key`：`helion` / `changming` / `aurelian` / `covenant`，程式認人只看它；是四個開局共用的初值，台北局美國兩家 Heliacal、Signatory 的開局能力與對齊由台北那一格的 `fx` 再乘 `TAIPEI_US_HEAD`（1.7））。它只 import `storylines/dawn.mjs` |
-| `derive.mjs` | **所有衍生數值**：`gainDecay`/`GAIN_DECAY_KNEE`、對齊效率 `alignEff`／`alignDecay`／`cutAlignEff`／`ALIGN_EFF_FLOOR`／`ALIGN_EFF_LABEL`（長明的交易扣它；會遞減的對齊加法一律乘 `alignDecay`）、`GROWTH_PACE`/`AGILITY`/`TEMPO`（`TEMPO` 跨進 L2 那一段是斜坡：能力 16 → 26 從 1.36 一路降到 0.57，不在一個能力點上掉一截；`wage-legal.test.mjs` WL1 守）、`eraInflation`/`spendInflation`/`revenueInflation`/`smallSpendInflation`/`giftInflation`/`wageInflation`、`price`/`pay`/`wage`/`repriceRun`/`repriceTxt`（`repriceRun` 跑完 fx，那一筆手寫的結算句記了揭露前減的安全債就接 `debtQuiet` 那一句：陣列另起一行、字串接在最後）、`valuation`、`readiness`/`credibility`（事故分三種扣：公開過的一件 1.5、能力里程碑帶來的 `msIncidents` 一件 3、其餘沒公開的一件 4；`openReports` 不收里程碑那幾件；印給玩家看的那一行是 `actions.mjs` 的 `credibilityLines`）/`riskOf`/`recomputeRisk`（`riskOf` 現算這一刻的風險、不寫 state，紅隊演練判第 41 頁那一個發現、事件頁狀態條的風險字（`dashboard.mjs` 的 `statusStrip`）與風險揭露頁那一行的風險（`safety.mjs` 的 `riskRevealPage`）讀它；`recomputeRisk` 把它寫進 `state.risk`）、`riskShown`/`settleDebt`、`trainCost`、`trainPrice`（台北那一格的訓練折扣分兩段收：第 0～1 級七折、第 2 級 0.85（折扣收一半）、第 3 級起原價；訓練的價、儀表板與第 41 條轉了而通報是真的那一頁讀它，`trainCost` 照舊是有沒有錢的尺）、`taipeiEarly`（台北那一格第 0～1 級：訓練七折與訓練、募資讀台北那兩層說明是同一個判斷）、`taipeiPhaseOf`（台北接受到第幾期，別的開局 0）、`acct`、`leader`、`loopClosed`（自己的模型在 L7 以上、起飛已經開始；儀表板「迴圈閉合了」與季度小結那一句讀它）、`sum`/`staffCap`/`staffAlign`/`strainParts`/`strainOf`（名冊的加總與離職壓力，顧問照算；`strainParts` 是爭議決策、掩蓋、heat、就緒度、風險五項，就緒度那一項 L1 起才算（`readinessShown` 為假時是 0），`strainOf` 是它們照這個順序的和）、`researchers`/`advisors`（名冊分成研究員與顧問，畫面讀）、儀表板「Dean 說」的語錄 `DEAN_QUOTES`／`pickDeanQuip`（他公開說過的話，一句一筆帶出處；那一行放不下整句加出處的那一季不印）、`say`、`debtDropText`（結算句的安全債那一段：扣之前減扣之後，不到 1 回傳空字串，1 以上取一位小數；傳了 `state` 而風險揭露頁還沒演過（`debtShown`）也回傳空字串，減了 1 以上就記一筆給 `repriceRun`；手寫的結算句、`effect()` 的帳、公約的 `landedLine` 都接它）、揭露頁演過之前那一句 `DEBT_QUIET`／`debtQuiet`（減了 1 以上的那一筆接在結算句後面，不帶數、不寫「安全債」；兩句照印過幾次輪著印、不抽亂數；`effect()` 的帳、對齊研究、紅隊演練與 `repriceRun` 接它；自己畫頁、不經 `repriceRun` 的四處手寫結算句（`economy.mjs` 的 `graceSave`、`storylines/accord.mjs` 的 `stopSelf`、`storylines/opensource.mjs` 開源提案的全部開源與分級開放）走 `debtQuietTail`，接法同 `repriceRun`）、儀表板「安全債」三個字的顏色 `debtTint`（門檻是結局判定的 30／50／70：綠、黃、橙、紅）、`accordPart`（效果行裡共管那一段：曙光計畫揭露之前整段不印、進度照加；揭露前加得到共管的四個來源 —— Bengio、Yoon、全球算力普查、隱藏事件那一通電話 —— 接它）、欄位上下界的正本 `BOUNDS`（`events.mjs` 的 `FIELDS`、`clampAll`、`economy.mjs` 那一次監管的夾與 `accord.mjs` 公約履約的夾都讀它，`dash-bounds.test.mjs` B4）、`clampAll` |
+| `derive.mjs` | **所有衍生數值**：`gainDecay`/`GAIN_DECAY_KNEE`、對齊效率 `alignEff`／`alignDecay`／`cutAlignEff`／`ALIGN_EFF_FLOOR`／`ALIGN_EFF_LABEL`（長明的交易扣它；會遞減的對齊加法一律乘 `alignDecay`）、`GROWTH_PACE`/`trainBoost`/`tempoAt`（`tempoAt` 跨進 L2 那一段是斜坡：能力 16 → 26 從 1.36 一路降到 0.57，不在一個能力點上掉一截；`wage-legal.test.mjs` WL1 守）、`eraInflation`/`spendInflation`/`revenueInflation`/`smallSpendInflation`/`giftInflation`/`wageInflation`、`price`/`pay`/`wage`/`repriceRun`/`repriceTxt`（`repriceRun` 跑完 fx，那一筆手寫的結算句記了揭露前減的安全債就接 `debtQuiet` 那一句：陣列另起一行、字串接在最後）、`valuation`、`readiness`/`credibility`（事故分三種扣：公開過的一件 1.5、能力里程碑帶來的 `msIncidents` 一件 3、其餘沒公開的一件 4；`openReports` 不收里程碑那幾件；印給玩家看的那一行是 `actions.mjs` 的 `credibilityLines`）/`riskOf`/`recomputeRisk`（`riskOf` 現算這一刻的風險、不寫 state，紅隊演練判第 41 頁那一個發現、事件頁狀態條的風險字（`dashboard.mjs` 的 `statusStrip`）與風險揭露頁那一行的風險（`safety.mjs` 的 `riskRevealPage`）讀它；`recomputeRisk` 把它寫進 `state.risk`）、`riskShown`/`settleDebt`、`trainCost`、`trainPrice`（台北那一格的訓練折扣分兩段收：第 0～1 級七折、第 2 級 0.85（折扣收一半）、第 3 級起原價；訓練的價、儀表板與第 41 條轉了而通報是真的那一頁讀它，`trainCost` 照舊是有沒有錢的尺）、`taipeiEarly`（台北那一格第 0～1 級：訓練七折與訓練、募資讀台北那兩層說明是同一個判斷）、`taipeiPhaseOf`（台北接受到第幾期，別的開局 0）、`acct`、`leader`、`loopClosed`（自己的模型在 L7 以上、起飛已經開始；儀表板「迴圈閉合了」與季度小結那一句讀它）、`sum`/`staffCap`/`staffAlign`/`strainParts`/`strainOf`（名冊的加總與離職壓力，顧問照算；`strainParts` 是爭議決策、掩蓋、heat、就緒度、風險五項，就緒度那一項 L1 起才算（`readinessShown` 為假時是 0），`strainOf` 是它們照這個順序的和）、`researchers`/`advisors`（名冊分成研究員與顧問，畫面讀）、儀表板「Dean 說」的語錄 `DEAN_QUOTES`／`pickDeanQuip`（他公開說過的話，一句一筆帶出處；那一行放不下整句加出處的那一季不印）、`say`、`debtDropText`（結算句的安全債那一段：扣之前減扣之後，不到 1 回傳空字串，1 以上取一位小數；傳了 `state` 而風險揭露頁還沒演過（`debtShown`）也回傳空字串，減了 1 以上就記一筆給 `repriceRun`；手寫的結算句、`effect()` 的帳、公約的 `landedLine` 都接它）、揭露頁演過之前那一句 `DEBT_QUIET`／`debtQuiet`（減了 1 以上的那一筆接在結算句後面，不帶數、不寫「安全債」；兩句照印過幾次輪著印、不抽亂數；`effect()` 的帳、對齊研究、紅隊演練與 `repriceRun` 接它；自己畫頁、不經 `repriceRun` 的四處手寫結算句（`economy.mjs` 的 `graceSave`、`storylines/accord.mjs` 的 `stopSelf`、`storylines/opensource.mjs` 開源提案的全部開源與分級開放）走 `debtQuietTail`，接法同 `repriceRun`）、儀表板「安全債」三個字的顏色 `debtTint`（門檻是結局判定的 30／50／70：綠、黃、橙、紅）、`accordPart`（效果行裡共管那一段：曙光計畫揭露之前整段不印、進度照加；揭露前加得到共管的四個來源 —— Bengio、Yoon、全球算力普查、隱藏事件那一通電話 —— 接它）、欄位上下界的正本 `BOUNDS`（`events.mjs` 的 `FIELDS`、`clampAll`、`economy.mjs` 那一次監管的夾與 `accord.mjs` 公約履約的夾都讀它，`dash-bounds.test.mjs` B4）、`clampAll` |
 | `memory.mjs` | 選擇的記憶層：`remember`/`rememberAction`/`marksOf`/`chose`/`markCount`/`actCount`/`echo`、玩家做過的事 `DID`／`did`（一件事一個鍵、一行讀 state；查不到的鍵丟錯；寫「你做過什麼」的句子讀它）、`agoOf`／`agoIn`（回聲裡的時間詞照那一次選擇實際離現在多久印）、`leaning`、`rtDone`（紅隊演練做過幾次以上，講到你們紅隊的字照它換句）、說明梯子的工廠 `says`/`saysOn`（`MARK_FLOOR`；`says` 的側寫可以帶第四格條件，次數到了而且條件成立才算；側寫的字可以是收 `(state, 次數)` 的函式）、`weighOutcome`、魯莽旗標 `RECKLESS_FROM`／`recomputeReckless`、`memoryScreen` |
 | `events.mjs` | `choiceEvent`、`minorEvent`／`chainEvent`／`forcedChains`、`inPool`（小事件與連鎖起始頁進池的條件：沒演過、`when` 成立、能力 < `until`）、`weighted`（含 `afterBoost`）、`optionItems`（選項名與說明照開局換字，讀那一項的 `labelBy`／`tagBy`）、`refOf`（事件的考據照開局換字，讀那一則的 `refBy`；`choiceEvent` 與 `--audit` 畫頁那一刻叫）、`optionCurve`（選項扣款走哪一條曲線，就是 `repriceRun` 的第四個參數：掛 `wage: true` 的是 `'wage'`，其餘 `true`）、`later`／`runPending`（自動結算的後續也可以帶 `wage: true`：扣款走 `'wage'`，其餘 `true`）、決定型抉擇 `decideEvent`（抉擇頁、選單、結果頁是 `decideStory`／`decideItems`／`decideApply`，`--audit` 也走這三支）、宣告式效果 `FIELDS` / `effect()`、手寫 fx 的結算句 `measuredLedger`（跟 `effect()` 同一套帳：夾過上下界的實際差，到頂、到底印 `LEDGER_ZERO`） |
 | `actions.mjs` | `ACTIONS` 玩家行動（`registry.mjs` 再併進出口管制與共管兩項）、`ACT_TAG_ROWS`、`visibleActions`／`shapeOf`、訓練那一支記下訓練之前的能力 `state.lastGenCap`（上一代照實記：`state.mjs` 的 `lastGenOf` 讀、夾到現在的能力，開源提案與 Antecessor 的交易讀它）、情報與業界安全協定的算式（每一家願意簽的機率照 care：`signOdds`，0.4 + 0.3 × care 夾在 0.4～0.9，帶敵意的 0.35、關係第三級必簽；協定簽成記下簽的家 `state.treatyMembers` 與那一季的能力 `state.treatyCap`；續簽分續簽與新加入兩段印（續簽那一行列這一次之前的全部成員，沒再簽的接 `TREATY_SKIP`）、破局先從成員挑退出的家）、失敗句梯子 `TREATY_BREAKS`、公開呼籲的子選單（`appealPage` 組那一份選單，作證與白皮書的結算句 `testifyLine`／`paperLine`，三支 `--audit` 也用；第一次作證那一季，作證結算句前面多印憲章頁後來引的那一行，台北與開源那一格讀 `testifyQuote`）、`ACTION_ORIGIN_WORDS`（遊說與公開呼籲那幾句的開局版；說明梯子那兩行回傳之後由不匯出的 `swapLines` 換）、招募研究員的說明 `hireLadders`（台北證明之前讀 `HIRE_TAIPEI`）、推出產品的說明 `deployLadders`（`state.acts.deploy` 是 0 的局每一級讀沒推過那一層 `DEPLOY_NEVER`，按過一次起讀能力梯子）、擴建算力叢集台北那四條 `COMPUTE_TP`（`taipeiLadderOf` 照兩期挑）、訓練與募資台北第 0～1 級那兩層（`taipeiEarlyLadders`）、招募的短說明台北證明之前那一句（`hint` 可以是讀狀態的函式，`actionHint` 收）；訓練、對齊研究、紅隊演練、推出產品四項的說明裡安全債那一段，與取得對手技術情報結算句裡安全債的數，風險揭露頁演過（`debtShown`）才印（`debt-before-reveal.test.mjs#DR3`、`#DR4`） |
@@ -527,8 +527,8 @@ SAFE = true;           // ✗ TypeError：Assignment to constant variable
 | 全域 | 存取方式 |
 |---|---|
 | `CAPTURE` | `capBegin()` / `capEnd(prev)`。它自己連 export 都不用，外面只有這兩支 |
-| `SAFE` | 讀 `SAFE`，寫 `setSafe(v)` |
-| `NOPAUSE` | 讀 `NOPAUSE`，寫 `setNoPause(v)` |
+| `SAFE` | 讀 `SAFE`，寫 `setSafe(enabled)` |
+| `NOPAUSE` | 讀 `NOPAUSE`，寫 `setNoPause(enabled)` |
 | `screenW` | 讀 `screenW`，只由 `core/util.mjs` 自己的 `syncW()` 改 |
 
 讀取靠 live binding，是即時的。**但不要解構它** —— 解構會把當下的值抄走一份，
@@ -585,9 +585,9 @@ append(ACTIONS, [ACTION_EXPORT, ACTION_ACCORD]);  // 接在尾巴；這兩個行
 | 1 | `src/registry.mjs` | 併進主資料（點名制的池子例外，見上表） | 內容不存在，`--sim` 照跑 |
 | 2 | `test/helpers.mjs` 的 `FX_POOLS` | 一個池一行，`shape` 寫 fx 藏在哪 | 讀 `allFxSources()` 的契約（現在是 `fx-claims`、`align-reveal`、`debt-before-reveal`）整池跳過 |
 | 3 | `src/audit.mjs` 的 `FX_POOLS` | 結算句的寬度 | 效果字串超寬量不到 |
-| 4 | `src/audit.mjs` 版面寬度那一段 | **逐池一個 for 迴圈**，整頁的畫面與選單各一次 `check(行, 名字)`，規則說明是 `cap(名字, 畫面)`。現在掃了哪些，`grep -n -e "^[^*]*check(" -e "cap('" src/audit.mjs` 一行一處（`^[^*]*` 濾掉註解；`const cap =` 那一行是 `cap` 的定義，不算）；超寬時印出來的名字是 `check` 的第二個參數、`cap` 的第一個參數 | 內文與選項選單一行都量不到，「超寬的行：0」照樣印 0。對手格漏了 `echoIds()` 的話 `rival-pools.test.mjs` 紅 |
-| 5 | `src/audit.mjs` 高度那一段 | 自己算分頁的畫面加 `H.push` 與 `PAGED` | 24 列終端上被 `paint()` 從上面砍掉也沒人知道 |
-| 6 | `src/preview.mjs` | 新畫面加一行 `await xxxScreen(d)` | `--preview` 看不到它 |
+| 4 | `src/audit.mjs` 名字以 `Sweep` 結尾的那幾支 | **逐池一個 for 迴圈**，寫成一支函式、在 `runAudit` 裡叫：整頁的畫面與選單各一次 `check(行, 名字)`，規則說明是 `cap(名字, 畫面)`。現在掃了哪些，`grep -n -e "^[^*]*check(" -e "cap('" src/audit.mjs` 一行一處（`^[^*]*` 濾掉註解；`const cap =` 那一行是 `cap` 的定義，不算）；超寬時印出來的名字是 `check` 的第二個參數、`cap` 的第一個參數 | 內文與選項選單一行都量不到，「超寬的行：0」照樣印 0。對手格漏了 `echoIds()` 的話 `rival-pools.test.mjs` 紅 |
+| 5 | `src/audit.mjs` 的 `screenHeights` 與 `printHeights` | 自己算分頁的畫面：`screenHeights` 加一格 `[名字, 幾行]`，`printHeights` 的 `PAGED` 加它的名字 | 24 列終端上被 `paint()` 從上面砍掉也沒人知道 |
+| 6 | `src/preview.mjs` | 新畫面加一行 `await xxxScreen(sampleGame)` | `--preview` 看不到它 |
 | 7 | `test/contract/option-cost.test.mjs` 的 `collect()` · `test/snapshots/wage-places.cells.mjs` 收的那幾池 | 有選項的池加兩行；取字表那一份把那一池也收進來 | 付不起的選項沒人驗；取字表少收的那一池掛了 wage，`option-cost.test.mjs` 掛 wage 那一條會紅、講是哪一項 |
 | 8 | `test/contract/prose-money.test.mjs` 的 `POOLS` | 加兩行 | 散文裡的金額沒人驗 |
 | 9 | `test/contract/content-folders.test.mjs` 的 `HOME` 與 `POOLS` · `content-ids.test.mjs` 的命名空間 | 新檔名歸資料夾、新池的 id 前綴 | 檔案放錯資料夾或 id 撞名沒人擋 |
@@ -621,14 +621,14 @@ append(ACTIONS, [ACTION_EXPORT, ACTION_ACCORD]);  // 接在尾巴；這兩個行
 
 | | |
 |---|---|
-| `gainDecay(v)` | 對數尺度的遞減。50 以下每 40 點減半，以上每 26 點 —— 越往後越陡，因為現實的減速正好發生在那裡（卡的是電力、資本與資料，不是晶片） |
+| `gainDecay(capOrAlign)` | 對數尺度的遞減。50 以下每 40 點減半，以上每 26 點 —— 越往後越陡，因為現實的減速正好發生在那裡（卡的是電力、資本與資料，不是晶片） |
 | `alignDecay(state)` | 對齊的 `gainDecay` 再乘對齊效率（`alignEff`，1 減掉 `state.alignCut`、到 `ALIGN_EFF_FLOOR` 為止）。玩家對齊會遞減的加法只寫它，`align-eff.test.mjs` 的 AE1 守 |
 | `GROWTH_PACE` | 全局推進速度（`0.63`）。改它等於改整場遊戲的長度 |
-| `AGILITY(state)` | 早期加速，你的第一個模型跑得比後來每一個都快；能力 20～60 另有一段 +0.35 的訓練加成（20～30 爬升、30～50 持平、50～60 收掉）：自己來的人不再送整段能力，中段那一段要你自己訓練出來。只有啟動大規模訓練與儀表板的估算讀它（`accord-gate.test.mjs` R3、R4） |
-| `TEMPO(cap)` | 一條分段線性的整形曲線，**只做一件事**：把「每一級停留多久」壓平。`gainDecay` 是單調的，修不了中期太快、後期太慢這種不平整 |
+| `trainBoost(state)` | 早期加速，你的第一個模型跑得比後來每一個都快；能力 20～60 另有一段 +0.35 的訓練加成（20～30 爬升、30～50 持平、50～60 收掉）：自己來的人不再送整段能力，中段那一段要你自己訓練出來。只有啟動大規模訓練與儀表板的估算讀它（`accord-gate.test.mjs` R3、R4） |
+| `tempoAt(capOrAlign)` | 一條分段線性的整形曲線，**只做一件事**：把「每一級停留多久」壓平。`gainDecay` 是單調的，修不了中期太快、後期太慢這種不平整 |
 
 **那個「每級幾倍」不在 `gainDecay` 身上。** 真正的倍率是「一點能力要花多少錢」＝
-`eraInflation(v) / gainDecay(v)`，遞減與漲價兩條曲線疊起來才有那個數字。
+`eraInflation(cap) / gainDecay(cap)`，遞減與漲價兩條曲線疊起來才有那個數字。
 
 | 量到的 | |
 |---|---|
@@ -650,10 +650,10 @@ append(ACTIONS, [ACTION_EXPORT, ACTION_ACCORD]);  // 接在尾巴；這兩個行
 |---|---|
 | `eraInflation(cap)` | 幣值本身，`exp((cap−5)/9.5)`；cap 5 以下是 1、100 以上不再漲。`eraInflation(5) = 1` 是定義 |
 | `spendInflation(state)` | 你要付的 = `3 × eraInflation × (1 + 算力×0.0025)` |
-| `revenueInflation(state)` | 你收得到的 = `3 × eraInflation × MARGIN(cap)` |
-| `MARGIN(c)` | 毛利 = `1 + 0.42·sin(πt) − 0.46·t²`，`t = (c−5)/87` 夾在 0~1。中段最寬、越靠近前沿越薄（`MARGIN(92) = 0.54`） |
+| `revenueInflation(state)` | 你收得到的 = `3 × eraInflation × revenueCostRatio(cap)` |
+| `revenueCostRatio(cap)` | 營收對成本的比 = `1 + 0.42·sin(πt) − 0.46·t²`，`t = (cap−5)/87` 夾在 0~1。中段最大、越靠近前沿越小（`revenueCostRatio(92) = 0.54`） |
 | `smallSpendInflation(state)` | 事件選項的花費（沒掛 `wage` 的：罰款、禁令的損失、算力、電力、整間公司的事）與後續的帳單（`runPending` 自動結算的與決定型的，金框排出去的一起；掛 `wage: true` 的後續除外），`3 × eraInflation^0.79` |
-| `giftInflation(state)` | 一次性的餽贈、獎金、里程碑分紅，與沒有選項、直接結算的扣款（`repriceRun` 不帶 `mild`、里程碑），`3 × (eraInflation×MARGIN)^0.79` |
+| `giftInflation(state)` | 一次性的餽贈、獎金、里程碑分紅，與沒有選項、直接結算的扣款（`repriceRun` 不帶 `mild`、里程碑），`3 × (eraInflation×revenueCostRatio)^0.79` |
 | `wageInflation(state)` | 人的價碼，`3 × eraInflation^0.30`（漲最慢）：招募、薪水，與掛 `wage: true` 的事件選項與後續；律師費、和解金、違約金、判決賠償那一類人與法律的錢也走它（選項八則、自動結算的後續三則，名單在 `wage-legal.test.mjs`） |
 | `licenseRevenue(state)` | 每季都會進來的授權收入 = `(26 × clamp(stage/2, 0, 1) + 6 × revenueInflation) × (0.5 + trust/120) × (1 + stage×0.13)`。`economy.mjs` 的 `settleCashflow` 照它入帳（記在 `state.lastLicense`），估值也讀它 |
 | `valuation(state)` | 近四季授權收入的平均乘四（`licQ × 4`；開局那一季窗還空著，讀這一季的 `licenseRevenue`）× `(14 + (cap/100)^2.2 × 40 + trust×0.05)` ＋ 手上那個東西本身的價值。推出產品的一次性進帳不算。季末結算記兩個近四季平均：`revQ` 是全部營收（含一次性進帳），儀表板營收那一欄印它；`licQ` 只有授權收入，估值讀它（`test/contract/valuation-license.test.mjs` VL1） |
@@ -851,7 +851,7 @@ export const tkHeat = (cap) => clamp((cap - TAKEOFF) / 20, 0, 1);  // 到 L9 才
 | 一、修的順序是「先改經濟規模，再改敘述」 | 星際之門在金框裡是一兆美元，而玩家打到 L9 點一次擴建才 $30B 的話，去寫「這一次是它的千分之二」來遷就是錯的修法 —— 該改的是 `eraInflation` 的分母 |
 | 二、有門檻的地方，邊際值是非線性的 | 共管進度條的上限是 100，而大量場次結束時卡在九十幾點，所以末端每一點的價值被放大。談判事件的加成往下砍，`UNITED` 動不了；往上加卻推得動。任何掛在「到達某個數字」上的系統都有這個性質 |
 | 三、改錢的公式之前先想有沒有別的機制在吃絕對金額 | 董事會信心吃 `state.lastRevenue`。營收變成指數成長之後，那一項每季給到 +500，董事會永遠貼在 100，「被開除」這個結局直接消失 —— 所以現在寫成 `lastRevenue / (32 × eraInflation^0.75)`（`economy.mjs`）。`test/unit/stature.test.mjs`「0 ~ 100 的分數不准吃會隨紀元長大的量」守著同一類錯 |
-| 改估值公式等於改平衡 | `valuation()` 的讀者是儀表板（`dashboard.mjs` 兩處）、結局頁（`endings.mjs`）、`--sim` 的統計（`sim.mjs`），以及 `rivals.mjs` 的 `climbValuation`：它每季拿估值把 `state.valTier` 推過 `VAL_AT` 三階（$2T / $20T / $80T），Heliacal 的 `relScore` 讀 `VAL_PTS[valTier]`。公式一動，Heliacal 的升級時機就移，升級格一演亂數流就位移，十個數字跟著變。營收那一塊讀的是 `licQ`（授權收入的近四季平均），所以動 `licenseRevenue` 也是動估值；推出產品的進帳不進 `licQ`，那一筆的大小不改估值。`test/unit/rival-driver.test.mjs` 守 `valTier` 照 `VAL_AT` 爬階，公式動了多少只有 `tools/balance.mjs` 量得到。成本那一側也一樣：`eraInflation` / `spendInflation` / `revenueInflation` / `MARGIN` 全部掛在現金流上，動一個就動全部 |
+| 改估值公式等於改平衡 | `valuation()` 的讀者是儀表板（`dashboard.mjs` 兩處）、結局頁（`endings.mjs`）、`--sim` 的統計（`sim.mjs`），以及 `rivals.mjs` 的 `climbValuation`：它每季拿估值把 `state.valTier` 推過 `VAL_AT` 三階（$2T / $20T / $80T），Heliacal 的 `relScore` 讀 `VAL_PTS[valTier]`。公式一動，Heliacal 的升級時機就移，升級格一演亂數流就位移，十個數字跟著變。營收那一塊讀的是 `licQ`（授權收入的近四季平均），所以動 `licenseRevenue` 也是動估值；推出產品的進帳不進 `licQ`，那一筆的大小不改估值。`test/unit/rival-driver.test.mjs` 守 `valTier` 照 `VAL_AT` 爬階，公式動了多少只有 `tools/balance.mjs` 量得到。成本那一側也一樣：`eraInflation` / `spendInflation` / `revenueInflation` / `revenueCostRatio` 全部掛在現金流上，動一個就動全部 |
 | 新增會動錢的路徑要補 `acct()` | `sim.mjs` 裡的現金流分類、每級行動分佈、共管遙測都只在 `state.acct` 存在時才記錄。漏了 `acct(state, '科目', 金額)` 它會落進「其他」那一欄，以後量現金流的人會被誤導。**沒有測試守** |
 
 ---
@@ -864,7 +864,7 @@ export const tkHeat = (cap) => clamp((cap - TAKEOFF) / 20, 0, 1);  // 到 L9 才
 
 ```js
 const c = ok.length ? (opts.policy ? opts.policy(ok)
-  : (good ? (ok.find((o) => o.it.good) || ok[0])
+  : (good ? (ok.find((slot) => slot.it.good) || ok[0])
           : (chance(0.72) ? ok[0] : pick(ok)))) : …;
 ```
 
@@ -915,7 +915,7 @@ const c = ok.length ? (opts.policy ? opts.policy(ok)
 | `state.publicSeen[i]` | 輿論事件每一則演過幾次，鍵是 `PUBLIC_EVENTS` 的索引（`Object.create(null)`）。`opinion.mjs` 的 `publicEvent` 在 `pick` 之後讀它選版本、演完加一：第 n 次用「原本那一版接 `again`」的第 n 版畫頁，版本用完不畫頁、結算頁說一行；選版本不抽亂數（`test/contract/repeats-triggers.test.mjs` R1） |
 | `state.testified` | 公開呼籲裡作證過幾次（選單第 2 項，車庫那一格叫「到國會作證」），`actions.mjs` 作證那一支跟 `hardAppeals` 同一行加一。只有字讀它：同一支的結算句 `testifyLine`（照次數走梯子：第一次、第二次、第三次、第四次以後各一句）與第一次那一季多印的那一行（憲章頁後來引的那一句）、`events/rival-covenant.mjs` 的 `cov_l1`（0 次那一版不寫成玩家的原話）、`grace.mjs` 聽證會那一頁的通用版、`storylines/fate.mjs` 講稿那一句（這兩處 0 次那一版不寫成你上過聽證會）與 `storylines/patron.mjs` 的磐石來信（沒公開過事故報告的局，`hardAppeals` 比它多讀公開呼籲那一支，否則讀作證那一支；`echo-anchors.test.mjs` E1）；磐石與瑞德的門檻讀的是 `hardAppeals`（R3、R10） |
 | `state.oracleHeld` | 按住發表會幾次，`storylines/oracle.mjs` 延後發表那一支加一，同一檔的 `heldLine` 照它換結算句：第一次、第二次、第三次以後（R4） |
-| `later(state, n, id, data)` | 排一個 n 季之後回來的後續，到期由 `runPending` 處理。`state.pending` 是還沒到期的。**查不到的 id 靜默跳過** |
+| `later(state, turns, id, data)` | 排一個 `turns` 季之後回來的後續，到期由 `runPending` 處理。`state.pending` 是還沒到期的。**查不到的 id 靜默跳過** |
 | `state.accordAsked` / `accordRefused` | 共管到 100 的簽署事件，`storylines/accord.mjs` 的 `accordAsk` 與不簽那一支寫。`accordAsked` 是第一次問的那一季的 `turn`（0 是沒問過），問過就不再問：公約失效之後再推到 100 直接簽。`accordRefused` 是選了不簽：共管那一條的每個入口（行動的 `unlock`、`dawn.mjs` 的 `accordOpen`、`accordTick`、階段戲與談判事件、保險絲）、`loop.mjs` 的 `autoChoice`、儀表板的 `pactRow` 與 `sim.mjs` 的 `simGames` 都讀它，入口讀在抽亂數之前。拒簽之後進度不歸零（`test/unit/accord.test.mjs`） |
 | `state.accordPeak` | 共管協議推到過的最高值，`derive.mjs` 的 `clampAll` 寫、`dashboard.mjs` 的 `pactRow` 讀：推過的進度回到 0，協議那一行照畫（`test/contract/dash-bounds.test.mjs` B2） |
 | `state.stallSaid` | 推動共管停滯那一句每一格印過幾次：`storylines/accord.mjs` 的 `stallLine` 寫也讀（鍵是 `STALL_WHY` 那一格的 `key`、`Object.create(null)`，第一次停滯才建），照它在那一格的幾版之間輪（監管那一格兩版）。只有畫面讀：選哪一格由 `stallWhy` 照算式挑，不抽亂數、不動數值（`test/contract/accord-gate.test.mjs` R5～R7） |
@@ -972,7 +972,7 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 而且在寬終端上測起來完全正常。按「項數」分頁（假設每項 1.4 行）的畫面正好會撞上它：
 金框與彩虹框一個佔六行，24 列的終端上被砍掉 21 行。
 所以**每一個自己算分頁的畫面都要按行數算，不能按項數猜**，而且要加進 `--audit` 的高度檢查
-（`audit.mjs` 裡時間線那一段可以照抄）。用 `paged()` 的不用擔心。
+（`audit.mjs` 的 `timelinePagingNote` 可以照抄）。用 `paged()` 的不用擔心。
 
 | 規則 | 守它的測試 |
 |---|---|
@@ -1008,8 +1008,8 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 | 考據：現實的事一題一句正本，在 `refs.mjs` 的 `FACTS`；考據行與本文用 `fact('題目')` 接，別處不另寫一種說法 | `refs-facts.test.mjs` RF |
 | 開局變體表：每一張表台北那一格要齊，或寫 `SAME`（讀通用版是有意的）；車庫、國防部讀通用版 | `origin-words.test.mjs` H15、H2 |
 | **自己算分頁的新畫面** —— 只有你加進 `--audit` 才有保護 | **沒有** |
-| **寬度上限**：`screenW` 宣告值 74，`syncW()` 把終端欄數減二、夾在 44~96 之間。所有敘事都要走 `wrap(text, screenW - 6)` | **沒有** |
-| **`header(state, budget)` 用優先序裁切**：`add(p, line)` 的 `p` 越小越優先保留 | **沒有** |
+| **寬度上限**：`screenW` 宣告值 74，`syncW()` 把終端欄數減二、夾在 44~96 之間。所有敘事都要走 `core/util.mjs` 的 `bodyRows`（每一段折在 `screenW - 6`、縮排三格）；行首或縮排不同的走 `wrapRows`，寬度一樣是 `screenW - 6` | **沒有** |
+| **`header(state, budget)` 用優先序裁切**：`add(priority, line)` 的 `priority` 越小越優先保留 | **沒有** |
 | **選項的名字、`hint`、灰項理由與游標那一項底下的說明（`tag`）照欄寬截（`fit`）、不折行**；互動的選單上游標停著的那一項：名字放不下的那一列一停上去就是名字接提示（灰項接「✗ 理由」）的一串、名字是完整的，停住 `SCROLL_DELAY_MS` 再一格（`SCROLL_STEP_MS`）才動，那一串先滾，到尾巴停 `SCROLL_HOLD_MS` 跳回開頭，底下的說明一行一行接著滾；放得下的不滾、沒被游標選到的列照截、不加行。計時器只在互動的 `select` 掛：無人值守、`--audit`／`--preview`、輸入或輸出不是終端、正在收畫面都不掛，畫的是 `menuLines` 不帶第四個參數的那一幀；選定、離開、按 ← 回內文、Ctrl+C 都清掉，真的計時器 `unref`。ASCII 相容模式照樣滾：換符號是輸出時整串換的，所以游標停著的那一項先換成 ASCII 再量寬、再切（`asciiCursor`），整個詞一起換的 `Χρησμός` 切到一半也是換好的字、那一列不變寬；其餘的列照舊在輸出時換。截掉的字 `--audit` 抓不到，要靠 `--preview` 看 | `menu-scroll-frame.test.mjs` SF1～SF4 · `menu-scroll.test.mjs` MS1～MS7 |
 | **`paged()` 有兩條路**（↑ 上一頁 · ↓/Enter 下一頁 · q 跳到最後一頁，在最後一頁跟 Enter 一樣離開）：**互動時**是重畫迴圈，每次重算 `per`（終端可以中途被拉大縮小），從第三個參數那一頁進來（預設第一頁，`Infinity` 夾成最後一頁）；**`--sim` / `--audit` / `--preview` 走另一條**，不看第三個參數，把每一頁依序畫完才返回 —— 那一條不能省，稽核量的是全部的行，只畫第一頁的話它會以為內容變短了 | `choice-back.test.mjs`（從最後一頁進、按 q 跳到最後一頁） |
 | 選項頁按 ← 回上一頁：一般事件、開源提案、事故、瀕臨災難、歷史級七頁（看不懂的方案、一場會面、神諭、磐石、共管簽署、第 41 條轉鑰匙、第 41 條按在你身上）、人物抉擇頁（`askPage`）的 `select` 帶 `back` 回內文，兩頁版面回內文的最後一頁、同頁版面是拿掉選項的同一頁。歷史級七頁與人物抉擇頁同一型：狀態條接內文，放不下先翻內文，選單上方只留 kicker 與框（看不懂的方案、一場會面、神諭、磐石四頁走 `core/term.mjs` 的 `storySelect`，共管簽署與第 41 條那兩頁走 `storylines/accord.mjs` 的 `askKey`）。結束選單（`postEnding`）在這一局有結算頁時帶 `back`，從結算頁的最後一頁重看，沒有結算頁就不帶。回來游標停在原本那一項，Enter 照舊（拔掉 Enter 的頁 —— 神諭、磐石也在內 —— 回來照樣不確認；沒有內文、不帶 `back` 的台北兩期、星際之門兩期、主動來信的招募也拔掉 Enter，提示行是「↑/↓ 看選項說明 · 請用數字鍵確認你的選擇」）。有 `back` 的選項頁提示行：拔掉 Enter 的是「↑/↓ 看說明 · 數字鍵確認選擇 · ← 回上一頁」，Enter 還在的（結束選單）是「↑/↓ 移動 · Enter 確認 · ← 回上一頁」。新的抉擇頁有內文就要帶 `back`，`--audit`／`--preview` 手寫的事件選單也要帶 —— 不帶只會安靜地少一條路、量不到那一句 | `choice-back.test.mjs` · `event-confirm.test.mjs` |

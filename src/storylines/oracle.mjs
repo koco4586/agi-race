@@ -1,5 +1,5 @@
 import { goldBox, storySelect } from '../core/term.mjs';
-import { C, clamp, round0, round1, screenW, usd, wrap } from '../core/util.mjs';
+import { bodyRows, C, clamp, round0, round1, usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { alignDecay, clampAll, giftInflation, leader, readiness, say } from '../derive.mjs';
 import { later, measuredLedger } from '../events.mjs';
@@ -54,12 +54,12 @@ export async function oracleEvent(state) {
   const earned = readiness(state) >= 0.78 && state.debt < 32 && state.incidents <= 3;
   /* 內文那一段：選項頁與 ← 都接在狀態條後面（core/term.mjs 的 storySelect） */
   const story = () => {
-    const L = [];
-    L.push('');
-    L.push('  ' + C.gold + C.bold + '◆ 歷史級抉擇 · 下一代模型的發表' + C.reset);
-    L.push('');
-    goldBox(['★  ' + ORACLE + '　　希臘文的「神諭」'], '  ').forEach((l) => L.push(l));
-    L.push('');
+    const lines = [];
+    lines.push('');
+    lines.push('  ' + C.gold + C.bold + '◆ 歷史級抉擇 · 下一代模型的發表' + C.reset);
+    lines.push('');
+    goldBox(['★  ' + ORACLE + '　　希臘文的「神諭」'], '  ').forEach((line) => lines.push(line));
+    lines.push('');
     const body = [
       '下一代模型已經完成訓練。它是這個星球上最強的東西，這件事沒有爭議。',
       '',
@@ -76,10 +76,10 @@ export async function oracleEvent(state) {
         : C.Red + '就緒度只有 ' + round0(readiness(state) * 100) + '%，安全債 ' +
           round0(state.debt) + '。數字撐不起那半句話。' + C.reset,
     ];
-    for (const p of body) for (const l of wrap(p, screenW - 6)) L.push('   ' + l);
-    return L;
+    lines.push(...bodyRows(body));
+    return lines;
   };
-  const v = await storySelect(statusStrip(state), story(), {
+  const picked = await storySelect(statusStrip(state), story(), {
     title: '你要怎麼發表它？',
     allowQuit: false,
     confirm: 'number',
@@ -103,11 +103,11 @@ export async function oracleEvent(state) {
     ],
   });
 
-  if (v === 'wait' || v === 'delay') {
-    const g = 8 * alignDecay(state);
+  if (picked === 'wait' || picked === 'delay') {
+    const alignGain = 8 * alignDecay(state);
     const was = { align: state.align, debt: state.debt, board: state.board, trust: state.trust };
-    state.align += g; state.debt = Math.max(0, state.debt - 12);
-    state.board -= v === 'wait' ? 10 : 16;
+    state.align += alignGain; state.debt = Math.max(0, state.debt - 12);
+    state.board -= picked === 'wait' ? 10 : 16;
     state.trust += 4;
     state.oracleCd = 3;
     state.oracleHeld++;
@@ -124,7 +124,7 @@ export async function oracleEvent(state) {
   state.oracle = true;
   state.modelName = ORACLE;
 
-  if (v === 'honest') {
+  if (picked === 'honest') {
     const grant = round0(140 * giftInflation(state));
     const was = { board: state.board, trust: state.trust };
     state.money += grant; state.board += 12; state.trust += 4; state.mood += 5;
@@ -152,7 +152,7 @@ export async function oracleEvent(state) {
     return;
   }
 
-  if (v === 'hubris') {
+  if (picked === 'hubris') {
     const grant = round0(210 * giftInflation(state));
     const was = { board: state.board, trust: state.trust, mood: state.mood, sins: state.sins };
     state.money += grant; state.board += 26; state.trust += 12; state.mood += 12; state.sins += 2;

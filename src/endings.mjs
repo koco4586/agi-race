@@ -1,7 +1,8 @@
 import { worldCap } from './core/levels.mjs';
 import { AGI } from './core/tables.mjs';
 import { capBegin, capEnd, flush, out, paged } from './core/term.mjs';
-import { C, displayWidth, fit, pad, padL, round0, round1, rule, screenW, strip, syncW, usd, usdDown, wrap } from './core/util.mjs';
+import { bodyRows, C, displayWidth, fit, pad, padL, round0, round1, rule } from './core/util.mjs';
+import { screenW, strip, syncW, usd, usdDown, wrap } from './core/util.mjs';
 import { alignPrinted, capPrinted, gapPrinted, lastPlayedDate, leader, readiness, taipeiPhaseOf } from './derive.mjs';
 import { trainCost, valuation } from './derive.mjs';
 import { rivalRiskOf } from './economy.mjs';
@@ -187,16 +188,16 @@ export const ENDINGS = {
  * 不能寫死成固定幾列：「信任／監管／資金／估值」那一組要 57 欄，而 screenW 的下限是 44。
  */
 export function statRows(pairs, sep, lead = '  ') {
-  const cell = ([k, v]) => C.gray + k + ' ' + C.reset + v;
+  const cell = ([k, value]) => C.gray + k + ' ' + C.reset + value;
   const indent = ' '.repeat(displayWidth(lead));
   const rows = [];
   let cur = [];
-  for (const p of pairs) {
-    const next = cur.concat([p]);
+  for (const pair of pairs) {
+    const next = cur.concat([pair]);
     const head = rows.length ? indent : lead;
     if (cur.length && displayWidth(strip(head + next.map(cell).join(sep))) > screenW) {
       rows.push(head + cur.map(cell).join(sep));
-      cur = [p];
+      cur = [pair];
     } else cur = next;
   }
   if (cur.length) rows.push((rows.length ? indent : lead) + cur.map(cell).join(sep));
@@ -206,7 +207,7 @@ export function statRows(pairs, sep, lead = '  ') {
 export async function showEnding(state, key, extra) {
   syncW();
   const e = ENDINGS[key];
-  const g = grade(state, key);
+  const letter = grade(state, key);
   const _prev = capBegin();
   out();
   out(rule('═', e.color));
@@ -221,33 +222,34 @@ export async function showEnding(state, key, extra) {
   const told = state.dawn && state.dawn.pendingDoom && e.heldBody ? e.heldBody : waited ? e.waitBody : e.body;
   /* 本文講到你們紅隊報告的那一段（noRt）：一次紅隊演練都沒做過的局換另一句（memory.mjs 的 rtDone） */
   const body = e.noRt && !rtDone(state) ? told.map((para, at) => (at === e.noRt[0] ? e.noRt[1] : para)) : told;
-  for (const p of body) {
-    if (!p) { out(); continue; }
-    const t = p.replace('{RIVAL}', extra && extra.rival ? extra.rival : '對手');
-    for (const l of wrap(t, screenW - 6)) out('   ' + l);
+  for (const para of body) {
+    if (!para) { out(); continue; }
+    const text = para.replace('{RIVAL}', extra && extra.rival ? extra.rival : '對手');
+    for (const row of bodyRows([text])) out(row);
   }
   out();
   out(rule());
   out();
-  const gc = g === 'S' ? C.Grn : g === 'A' ? C.grn : g === 'B' ? C.Yel : g === 'F' ? C.Red : C.gray;
+  const gc = letter === 'S' ? C.Grn : letter === 'A' ? C.grn : letter === 'B' ? C.Yel : letter === 'F' ? C.Red : C.gray;
   /* 評級與那一行出身：窄終端放不下就把出身換到下一行，而不是讓它溢出去 */
-  const gradeRow = '  ' + C.gray + '評級' + C.reset + '  ' + gc + C.bold + g + C.reset;
+  const gradeRow = '  ' + C.gray + '評級' + C.reset + '  ' + gc + C.bold + letter + C.reset;
   /* 季末先 advance 再 checkEnd，到這裡 state 已經在下一季：日期印最後玩過的那一季，turn 從 0 起算所以季數照印 */
   const who = state.company + ' · ' + lastPlayedDate(state) + ' · 共 ' + state.turn + ' 季';
   if (displayWidth(strip(gradeRow)) + 4 + displayWidth(who) <= screenW) out(gradeRow + '    ' + C.gray + who + C.reset);
-  else { out(gradeRow); for (const l of wrap(who, screenW - 6)) out('   ' + C.gray + l + C.reset); }
+  else { out(gradeRow); for (const row of bodyRows([who], C.gray)) out(row); }
   out();
   /* 十一項統計。放得下就是下面這三組，放不下由 statRows 自己斷。
      安全債那一格不走揭露的閘（debtShown）：這是最後一頁，沒有下一頁可以補。 */
   const shown = [['能力', padL(round1(capPrinted(state)), 6)], ['對齊', padL(round1(alignPrinted(state)), 6)],
     ['落差', padL(round1(gapPrinted(state)), 6)]];
-  for (const l of statRows(shown, '   ')) out(l);
-  for (const l of statRows([['信任', padL(round0(state.trust), 6)], ['監管', padL(round0(state.reg), 6)],
-                            ['資金', padL(usdDown(state.money), 7)],
-                            ['估值', padL(usd(valuation(state)), 7)]], '   ')) out(l);
-  for (const l of statRows([['安全債', String(round0(state.debt))],
-                            ['事故紀錄', String(round0(state.incidents))], ['未爆彈', String(round0(state.coverups))],
-                            ['公開呼籲', round0(state.appeals) + C.gray + ' 次' + C.reset]], '    ')) out(l);
+  for (const line of statRows(shown, '   ')) out(line);
+  for (const line of statRows([['信任', padL(round0(state.trust), 6)], ['監管', padL(round0(state.reg), 6)],
+                               ['資金', padL(usdDown(state.money), 7)],
+                               ['估值', padL(usd(valuation(state)), 7)]], '   ')) out(line);
+  for (const line of statRows([['安全債', String(round0(state.debt))],
+                               ['事故紀錄', String(round0(state.incidents))],
+                               ['未爆彈', String(round0(state.coverups))],
+                               ['公開呼籲', round0(state.appeals) + C.gray + ' 次' + C.reset]], '    ')) out(line);
   /*
    * 上面那十一項在不同的難度底下意思完全不同 —— 同樣的終局估值，
    * 在「穩健起步」和「最後六年」之間差的是一整條曲線。
@@ -263,22 +265,22 @@ export async function showEnding(state, key, extra) {
   /* 評語是一整句，最長的那一句 60 欄 —— 一定要折行 */
   const vd = wrap(verdict(state, key), screenW - 8);
   out('  ' + C.gray + '評語：' + C.reset + vd[0]);
-  for (const l of vd.slice(1)) out('        ' + l);
+  for (const line of vd.slice(1)) out('        ' + line);
 
   /* ── 他們會記得的你 ──
    * 一場 60 個決定，在這之前全部說完就消失了。現在它們在這裡。 */
   const lean = leaning(state, 3);
   const mem = recall(state, 4);
   if (lean.length && mem.length) {
-    const acts = Object.values(state.acts || {}).reduce((a, b) => a + b, 0);
+    const acts = Object.values(state.acts || {}).reduce((total, times) => total + times, 0);
     out();
     out(rule());
     out();
     out('  ' + C.bold + C.Wht + '他們會記得的你' + C.reset);
     out();
-    for (const l of wrap('這 ' + Math.max(1, Math.round(state.turn / 4)) + ' 年你做了 ' +
+    for (const row of bodyRows(['這 ' + Math.max(1, Math.round(state.turn / 4)) + ' 年你做了 ' +
         ((state.ledger || []).length + acts) + ' 個決定。其中最常出現的是：' +
-        lean.map((t) => t.n + ' ' + t.v + ' 次').join('、'), screenW - 6)) out('   ' + l);
+        lean.map((trait) => trait.n + ' ' + trait.v + ' 次').join('、')])) out(row);
     out();
     out('   ' + C.gray + '而他們會記得的是這幾次 ——' + C.reset);
     const tw = Math.max(16, Math.floor((screenW - 26) * 0.52));
@@ -295,7 +297,7 @@ export async function showEnding(state, key, extra) {
     out();
     out(rule());
     out();
-    missed.forEach((l) => out(l));
+    missed.forEach((line) => out(line));
   }
   out();
   flush();
@@ -338,14 +340,14 @@ export function checkEnd(state) {
   }
   // 第 41 條送了曙光計畫的通報、你沒有授權而它是真的（storylines/accord.mjs 的 holdKey），那一季走到這一個
   if (state.dawn.cap >= AGI || state.dawn.pendingDoom) return ['AUTHORITARIAN'];
-  for (const r of state.rivals) {
-    if (!r.alive) continue;
-    if (r.pendingDoom) return ['RIVAL_DOOM', { rival: r.name }];
-    if (r.cap >= AGI) {
-      // 風險讀這一刻現算的（economy.mjs 的 rivalRiskOf），不讀 tickRivals 記下的 r.risk：
+  for (const rival of state.rivals) {
+    if (!rival.alive) continue;
+    if (rival.pendingDoom) return ['RIVAL_DOOM', { rival: rival.name }];
+    if (rival.cap >= AGI) {
+      // 風險讀這一刻現算的（economy.mjs 的 rivalRiskOf），不讀 tickRivals 記下的 rival.risk：
       // 那一季稍後它的能力、對齊或安全債被改過，結局照改過之後的判
-      const safe = r.align >= 68 && (r.cap - r.align) < 28 && rivalRiskOf(r) < 55;
-      return [safe ? 'RIVAL_SAFE' : 'RIVAL_DOOM', { rival: r.name }];
+      const safe = rival.align >= 68 && (rival.cap - rival.align) < 28 && rivalRiskOf(rival) < 55;
+      return [safe ? 'RIVAL_SAFE' : 'RIVAL_DOOM', { rival: rival.name }];
     }
   }
   if (state.board <= 0) return ['FIRED'];

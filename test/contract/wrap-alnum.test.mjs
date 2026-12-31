@@ -63,7 +63,7 @@ describe('折行不切開英數', () => {
 
   test('(b) 研究考據那一頁：乳房攝影那一條在 screenW 44、語音神經義肢那一條在 screenW 94', () => {
     const src = fs.readFileSync(path.join(SRC_DIR, 'refs.mjs'), 'utf8');
-    assert.ok(src.includes('wrap(it.d, screenW - 8)'), 'refs.mjs 的簡介不再照 screenW − 8 折，這一條要跟著改');
+    assert.ok(src.includes('wrapRows(it.d, screenW - 8, '), 'refs.mjs 的簡介不再照 screenW − 8 折，這一條要跟著改');
     const bad = [];
     for (const [title, sw] of [['Mammography Screening with Artificial Intelligence trial (MASAI)', 44], ['語音神經義肢', 94]]) {
       const text = refText(title);

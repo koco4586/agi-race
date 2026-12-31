@@ -1,5 +1,5 @@
 import { capBegin, capEnd, flush, link, out, paged, select } from './core/term.mjs';
-import { C, displayWidth, fit, screenW, syncW, titleRule, wrap } from './core/util.mjs';
+import { C, displayWidth, fit, screenW, syncW, titleRule, wrapRows } from './core/util.mjs';
 
 /* ═══════════ 研究考據 ═══════════
  * 這個遊戲裡的每一個機制，背後都有真實的文獻。
@@ -405,14 +405,14 @@ export async function refsScreen() {
   let shelf = null;   // null 是第一層，否則是正在看的那個大類
   let at;             // 下一張選單的游標停在哪一項（select 的 start）
   for (;;) {
-    const v = await select({ ...refsMenu(shelf), start: at });
-    if (v === '__QUIT__' || v === -1) {
+    const picked = await select({ ...refsMenu(shelf), start: at });
+    if (picked === '__QUIT__' || picked === -1) {
       if (!shelf) return;
       at = shelf; shelf = null; continue;
     }
-    if (typeof v === 'string') { shelf = v; at = undefined; continue; }
-    at = v;
-    const grp = REFS[v];
+    if (typeof picked === 'string') { shelf = picked; at = undefined; continue; }
+    at = picked;
+    const grp = REFS[picked];
     const _prev = capBegin();
     out();
     out(titleRule(grp.g));
@@ -439,7 +439,7 @@ export async function refsScreen() {
       out('  ' + C.bold + C.Wht + link(it.url, ti) + C.reset);
       const sub = [it.by, meta].filter(Boolean).join(' · ');
       if (sub) out('  ' + C.gray + fit(sub, screenW - 4) + C.reset);
-      for (const l of wrap(it.d, screenW - 8)) out('      ' + C.reset + l + C.reset);
+      for (const row of wrapRows(it.d, screenW - 8, '      ', C.reset)) out(row);
       out();
     }
     flush();

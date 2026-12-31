@@ -30,7 +30,7 @@ async function titleScreen() {
   out('      ' + C.Cyn + '跑得太慢，未來由別人定義。跑得太快，可能沒有未來。' + C.reset);
   out();
   flush();
-  const v = await select({
+  const picked = await select({
     items: [
       { label: '開始新遊戲', value: 'start' },
       { label: '遊戲說明', value: 'rules' },
@@ -40,7 +40,7 @@ async function titleScreen() {
     ],
     allowQuit: false,
   });
-  return v;
+  return picked;
 }
 
 /*
@@ -49,10 +49,10 @@ async function titleScreen() {
  * tone 是空字串的那一句以 C.reset 開頭 —— 不帶碼的話，select() 會把它染成外層的灰或青。
  */
 export function difficultyItems() {
-  return Object.values(DIFFS).map((d) => ({
-    label: d.name,
-    hint: (d.tone ? C[d.tone] : C.reset) + d.hint + C.reset,
-    value: d.key,
+  return Object.values(DIFFS).map((diff) => ({
+    label: diff.name,
+    hint: (diff.tone ? C[diff.tone] : C.reset) + diff.hint + C.reset,
+    value: diff.key,
   }));
 }
 
@@ -110,31 +110,31 @@ async function intro(state) {
 async function displaySettings() {
   for (;;) {
     const demo = () => {
-      const L = [''];
-      L.push(titleRule('版面校準'));
-      L.push('');
-      L.push('  ' + C.gray + '下面這三條線的右端應該' + C.reset + C.bold + '完全切齊' + C.reset +
-             C.gray + '，而且都不應該折行：' + C.reset);
-      L.push('');
-      L.push('  ' + rule('─'));
-      L.push('  ' + rule('═'));
-      L.push('  ' + '-'.repeat(screenW));
-      L.push('');
-      L.push('  ' + C.gray + '下面兩條長條圖的總長度應該一樣：' + C.reset);
-      L.push('');
-      L.push('  ' + C.Wht + '能力' + C.reset + ' ' + bar(88, 100, 22, C.Mag) + '  88.0');
-      L.push('  ' + C.Wht + '對齊' + C.reset + ' ' + bar(12, 100, 22, C.Cyn) + '  12.0');
-      L.push('');
-      L.push('  ' + C.gray + '下面兩行的公司名稱應該從同一欄開始：' + C.reset);
-      L.push('');
-      L.push('   ' + C.Yel + '★' + C.reset + ' ' + pad('Heliacal Dynamics', 20) + '58.3');
-      L.push('   ' + C.gray + '·' + C.reset + ' ' + pad('Antecessor Labs', 20) + '36.5');
-      L.push('');
-      L.push('  ' + C.gray + '目前模式：' + C.reset +
-             (SAFE ? C.Grn + 'ASCII 相容模式（已開啟）' : C.Cyn + '完整符號模式') + C.reset);
-      return L;
+      const lines = [''];
+      lines.push(titleRule('版面校準'));
+      lines.push('');
+      lines.push('  ' + C.gray + '下面這三條線的右端應該' + C.reset + C.bold + '完全切齊' + C.reset +
+                 C.gray + '，而且都不應該折行：' + C.reset);
+      lines.push('');
+      lines.push('  ' + rule('─'));
+      lines.push('  ' + rule('═'));
+      lines.push('  ' + '-'.repeat(screenW));
+      lines.push('');
+      lines.push('  ' + C.gray + '下面兩條長條圖的總長度應該一樣：' + C.reset);
+      lines.push('');
+      lines.push('  ' + C.Wht + '能力' + C.reset + ' ' + bar(88, 100, 22, C.Mag) + '  88.0');
+      lines.push('  ' + C.Wht + '對齊' + C.reset + ' ' + bar(12, 100, 22, C.Cyn) + '  12.0');
+      lines.push('');
+      lines.push('  ' + C.gray + '下面兩行的公司名稱應該從同一欄開始：' + C.reset);
+      lines.push('');
+      lines.push('   ' + C.Yel + '★' + C.reset + ' ' + pad('Heliacal Dynamics', 20) + '58.3');
+      lines.push('   ' + C.gray + '·' + C.reset + ' ' + pad('Antecessor Labs', 20) + '36.5');
+      lines.push('');
+      lines.push('  ' + C.gray + '目前模式：' + C.reset +
+                 (SAFE ? C.Grn + 'ASCII 相容模式（已開啟）' : C.Cyn + '完整符號模式') + C.reset);
+      return lines;
     };
-    const v = await select({
+    const picked = await select({
       header: demo,
       title: '看起來如何？',
       allowQuit: false,
@@ -146,7 +146,7 @@ async function displaySettings() {
         { label: '就這樣，返回', value: 'back' },
       ],
     });
-    if (v === 'toggle') setSafe(!SAFE);
+    if (picked === 'toggle') setSafe(!SAFE);
     else return;
   }
 }
@@ -156,11 +156,11 @@ export async function main() {
   initInput();
   process.stdout.write('\x1b[?25l');
   for (;;) {
-    const v = await titleScreen();
-    if (v === 'quit') break;
-    if (v === 'rules') { await rulesScreen(null); continue; }
-    if (v === 'refs') { await refsScreen(); continue; }
-    if (v === 'display') { await displaySettings(); continue; }
+    const picked = await titleScreen();
+    if (picked === 'quit') break;
+    if (picked === 'rules') { await rulesScreen(null); continue; }
+    if (picked === 'refs') { await refsScreen(); continue; }
+    if (picked === 'display') { await displaySettings(); continue; }
     const state = await setup();
     await intro(state);
     const [key, extra] = await gameLoop(state);

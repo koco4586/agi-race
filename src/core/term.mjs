@@ -1,6 +1,7 @@
 import readline from 'node:readline';
 
-import { ARGV, AUTO, C, chance, displayWidth, ESC, fit, LABEL_W, pad, pick, screenW, syncW, termRows, wrap } from './util.mjs';
+import { ARGV, AUTO, C, chance, displayWidth, ESC, fit, labelWidth, pad } from './util.mjs';
+import { pick, screenW, syncW, termRows, wrapRows } from './util.mjs';
 
 /* ═══════════ 輸入 / 畫面引擎 ═══════════
  * 畫面與鍵盤的唯一出口。所有輸出先進 buf，由 flush() 或 paint() 送出；
@@ -14,7 +15,7 @@ import { ARGV, AUTO, C, chance, displayWidth, ESC, fit, LABEL_W, pad, pick, scre
 const NL = String.fromCharCode(10);
 const buf = [];
 export function clear() { if (!AUTO) process.stdout.write('\x1b[2J\x1b[3J\x1b[H'); }
-export function out(s = '') { if (!AUTO) buf.push(s); }
+export function out(text = '') { if (!AUTO) buf.push(text); }
 /*
  * 東亞歧義寬度（East Asian Ambiguous）字元在不同終端可能算 1 欄或 2 欄。
  * 一旦終端把它們當 2 欄，畫線與長條圖就會超寬換行，整個版面塌掉。
@@ -22,7 +23,7 @@ export function out(s = '') { if (!AUTO) buf.push(s); }
  */
 export let SAFE = ARGV.includes('--ascii');
 /* 版面設定畫面在另一個模組，所以切換要走函式 */
-export function setSafe(v) { SAFE = v; }
+export function setSafe(enabled) { SAFE = enabled; }
 const SAFE_PAIRS = [
   ['Χρησμός', 'Chresmos'],
   ['─', '-'], ['═', '='], ['╌', '-'], ['│', '|'], ['║', '|'],
@@ -34,12 +35,12 @@ const SAFE_PAIRS = [
   ['❯', '>'], ['✖', 'x'], ['✗', 'x'], ['✚', '+'], ['⚖', '!'],
   ['⚡', '!'], ['⚠', '!'], ['☰', '='], ['☷', '='], ['á', 'a'],
 ];
-function safeText(t) {
-  let o = t;
-  for (const [a, b] of SAFE_PAIRS) o = o.split(a).join(b);
-  return o;
+function safeText(text) {
+  let replaced = text;
+  for (const [from, to] of SAFE_PAIRS) replaced = replaced.split(from).join(to);
+  return replaced;
 }
-const emit = (t) => process.stdout.write(SAFE ? safeText(t) : t);
+const emit = (text) => process.stdout.write(SAFE ? safeText(text) : text);
 
 /*
  * 可點的超連結（OSC 8）。支援的終端（Windows Terminal、iTerm2、VS Code、
@@ -80,7 +81,7 @@ function paint() {
   buf.length = 0;
   const rows = termRows() - 1;
   if (ls.length > rows) ls = ls.slice(ls.length - rows);
-  emit(ESC + '[H' + ls.map((l) => l + ESC + '[K').join(NL) + NL + ESC + '[J');
+  emit(ESC + '[H' + ls.map((line) => line + ESC + '[K').join(NL) + NL + ESC + '[J');
 }
 
 export function initInput() {
@@ -202,7 +203,7 @@ export function scrollPlan(opts, items, idx) {
   const it = items[idx];
   const size = screenW + 'x' + termRows();
   if (!it) return { size, white: null, tags: [] };
-  const lw = LABEL_W();
+  const lw = labelWidth();
   const room = screenW - 8;
   const tailRest = it.disabled ? (it.reason ? ' ✗ ' + it.reason : '') : (it.hint ? ' ' + it.hint : '');
   const over = displayWidth(it.label) > lw || displayWidth(tailRest) > room - lw;
@@ -349,12 +350,12 @@ export function select(opts) {
   const byNumber = opts.confirm === 'number';
   const byKey = keyed(items);
   if (AUTO) {
-    const ok = items.map((it, i) => ({ it, i })).filter((x) => !x.it.disabled);
+    const ok = items.map((it, i) => ({ it, i })).filter((slot) => !slot.it.disabled);
     const good = process.env.GOOD === '1';
-    const c = ok.length ? (opts.policy ? opts.policy(ok)
-      : (good ? (ok.find((o) => o.it.good) || ok[0])
+    const chosen = ok.length ? (opts.policy ? opts.policy(ok)
+      : (good ? (ok.find((slot) => slot.it.good) || ok[0])
               : (chance(0.72) ? ok[0] : pick(ok)))) : { it: items[0], i: 0 };
-    return Promise.resolve(c.it && c.it.value !== undefined ? c.it.value : c.i);
+    return Promise.resolve(chosen.it && chosen.it.value !== undefined ? chosen.it.value : chosen.i);
   }
   return new Promise((resolve) => {
     let idx = items.findIndex((i) => !i.disabled);
@@ -368,8 +369,8 @@ export function select(opts) {
     const draw = () => painter.draw();
 
     const cleanup = () => { painter.stop(); process.stdin.removeListener('keypress', onKey); };
-    const move = (d) => {
-      idx = (idx + d + items.length) % items.length;
+    const move = (step) => {
+      idx = (idx + step + items.length) % items.length;
       draw();
     };
     const commit = () => {
@@ -398,8 +399,8 @@ export function select(opts) {
        * 底下那行提示跟著同一個條件走，不承諾做不到的事。
        */
       if (!byKey && items.length <= 9 && /^[1-9]$/.test(str || '')) {
-        const n = parseInt(str, 10) - 1;
-        if (items[n] && !items[n].disabled) { idx = n; draw(); return commit(); }
+        const targetIdx = parseInt(str, 10) - 1;
+        if (items[targetIdx] && !items[targetIdx].disabled) { idx = targetIdx; draw(); return commit(); }
       }
       if ((key.name === 'q' || key.name === 'escape') && opts.allowQuit !== false) {
         cleanup(); return resolve('__QUIT__');
@@ -429,7 +430,7 @@ export async function storySelect(top, story, menu) {
 
 export let NOPAUSE = false;
 /* --audit / --preview 要把所有暫停關掉 */
-export function setNoPause(v) { NOPAUSE = v; }
+export function setNoPause(enabled) { NOPAUSE = enabled; }
 /* 選單的畫面組成（select 與 --audit 共用同一份） */
 /* 選單本體佔幾行、以及能留給儀表板的預算 —— 稽核與實際邏輯共用同一份 */
 /*
@@ -438,27 +439,27 @@ export function setNoPause(v) { NOPAUSE = v; }
  * 所以不傳 compact 的時候要算進去 —— 少算一行的話，畫面會剛好超出一行，
  * 而 paint() 是從上面砍的，看起來就像最上面那幾行「不見了」。
  */
-export function menuBodyH(n, compact, tagRows) {
-  const r = termRows();
+export function menuBodyH(itemCount, compact, tagRows) {
+  const termHeight = termRows();
   /* tagRows：被選中那一項的說明佔幾行。tag 可以是字串（一行）或陣列（多行），
      而 menuLines 用**所有項目裡最多的那個**當固定保留行數。
      這裡不跟著算的話，選單會比預算高出 (tagRows - 1) 行，
      而 paint() 是從上面砍的 —— 儀表板的頭幾行會安靜地不見。 */
   const tr = tagRows || 1;
   /* 行動選單（compact + desc）這一支是估的，不是實數 */
-  if (compact) return (r < 36 ? 1 : 5) + n + (r < 28 ? 0 : tr) + 2;
+  if (compact) return (termHeight < 36 ? 1 : 5) + itemCount + (termHeight < 28 ? 0 : tr) + 2;
   /* 一般選單是實數，不是估的：
-     '' + 標題 = 2、選項前的空行 = 1、n 個選項、被選中那一項的說明 = 1、
+     '' + 標題 = 2、選項前的空行 = 1、itemCount 個選項、被選中那一項的說明 = 1、
      選項後的空行 = 1、底部提示 = 1。 */
-  return n + 5 + tr;
+  return itemCount + 5 + tr;
 }
-export const menuBudget = (n, compact, tagRows) =>
-  Math.max(5, termRows() - 2 - menuBodyH(n, compact, tagRows));
+export const menuBudget = (itemCount, compact, tagRows) =>
+  Math.max(5, termRows() - 2 - menuBodyH(itemCount, compact, tagRows));
 
 export function menuLines(opts, items, idx, at) {
   syncW();
-  const L = [];
-  (opts.header ? opts.header() : []).forEach((l) => L.push(l));
+  const lines = [];
+  (opts.header ? opts.header() : []).forEach((line) => lines.push(line));
   const compact = opts.compact && termRows() < 36;        // 省略選單標題與說明
   const ultra = opts.compact && termRows() < 28;          // 連行動描述也省略，還放不下就 yieldSpare()
   /*
@@ -466,19 +467,19 @@ export function menuLines(opts, items, idx, at) {
    * 不該替選中那一列留一行空白，那看起來像排版壞了。
    */
   const tagRows = items.reduce(
-    (a, it) => Math.max(a, Array.isArray(it.tag) ? it.tag.length : (it.tag ? 1 : 0)), 0);
+    (most, it) => Math.max(most, Array.isArray(it.tag) ? it.tag.length : (it.tag ? 1 : 0)), 0);
   const byKey = keyed(items);
   if (opts.title && !(compact && opts.titleOptional)) {
-    L.push(''); L.push('  ' + C.bold + C.Wht + fit(opts.title, screenW - 2) + C.reset);
+    lines.push(''); lines.push('  ' + C.bold + C.Wht + fit(opts.title, screenW - 2) + C.reset);
   }
   /* 說明行照版面寬度折行、不截：截掉的那一半常常是數字（星際之門第一期那一行 88 欄）。行動選單在矮終端整段省掉 */
   if (!compact) {
-    for (const l of opts.desc || []) for (const row of wrap(l, screenW - 2)) L.push('  ' + C.gray + row + C.reset);
+    for (const line of opts.desc || []) lines.push(...wrapRows(line, screenW - 2, '  ', C.gray));
   }
-  const top = L.length;
-  L.push('');
+  const top = lines.length;
+  lines.push('');
   /*
-   * 一列是：前導四欄、編號兩欄（一項一鍵的選單印那一項的鍵）、「. 」、選項名補滿 LABEL_W()，
+   * 一列是：前導四欄、編號兩欄（一項一鍵的選單印那一項的鍵）、「. 」、選項名補滿 labelWidth()，
    * 再接選項名後面那一段（灰項的「✗ 理由」、可選項的 hint），那一段截在剩下的 rest 欄。
    * 那一段前面固定一個半形空格：選項名吃滿名字欄寬也不黏字，
    * 同一份選單每一列的那一段從同一欄起。只有名字的列（沒有理由、沒有 hint）不補這一格。
@@ -486,19 +487,20 @@ export function menuLines(opts, items, idx, at) {
   items.forEach((it, i) => {
     const sel = i === idx;
     const num = byKey ? keyCol(it.hotkey) : String(i + 1).padStart(2, ' ');
-    const lw = LABEL_W();
+    const lw = labelWidth();
     const label = pad(fit(it.label, lw), lw);
     const rest = screenW - 8 - lw;
     const slid = sel ? slidRow(it, lw, at) : null;
     if (it.disabled) {
       /* 游標停在灰項上：補一個 ❯，整列仍是灰的，寬度跟不在游標上時一樣；✗ 前面同樣空一格 */
       const lead = sel ? '  ' + C.gray + '❯ ' : '    ' + C.gray;
-      L.push(lead + num + '. ' + (slid ?? label + fit(it.reason ? ' ✗ ' + it.reason : '', rest)) + C.reset);
+      lines.push(lead + num + '. ' + (slid ?? label + fit(it.reason ? ' ✗ ' + it.reason : '', rest)) + C.reset);
     } else if (sel) {
-      L.push(C.Cyn + '  ❯ ' + C.reset + C.Cyn + num + '. ' +
-             (slid ?? C.bold + label + C.reset + C.Cyn + fit(it.hint ? ' ' + it.hint : '', rest)) + C.reset);
+      lines.push(C.Cyn + '  ❯ ' + C.reset + C.Cyn + num + '. ' +
+                 (slid ?? C.bold + label + C.reset + C.Cyn + fit(it.hint ? ' ' + it.hint : '', rest)) + C.reset);
     } else {
-      L.push('    ' + C.gray + num + '. ' + C.reset + label + C.gray + fit(it.hint ? ' ' + it.hint : '', rest) + C.reset);
+      lines.push('    ' + C.gray + num + '. ' + C.reset + label +
+                 C.gray + fit(it.hint ? ' ' + it.hint : '', rest) + C.reset);
     }
     if (sel && !ultra) {
       /*
@@ -518,13 +520,14 @@ export function menuLines(opts, items, idx, at) {
       const tags = Array.isArray(it.tag) ? it.tag : [it.tag || ''];
       for (let k = 0; k < tagRows; k++) {
         const turn = tagRows > 1 && k === tagRows - 1;
-        L.push('       ' + C.gray + (turn ? C.bold : '') + tagLine(tags[k] || '', at ? at.tags[k] : null) + C.reset);
+        lines.push('       ' + C.gray + (turn ? C.bold : '') +
+                   tagLine(tags[k] || '', at ? at.tags[k] : null) + C.reset);
       }
     }
   });
-  L.push('');
-  L.push('  ' + C.gray + hintLine(opts, items.length, byKey) + C.reset);
-  return ultra ? yieldSpare(L, top) : L;
+  lines.push('');
+  lines.push('  ' + C.gray + hintLine(opts, items.length, byKey) + C.reset);
+  return ultra ? yieldSpare(lines, top) : lines;
 }
 
 /*
@@ -535,10 +538,10 @@ export function menuLines(opts, items, idx, at) {
  * 不讓的話 paint() 從上面砍，被砍的就是資金、能力、對齊。分隔線是 top - 1：ultra 只有行動選單走得到，
  * 它的標題與說明在這個高度都省掉了，儀表板最後一行就接在選項前的空行上面。
  */
-function yieldSpare(L, top) {
-  const over = L.length - (termRows() - 1);
-  const spare = [top, L.length - 2, L.length - 1, top - 1].slice(0, Math.max(0, over));
-  return L.filter((_, i) => !spare.includes(i));
+function yieldSpare(lines, top) {
+  const over = lines.length - (termRows() - 1);
+  const spare = [top, lines.length - 2, lines.length - 1, top - 1].slice(0, Math.max(0, over));
+  return lines.filter((line, i) => !spare.includes(i));
 }
 
 /*
@@ -568,7 +571,7 @@ function pause(msg = '') {
     out();
     out('  ' + C.gray + (msg || '按 Enter 繼續…') + C.reset);
     flush();
-    const onKey = (s, k) => {
+    const onKey = (str, k) => {
       if (k && k.ctrl && k.name === 'c') bye();
       process.stdin.removeListener('keypress', onKey);
       res();
@@ -594,7 +597,7 @@ function pageKey(pg, total) {
     const onKey = (str, k) => {
       if (!k) return;
       if (k.ctrl && k.name === 'c') { cleanup(); bye(); }
-      const done = (v) => { cleanup(); res(v); };
+      const done = (direction) => { cleanup(); res(direction); };
       if (k.name === 'up' || k.name === 'left' || k.name === 'pageup' ||
           k.name === 'k' || k.name === 'b') return done('prev');
       if (k.name === 'q' || k.name === 'escape') return done('end');
@@ -634,10 +637,10 @@ export async function paged(headLines, bodyLines, from = 0) {
     if (pg < 0) pg = 0;
     draw(pg, per);
     if (total === 1) { await pause(); return; }
-    const v = await pageKey(pg, total);
-    if (v === 'prev') pg = Math.max(0, pg - 1);
+    const direction = await pageKey(pg, total);
+    if (direction === 'prev') pg = Math.max(0, pg - 1);
     else if (pg >= total - 1) return;
-    else pg = v === 'next' ? pg + 1 : Infinity;
+    else pg = direction === 'next' ? pg + 1 : Infinity;
   }
 }
 
@@ -648,32 +651,32 @@ export async function paged(headLines, bodyLines, from = 0) {
 const RAINBOW = [196, 202, 208, 214, 220, 190, 154, 118, 82, 46, 49, 51, 45, 39, 33, 69, 105, 141, 177, 201];
 const rbc = (i) => ESC + '[38;5;' + RAINBOW[((i % RAINBOW.length) + RAINBOW.length) % RAINBOW.length] + 'm';
 
-function rainbowText(t, off) {
-  let o = '', i = off || 0;
-  for (const ch of String(t)) {
-    if (ch === ' ' || ch === '　') { o += ch; i++; continue; }
-    o += rbc(i) + C.bold + ch;
+function rainbowText(text, off) {
+  let built = '', i = off || 0;
+  for (const ch of String(text)) {
+    if (ch === ' ' || ch === '　') { built += ch; i++; continue; }
+    built += rbc(i) + C.bold + ch;
     i++;
   }
-  return o + C.reset;
+  return built + C.reset;
 }
 
 export function rainbowBox(lines, indent) {
   const ind = indent === undefined ? '  ' : indent;
-  const w = Math.max(...lines.map((l) => displayWidth(l))) + 2;
-  const bar2 = (l, r) => {
-    let o = ind + rbc(0) + C.bold + l;
-    for (let i = 0; i < w; i++) o += rbc(i + 1) + '═';
-    return o + rbc(w + 1) + r + C.reset;
+  const width = Math.max(...lines.map((line) => displayWidth(line))) + 2;
+  const bar2 = (left, right) => {
+    let built = ind + rbc(0) + C.bold + left;
+    for (let i = 0; i < width; i++) built += rbc(i + 1) + '═';
+    return built + rbc(width + 1) + right + C.reset;
   };
-  const o = [bar2('╔', '╗')];
-  lines.forEach((l, row) => {
-    o.push(ind + rbc(row * 3) + C.bold + '║' + C.reset + ' ' +
-           rainbowText(pad(l, w - 2), row * 3 + 2) + ' ' +
-           rbc(row * 3 + w) + C.bold + '║' + C.reset);
+  const boxed = [bar2('╔', '╗')];
+  lines.forEach((line, row) => {
+    boxed.push(ind + rbc(row * 3) + C.bold + '║' + C.reset + ' ' +
+               rainbowText(pad(line, width - 2), row * 3 + 2) + ' ' +
+               rbc(row * 3 + width) + C.bold + '║' + C.reset);
   });
-  o.push(bar2('╚', '╝'));
-  return o;
+  boxed.push(bar2('╚', '╝'));
+  return boxed;
 }
 
 /*
@@ -682,12 +685,12 @@ export function rainbowBox(lines, indent) {
  */
 function frame(lines, indent, tint) {
   const ind = indent === undefined ? '   ' : indent;
-  const w = Math.max(...lines.map((l) => displayWidth(l))) + 2;
-  const o = [];
-  o.push(ind + tint + '╔' + '═'.repeat(w) + '╗' + C.reset);
-  for (const l of lines) o.push(ind + tint + '║ ' + C.reset + tint + pad(l, w - 2) + C.reset + tint + ' ║' + C.reset);
-  o.push(ind + tint + '╚' + '═'.repeat(w) + '╝' + C.reset);
-  return o;
+  const width = Math.max(...lines.map((line) => displayWidth(line))) + 2;
+  const boxed = [];
+  boxed.push(ind + tint + '╔' + '═'.repeat(width) + '╗' + C.reset);
+  for (const line of lines) boxed.push(ind + tint + '║ ' + C.reset + tint + pad(line, width - 2) + C.reset + tint + ' ║' + C.reset);
+  boxed.push(ind + tint + '╚' + '═'.repeat(width) + '╝' + C.reset);
+  return boxed;
 }
 
 export function goldBox(lines, indent) {

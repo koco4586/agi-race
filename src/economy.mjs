@@ -1,8 +1,8 @@
 import { ACTIONS } from './actions.mjs';
 import { CARE_MAX } from './core/agg.mjs';
-import { levelOf } from './core/levels.mjs';
+import { aliveRivals, levelOf } from './core/levels.mjs';
 import { C, chance, clamp, pick, randFloat, randInt, round0, round1 } from './core/util.mjs';
-import { acct, clampAll, DEAN_LORE, debtDropText, debtQuietTail, eraInflation, gainDecay, GROWTH_PACE, leader, licenseRevenue, pickFresh, readiness, regDrag, staffIncome, sum, taipeiPhaseOf, TEMPO, trainCost } from './derive.mjs';
+import { acct, clampAll, DEAN_LORE, debtDropText, debtQuietTail, eraInflation, gainDecay, GROWTH_PACE, leader, licenseRevenue, pickFresh, readiness, regDrag, staffIncome, sum, taipeiPhaseOf, tempoAt, trainCost } from './derive.mjs';
 import { periodic } from './derive.mjs';
 import { BOUNDS } from './derive.mjs';
 import { say } from './derive.mjs';
@@ -103,12 +103,12 @@ function settleCashflow(state) {
 /* 自主研究加速：它自己在跑，不需要你按下去。 */
 function runAutoResearch(state) {
   if (!state.autoResearch) return;
-  const g = (0.7 + Math.max(0, state.cap - 45) * 0.025) *
-            (1 - regDrag(state.reg, state.cap, state.align, state.takeoff)) *
-            gainDecay(state.cap) * GROWTH_PACE * TEMPO(state.cap);
-  state.cap += g; state.lastCapGain += g;
+  const capGain = (0.7 + Math.max(0, state.cap - 45) * 0.025) *
+                  (1 - regDrag(state.reg, state.cap, state.align, state.takeoff)) *
+                  gainDecay(state.cap) * GROWTH_PACE * tempoAt(state.cap);
+  state.cap += capGain; state.lastCapGain += capGain;
   state.debt += 1.2;
-  if (chance(0.3)) state.news.push(AUTO_RESEARCH[state.turn % AUTO_RESEARCH.length] + round1(g));
+  if (chance(0.3)) state.news.push(AUTO_RESEARCH[state.turn % AUTO_RESEARCH.length] + round1(capGain));
 }
 
 /*
@@ -226,17 +226,18 @@ function runSiphon(state) {
   if (!state.deanSiphon) return;
   state.talent += 1.6;
   state.compute += 0.4 + state.compute * 0.0022;
-  for (const r of state.rivals) if (r.alive) r.agg *= 0.994;   // 人一個一個從對手那裡流過來
+  for (const rival of state.rivals) if (rival.alive) rival.agg *= 0.994;   // 人一個一個從對手那裡流過來
   /* 玩家婉拒過的那幾位（state.declined，roster.mjs 的 recruitOffer 記）不在這一池 */
-  const pool = candidates(state).filter((c) => c.tier <= 3 && !(state.declined || []).includes(c.id));
+  const pool = candidates(state).filter((candidate) => candidate.tier <= 3
+    && !(state.declined || []).includes(candidate.id));
   if (pool.length && chance(0.17)) {
-    const c = pick(pool);
-    state.staff.push({ ...c, hiredAt: state.turn });
-    state.talent += c.talent || 0;
-    const came = C.gold + c.name + '（' + honorOf(state, c) + '）' +
+    const candidate = pick(pool);
+    state.staff.push({ ...candidate, hiredAt: state.turn });
+    state.talent += candidate.talent || 0;
+    const came = C.gold + candidate.name + '（' + honorOf(state, candidate) + '）' +
       '主動找上門來，理由只有一個：Jeff Dean 在這裡當顧問。' + C.reset;
     state.news.push(realNews(came));
-    tl(state, 'staff', c.name + ' 因為 Jeff Dean 擔任顧問而來', '人才虹吸效應', true);
+    tl(state, 'staff', candidate.name + ' 因為 Jeff Dean 擔任顧問而來', '人才虹吸效應', true);
   } else if (chance(0.18)) {
     /* 同一句一場一次（derive.mjs 的 pickFresh：抽法跟 pick 一樣，唸過的往後找；四句都唸過就不推） */
     const said = pickFresh(state, 'siphon', SIPHON_NEWS);
@@ -303,9 +304,9 @@ function decayQuarter(state) {
  */
 function rollRevenueWindow(state) {
   state.revHist = (state.revHist || []).concat(state.lastRevenue).slice(-4);
-  state.revQ = state.revHist.reduce((a, v) => a + v, 0) / state.revHist.length;
+  state.revQ = state.revHist.reduce((total, revenue) => total + revenue, 0) / state.revHist.length;
   state.licHist = (state.licHist || []).concat(state.lastLicense || 0).slice(-4);
-  state.licQ = state.licHist.reduce((a, v) => a + v, 0) / state.licHist.length;
+  state.licQ = state.licHist.reduce((total, license) => total + license, 0) / state.licHist.length;
 }
 
 /** 一季的結算。這九支的先後順序就是亂數的消耗順序，不要調換。 */
@@ -347,21 +348,21 @@ export function rivalEcho(state) {
   if (state.turn < 10 || !state.marks) return;
   const open = state.marks.open || 0;
   const cover = state.marks.cover || 0;
-  const d = open - cover * 1.4;
-  const step = d >= 5 ? 0.006 : (d <= -5 ? -0.006 : 0);
+  const transparency = open - cover * 1.4;
+  const step = transparency >= 5 ? 0.006 : (transparency <= -5 ? -0.006 : 0);
   if (!step) return;
-  for (const r of state.rivals) {
-    if (!r.alive) continue;
+  for (const rival of state.rivals) {
+    if (!rival.alive) continue;
     /* 這一行只在 state.turn 10 起、側寫差（open − 1.4 × cover）到 ±5 的季跑：把 care 夾在 0.10 到 CARE_MAX，
        已經高於 CARE_MAX 的一家在這一季會被拉回 CARE_MAX。 */
-    r.care = clamp(r.care + step, 0.10, CARE_MAX);
+    rival.care = clamp(rival.care + step, 0.10, CARE_MAX);
   }
   /* 第一次跨過門檻的時候講一句，之後就安靜地作用 —— 每季念一次會變成雜訊 */
   const tag = step > 0 ? 'up' : 'down';
   if (state.rivalEcho === tag) return;
   state.rivalEcho = tag;
   /* 往下那一句的家數讀狀態：還在的對手加你們；一家都不在了就不講 */
-  const firms = state.rivals.filter((rival) => rival.alive).length + 1;
+  const firms = aliveRivals(state).length + 1;
   if (step < 0 && firms < 2) return;
   /* 家數接量詞「家」：二寫成兩。索引是家數（還在的對手加你們，最多五家） */
   const CN = '〇一兩三四五六';
@@ -474,39 +475,42 @@ export function rivalRiskOf(competitor) {
 
 export function tickRivals(state) {
   rivalEcho(state);
-  for (const r of state.rivals) {
-    if (!r.alive) continue;
-    let g = r.agg * (1.38 * Math.pow(1.0385, state.turn) + randFloat(0, 0.9)) *
-            (1 - regDrag(state.reg, r.cap, r.align, r.takeoff)) * gainDecay(r.cap) * GROWTH_PACE * TEMPO(r.cap);
-    if (r.cap > 45) g += (0.5 + (r.cap - 45) * 0.02) * gainDecay(r.cap) * GROWTH_PACE * TEMPO(r.cap);
-    addGrowth(state, r, g);
-    if (r.cap >= TAKEOFF) {
-      const h = tkHeat(r.cap);                      // 對手也走同一條斜坡，不然他們會在 L7 就跑掉
+  for (const rival of state.rivals) {
+    if (!rival.alive) continue;
+    let capGain = rival.agg * (1.38 * Math.pow(1.0385, state.turn) + randFloat(0, 0.9)) *
+                  (1 - regDrag(state.reg, rival.cap, rival.align, rival.takeoff)) *
+                  gainDecay(rival.cap) * GROWTH_PACE * tempoAt(rival.cap);
+    if (rival.cap > 45) capGain += (0.5 + (rival.cap - 45) * 0.02) *
+                                   gainDecay(rival.cap) * GROWTH_PACE * tempoAt(rival.cap);
+    addGrowth(state, rival, capGain);
+    if (rival.cap >= TAKEOFF) {
+      const heat = tkHeat(rival.cap);                      // 對手也走同一條斜坡，不然他們會在 L7 就跑掉
       // 對手沒有「紅隊演練」這一項行動可以壓安全債（它們的安全投入只在 care 那一行），同樣的係數打在他們身上重得多
-      r.takeoff = true; r.cap += randFloat(1.5, 7.0) * Math.pow(h, 1.5); r.debt += randFloat(2, 6) * (0.15 + h * 0.85);
+      rival.takeoff = true; rival.cap += randFloat(1.5, 7.0) * Math.pow(heat, 1.5);
+      rival.debt += randFloat(2, 6) * (0.15 + heat * 0.85);
     }
-    r.align += r.care * randFloat(1.1, 2.5) * (1 + state.reg / 85) *
-               gainDecay(r.align) * 1.7 * GROWTH_PACE * TEMPO(r.align);
-    r.debt += g * 0.75 - r.care * 3.2;
-    r.debt = Math.max(0, r.debt);
+    rival.align += rival.care * randFloat(1.1, 2.5) * (1 + state.reg / 85) *
+                   gainDecay(rival.align) * 1.7 * GROWTH_PACE * tempoAt(rival.align);
+    rival.debt += capGain * 0.75 - rival.care * 3.2;
+    rival.debt = Math.max(0, rival.debt);
 
-    const rrisk = rivalRiskOf(r);
-    r.risk = rrisk;
+    const rrisk = rivalRiskOf(rival);
+    rival.risk = rrisk;
 
     if (chance(Math.pow(rrisk / 100, 1.8) * 0.22)) {
-      const sev = rrisk * 0.6 + r.cap * 0.45 + randFloat(0, 16);
-      const severe = sev > 88 && r.cap > 70;
+      const sev = rrisk * 0.6 + rival.cap * 0.45 + randFloat(0, 16);
+      const severe = sev > 88 && rival.cap > 70;
       // 第 41 條（haltAlert）：簽約中、這一場沒送過、這一季沒排一家，嚴重或風險到 50 就排一份通報（jointHaltEvent 演）
-      if (haltAlert(state, r, severe)) { state.jointHalt = r; continue; }
+      if (haltAlert(state, rival, severe)) { state.jointHalt = rival; continue; }
       if (severe) {
         // 沒排通報的嚴重那一擲（這一場送過、或這一季已排了別家）：簽約中照履約度有機會被自動停下，
         // 當下就套、推一則新聞；沒停下（或沒簽約），這一家走到終局
-        if (state.united && haltAuto(state, r)) {
-          state.news.push(C.gray + r.name + ' ' + HALT_AUTO_NEWS + C.reset);
-          noteRivalNews(state, r, HALT_AUTO_NEWS);
+        if (state.united && haltAuto(state, rival)) {
+          state.news.push(C.gray + rival.name + ' ' + HALT_AUTO_NEWS + C.reset);
+          noteRivalNews(state, rival, HALT_AUTO_NEWS);
           continue;
         }
-        r.pendingDoom = true; continue;
+        rival.pendingDoom = true; continue;
       }
       state.reg += randInt(2, 5);
       state.mood -= randInt(1, 3);
@@ -515,37 +519,37 @@ export function tickRivals(state) {
        * 扣能力的那一擲與解散那一擲對它照樣抽、結果丟掉 —— 一季抽亂數的次數與順序跟另外三家走的是同一條路，
        * 所以同一季裡另外三家不受影響，只有長明自己的能力與 agg 不同。
        */
-      const steady = r.key === 'changming';
+      const steady = rival.key === 'changming';
       const loss = randFloat(1, 4);
-      if (!steady) { r.cap -= loss; r.agg *= 0.95; }
-      r.care *= 1.1; r.debt *= 0.6;
+      if (!steady) { rival.cap -= loss; rival.agg *= 0.95; }
+      rival.care *= 1.1; rival.debt *= 0.6;
       const what = '發生事故：' + pickFresh(state, 'rivalIncident', RIVAL_INCIDENTS, {
         cycle: true,
         // 這一季已經推過的那一句不算可挑：同一季兩家不印同一句。ok 篩掉的照樣佔一個位置、亂數照樣抽一下（derive.mjs 的 pickFresh）
         ok: (line) => !state.news.some((said) => said.includes(line)),
       }) + ' 全球監管上升。';
-      state.news.push(C.yel + r.name + C.reset + ' ' + what);
-      noteRivalNews(state, r, what);
-      if (chance(0.10) && !steady && r.cap < 55) {
-        r.alive = false;
-        const gone = goneNews(state, r);
-        state.news.push(C.gray + r.name + ' ' + gone + C.reset);
-        noteRivalNews(state, r, gone);
+      state.news.push(C.yel + rival.name + C.reset + ' ' + what);
+      noteRivalNews(state, rival, what);
+      if (chance(0.10) && !steady && rival.cap < 55) {
+        rival.alive = false;
+        const gone = goneNews(state, rival);
+        state.news.push(C.gray + rival.name + ' ' + gone + C.reset);
+        noteRivalNews(state, rival, gone);
       }
     } else if (chance(0.2)) {
-      const what = rivalNews(state, r);
-      state.news.push(C.gray + r.name + ' ' + what + C.reset);
-      noteRivalNews(state, r, what);
+      const what = rivalNews(state, rival);
+      state.news.push(C.gray + rival.name + ' ' + what + C.reset);
+      noteRivalNews(state, rival, what);
     }
   }
   state.reg = clamp(state.reg, ...BOUNDS.reg);
 }
 
 export async function rollPlayerIncident(state) {
-  let p = Math.pow(state.risk / 100, 1.7) * 0.42 * (1 - (state.safetyTech || 0) * 0.07);
-  if (state.deployedThisQ) p *= 1.35;
+  let odds = Math.pow(state.risk / 100, 1.7) * 0.42 * (1 - (state.safetyTech || 0) * 0.07);
+  if (state.deployedThisQ) odds *= 1.35;
   state.deployedThisQ = false;
-  if (!chance(p)) return null;
+  if (!chance(odds)) return null;
 
   /*
    * 尾端延遲：Dean 與 Barroso 那篇《The Tail at Scale》講的就是這件事 ——

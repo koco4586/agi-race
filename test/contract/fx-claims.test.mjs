@@ -22,13 +22,13 @@ import { allFxSources, makeState, runFx, claimsOf } from '../helpers.mjs';
  *
  * 走 gainDecay 的那一筆也一樣：宣稱的必須是玩家真的拿到的那個數字，
  * 不可以印名目值再用一句註記去補救。宣告式的 fx 天生如此（帳是量出來的），
- * 手寫的要自己算好再印（historics 那幾則的 round1(g) 就是）。
+ * 手寫的要自己算好再印（historics 那幾則的 round1(capGain) 就是）。
  *
  * 掃描的底座（池子表、harvest、runFx、claimsOf）在 test/helpers.mjs。
  */
 const { sources: SOURCES, missing } = await allFxSources();
 
-/* 容差：擲骰與 TEMPO 整形會讓實際值差個百分之幾。 */
+/* 容差：擲骰與 tempoAt 整形會讓實際值差個百分之幾。 */
 const matches = (claim, actual) => Math.abs(actual - claim) <= Math.max(0.05, Math.abs(claim) * 0.05);
 
 describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
@@ -73,7 +73,7 @@ describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
 
   test('會翻旗標的里程碑，good 與 bad 都要說出來', async () => {
     /*
-     * checkMilestones 的 `if (m.flag) state[m.flag] = true` 不分好壞無條件執行。
+     * checkMilestones 的 `if (milestone.flag) state[milestone.flag] = true` 不分好壞無條件執行。
      * 只有 good 那條寫「並解鎖……」的話，走到壞結局的玩家會在接下來幾十季
      * 被一個他不知道存在的常駐效果影響。
      */

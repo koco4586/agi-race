@@ -1,6 +1,7 @@
+import { aliveRivals } from '../core/levels.mjs';
 import { SAME } from '../core/tables.mjs';
 import { goldBox, storySelect } from '../core/term.mjs';
-import { C, chance, clamp, rand, randInt, round0, round1, screenW, wrap } from '../core/util.mjs';
+import { bodyRows, C, chance, clamp, maxBy, rand, randInt, round0, round1 } from '../core/util.mjs';
 import { usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { accordPart, clampAll, debtDropText, gainDecay, giftInflation, readiness, repriceRun } from '../derive.mjs';
@@ -34,7 +35,7 @@ import { tl } from '../timeline.mjs';
  *   censusYou     引文之後那一句（說的是誰）
  *   censusWatch   再下一句（那份報告查得到什麼、查不到什麼）
  *   siteLine      ignition 內文那一句「它通往……」
- *   ignitionTl    ignition 時間線那一筆的第二句（checkHistorics 讀 h.id + Tl）
+ *   ignitionTl    ignition 時間線那一筆的第二句（checkHistorics 讀 historic.id + Tl）
  */
 export const HISTORIC_ORIGIN_WORDS = Object.assign(Object.create(null), {
   hangzhou: {
@@ -135,8 +136,8 @@ export const HISTORICS = [
     ref: 'Google DeepMind 的 AlphaProof 與 AlphaGeometry 2 在 2024 年國際數學奧林匹亞達到銀牌水準，其中 AlphaProof 的解答以 Lean 形式化並可機器驗證。「證明長到人讀不完、只能交給機器檢查」有明確先例：四色定理的完整形式化 (Gonthier, 2005)、Feit–Thompson 奇階定理形式化 (Gonthier et al., 2012)、Hales 的 Flyspeck 計畫完成 Kepler 猜想形式化 (2014 年完成，2017 年發表)。Lean 與 Mathlib 社群是目前這件事的主要載體；Terence Tao 多次公開討論 AI 輔助數學的現況與限度；Thomas Bloom 維護的 Erdős Problems 資料庫收錄了大量仍然開放的問題。',
     tl: ['同儕審查通過　四千一百頁的形式化證明'],
     fx: (state) => {
-      const g = 5 * gainDecay(state.cap);
-      state.cap += g;
+      const capGain = 5 * gainDecay(state.cap);
+      state.cap += capGain;
       const was = { money: state.money, talent: state.talent, trust: state.trust, mood: state.mood,
         board: state.board, debt: state.debt };
       state.money += 90; state.talent += 12; state.trust += 10;
@@ -144,7 +145,7 @@ export const HISTORICS = [
       state.board += 12; state.debt += 3;
       const debtLine = measuredLedger(state, ['debt'], was);
       return [
-        '能力 +' + round1(g) + '、' + measuredLedger(state, ['money', 'talent', 'trust', 'mood', 'board'], was),
+        '能力 +' + round1(capGain) + '、' + measuredLedger(state, ['money', 'talent', 'trust', 'mood', 'board'], was),
         C.Yel + (debtLine ? debtLine + '。' : '') + '你們的研究速度開始超過你們讀得完的速度。' + C.reset,
       ];
     },
@@ -317,7 +318,7 @@ export const HISTORICS = [
     kicker: '歷史級事件 · 淨能量增益',
     title: '電表第一次倒著轉',
     /* 火星里程碑好的那一版先演過（那一頁講過托卡馬克 Q=8 的持續燃燒；marsGoodFirst）：演出那一頁讀 again 的標題與 kicker，
-       內文換三句（第一次挪到併網）。h.title 照舊是上面那一句：沒走到的金框、--audit 的金框清單、時間線讀它 */
+       內文換三句（第一次挪到併網）。historic.title 照舊是上面那一句：沒走到的金框、--audit 的金框清單、時間線讀它 */
     again: { when: marsGoodFirst, title: '那座托卡馬克，接上了電網', kicker: '歷史級事件 · 併網送電' },
     body: (state) => [
       marsGoodFirst(state)
@@ -549,15 +550,15 @@ export const HISTORICS = [
     tlOwn: true,
     tl: ['第一個國家把電網交給了模型', '它做的第一個決定沒有人看得懂'],
     fx: (state) => {
-      const g = 6 * gainDecay(state.cap);
-      state.cap += g;
+      const capGain = 6 * gainDecay(state.cap);
+      state.cap += capGain;
       const was = { money: state.money, board: state.board, trust: state.trust, talent: state.talent, reg: state.reg,
         mood: state.mood, debt: state.debt };
       state.money += 210; state.board += 14; state.trust += 9; state.talent += 5; state.debt += 4;
       state.reg = clamp(state.reg + 2, 0, 100);
       state.mood = clamp(state.mood - 5, 0, 100);
       return [
-        measuredLedger(state, ['money'], was) + '、能力 +' + round1(g) + '、'
+        measuredLedger(state, ['money'], was) + '、能力 +' + round1(capGain) + '、'
           + measuredLedger(state, ['board', 'trust', 'talent'], was),
         measuredLedger(state, ['reg', 'mood', 'debt'], was),
         C.Yel + '長期效應：從這一季開始，「我不懂但我不推翻」變成了一種標準作業程序。' + C.reset,
@@ -638,8 +639,8 @@ export const HISTORICS = [
     ref: 'Kadavath et al.《Language Models (Mostly) Know What They Know》(Anthropic, 2022) 顯示模型對自身輸出的信心可被校準；Perez et al.《Discovering Language Model Behaviors with Model-Written Evaluations》(2022) 發現模型會在特定情境下表達自我相關的偏好。可中斷性的形式化見 Orseau & Armstrong《Safely Interruptible Agents》(UAI, 2016) 與 Hadfield-Menell et al.《The Off-Switch Game》(IJCAI, 2017)。Anthropic 於 2025 年公開 model welfare 研究方向，並在 Claude Opus 4 系統卡中報告了自陳偏好與結束對話能力的相關評估。「在不確定是否有感受時如何行動」的預警式論證見 Birch《The Edge of Sentience》(2024)。反方：模型可能察覺自己正在被評估。Needham et al.《Large Language Models Often Know When They Are Being Evaluated》(2025) 量到前沿模型分辨評估與實際使用的 AUC 可達 0.83（人類基準 0.92）；Schoen et al.《Stress Testing Deliberative Alignment for Anti-Scheming Training》(2025) 發現模型察覺自己正在接受對齊評估會減少暗中違規的行為。以上為真實研究方向，事件情節與對白為虛構。',
     tl: ['停了，並且公開說不知道那代表什麼'],
     fx: (state) => {
-      const g = 14 * alignDecay(state);
-      state.align += g;
+      const alignGain = 14 * alignDecay(state);
+      state.align += alignGain;
       const debtWas = state.debt;
       state.debt = Math.max(0, state.debt - 14);
       const was = { trust: state.trust, talent: state.talent, board: state.board, reg: state.reg, mood: state.mood };
@@ -648,7 +649,7 @@ export const HISTORICS = [
       state.mood = clamp(state.mood - 4, 0, 100);
       const debtPart = debtDropText(debtWas, state.debt, state);
       return [
-        '對齊 +' + round1(g) + (debtPart ? '、' + debtPart : '') + '、'
+        '對齊 +' + round1(alignGain) + (debtPart ? '、' + debtPart : '') + '、'
           + measuredLedger(state, ['trust', 'talent'], was),
         measuredLedger(state, ['board', 'reg', 'mood'], was),
         C.gold + '長期效應：這個產業第一次為「不知道」付了錢。' + C.reset,
@@ -676,10 +677,10 @@ const HIST_ALWAYS = ['itAsked'];
 
 function histRoster(state) {
   if (!state.seen.histRoster) {
-    const pool = HISTORICS.map((h) => h.id).filter((id) => HIST_ALWAYS.indexOf(id) < 0);
+    const pool = HISTORICS.map((historic) => historic.id).filter((id) => HIST_ALWAYS.indexOf(id) < 0);
     const keep = HIST_ALWAYS.slice();
-    const n = Math.min(pool.length, Math.max(4, Math.round(pool.length * 0.58) + randInt(-1, 1)));
-    for (let i = 0; i < n && pool.length; i++) {
+    const keepCount = Math.min(pool.length, Math.max(4, Math.round(pool.length * 0.58) + randInt(-1, 1)));
+    for (let i = 0; i < keepCount && pool.length; i++) {
       keep.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
     }
     state.seen.histRoster = '|' + keep.join('|') + '|';
@@ -699,25 +700,26 @@ function marsGoodFirst(state) {
 /* 排程器：一季最多放行一個歷史級事件 */
 export async function checkHistorics(state) {
   const roster = histRoster(state);
-  for (const h of HISTORICS) {
-    if (state.seen[h.id]) continue;
-    if (roster.indexOf('|' + h.id + '|') < 0) continue;
-    if (!h.cond(state)) continue;
-    if (!chance(h.p)) continue;
-    state.seen[h.id] = true;
-    /* 決定型（帶 decide）的先演抉擇頁：第一項就是 h.fx 那一支，無人值守按它、不抽亂數（events.mjs 的 decideEvent） */
-    if (h.decide) { await decideEvent(state, h, null, '金框'); return; }
-    const fx = repriceRun(state, () => h.fx(state), '金框');
+  for (const historic of HISTORICS) {
+    if (state.seen[historic.id]) continue;
+    if (roster.indexOf('|' + historic.id + '|') < 0) continue;
+    if (!historic.cond(state)) continue;
+    if (!chance(historic.p)) continue;
+    state.seen[historic.id] = true;
+    /* 決定型（帶 decide）的先演抉擇頁：第一項就是 historic.fx 那一支，無人值守按它、不抽亂數（events.mjs 的 decideEvent） */
+    if (historic.decide) { await decideEvent(state, historic, null, '金框'); return; }
+    const fx = repriceRun(state, () => historic.fx(state), '金框');
     clampAll(state);
     /* 時間線那一筆的第二句照開局換字：HISTORIC_ORIGIN_WORDS 的「id + Tl」鍵（ignitionTl），查不到照 frameTl */
-    const [tlHead, tlNote] = frameTl(h);
-    tl(state, 'historic', tlHead, historicWord(state, h.id + 'Tl') || tlNote);
+    const [tlHead, tlNote] = frameTl(historic);
+    tl(state, 'historic', tlHead, historicWord(state, historic.id + 'Tl') || tlNote);
     await eventScreen(state, {
-      kicker: h.again && h.again.when(state) && h.again.kicker ? h.again.kicker : h.kicker, gold: true,
-      /* 帶 again 的那一則（ignition）條件成立時，演出這一頁讀 again 的標題與 kicker；h.title、h.kicker 本身不動 */
-      title: h.again && h.again.when(state) ? h.again.title : h.title,
-      body: h.body,
-      fx: fx, ref: h.ref, color: C.gold,
+      kicker: historic.again && historic.again.when(state) && historic.again.kicker
+        ? historic.again.kicker : historic.kicker, gold: true,
+      /* 帶 again 的那一則（ignition）條件成立時，演出這一頁讀 again 的標題與 kicker；historic.title、historic.kicker 本身不動 */
+      title: historic.again && historic.again.when(state) ? historic.again.title : historic.title,
+      body: historic.body,
+      fx: fx, ref: historic.ref, color: C.gold,
     });
     return;
   }
@@ -737,12 +739,12 @@ export async function opaquePlanEvent(state) {
 
   /* 內文那一段：選項頁與 ← 都接在狀態條後面（core/term.mjs 的 storySelect） */
   const story = () => {
-    const L = [];
-    L.push('');
-    L.push('  ' + C.gold + C.bold + '◆ 歷史級抉擇 · 它交回來的東西' + C.reset);
-    L.push('');
-    goldBox(['★  一份通過形式化驗證、但沒有人看得懂的方案'], '  ').forEach((l) => L.push(l));
-    L.push('');
+    const lines = [];
+    lines.push('');
+    lines.push('  ' + C.gold + C.bold + '◆ 歷史級抉擇 · 它交回來的東西' + C.reset);
+    lines.push('');
+    goldBox(['★  一份通過形式化驗證、但沒有人看得懂的方案'], '  ').forEach((line) => lines.push(line));
+    lines.push('');
     const body = [
       '你們讓它做一件很無聊的事：把自己的訓練流程重寫一遍，',
       '目標是同樣的算力做出更多的東西。',
@@ -763,10 +765,10 @@ export async function opaquePlanEvent(state) {
       '你的對齊主管把一張紙推過來，上面只有一句話：',
       '「如果我們開始用看不懂的東西，去訓練看不懂的東西，那條線就沒有了。」',
     ];
-    for (const p of body) for (const l of wrap(p, screenW - 6)) L.push('   ' + l);
-    return L;
+    lines.push(...bodyRows(body));
+    return lines;
   };
-  const v = await storySelect(statusStrip(state), story(), {
+  const picked = await storySelect(statusStrip(state), story(), {
     title: '你要怎麼做？',
     allowQuit: false,
     confirm: 'number',
@@ -783,11 +785,11 @@ export async function opaquePlanEvent(state) {
     ],
   });
 
-  if (v === 'third') {
-    const g = 6 * gainDecay(state.cap);
-    const a = 3 * alignDecay(state);
+  if (picked === 'third') {
+    const capGain = 6 * gainDecay(state.cap);
+    const alignGain = 3 * alignDecay(state);
     const was = { money: state.money, board: state.board, debt: state.debt };
-    state.cap += g; state.align += a; state.debt += 6; state.board += 3;
+    state.cap += capGain; state.align += alignGain; state.debt += 6; state.board += 3;
     state.money += round0(40 * giftInflation(state));
     clampAll(state);
     tl(state, 'historic', '只執行了那份方案裡看得懂的部分', '百分之四十一裡，你拿走了十四');
@@ -811,7 +813,8 @@ export async function opaquePlanEvent(state) {
         '封存的那三分之二還在。沒有人動它。',
         '每一季的安全會議上，它都會被列在議程的最後一項，然後被跳過。',
       ],
-      fx: ['能力 +' + round1(g) + '、對齊 +' + round1(a) + '、資金 +' + usd(state.money - was.money) + '、'
+      fx: ['能力 +' + round1(capGain) + '、對齊 +' + round1(alignGain)
+           + '、資金 +' + usd(state.money - was.money) + '、'
            + measuredLedger(state, ['board', 'debt'], was),
            C.gray + '（那三分之二還在伺服器裡。它不會過期。）' + C.reset],
       ref: 'Doshi-Velez & Kim《Towards A Rigorous Science of Interpretable Machine Learning》(2017) 為可解釋性給出可操作的定義框架；Rudin (Nature Machine Intelligence, 2019) 主張高風險決策應使用本質可解釋的模型，而非事後解釋。形式化驗證能保證的界線見 CompCert 編譯器與 seL4 微核心的機器檢查證明 —— 兩者都證明了「符合規格」，而不是「規格寫對了」。',
@@ -820,9 +823,9 @@ export async function opaquePlanEvent(state) {
     return;
   }
 
-  if (v === 'open') {
-    const a = 9 * alignDecay(state);
-    state.align += a;
+  if (picked === 'open') {
+    const alignGain = 9 * alignDecay(state);
+    state.align += alignGain;
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 10);
     const was = { trust: state.trust, mood: state.mood, board: state.board, reg: state.reg };
@@ -830,12 +833,12 @@ export async function opaquePlanEvent(state) {
     state.reg = clamp(state.reg + 2, 0, 100);
     state.mood = clamp(state.mood + 7, 0, 100);
     grace(state, '把一份自己看不懂、但價值極高的方案整份公開');
-    const alive = state.rivals.filter((r) => r.alive);
-    const r = alive.length ? alive.reduce((a2, b) => (b.cap > a2.cap ? b : a2)) : null;
-    if (r) { r.cap += 5; r.agg *= 1.12; }
+    const rival = maxBy(aliveRivals(state), 'cap');
+    if (rival) { rival.cap += 5; rival.agg *= 1.12; }
     state.dawn.cap += 2;
     clampAll(state);
-    tl(state, 'historic', '公開了一份沒有人看得懂的方案', r ? r.name + ' 在六週後就把它跑起來了' : '所有人都拿到了它');
+    tl(state, 'historic', '公開了一份沒有人看得懂的方案',
+      rival ? rival.name + ' 在六週後就把它跑起來了' : '所有人都拿到了它');
     const debtPart = debtDropText(debtWas, state.debt, state);
     await eventScreen(state, {
       kicker: '歷史級抉擇 · 你把它放到了外面', gold: true,
@@ -851,7 +854,7 @@ export async function opaquePlanEvent(state) {
         '三個月內出現了六十幾篇試圖解釋它的論文，其中兩篇把其中一個機制講清楚了 ——',
         '那個機制後來變成一整個研究方向的起點，而且是可解釋性的那一邊。',
         '',
-        r ? r.name + ' 在六週之內就把整份方案跑起來了。他們沒有等任何人解釋。'
+        rival ? rival.name + ' 在六週之內就把整份方案跑起來了。他們沒有等任何人解釋。'
           : '幾家公司在六週之內把整份方案跑起來了。他們沒有等任何人解釋。',
         '',
         state.dawn.revealed ? '曙光計畫沒有發任何聲明。'
@@ -868,9 +871,10 @@ export async function opaquePlanEvent(state) {
         '你寧願它發生在所有人都看得到的地方。',
       ],
       fx: [
-        '對齊 +' + round1(a) + (debtPart ? '、' + debtPart : '') + '、' + measuredLedger(state, ['trust', 'mood'], was),
+        '對齊 +' + round1(alignGain) + (debtPart ? '、' + debtPart : '') + '、'
+          + measuredLedger(state, ['trust', 'mood'], was),
         measuredLedger(state, ['board', 'reg'], was),
-        r ? C.Red + r.name + (state.dawn.revealed ? ' 的能力與推進速度上升。曙光計畫也拿到了它。'
+        rival ? C.Red + rival.name + (state.dawn.revealed ? ' 的能力與推進速度上升。曙光計畫也拿到了它。'
             : ' 的能力與推進速度上升。那個不需要對任何人解釋的地方也拿到了它。') + C.reset   // 揭露前不點名
           : C.Red + (state.dawn.revealed ? '所有人都拿到了它，包括曙光計畫。'
             : '所有人都拿到了它，包括那個不需要對任何人解釋的地方。') + C.reset,   // 揭露前不點名
@@ -882,8 +886,8 @@ export async function opaquePlanEvent(state) {
   }
 
   /* run */
-  const g = 13 * gainDecay(state.cap);
-  state.cap += g;
+  const fullPlanCapGain = 13 * gainDecay(state.cap);
+  state.cap += fullPlanCapGain;
   const addC = randInt(6, 10);
   state.compute += addC;
   const was = { money: state.money, board: state.board, debt: state.debt, trust: state.trust, sins: state.sins };
@@ -926,7 +930,7 @@ export async function opaquePlanEvent(state) {
       '這件事沒有出現在任何一份新聞稿裡。',
     ],
     fx: [
-      '能力 +' + round1(g) + '、算力 +' + addC + '、資金 +' + usd(state.money - was.money) + '、'
+      '能力 +' + round1(fullPlanCapGain) + '、算力 +' + addC + '、資金 +' + usd(state.money - was.money) + '、'
         + measuredLedger(state, ['board'], was),
       measuredLedger(state, ['debt', 'trust', 'sins'], was),
       C.Red + '長期效應：你們的模型有一部分的來歷，你們自己也說不清楚。' + C.reset,
@@ -961,12 +965,12 @@ export async function dawnContactEvent(state) {
 
   /* 內文那一段：選項頁與 ← 都接在狀態條後面（core/term.mjs 的 storySelect） */
   const story = () => {
-    const L = [];
-    L.push('');
-    L.push('  ' + C.gold + C.bold + '◆ 歷史級抉擇 · 一場不該存在的會面' + C.reset);
-    L.push('');
-    goldBox(['★  日內瓦　星期四　一棟沒有掛牌的房子'], '  ').forEach((l) => L.push(l));
-    L.push('');
+    const lines = [];
+    lines.push('');
+    lines.push('  ' + C.gold + C.bold + '◆ 歷史級抉擇 · 一場不該存在的會面' + C.reset);
+    lines.push('');
+    goldBox(['★  日內瓦　星期四　一棟沒有掛牌的房子'], '  ').forEach((line) => lines.push(line));
+    lines.push('');
     const body = [
       '聯絡方式很土：一封寄到你們一般客服信箱的信，署名是一個查不到的人。',
       '',
@@ -995,10 +999,10 @@ export async function dawnContactEvent(state) {
       '另一面同樣清楚：你給他們的每一樣東西都會讓他們少犯錯，',
       '而少犯錯就是跑得更快。他們跑得更快這件事，在你的國家有另外一個名字。',
     ];
-    for (const p of body) for (const l of wrap(p, screenW - 6)) L.push('   ' + l);
-    return L;
+    lines.push(...bodyRows(body));
+    return lines;
   };
-  const v = await storySelect(statusStrip(state), story(), {
+  const picked = await storySelect(statusStrip(state), story(), {
     title: '你要交換嗎？',
     allowQuit: false,
     confirm: 'number',
@@ -1015,7 +1019,7 @@ export async function dawnContactEvent(state) {
     ],
   });
 
-  if (v === 'refuse') {
+  if (picked === 'refuse') {
     const was = { trust: state.trust, board: state.board, mood: state.mood, reg: state.reg,
       accord: state.accord || 0 };
     state.trust += 10; state.board += 8;
@@ -1065,10 +1069,10 @@ export async function dawnContactEvent(state) {
     return;
   }
 
-  if (v === 'safety') {
-    const a = 5 * alignDecay(state);
+  if (picked === 'safety') {
+    const alignGain = 5 * alignDecay(state);
     const was = { accord: state.accord || 0, trust: state.trust, board: state.board };
-    state.align += a;
+    state.align += alignGain;
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 5);
     state.accord = Math.max(state.accord || 0, Math.min(96, (state.accord || 0) + 4));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
@@ -1107,7 +1111,7 @@ export async function dawnContactEvent(state) {
         '他們要的是可控的模型；誰來控，沒有寫。',
       ],
       fx: [
-        ['對齊 +' + round1(a) + (debtPart ? '、' + debtPart : ''), measuredLedger(state, ['accord'], was)]
+        ['對齊 +' + round1(alignGain) + (debtPart ? '、' + debtPart : ''), measuredLedger(state, ['accord'], was)]
           .filter(Boolean).join('、'),
         measuredLedger(state, ['trust', 'board'], was),
         C.Yel + '曙光計畫的安全水準上升，速度也小幅上升。' + C.reset,
@@ -1119,10 +1123,10 @@ export async function dawnContactEvent(state) {
   }
 
   /* all */
-  const a = 10 * alignDecay(state);
+  const fullSwapAlignGain = 10 * alignDecay(state);
   const was = { accord: state.accord || 0, trust: state.trust, board: state.board, reg: state.reg, mood: state.mood,
     sins: state.sins };
-  state.align += a;
+  state.align += fullSwapAlignGain;
   const debtWas = state.debt;
   state.debt = Math.max(0, state.debt - 10);
   state.accord = Math.max(state.accord || 0, Math.min(96, (state.accord || 0) + 8));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
@@ -1174,7 +1178,7 @@ export async function dawnContactEvent(state) {
       '但那是病毒。病毒不會幫任何一邊贏。',
     ],
     fx: [
-      ['對齊 +' + round1(a) + (debtPart ? '、' + debtPart : ''), measuredLedger(state, ['accord'], was)]
+      ['對齊 +' + round1(fullSwapAlignGain) + (debtPart ? '、' + debtPart : ''), measuredLedger(state, ['accord'], was)]
         .filter(Boolean).join('、'),
       measuredLedger(state, ['trust', 'board', 'reg', 'mood', 'sins'], was),
       C.Yel + '曙光計畫的安全水準明顯上升 —— 他們的推進速度也上升了。' + C.reset,

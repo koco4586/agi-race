@@ -18,7 +18,7 @@ import { makeState } from '../helpers.mjs';
  *   NF1  四家之間那四則（四家兩兩之間各一則）寫的是現在式：兩家都還在才抽得到，任一家解散就抽不到、
  *        另外兩家解散照抽；不讀開局；t 是字串、L2～L8；連在一起、接在台北那一組前面
  *
- * 規矩「解散的對手不再被點名」：家在 rival-gone-unnamed.test.mjs，這一支守 NF1（那四則是氛圍新聞，跟池子的形狀與抽法放在一起）。
+ * 規矩「結算句不寫解散的對手的名字」：家在 rival-gone-unnamed.test.mjs，這一支檢查它的是 NF1（那四則是氛圍新聞，跟池子的形狀與抽法放在一起）。
  */
 
 const { FLAVOR, flavorNews } = await import('../../src/events/event-pack-1.mjs');

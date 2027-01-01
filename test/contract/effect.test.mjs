@@ -226,8 +226,8 @@ describe('生成的摘要跟手寫的那句', () => {
 
   test('表上沒有的欄位會當場炸掉，不會安靜地被忽略', async () => {
     const state = await makeState(PROBE);
-    assert.throws(() => effect({ nosuchfield: +1 })(state), /不認得的鍵：nosuchfield/);
-    assert.throws(() => effect({ talnet: -5 })(state), /不認得的鍵：talnet/);
+    assert.throws(() => effect({ nosuchfield: +1 })(state), /不存在的鍵：nosuchfield/);
+    assert.throws(() => effect({ talnet: -5 })(state), /不存在的鍵：talnet/);
   });
 });
 

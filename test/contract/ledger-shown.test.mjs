@@ -50,6 +50,6 @@ test('B1 帳照實際：前後夾進上下界再算差，差是 0 而撞上上�
 
   const mid = await makeState({ trust: 60, riskSeen: true });
   assert.equal(effect({ trust: 9 })(mid, {}), '公眾信任 +9', '沒撞到界的照舊印差');
-  assert.throws(() => measuredLedger(mid, ['trsut'], { trsut: 1 }), /不認得的欄位/, '欄名寫錯（trsut）該丟「不認得的欄位」');
+  assert.throws(() => measuredLedger(mid, ['trsut'], { trsut: 1 }), /不存在的欄位/, '欄名寫錯（trsut）該丟「不存在的欄位」');
   assert.throws(() => measuredLedger(mid, ['trust'], {}), /施加之前的值/, '沒給施加之前的值該丟「施加之前的值」');
 });

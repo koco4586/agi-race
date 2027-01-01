@@ -303,7 +303,7 @@ function ledgerOf(state, keys, before, decl) {
   let quiet = '';
   for (const key of keys) {
     const field = FIELDS[key];
-    if (!field) throw new Error('結算句不認得的欄位：' + key + ' —— 要在 FIELDS 上');
+    if (!field) throw new Error('結算句寫了不存在的欄位：' + key + ' —— 要在 FIELDS 上');
     if (key === 'align' && !alignShown(state)) continue;
     if (key === 'debt' && !debtShown(state)) {
       const debtWas = within(field, before[key]);
@@ -356,7 +356,7 @@ function applyEffect(state, decl, data) {
   if (decl.raw) return decl.raw(state, data);
   for (const key of Object.keys(decl)) {
     if (key in FIELDS || VERBS.includes(key)) continue;
-    throw new Error('效果宣告上不認得的鍵：' + key + ' —— 欄位要在 FIELDS 上，動詞只有 ' + VERBS.join(' / '));
+    throw new Error('效果宣告上寫了不存在的鍵：' + key + ' —— 欄位要在 FIELDS 上，動詞只有 ' + VERBS.join(' / '));
   }
   const keys = Object.keys(decl).filter((key) => key in FIELDS);
   const before = {};

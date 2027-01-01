@@ -24,7 +24,7 @@
  *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
  *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
  *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
- *                           說明梯子的登場 cap（tools/debut.mjs）；守平衡的區間記下來的界（balance-bands.json）跟這一次判的一致。
+ *                           說明梯子的登場 cap（tools/debut.mjs）；平衡的區間記下來的界（balance-bands.json）跟這一次判的一致。
  *                           條數、棘輪、平衡三段與界用的是測試那一項收的，這一項不再跑一次模擬
  *   慢  傳奇可達            tools/check-legends.mjs 每種玩法 200 場、定種子：一位傳奇三種玩法都出不來
  *   慢  啟動器              dash 照 POSIX sh 真的跑一次 play.sh --levels；有 .git 的樹上 play.sh 在索引裡是可執行的；
@@ -521,10 +521,10 @@ function failuresOf(tap) {
    講的就是它數什麼；慢的區塊照名字取它要的那幾個。測試沒過就不收：沒過的那一次數的不算數 */
 const measured = { tests: null, ratchets: null, bands: null, balance: null, why: {} };
 const RATCHET = /^\s*# 棘輪「([^「」]+)」上限 (-?[0-9]+) 實測 ([0-9]+)\s*$/gm;
-/* balance.test.mjs 的 BB1 過了才印的兩行：守平衡的區間這一次判的界（名字 → [下界, 上界] 的 JSON）；
+/* balance.test.mjs 的 BB1 過了才印的兩行：平衡的區間這一次判的界（名字 → [下界, 上界] 的 JSON）；
    三段各自的十個數字（種子 1、301、601 各 300 場，跟 tools/balance.mjs --json 印的同一個形狀，三份排成一個陣列）。
    三段九百場測試本來就要跑，這裡收它算的，一次一鍵檢查只跑這一次 */
-const BANDS = /^\s*# 守平衡的區間 (\{.*\})\s*$/m;
+const BANDS = /^\s*# 平衡的區間 (\{.*\})\s*$/m;
 const SEGMENTS = /^\s*# 平衡三段 (\[.*\])\s*$/m;
 
 /* 測試：三層各跑一次。檔案清單在這裡列，不靠殼層展開 *（Windows 的 cmd 不展開） */
@@ -568,7 +568,7 @@ function tests() {
     measured.tests = counts;
     measured.ratchets = seen;
     if (judged) measured.bands = JSON.parse(judged[1]);
-    else measured.why.bands = 'balance.test.mjs 的 BB1 沒印「守平衡的區間」那一行';
+    else measured.why.bands = 'balance.test.mjs 的 BB1 沒印「平衡的區間」那一行';
     if (played) measured.balance = JSON.parse(played[1]);
     else measured.why.balance = 'balance.test.mjs 的 BB1 沒印「平衡三段」那一行';
   }

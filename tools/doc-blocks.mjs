@@ -13,7 +13,7 @@
  * 區塊分兩種，BLOCKS 裡帶 slow 的是慢的：
  *   快的  一秒上下數得出來：每一次都比，--fast 也比。數的地方有四種：
  *         檔案系統（幾個模組、幾支測試檔），在這一支的行程裡數；
- *         測試檔的檔頭（誰在守：「規矩「名」：」那一行），在這一支的行程裡讀（下面「誰在守」那一段）；
+ *         測試檔的檔頭（哪一支在檢查：「規矩「名」：」那一行），在這一支的行程裡讀（下面「哪一支在檢查」那一段）；
  *         內容的個數（各池幾則、registry.mjs 併完前後、帶 after／until／decide 的、換字的表幾張、
  *         小事件與金框畫出來的版面、傳奇人物頁幾行幾字、--audit 取樣的業界動態幾則幾行），載入 src/ 的模組去數，
  *         在另開的子行程裡數（下面「內容的個數」那一段）；
@@ -22,7 +22,7 @@
  *         量的是一鍵檢查：測試那一項跑三層時順便收條數、棘輪與平衡三段（balance.test.mjs 跑的那三段），慢的區塊那一項跑
  *         tools/debut.mjs 與 --audit --cols 46，量到的交給 docBlocks({ slow })。這一支自己不跑模擬、不跑測試
  *
- * 整份產的檔在 FILES：不能夾記號、整份由這一支產的。那一幀第一季的畫面的圖（docs/first-quarter.svg）是快的；守平衡的區間
+ * 整份產的檔在 FILES：不能夾記號、整份由這一支產的。那一幀第一季的畫面的圖（docs/first-quarter.svg）是快的；平衡的區間
  * 記下來的界（test/regression/balance-bands.json）帶 slow，是慢的。跟快的、慢的區塊一起比、一起寫回：比的時候跟產出來的差一個
  * 位元組就不過，印第一個不一樣的是第幾行；寫回整份換掉。
  *
@@ -105,7 +105,7 @@ function tree() {
   ];
 }
 
-/* ── 快的區塊：誰在守（從測試檔的檔頭抽） ── */
+/* ── 快的區塊：哪一支在檢查（從測試檔的檔頭抽） ── */
 
 /*
  * 測試名：每一個 test(、it( 與 describe( 第一個引數裡直接寫的字串（不算括號更深一層裡的），照字面接起來，
@@ -141,23 +141,23 @@ export function testNames(src) {
 }
 
 /*
- * 一條規矩的家在自己的檔頭寫一行；別處也守它的，在自己的檔頭寫一行（寫法在 MAINTENANCE 的『會擋你的東西』測試那一段）：
- *   規矩「名」：這一支是家，這一支守 DR1～DR6。
- *   規矩「名」：這一支是家，整支都守它。
- *   規矩「名」：家在 debt-before-reveal.test.mjs，這一支守 B2（為什麼在這裡，一句）。
- * 機器只認這三種，照規矩名聚成一張表；括號裡是給人讀的說明，照抄進表。「整支都守它」是家裡每一條都守這一條規矩、
- * 不一條一條點代號（棘輪不編號，點不到），表上寫「整支」。每一頁都要守的性質（寬度、行數）沒有家，不寫這一行。
+ * 一條規矩的家在自己的檔頭寫一行；別處也檢查它的，在自己的檔頭寫一行（寫法在 MAINTENANCE 的『檢查與測試』測試那一段）：
+ *   規矩「名」：這一支是家，檢查它的是 DR1～DR6。
+ *   規矩「名」：這一支是家，整支都檢查它。
+ *   規矩「名」：家在 debt-before-reveal.test.mjs，這一支檢查它的是 B2（為什麼在這裡，一句）。
+ * 機器只認這三種，照規矩名聚成一張表；括號裡是給人讀的說明，照抄進表。「整支都檢查它」是家裡每一條都檢查這一條規矩、
+ * 不一條一條點代號（棘輪不編號，點不到），表上寫「整支」。每一頁都要符合的性質（寬度、行數）沒有家，不寫這一行。
  * 註解裡一行的開頭是「規矩「」就要是這三種之一：形狀不對、寫在檔頭以外（第一個 test( 或 describe( 之後）、
- * 點的代號在那一支的測試名裡找不到、寫「整支都守它」的那一支一條測試都沒有、家那一支不在或沒寫它是家、
+ * 點的代號在那一支的測試名裡找不到、寫「整支都檢查它」的那一支一條測試都沒有、家那一支不在或沒寫它是家、
  * 一條規矩兩個家，這一塊都不產，訊息講是哪一支第幾行。
  * 只分類原始碼裡有「規矩「」這幾個字的檔：其餘的檔不分類，這一塊才在一秒內產得出來
  */
-const RULE_HOME = /^規矩「([^「」]+)」：這一支是家，這一支守 ([^（）。]+?)(（[^（）]*）)?。$/;
-const RULE_WHOLE = /^規矩「([^「」]+)」：這一支是家，整支都守它。$/;
-const RULE_AWAY = /^規矩「([^「」]+)」：家在 ([a-z0-9][a-z0-9-]*)\.test\.mjs，這一支守 ([^（）。]+?)(（[^（）]*）)?。$/;
+const RULE_HOME = /^規矩「([^「」]+)」：這一支是家，檢查它的是 ([^（）。]+?)(（[^（）]*）)?。$/;
+const RULE_WHOLE = /^規矩「([^「」]+)」：這一支是家，整支都檢查它。$/;
+const RULE_AWAY = /^規矩「([^「」]+)」：家在 ([a-z0-9][a-z0-9-]*)\.test\.mjs，這一支檢查它的是 ([^（）。]+?)(（[^（）]*）)?。$/;
 const TAG = /^([A-Z]+)([0-9]+)([a-z]?)$/;
-const RULE_FORM = '「規矩「名」：這一支是家，這一支守 代號。」、「規矩「名」：這一支是家，整支都守它。」'
-  + '或「規矩「名」：家在 檔名.test.mjs，這一支守 代號（說明）。」';
+const RULE_FORM = '「規矩「名」：這一支是家，檢查它的是 代號。」、「規矩「名」：這一支是家，整支都檢查它。」'
+  + '或「規矩「名」：家在 檔名.test.mjs，這一支檢查它的是 代號（說明）。」';
 
 /* 「DR1～DR6」「B2、GB3」攤成代號的陣列；看不懂回 null */
 function tagsOf(list) {
@@ -191,7 +191,7 @@ function ruleLinesOf(src) {
   return { names, found };
 }
 
-/* 誰在守：每一條規矩一列，家與別處（照檔名排）。有一處不對就整塊不產 */
+/* 哪一支在檢查：每一條規矩一列，家與別處（照檔名排）。有一處不對就整塊不產 */
 function rules() {
   const files = mjsUnder('test').filter((file) => file.endsWith('.test.mjs'));
   const byBase = Object.create(null);
@@ -225,7 +225,7 @@ function rules() {
       const list = whole ? '整支' : home ? home[2] : away[3];
       if (whole) {
         if (!read[file].names.some(({ call }) => call !== 'describe')) {
-          bad.push(where + '規矩「' + name + '」寫整支都守它，這一支卻一條測試都沒有');
+          bad.push(where + '規矩「' + name + '」寫整支都檢查它，這一支卻一條測試都沒有');
         }
       } else {
         const tags = tagsOf(list);
@@ -262,7 +262,7 @@ function rules() {
   const cell = (one) => code(one.file.replace(/\.test\.mjs$/, '')) + ' ' + one.list + one.note;
   const byFile = (a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0);
   return [
-    '| 規矩 | 家 | 別處也守的 |',
+    '| 規矩 | 家 | 別處也檢查它的 |',
     '|---|---|---|',
     ...[...rows.keys()].sort().map((name) => {
       const row = rows.get(name);
@@ -787,7 +787,7 @@ const BAND_OF = {
   季數: '平均季數', '緊繃%': '緊繃季度佔比', '付不出訓練%': '付不出訓練的季度', 終局能力: '終局能力', 終局對齊: '終局對齊',
   傳奇: '每場傳奇人數', UNITED: 'UNITED', RIVAL_DOOM: 'RIVAL_DOOM', ALIGNED: 'ALIGNED', BANKRUPT: '破產率', [GAP]: GAP,
 };
-/* 守平衡的區間記下來的界：一項一行 [下界, 上界]。照這一次跑測試時真的判的產，那一份 balance.test.mjs 的 BB1 對過、沒有放寬才印；
+/* 平衡的區間記下來的界：一項一行 [下界, 上界]。照這一次跑測試時真的判的產，那一份 balance.test.mjs 的 BB1 對過、沒有放寬才印；
    照名字排，測試搬位置這一份不跟著變 */
 const BAND_FILE = 'test/regression/balance-bands.json';
 const bandFile = (judged) => '{' + LF + Object.keys(judged).sort()
@@ -894,7 +894,7 @@ function debutTable(m) {
 const counted = (name) => (ctx) => countBlock(ctx, name);
 const BLOCKS = {
   tree: { doc: 'MAINTENANCE.md', what: 'src/、test/、tools/ 各有幾個 .mjs、怎麼分', make: tree },
-  rules: { doc: 'MAINTENANCE.md', what: '測試檔頭「規矩「名」：」那一行抽的：每一條規矩的家與別處也守的', make: rules },
+  rules: { doc: 'MAINTENANCE.md', what: '測試檔頭「規矩「名」：」那一行抽的：每一條規矩的家與別處也檢查它的', make: rules },
   'rule-pools': { doc: 'MAINTENANCE.md', what: '規則層那幾池各幾則、registry.mjs 併完之後', make: counted('rule-pools') },
   'content-pools': { doc: 'MAINTENANCE.md', what: '內容層那幾池各幾則、registry.mjs 併完之後', make: counted('content-pools') },
   'origin-words': { doc: 'MAINTENANCE.md', what: '換字的表幾張、帶 tagBy／labelBy 的選項幾個', make: counted('origin-words') },
@@ -923,7 +923,7 @@ const BLOCKS = {
 /* 整份產的檔：路徑（樹根起、正斜線）→ 產什麼；slow、against 跟 BLOCKS 的同一個意思 */
 const FILES = {
   [SVG_FILE]: { what: '玩法那一幀第一季的畫面的圖，tools/first-quarter.mjs 畫的', against: '遊戲畫的', make: (ctx) => ctx.frame().svg },
-  [BAND_FILE]: { slow: 'bands', what: '守平衡的區間記下來的界', make: bandFile },
+  [BAND_FILE]: { slow: 'bands', what: '平衡的區間記下來的界', make: bandFile },
 };
 const LONG = 160;   // 整份產的檔不一樣的時候，那一行最多印幾個字
 

@@ -12,7 +12,7 @@ import { SRC_DIR, allFxSources, fixTerm, load, makeState, report, srcFiles } fro
  * 為什麼：那一頁講完安全債是什麼之前，儀表板上沒有它；別的地方先印它的數或先提它，玩家找不到它在哪、也不知道它是什麼。
  * 減了卻一句都不提，玩家做了那件事也看不出做了什麼。
  *
- * 規矩「風險揭露頁演過之前不印安全債」：這一支是家，這一支守 DR1～DR20、DR23、DR24、DR28、DR29、DR35～DR38、B2。
+ * 規矩「風險揭露頁演過之前不印安全債」：這一支是家，檢查它的是 DR1～DR20、DR23、DR24、DR28、DR29、DR35～DR38、B2。
  *
  * 排法：前半是講一處的（量一頁、一則、一支函式，紅的時候那一句就講那一處），越多處共用的那一步排越前面；後半紅的時候
  * 只列清單（掃整場、整池、每一位或每一處，test/helpers.mjs 的 report()）。共用的一步壞了、十幾條一起紅的時候，
@@ -65,7 +65,7 @@ import { SRC_DIR, allFxSources, fixTerm, load, makeState, report, srcFiles } fro
  *        最後接那一句、只接一次、不帶數；同一局下一筆沒減的不帶過來；揭露後不接、安全債那一段照印。
  *        Halvorsen、Sokolov、Dean、Sanjay 與評估工具那一則的自建盲測，都要是揭露前減了的那一種
  *
- * 別處也守這一條的：rules-sections.test.mjs#R1（說明頁的段：說明頁自己看揭露過了沒有，不經 debtShown）。
+ * 別處也檢查這一條的：rules-sections.test.mjs#R1（說明頁的段：說明頁自己看揭露過了沒有，不經 debtShown）。
  *
  * 揭露過的局：DR1 走整場（gameLoop），DR2～DR6 走遊戲自己記揭露的那一支（safety.mjs 的 checkRiskReveal，reveal 包著）；
  * 其餘的條直接造 riskSeen 開與關的局。字不寫死：比 derive.mjs 匯出的 DEBT_QUIET。

@@ -407,7 +407,7 @@ export const DID = Object.assign(Object.create(null), {
 /* 玩家做過 key 那件事沒有（DID 那一列）。查不到的鍵丟錯：打錯字要紅，安靜地回假的話那一句就再也印不出來 */
 export function did(state, key) {
   const read = DID[key];
-  if (!read) throw new Error('did() 不認得這件事：' + key);
+  if (!read) throw new Error('did() 沒有列這件事：' + key);
   return read(state);
 }
 

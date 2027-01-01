@@ -27,7 +27,7 @@
  * 只有改一項的名字要另外手改，那一份裡同一行的名字也換掉。放寬的 BB1 不過，那一份就不寫。
  * 不走 band( 直接斷言的（每一場的季數上下限、至少六種結局、不超過一半這一類），把數放寬 BB1 看不到。
  *
- * 規矩「守平衡的區間只准收緊」：這一支是家，這一支守 BB1。
+ * 規矩「平衡的區間只准收緊」：這一支是家，檢查它的是 BB1。
  */
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -261,7 +261,7 @@ describe('魯莽玩家的旗標', () => {
 /* 放在最後：前面每一條都跑過，judged 才是齊的。訊息接成一行，一鍵檢查只印第一行。
    過了才印兩行，一鍵檢查從 tap 收：這一次判的界（重寫 balance-bands.json 用）、三段各自的十個數字
    （跟 MAINTENANCE.md 平衡基準那一塊比，或寫回那一塊） */
-test('BB1 守平衡的區間只准收緊：沒有一個界比記下來的寬，一項也沒少', (t) => {
+test('BB1 平衡的區間只准收緊：沒有一個界比記下來的寬，一項也沒少', (t) => {
   const file = new URL('balance-bands.json', import.meta.url);
   assert.ok(fs.existsSync(file), '記下來的界那一份不見了：test/regression/balance-bands.json，沒有它就比不出哪一個界放寬了。'
     + '從 main 拿回來（git checkout main -- test/regression/balance-bands.json）；'
@@ -279,8 +279,8 @@ test('BB1 守平衡的區間只准收緊：沒有一個界比記下來的寬，�
       if (!(hi <= high)) bad.push(`「${name}」的上界放寬了：記下來的是 ${high}，現在寫 ${hi}，要改回去`);
     }
   }
-  assert.equal(bad.length, 0, bad.join('；') + '。守平衡的區間只准收緊；數字撞到了界，先確定那一項會動是你有意的改動，'
+  assert.equal(bad.length, 0, bad.join('；') + '。平衡的區間只准收緊；數字撞到了界，先確定那一項會動是你有意的改動，'
     + '不是別的改動帶出來的副作用，是有意的也不把區間開寬');
-  t.diagnostic('守平衡的區間 ' + JSON.stringify(Object.fromEntries(judged.map(({ name, lo, hi }) => [name, [lo, hi]]))));
+  t.diagnostic('平衡的區間 ' + JSON.stringify(Object.fromEntries(judged.map(({ name, lo, hi }) => [name, [lo, hi]]))));
   t.diagnostic('平衡三段 ' + JSON.stringify(segs.map((seg, i) => tenNumbers(seg, SEEDS[i]))));
 });

@@ -15,7 +15,7 @@ import { check, explain, readSnap, SNAPS, snapsOf } from '../../tools/snapshot.m
  * 哪幾份由這一支比，看 tools/snapshot.mjs 的 SNAPS（home 是 picked-words 的那幾份），這裡不寫死有幾份。
  * 每一格在遊戲哪裡取字，在那一份的取字表（test/snapshots/<名字>.cells.mjs）。取字表一格回的是寫死的字，
  * 遊戲那一句改了也比不出來，所以另核字有沒有寫進取字表；拆成兩段字串相接這一類刻意的寫法擋不住，靠讀取字表的差異。
- * 規矩「作者挑定的字逐字不變」：這一支是家，整支都守它。
+ * 規矩「作者挑定的字逐字不變」：這一支是家，整支都檢查它。
  */
 
 test('PW1 作者挑定的字逐字等於快照，取字表與快照的格一一對上', async () => {

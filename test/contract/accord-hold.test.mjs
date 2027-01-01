@@ -8,7 +8,7 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
  * 為什麼：談判選項的加分走 nudgeAccord，它推到 96 就停（推到 100 的那一下留給行動）。進度已經到 96，提示還印推得動的
  * 記號，選下去卻一分都不動，提示就跟結算對不上。
  *
- * 規矩「共管進度推不動之後，談判選項先說推不動」：這一支是家，這一支守 H2。
+ * 規矩「共管進度推不動之後，談判選項先寫推不動」：這一支是家，檢查它的是 H2。
  *
  *   H1  掛 hold 的每一支（守住桌子的那一支；talkRivalIn 是觀察員席次）推 +3，talkRivalIn 的「拒絕」照舊 0
  *   H2  提示（talkPage，talkEvent 交給 choiceEvent 的那一頁），每一則談判都量：進度 < 96 照原樣，守住那一支帶

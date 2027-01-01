@@ -126,7 +126,7 @@
 偷懶被當成了可愛，它到底自己做了沒有，就沒有人問了。  os_beat_3a
 ```
 
-| 守它的測試 | 守什麼 |
+| 檢查它的測試 | 檢查什麼 |
 |---|---|
 | `event-body.test.mjs` · `news-wrap.test.mjs` · `layout.test.mjs` | 寬度與折行 |
 | `content-ids.test.mjs` | id 不重複 |
@@ -155,13 +155,13 @@
 }
 ```
 
-| 規則 | 守它的測試 |
+| 規則 | 檢查它的測試 |
 |---|---|
 | `id` 跟小事件、連鎖、後續、對手升級、對手拜訪五池都不撞名（`state.seen` 不分池子）；帶 `opts` 的內容一定要有 `id` | `content-ids.test.mjs` |
 | **`until` 是能力的上限：能力到這個數字的那一季起不進池**（`events.mjs` 的 `inPool`；只有小事件與連鎖起始頁讀它）。只掛在小公司規模的故事上，寫在 `when` 底下，值是能力；現在掛的那幾則（幾則在這張表底下那一張產的表）與門檻 40 是 `chain-gates.test.mjs` 的 `GATE`／`UNTIL`，新加一則要掛就加進那張表。掛之前先量那一則閘之後在 900 場裡還出現幾次：出現時能力多半已經過了門檻的，掛上去就讀不到了 | `chain-gates.test.mjs`（掛的恰好是那張表、別的池子沒有 `until`、能力到門檻那一季不進池、兩個池子真的照它抽）；哪一則該掛**沒有**測試守，照這一列判 |
 | `fx` 會扣錢就一定要有 `cost`，而且等於實扣的數字；`hint` / `tag` 上的金額要對得上 `fx` 真正動的那筆錢 | `option-cost.test.mjs` |
 | **測試全過、`--audit` 與 `--preview` 沒印錯，不代表這一則有人讀得到。** 付不起的選項會灰掉，整頁都付不起才解開；接在那一項底下的後續跟著少演，沒有任何訊息。加完用 `test/helpers.mjs` 的 `playBatch(300, 1)` 跑一批（先 `enableAuto()`；每一場的狀態是 `games` 那一筆的 `s`），數幾場的 `state.seen` 有這個 `id`、`state.chose` 記的是第幾項（0 起算） | **沒有** |
-| **買的是人的時間、少數幾個人、一件固定的東西，與律師費、和解金、違約金、判決賠償那一類人與法律的錢 → 掛 `wage: true`；算力、電力、罰款、禁令的損失、整間公司的薪資或營收 → 不掛。** 掛在選項物件上、接在 `label` 後面，不放進 `effect({…})`（`effect()` 不認得這個鍵，跑到就丟錯）；只掛在有 `cost` 的選項上，值只寫 `true`。掛了的選項，選單的價、付不起的門檻、結算扣的錢一起走 `wageInflation`（跟招募同一條）；不掛的走 `smallSpendInflation`。現在掛的是哪幾項，記在名單快照 `test/snapshots/wage-places.tsv`（一項一行，鍵是「事件 id 第 N 項」）：新加一項要掛，掛完跑 `node tools/snapshot.mjs --accept "<事件 id> 第 N 項"` 把那一項收進名單，拿掉一項也一樣點名收下（人與法律那一類的八則另列在 `wage-legal.test.mjs` 的 `LEGAL_OPTS`）。自動結算的後續（`CHAIN_FOLLOWUPS` 那一型，不帶 `opts`）照同一條判，掛在那一則物件上，`runPending` 照它走 `wageInflation`；現在掛的是 `salary_spiral` 與 `lawsuit_verdict`、`report_backup`、`client_sues` 四則，列在 `wage-legal.test.mjs` 的 WL3（後三則另列在同一支的 `LEGAL_FOLLOWUPS`） | `option-cost.test.mjs`（掛的恰好是名單上那幾項、只掛在有 `cost` 的選項上、選單結算與回聲同一條曲線）；`wage-legal.test.mjs` WL3（後續掛的恰好是那張表、都是自動結算的那一種）；`claimed-numbers.test.mjs` 的「自動結算的後續」那一條（帶 wage 的扣的是基準 × `wageInflation`、不帶的照舊）；`wage-legal.test.mjs` WL2（人與法律那十一則掛了、扣的是基準 × `wageInflation`）、WL5（名單以外字裡帶律師、和解、訴訟而且會扣錢的，掛不掛照 `OTHERS` 那張表）；哪一則該掛**沒有**測試守，照這一列判 |
+| **買的是人的時間、少數幾個人、一件固定的東西，與律師費、和解金、違約金、判決賠償那一類人與法律的錢 → 掛 `wage: true`；算力、電力、罰款、禁令的損失、整間公司的薪資或營收 → 不掛。** 掛在選項物件上、接在 `label` 後面，不放進 `effect({…})`（`effect()` 沒有這個鍵，跑到就丟錯）；只掛在有 `cost` 的選項上，值只寫 `true`。掛了的選項，選單的價、付不起的門檻、結算扣的錢一起走 `wageInflation`（跟招募同一條）；不掛的走 `smallSpendInflation`。現在掛的是哪幾項，記在名單快照 `test/snapshots/wage-places.tsv`（一項一行，鍵是「事件 id 第 N 項」）：新加一項要掛，掛完跑 `node tools/snapshot.mjs --accept "<事件 id> 第 N 項"` 把那一項收進名單，拿掉一項也一樣點名收下（人與法律那一類的八則另列在 `wage-legal.test.mjs` 的 `LEGAL_OPTS`）。自動結算的後續（`CHAIN_FOLLOWUPS` 那一型，不帶 `opts`）照同一條判，掛在那一則物件上，`runPending` 照它走 `wageInflation`；現在掛的是 `salary_spiral` 與 `lawsuit_verdict`、`report_backup`、`client_sues` 四則，列在 `wage-legal.test.mjs` 的 WL3（後三則另列在同一支的 `LEGAL_FOLLOWUPS`） | `option-cost.test.mjs`（掛的恰好是名單上那幾項、只掛在有 `cost` 的選項上、選單結算與回聲同一條曲線）；`wage-legal.test.mjs` WL3（後續掛的恰好是那張表、都是自動結算的那一種）；`claimed-numbers.test.mjs` 的「自動結算的後續」那一條（帶 wage 的扣的是基準 × `wageInflation`、不帶的照舊）；`wage-legal.test.mjs` WL2（人與法律那十一則掛了、扣的是基準 × `wageInflation`）、WL5（名單以外字裡帶律師、和解、訴訟而且會扣錢的，掛不掛照 `OTHERS` 那張表）；哪一則該掛**沒有**測試守，照這一列判 |
 | `fx` 回傳的結算句**宣稱到的**數字 = `fx` 實際改的量。走 `gainDecay` 的也一樣，要印玩家真的拿到的那個數字 | `fx-claims.test.mjs` |
 | **玩家對齊會遞減的加法寫 `alignDecay(state)`，不寫 `gainDecay(state.align)`**；面額寫死的寫定值，加進 `align-eff.test.mjs` 的 `FIXED` | `align-eff.test.mjs` |
 | 結算句裡安全債減掉的那一段一律接 `derive.mjs` 的 `debtDropText(扣之前, 扣之後)`：手寫的 `fx` 不寫死數字，`effect()` 的帳與公約的 `landedLine` 也走它；實際減掉不到 1 那一段連同分隔符一起不接 | `debt-drop.test.mjs` |
@@ -215,7 +215,7 @@ fx: effect({ money: -12, debt: -9, board: -3 })
 | 上下界 | `events.mjs` 的 `FIELDS`，表上的每一欄。`Math.max(0, …)` 與 `clamp(…, 0, 100)` 不必再寫。表上的定義域跟 `derive.mjs` 的 `clampAll()` 是同一份，`effect.test.mjs` 綁著 |
 | 摘要 | 照**宣告的順序**排，印**施加之後量到的差**。掛了 `decay` 的欄位直接印「對齊 +0.9」，不是「對齊 +2」—— 後者承諾了一個玩家沒拿到的數字。**動到的欄位不會漏**，因為帳是量出來的，不是抄的；不印的只有兩種：取一位小數是 0 的，與安全債實際減掉不到 1 的（跟手寫的結算句同一支 `debtDropText`） |
 
-一格欄位可以是數字、`{ add: 2, decay: false }` 或 `{ rand: [18, 26], int: true }`。欄位以外認得七個鍵：
+一格欄位可以是數字、`{ add: 2, decay: false }` 或 `{ rand: [18, 26], int: true }`。欄位以外還可以寫七個鍵：
 
 | 鍵 | 是什麼 |
 |---|---|
@@ -372,7 +372,7 @@ tag: saysOn('accord', [ … ]),    // 照別的進度條分層
 選單走 `actions.mjs` 的 `shapeOf` 換上那三欄，其餘欄位照原本那一項；`test/helpers.mjs` 的 `allTagRows()`
 與 `content.test.mjs` 的 `ladders()` 都掃得到它。
 
-| 守它的測試 | 守什麼 |
+| 檢查它的測試 | 檢查什麼 |
 |---|---|
 | `content.test.mjs` | 每一句在 66 欄以內、每一層正好兩行、`ACT_TAG_ROWS` 跟實際最長的說明一致、每一個行動都有會改寫的說明、每個行動至少六種不同的說明、走完自己那條進度條至少換過五次、沒有兩個行動共用同一組、說明裡不出現半形標點、每一條梯子讀得到 `axis` 與 `tiers`、每一層都落在等級邊界上、層是連續的等級、第一層 = 登場的那一級（對照表在測試裡）、同一條梯子裡沒有兩層的字一樣；側寫那一組：九條梯子掛了側寫、走過一整場層與側寫各至少佔三分之一、連續的季不黏在同一邊；星際之門那一組：沒人提過之前不提、兆元級還沒來不說它在跑、拒絕了第一期不說第一期在跑 |
 | `action-tiers.test.mjs` | 季度主選單的四階解鎖 |
@@ -381,7 +381,7 @@ tag: saysOn('accord', [ … ]),    // 照別的進度條分層
 | `origin-gates.test.mjs` | 開局的閘門三件：行動的 `barred`（哪個開局的哪一項是灰的、說明正好兩行且隨階段換層）、事件選項的 `barred`（說明一行且隨階段換層、每個被閘的開局至少留一項沒被閘的選項、整批解開不解開閘掉的那一項）、被閘掉的行動不推「◈ 新的選項」；「別的開局照舊」從 `COMPANIES` 扣掉被閘的那一格算。另外 G15 收全部以開局為鍵的表：從 `src/` 每一個模組的匯出往下走，有一個鍵是開局 key（或只差一個字母）、或掛在它認得的那一份名字（`KNOWN`）底下的物件就是一張，新的一張匯出、或掛在匯出的東西上就收得到、不必加進 `KNOWN`；表沒有原型、每一個鍵都在 `COMPANY_BY_KEY` 裡 |
 | `layout.test.mjs` | 「兩行說明的視覺層次」：顏色與粗體 |
 
-| 規則 | 守它的測試 |
+| 規則 | 檢查它的測試 |
 |---|---|
 | 分派用的 `tag` 要自己掛 `axis`、`ladders` 與 `tiers`。那些欄位是 `says()` 留在它回傳的函式上的，而「擴建算力叢集」的 `tag`（`actions.mjs` 的 `computeTag`）是一支挑梯子的箭頭函式：`tiers` 是四條子梯子的聯集，`ladders` 是四條各自的層（兆元級那一條的第一層在 L4），問「第一層對不對」只能問 `ladders` | `content.test.mjs`「每一條梯子都說得出自己掛在哪一條軸、有哪幾層」「每一條梯子的第一層 = 它登場的那一級」 |
 | 講到一件事的那幾層，要等那件事發生了才讀得到。「擴建算力叢集」的四條梯子照星際之門的三個旗標換（見下表），不照 cap 分層：第一期要季數、能力、地位三道門檻都過而且玩家簽了才成立，第二期看地位、季數與錢，不看能力 | `content.test.mjs`「選單不能提到玩家還沒遇到的東西」的三條 |
@@ -433,7 +433,7 @@ tag 當固定保留行數，預算不跟著算的話選單會高出 `tagRows - 1
 | 真實人物那幾頁標 `real: true`、考據行上面那一行聲明 | `real-people.test.mjs` |
 | `fx` 回傳的結算句宣稱的數字 = 實際改的量 | `fx-claims.test.mjs`（三個傳奇池都在 `FX_POOLS` 裡） |
 | 一場平均的傳奇人數 2.5~5 | `balance.test.mjs`「一場平均看得到 2.5 ~ 5 位傳奇研究員」 |
-| 每一位三種玩法至少一種出現得了 | **沒有測試**；一鍵檢查的傳奇可達那一項擋（`tools/check-legends.mjs 200 --seed 1`，見 MAINTENANCE 的『會擋你的東西』） |
+| 每一位三種玩法至少一種出現得了 | **沒有測試**；一鍵檢查的傳奇可達那一項擋（`tools/check-legends.mjs 200 --seed 1`，見 MAINTENANCE 的『檢查與測試』） |
 | `needs` 只寫敘事前提、`ramp` 的範圍、每一位都有 `miss`、事蹟的長度與揭露順序 | **沒有測試**，靠讀 |
 
 ```js
@@ -507,7 +507,7 @@ miss 在結局那一頁長成這樣
 | `SHELVES` 每個大類底下幾類 | 基礎與能力 5 · 安全與對齊 7 · 治理與社會 6 |
 <!-- /gen:refs -->
 
-| 規則 | 守它的測試 |
+| 規則 | 檢查它的測試 |
 |---|---|
 | 每一組都寫 `s`（`SHELVES` 裡的一個大類）與 `note`；沒有 `s` 的只有起點與人物頁 | `refs-menu.test.mjs` |
 | 一個大類最多 8 類 —— 第二層加上返回不超過 9 項，數字鍵才直選得到 | `refs-menu.test.mjs` |

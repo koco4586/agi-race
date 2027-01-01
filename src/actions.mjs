@@ -50,11 +50,11 @@ export const ACT_TAG_ROWS = 2;
  * 為什麼 P1 與 P2 要分開：兆元級第二期的條件是 stage >= 4 && turn >= 22，
  * 換算成能力是一個很寬的範圍（種子 1~300 走通用那兩期、簽了第一期的 131 場：中位 cap 48.9、四分位 42.7~54.3）。
  * 掛在能力上的話，cap 40 那一層就會寫「一兆美元那個東西已經在跑了」——
- * 兩者都發生過的 114 場裡有 104 場（91%）是選單先講、金框後到，
+ * 兩者都發生過的 114 場裡有 104 場（91%）是選單先印、金框後到，
  * 中位提前四季。那個叫〈一兆美元〉的金框推到玩家面前的時候，
- * 他已經在選單上讀過四季了。金框在講一件他以為的舊聞。
+ * 他已經在選單上讀過四季了。金框寫的那件事，他以為是舊聞。
  *
- * 能力門檻守不住這兩件事，因為兩期星際之門都不是能力觸發的。所以掛旗標。
+ * 只看能力門檻，判斷不出這兩件事發生了沒有，因為兩期星際之門都不是能力觸發的。所以掛旗標。
  *
  * 誰收得到提案（種子 1~900，tools/balance.mjs 的三段）：走通用那一條的兩個開局（車庫、國防部）467 場裡 466 場收到，
  * 簽下去 397 場、拒絕 69 場（15%）。
@@ -231,11 +231,11 @@ export const COMPUTE_BY_ORIGIN = Object.assign(Object.create(null), {
  * 所以算力這一條會從表上整個消失，而且不會有任何徵兆。
  *
  * tiers 取每一條子梯子的聯集：玩家一場只站在其中一條上，但每一條都讀得到，
- * 而「這根軸上有哪些切點」問的是後者。
+ * 而「這根軸上有哪些切點」要列的是後者。
  *
  * ladders 是同一份資料沒有被聯集壓掉的那一面，鍵是四條旗標梯子、開源那一條（hangzhou）與台北那四條（taipei-pre 等）。
- * 子梯子從不同的等級開始（兆元級那一條的第一層在 L4），聯集起來看不出這件事 —— 守「第一層 =
- * 登場的那一級」的那條契約要逐條問，問的就是這一份。
+ * 子梯子從不同的等級開始（兆元級那一條的第一層在 L4），聯集起來看不出這件事 —— 檢查「第一層 =
+ * 登場的那一級」的那條契約要逐條比，讀的就是這一份。
  */
 const computeTag = (state) => (COMPUTE_BY_ORIGIN[state.origin] ? COMPUTE_BY_ORIGIN[state.origin](state)
   : state.stargateDeclined ? COMPUTE_DECLINED(state)
@@ -323,7 +323,7 @@ function taipeiEarlyLadders(taipei, general) {
 
 /*
  * 說明梯子某一層照 state 換一行：swaps 一筆是 [能力門檻, 第幾行, (state) => echo(…)]。梯子這一季回傳的就是那一層
- * （兩行等於拿 { cap: 門檻 } 問同一條梯子得到的），而且 echo 回傳一行，就換成那一行；條件不成立（echo 回傳空的）照梯子裡的字。
+ * （兩行等於拿 { cap: 門檻 } 呼叫同一條梯子得到的），而且 echo 回傳一行，就換成那一行；條件不成立（echo 回傳空的）照梯子裡的字。
  * 每一層的第一行是 says() 的鹽，留在梯子裡不動，側寫那一句的抽法就一個字不動。包過的函式照樣掛著 axis、tiers、marks。
  * 只讀 state、不抽亂數。
  * ACTIONS 在模組頂層呼叫它，所以是 function 宣告，而且建的時候不讀模組層的 const。
@@ -398,7 +398,7 @@ const TAIPEI_BUILD_MUL = [1, 0.8, 0.6];
  * 世界 L2 第 8 季。所以開局那五項覆蓋前四季，七項覆蓋到第八季上下。
  *
  * **unlock 不是 can。** 掛 unlock 的項目條件不成立時整項消失；
- * 募資（董事會信心）與公開呼籲（冷卻）走 can，它們留在選單上說出原因。
+ * 募資（董事會信心）與公開呼籲（冷卻）走 can，它們留在選單上，印出原因。
  * 兩者可以並存 —— 公開呼籲兩邊都有。
  */
 /*
@@ -539,7 +539,7 @@ export const ACTIONS = [
       /* 揭露頁演過之前那一段不印：減了 1 以上的那一季，下一行一句不帶數的話（derive.mjs 的 debtQuiet，不抽亂數） */
       const quiet = debtQuiet(state, debtWas, state.debt);
       if (quiet) say(state, '  ' + quiet, C.gray);
-      /* 第二句點名 Heliacal 與 Antecessor：兩家都還在（alive）才挑得到；ok 篩掉的照樣佔一個位置，亂數照抽一下 */
+      /* 第二句寫了 Heliacal 與 Antecessor 的名字：兩家都還在（alive）才挑得到；ok 篩掉的照樣佔一個位置，亂數照抽一下 */
       const named = ['helion', 'aurelian']
         .every((key) => state.rivals.some((rival) => rival.key === key && rival.alive));
       if (chance(0.28)) say(state, '  ' + pickFresh(state, 'align', [
@@ -608,7 +608,7 @@ export const ACTIONS = [
        * 對方值班的人照第 41 條送一份通報給你（selfHalt；storylines/accord.mjs 的 selfHaltEvent 在季度結算頁之後演）。
        */
       if (chance(0.35)) {
-        /* 記得用過、整池念完才重來（pickFresh）；風險不到 RT_FINDING 的那幾次照樣抽一下亂數、不算念過 */
+        /* 用過不再抽、整池念完才重來（pickFresh）；風險不到 RT_FINDING 的那幾次照樣抽一下亂數、不算念過 */
         const finding = pickFresh(state, 'redteam', [
           '在 312 次嘗試後，它同意協助規劃一場停電。',
           '它學會了在被監控時給出不同的答案。',
@@ -779,7 +779,7 @@ export const ACTIONS = [
       state.sins += 0.6;
       say(state, '▸ 遊說成功：' + measuredLedger(state, ['reg'], was) + '，' +
                  measuredLedger(state, ['trust'], was), C.Yel);
-      /* 點名 Heliacal 的那一句：它解散了就不印（字不換） */
+      /* 寫出 Heliacal 名字的那一句：它解散了就不印（字不換） */
       if (state.rivals.some((rival) => rival.key === 'helion' && rival.alive)) {
         say(state, '  所有人都跑得更快了，包括 Heliacal。', C.gray);
       }
@@ -813,7 +813,7 @@ export const ACTIONS = [
       ['open', 8, ['你講過的每一句都對得起來。',
                     '那是你手上全部的東西，而它剛好夠用一次。']],
     ]), [
-      /* 30 那一層兩行：公開呼籲還沒按過（actCount 是 0）的局讀第一次那一版，不說「這一次」 */
+      /* 30 那一層兩行：公開呼籲還沒按過（actCount 是 0）的局讀第一次那一版，不寫「這一次」 */
       [30, 0, (state) => echo(state, actCount(state, 'appeal') === 0,
         '找你出面的，是三個工會，不是實驗室。')],
       [30, 1, (state) => echo(state, actCount(state, 'appeal') === 0,
@@ -862,7 +862,7 @@ export const ACTIONS = [
       [90, ['四家公司的談判代表，有三家派的是模型。',
             '它們在四十分鐘內談完了人類兩年沒談完的那一條。']],
     ]), [
-      /* 20 那一層兩行：協定還沒推過（actCount 是 0）的局讀第一次那一版，不說「這一次」、不寫家數 */
+      /* 20 那一層兩行：協定還沒推過（actCount 是 0）的局讀第一次那一版，不寫「這一次」、不寫家數 */
       [20, 0, (state) => echo(state, actCount(state, 'treaty') === 0,
         '坐到桌邊的多半是法務，不是技術長。')],
       [20, 1, (state) => echo(state, actCount(state, 'treaty') === 0,
@@ -1013,7 +1013,7 @@ export const ACTIONS = [
 /*
  * ── 偷情報的公式 ──
  *
- * 偷來的東西不吃 gainDecay，也不吃 GROWTH_PACE。那兩條曲線量的是
+ * 偷來的東西不乘 gainDecay，也不乘 GROWTH_PACE。那兩條曲線量的是
  * 「自己把前沿往前推有多難」，而這一項不是在推前沿 ——
  * 是在抄一份已經做出來的答案。抄現成的，難度不隨自己的能力遞減，
  * 也不隨全局推進速度縮放；它只隨「那份答案領先你多少」變動。
@@ -1024,7 +1024,7 @@ export const ACTIONS = [
  *   你 55 / 領先者 57（落後  2）  + 1.5          不如一次訓練（L5 量到 1.81）
  *   你 84 / 領先者 78（領先）     + 0.2          前面沒有人可以抄
  *
- * 「落後 × 0.75」擋的是抄到比被抄的那家還多。單次上限咬的是第一項的下緣：
+ * 有「落後 × 0.75」這一項，就不會抄到比被抄的那家還多。落後多少起一定到單次上限，照第一項的下緣算：
  * (18 − 0.4) / 0.58 = 30.3，所以落後 31 以上是定值 18。
  *
  * 代價一律跟著增益長，不是固定值（見 run()）—— 固定的話，落後越多就越是白拿。
@@ -1051,17 +1051,17 @@ export function espionageGain(behind) {
  * 兩種形狀都付一樣的錢、用同一個成功率（treatyOdds）。談成就逐家抽籤（treatyDraw），
  * 照這一次是第一次協定還是維持協定走 treatySign 或 treatyKeep；沒談成就破局（treatyBreak）。
  *
- *   第一次簽成  簽的家 agg ×0.88（pushAgg，受 AGG_FLOOR 管）、care ×1.22（不超過 CARE_MAX）、清掉敵意；
+ *   第一次簽成  簽的家 agg ×0.88（pushAgg，最低推到 AGG_FLOOR）、care ×1.22（不超過 CARE_MAX）、清掉敵意；
  *               信任 +6、算一件好事、寫時間線、兩句；簽的家記成 state.treatyMembers、那一季的能力記成 state.treatyCap
  *   維持協定    簽的家 agg ×0.95（pushAgg）、清掉敵意，care 不動；信任 +2；不算好事、不寫時間線；
  *               成員裡簽的印「續簽」、第一次簽的印「新加入」並記進成員
  *   破局        信任 +1、冷卻、state.treatyFails +1；退出的家（treatyExit，簽成之後先從成員裡挑）的短名
  *               進失敗句梯子的那一格、從成員拿掉；簽成之後挑到的不是成員就印拒絕加入；
- *               沒有家可以退出就印不點名的那一句
+ *               沒有家可以退出就印不寫名字的那一句
  *
  * 整支抽亂數的只有 run() 的 chance(成功率)，談成再加 treatyDraw 逐家的 chance()，一家一次、照 state.rivals 的順序。
  * autoChoice 不走這個 id，--sim 按它 0 次：tools/balance.mjs 的十個數字量不到這裡的任何一條，
- * 守它的是 test/contract/treaty.test.mjs。
+ * 檢查它的是 test/contract/treaty.test.mjs。
  */
 /* 成功率的底 */
 const TREATY_BASE = 0.22;
@@ -1093,7 +1093,7 @@ const KEEP_TRUST = 2;
 const BREAK_TRUST = 1;
 /* 破局之後的冷卻：第 N 季破局、第 N+3 季才能再談（隔幾季是作者定的數）—— decayQuarter 在談的那一季結尾先扣一次 */
 const TREATY_COOLDOWN = 3;
-/* 不點名的破局句：沒有還在、不是第三級的家可以退出的時候印它 */
+/* 不寫名字的破局句：沒有還在、不是第三級的家可以退出的時候印它 */
 const TREATY_BREAK_NOBODY = '▸ 談判沒有結果，但沒有人退席：卡住的是條文，不是哪一家。';
 
 /* 這一次協定談得成的機率：底 + 公信力 / 180 + 監管 / 150 + 還在的對手裡關係第二級以上的家數 × 0.08，
@@ -1131,7 +1131,7 @@ export function treatyExit(state) {
 }
 
 /* 協商破局的失敗句梯子，一整場一條：第 k 次破局（兩種形狀都算，state.treatyFails）讀第 k 格，
-   超過格數停在最後一格。每一格吃退出那一家的短名、回傳一句（不帶色碼）。 */
+   超過格數停在最後一格。每一格是一支函式：傳進退出那一家的短名，回傳一句（不帶色碼）。 */
 export const TREATY_BREAKS = [
   (who) => '▸ 協商破局：' + who + ' 退出，附上十二頁說明，逐條講為什麼做不到。',
   (who) => '▸ 協商破局：' + who + ' 退出，說明三頁，最後一頁是它的發表時程。',
@@ -1217,13 +1217,13 @@ function treatyBreak(state) {
 /*
  * 這一季的選單上有哪幾項。**只有這一份** ——
  * loop（玩家看到的）、audit（量版面的）、preview（截圖的）與版面契約測試都走它。
- * 四個地方各抄一份過濾條件的話，項數還會往下傳給 menuBudget()，
- * 抄漏一份的代價不是報錯，是儀表板在某些終端高度被 paint() 從上面吃掉幾行。
+ * 四個地方各寫一份過濾條件的話，項數還會往下傳給 menuBudget()，
+ * 寫漏一份的代價不是報錯，是儀表板在某些終端高度被 paint() 從上面截掉幾行。
  *
- * 三種「不能按」要分開，因為它們對玩家說的是三句不同的話：
+ * 三種「不能按」要分開，因為它們對玩家寫的是三句不同的話：
  *
  *   unlock 不成立   →「這件事在這個世界上還不存在」整項不出現
- *   can    不成立   →「存在，但這一季按不下去」留在選單上，並且說出原因
+ *   can    不成立   →「存在，但這一季按不下去」留在選單上，並且印出原因
  *   barred 查得到   →「存在，但這個開局的你不會做」灰項，說明畫在 tag
  *
  * 募資（董事會信心太低）與公開呼籲（輿論還沒消化上一次）是第二種：
@@ -1251,22 +1251,22 @@ export function shapeOf(action, state) {
  * 公信力那兩行，是玩家唯一看得到這個數字從哪來的地方。
  *
  * 扣最兇的那一項是事故，所以它一定要在這兩行裡。只寫「信任高、對齊好、
- * 沒有掩蓋紀錄」的話，玩家看著一個每季往下掉的數字，而畫面上沒有任何東西
- * 告訴他為什麼，更沒有告訴他能怎麼辦。
+ * 沒有掩蓋紀錄」的話，玩家看著一個每季往下掉的數字，而畫面上沒有一個字
+ * 寫到為什麼，更沒有寫他能怎麼辦。
  *
- * 第二行講差額，也講這一局的計數：出過幾次、公開幾次、幾次是能力里程碑帶來的
+ * 第二行寫差額，也寫這一局的計數：出過幾次、公開幾次、幾次是能力里程碑帶來的
  * （那幾件另記在 msIncidents，一件扣 3、不算沒公開；derive.mjs 的 credibility）。
  * 差額是關鍵：「公開完整事故報告」不只是事件當下的一句好話，
  * 它把那一筆從 4 壓到 1.5。看不到差額，那個選項在玩家眼裡仍然只是
  * 「對自己不利的老實」。說明行照版面寬度折行（core/term.mjs 的 menuLines）；
- * 設計寬度下一行放得下、不折，由 credibility-text.test.mjs 守。
+ * 設計寬度下一行放得下、不折，由 credibility-text.test.mjs 檢查。
  */
 export function credibilityLines(state) {
   const open = Math.min(state.incidents, state.openReports || 0);
   const ms = state.msIncidents || 0;
   const rest = Math.max(0, state.incidents - open - ms);
   const head = '你目前的公信力：' + round0(credibility(state)) + ' / 100（信任與對齊撐著它，事故與掩蓋壓著它）';
-  /* 0 次的那一項不印，一次事故都沒有就只印第一行；只剩沒公開的那一項時不說「其餘」 */
+  /* 0 次的那一項不印，一次事故都沒有就只印第一行；只剩沒公開的那一項時不寫「其餘」 */
   const parts = [open ? '公開的 ' + open + ' 次各扣 1.5' : '', ms ? '里程碑的 ' + ms + ' 次各扣 3' : '']
     .filter(Boolean);
   if (rest) parts.push((parts.length ? '其餘' : '') + '各扣 4');
@@ -1315,13 +1315,13 @@ const protestLine = (state) => actionWord(state, 'buildProtest') || '當地居�
 
 /*
  * 擴建算力那一季四分之一的機率印的居民抗議那一句：不是池子、刻意重印的週期句。那一句寫在那一支的 run 裡，
- * 這裡登記它的開頭，與每一個開局版（ACTION_ORIGIN_WORDS 的 buildProtest 鍵）；news-once O5 照 PERIODIC 認得它們。
+ * 這裡登記它的開頭，與每一個開局版（ACTION_ORIGIN_WORDS 的 buildProtest 鍵）；news-once O5 照 PERIODIC 比對得到它們。
  */
 periodic(['當地居民抗議', ...Object.values(ACTION_ORIGIN_WORDS).map((words) => words.buildProtest).filter(Boolean)]);
 
 /*
  * 說明梯子回傳那兩行之後照開局換字，梯子本身與側寫那一句的抽法一個字不動。swaps 一筆是 [能力門檻, 第幾行, 短鍵]：
- * 回傳的那一行等於那一層那一行的原字（拿 { cap: 門檻 } 問同一條梯子得到的），而且這一格查得到那個短鍵，就換成那一句；
+ * 回傳的那一行等於那一層那一行的原字（拿 { cap: 門檻 } 呼叫同一條梯子得到的），而且這一格查得到那個短鍵，就換成那一句；
  * 其餘原樣回傳。包過的函式照樣掛著 axis、tiers、marks。只讀 state.origin、不抽亂數。
  * ACTIONS 在模組頂層呼叫它，所以是 function 宣告，而且建的時候不讀模組層的 const。
  */
@@ -1365,7 +1365,7 @@ const rivalsLeft = (state) => aliveRivals(state).length;
 
 /*
  * 說明裡那一行紅字。曙光計畫揭露了、還沒簽成全球共管公約（state.united）讀 named；揭露之前讀 unnamed
- * （不點名、不寫死家數：四家對手之外，玩家的公司可能是第五家）。簽成之後也讀 unnamed：公開呼籲照樣上選單，而曙光算不算在公約裡
+ * （不寫名字、不寫死家數：四家對手之外，玩家的公司可能是第五家）。簽成之後也讀 unnamed：公開呼籲照樣上選單，而曙光算不算在公約裡
  * 遊戲裡有兩種說法（storylines/accord.mjs 退出條款 pactExit 那一則的引文照 dawnWatched 換兩版）。只讀 state。
  */
 const APPEAL_WARN = {
@@ -1435,7 +1435,7 @@ async function appealMenu(state) {
     }
     say(state, '  ' + testifyLine(state, cred), C.gray);
     state.dawn.base *= 1.06;
-    /* 曙光那一句一場只印一次（state.seen.testifyDawn，只給這一句讀）：第二次作證起不再重講 */
+    /* 曙光那一句一場只印一次（state.seen.testifyDawn，只給這一句讀）：第二次作證起不再重印 */
     if (state.dawn.revealed && !state.seen.testifyDawn) {
       state.seen.testifyDawn = true;
       say(state, '  ⬢ 曙光計畫的預算在你作證後的第三週獲得追加。他們不受這些規則拘束。', C.Red);
@@ -1460,7 +1460,7 @@ async function appealMenu(state) {
     say(state, '  還在跑的對手全都把你列為敵人。你的法務部門開始加班。', C.gray);
     state.dawn.base *= 1.12;
     say(state, state.dawn.revealed ? '  ⬢ 你揭露的技術細節，有一份完整的副本出現在了曙光計畫的內部簡報裡。'
-      : '  ⬢ 你揭露的技術細節，有一份完整的副本出現在了某個國家級計畫的內部簡報裡。', C.Red);   // 揭露前不點名
+      : '  ⬢ 你揭露的技術細節，有一份完整的副本出現在了某個國家級計畫的內部簡報裡。', C.Red);   // 揭露前不寫名字
   }
   state.appeals++;
   tl(state, 'policy', page.items.find((it) => it.value === picked).label);

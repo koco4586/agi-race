@@ -14,12 +14,12 @@ import { tl } from './timeline.mjs';
  * checkRiskReveal     跨進 L2 的那一季，把風險組的三個數字一次攤開。
  *                     在那之前它們不上儀表板，累積也只算一半（derive.mjs 的
  *                     riskShown / debtScale）。
- * checkAlignUnlock    跨進 L1 拿到「對齊研究」的那一季，講為什麼需要它。
- * checkRedteamUnlock  跨進 L2 拿到「紅隊演練」的那一季，講為什麼需要它。
+ * checkAlignUnlock    跨進 L1 拿到「對齊研究」的那一季，寫為什麼需要它。
+ * checkRedteamUnlock  跨進 L2 拿到「紅隊演練」的那一季，寫為什麼需要它。
  *
  * 後兩支是純說明頁：不給 fx、除了自己的一次性旗標之外一欄 state 都不動，
- * 也不碰亂數流（碰了整場的種子就位移）。門檻是抄 actions.mjs 那兩個 unlock
- * 的，兩邊對跑在 test/contract/unlock-pages.test.mjs。
+ * 也不碰亂數流（碰了整場的種子就位移）。門檻照 actions.mjs 那兩個 unlock
+ * 另寫了一份，兩邊對跑在 test/contract/unlock-pages.test.mjs。
  */
 const SAFETY_CHAIN = [
   {
@@ -98,7 +98,7 @@ const SAFETY_CHAIN = [
       '「核電廠的安全殼也只佔整座電廠的一小部分。」',
     ],
     ref: 'Dalrymple et al.《Towards Guaranteed Safe AI》(2024) 提出以形式化保證約束 AI 行為的研究綱領；Orseau & Armstrong《Safely Interruptible Agents》(2016)、Hadfield-Menell et al.《The Off-Switch Game》(2017)。',
-    /* 這一階不扣錢：成本在那一頁的內文裡已經講完了（三個人全職十一個月）。
+    /* 這一階不扣錢：成本在那一頁的內文裡已經寫明了（三個人全職十一個月）。
        它的到達率是 46%（種子 1~900，416 場走到這一階）。不扣是照內文，不是照平衡。 */
     fx: (state) => { const debtWas = state.debt;
                      state.debt = Math.max(0, state.debt - 18); state.align += 4 * alignDecay(state);
@@ -204,10 +204,10 @@ export async function checkSafetyChain(state) {
  * 解鎖三頁讀的三件事（只讀 state）：
  *   yearAgoL0    風險揭露那一頁「去年這種信不會出現」那兩行：四季前你們的模型還在 L0 才印 —— 到 L1 的那一季是
  *                state.myLevelAt[1]（economy.mjs 的 markLevelAndWarn 記），四季以前就到了印另外兩行
- *   internSeen   實習生那一則（events/event-pack-1.mjs 的 intern_exploit）演過了：風險揭露與紅隊解鎖那兩句不說
+ *   internSeen   實習生那一則（events/event-pack-1.mjs 的 intern_exploit）演過了：風險揭露與紅隊解鎖那兩句不寫
  *                「之前沒有東西好逼它犯錯」
- *   soleAligner  對齊解鎖那一頁第一句講「公司裡唯一一個全職做對齊的人」：名冊上做對齊（帶 align）的研究員正好一位，
- *                而且沒有做對齊的研究員走過（lostStaff）才印；其餘印不講人數那一句
+ *   soleAligner  對齊解鎖那一頁第一句寫「公司裡唯一一個全職做對齊的人」：名冊上做對齊（帶 align）的研究員正好一位，
+ *                而且沒有做對齊的研究員走過（lostStaff）才印；其餘印不寫人數那一句
  * 對齊與紅隊那兩頁沒給 state 的呼叫（--audit、--preview）印原句。
  */
 const yearAgoL0 = (state) => {
@@ -221,14 +221,14 @@ const soleAligner = (state) => !state || (state.staff.filter((member) => !member
 /*
  * 跨進 L2 的那一頁。事故率的斷崖就在這裡：L0 0%、L1 3%、L2 67% ——
  * 在那之前這三個數字幾乎沒有後果，而專門用來壓它們的紅隊演練同樣是 L2
- * 才解鎖，露出來只是讓人焦慮。跨過去的那一季才一次講清楚它們各是什麼。
+ * 才解鎖，露出來只是讓人焦慮。跨過去的那一季才一次寫清楚它們各是什麼。
  *
  * 頁面內容獨立成一支，因為 --audit 也要掃它（audit.mjs 的清單是手寫的）。
  *
- * 內文裡那三行縮排靠的是全形空白 U+3000 —— wrapPlain() 會吃掉行首的
- * 半形空白，全形的留得住。
+ * 內文裡那三行縮排靠的是全形空白 U+3000 —— wrapPlain() 會刪掉行首的
+ * 半形空白，全形的不刪。
  *
- * 效果行的三個數都是畫這一頁那一刻的：風險照內文講的「前面兩個算出來的」現算（derive.mjs 的 riskOf），
+ * 效果行的三個數都是畫這一頁那一刻的：風險照內文寫的「前面兩個算出來的」現算（derive.mjs 的 riskOf），
  * 不讀 state.risk —— 那是這一季稍早記下的，跨進 L2 那一季的里程碑常在那之後改了能力或安全債。
  */
 export function riskRevealPage(state) {
@@ -294,8 +294,8 @@ export async function checkRiskReveal(state) {
 /*
  * 跨進 L1 拿到「對齊研究」的那一頁。
  *
- * 季度結算頁上那一行解鎖通知（loop.mjs 的 unlockTick）只說了「有這個選項了」，
- * 說不出它在防什麼 —— 而對齊是十三個行動裡唯一一個，做得再好也不會有任何
+ * 季度結算頁上那一行解鎖通知（loop.mjs 的 unlockTick）只寫了「有這個選項了」，
+ * 沒有寫它在防什麼 —— 而對齊是十三個行動裡唯一一個，做得再好也不會有任何
  * 數字變好看的。玩家要先看過一次「寫清楚了還是會錯」長什麼樣子。
  *
  * 錨點是真的：CoastRunners 那份報告的結論不是「程式壞了」。
@@ -352,7 +352,7 @@ export function alignUnlockPage(state) {
   };
 }
 
-/** 玩家第一次跨過 L1 的時候講一次對齊是什麼，一場只會出現一次。 */
+/** 玩家第一次跨過 L1 的時候印一次對齊是什麼，一場只會出現一次。 */
 export async function checkAlignUnlock(state) {
   if (state.alignSeen || levelOf(state.cap) < 1) return;
   state.alignSeen = true;
@@ -362,12 +362,12 @@ export async function checkAlignUnlock(state) {
 /*
  * 跨進 L2 拿到「紅隊演練」的那一頁。
  *
- * 排在風險揭露之後：那一頁剛講完三個數字會怎麼動，也剛說過「紅隊演練也在
+ * 排在風險揭露之後：那一頁剛寫明三個數字會怎麼動，也剛寫過「紅隊演練也在
  * 今天解鎖」。這一頁接著回答它防的是哪一種東西 —— 不是模型自己算錯，
  * 是外面的人找到一條沒有人試過的路。
  *
  * 錨點是真的：那家公司事後自己的說法就是「準備了很多種，漏了這一種」。
- * 「這一季之前」那一句讀 internSeen：實習生那一則演過的局不說之前沒有什麼好逼它犯錯。
+ * 「這一季之前」那一句讀 internSeen：實習生那一則演過的局不寫之前沒有什麼好逼它犯錯。
  */
 export function redteamUnlockPage(state) {
   return {
@@ -420,7 +420,7 @@ export function redteamUnlockPage(state) {
   };
 }
 
-/** 玩家第一次跨過 L2 的時候講一次紅隊是什麼，一場只會出現一次。 */
+/** 玩家第一次跨過 L2 的時候印一次紅隊是什麼，一場只會出現一次。 */
 export async function checkRedteamUnlock(state) {
   if (state.redteamSeen || levelOf(state.cap) < 2) return;
   state.redteamSeen = true;

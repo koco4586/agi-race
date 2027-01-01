@@ -11,7 +11,7 @@
  * display-names、dawn-names、milestone-list，以及它自己的 classify.test.mjs）。
  *
  * 它不是 parser。正規表示式字面值用「前一個字元能不能結束一個運算式」的通行
- * 啟發法認；它抓到的都是真的，它沒抓到不代表沒有。
+ * 啟發法判斷；它列出的都是真的，它沒列出不代表沒有。
  * 分類器自己的測試在 test/contract/classify.test.mjs。
  */
 const LF = String.fromCharCode(10);
@@ -21,9 +21,9 @@ const LF = String.fromCharCode(10);
  *   code —— 字串內容與註解換成空白，換行原位保留（行號與欄位都對得上原始碼）
  *   kind —— 每個字元一個標記：c=程式碼 s=字串內容 m=註解，換行位置放換行
  *
- * 樣板字串裡的內插目前在 src/ 一處都沒有（classify.test.mjs 有一條測試守著），
+ * 樣板字串裡的內插目前在 src/ 一處都沒有（classify.test.mjs 有一條測試檢查），
  * 所以整段當字串內容處理；哪天有人寫了，內插裡的程式碼會被當成內容跳過 ——
- * 是漏抓，不是誤報。
+ * 是漏報，不是誤報。
  */
 export function classify(src) {
   const code = new Array(src.length);
@@ -57,7 +57,7 @@ export function classify(src) {
       continue;
     }
     /* 正規表示式字面值：只有在「前一個字元不能結束一個運算式」的時候，/ 才是開頭。
-       a / b 的前面是識別字或 ) 或 ]，所以除法不會被誤認。 */
+       a / b 的前面是識別字或 ) 或 ]，所以除法不會被誤判。 */
     if (c === '/' && (prev === '' || '(,=:[!&|?{};+-*%~^<>'.includes(prev))) {
       put(i, '/', 'c'); i++;
       let inClass = false;

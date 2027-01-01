@@ -10,7 +10,7 @@
  * 版面預覽：         node agi-race.mjs --preview
  * 能力軸對照表：     node agi-race.mjs --levels
  *
- * 這個檔案只負責分派。所有內容與規則都在 src/ 底下；
+ * 這個檔案只做分派。所有內容與規則都在 src/ 底下；
  * 改哪裡、怎麼改見 MAINTENANCE.md，加內容見 ADDING-CONTENT.md。
  */
 import { ARGV } from './src/core/util.mjs';

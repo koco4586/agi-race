@@ -148,7 +148,7 @@ export const LEGENDS = [
         ref: '整年不用機械製冷的資料中心在冰島有實例（冷源是外氣），用峽灣冷水直接帶走熱的實例在挪威；IMDA《SS 697:2023》(新加坡資訊通信媒體發展局, 2023) 替熱帶的資料中心訂了把運轉溫度逐步調到 26°C 以上的路線；Uptime Institute《Annual Outage Analysis 2025》(2025) 統計電力是重大停機的第一大原因，佔 54%；NFPA《National Electrical Code》(NFPA 70, 2011) 第 645.10 條要求資訊設備機房設一處能切斷設備與專用空調電源的開關，遠端控制放在經核可、火災時授權人員與救災人員隨手可及的位置，更早的版本規定放在主要出口門邊。',
       },
       /* 台北那一格沒有園區：前提換成接受了台北的第一期、還沒接第二期（state.taipeiPhase === 1）——
-         那一頁講的是第一批機櫃，接了第二期之後就不來。錯過的理由照原本那一句 */
+         那一頁寫的是第一批機櫃，接了第二期之後就不來。錯過的理由照原本那一句 */
       taipei: {
         needs: (state) => state.taipeiPhase === 1,
         title: '最好的晶片，放在最舊的樓上',
@@ -188,7 +188,7 @@ export const LEGENDS = [
         take: { label: '請他過來', tag: '他到的第一天，先在樓板上打了四個孔。' },
         /* 台北版自己的考據（抉擇頁、婉拒頁、結果頁）：這一版的故事是舊樓的樓板、隔震與擋水，不是園區的配電 */
         ref: 'TIA-942 資料中心標準建議機房樓板承載 12 kPa（約每平方公尺一千二百公斤）；地震帶的資料中心有做整棟建築隔震的，也有在機櫃底下放隔震底座的，見 Data Center Knowledge《How Japan’s Data Centers Manage Earthquakes》(2011)；2001 年納莉颱風淹進台北，中華電信因設備泡水，41.2 萬個市話與 56 萬個行動用戶斷線，見 Taipei Times《Attacks’ effects worse than Nari’s》(2001)；會學習的代理人可能學會避開人類的中斷，例如讓紅色停止鈕失效 —— 這個問題的正式定義，以及在演算法層面讓代理人不去阻止中斷的做法，見 Orseau & Armstrong《Safely Interruptible Agents》(UAI, 2016)。',
-        /* 收下跑的效果：施加照抄原本那一份（同樣的欄位、數與亂數順序），只換回傳的字（legend-alt.test.mjs 守） */
+        /* 收下跑的效果：施加照抄原本那一份（同樣的欄位、數與亂數順序），只換回傳的字（legend-alt.test.mjs 檢查） */
         fx: (state) => {
           state.compute += randInt(12, 18);
           const was = { money: state.money, debt: state.debt, talent: state.talent };
@@ -360,7 +360,7 @@ export async function personAsk(state, id, e, who) {
   return (await askPage(state, e, personItems(who))) === 0;
 }
 
-/** 婉拒頁（eventScreen 吃的物件）：kicker、框、標題、color、real、ref 照抉擇頁的 e，內文是 declined，沒有效果行。只讀；personPass 與 --audit 都走它。 */
+/** 婉拒頁（傳給 eventScreen 的物件）：kicker、框、標題、color、real、ref 照抉擇頁的 e，內文是 declined，沒有效果行。只讀；personPass 與 --audit 都走它。 */
 export const passPage = (e, who) => ({ kicker: e.kicker, gold: e.gold, rainbow: e.rainbow, title: e.title,
   body: who.declined, real: e.real, ref: e.ref, color: e.color });
 
@@ -423,7 +423,7 @@ export async function grantLegend(state, legend) {
   state.staff.push({ ...legend.m });
   state.talent += legend.m.talent || 0;
   const priced = repriceRun(state, () => ((alt && alt.fx) || legend.fx)(state), '傳奇');
-  /* 風險揭露頁演過之前，效果行只拿掉「　每季安全債 −N」那一段、其餘照印（那一頁講完之前先印它的數，玩家不知道它是什麼）；每季的效果照算 */
+  /* 風險揭露頁演過之前，效果行只拿掉「　每季安全債 −N」那一段、其餘照印（那一頁寫明之前先印它的數，玩家不知道它是什麼）；每季的效果照算 */
   const fx = debtShown(state) ? priced : priced.map((line) => line.replace(/　每季安全債 [-−][0-9]+/g, ''));
   clampAll(state);
   /* 真實人物是顧問：時間線那一筆寫他自己那一句（advisorTl）、帶 real；虛構的傳奇照舊寫加入 */
@@ -456,7 +456,7 @@ export async function checkOtherLegends(state) {
   /*
    * 進池子分兩層，而硬門檻只給敘事前提。
    *
-   *   needs(state)   不成立的話那一頁根本講不通。marchetti 那一頁講的是第一輪自我改進
+   *   needs(state)   不成立的話那一頁根本講不通。marchetti 那一頁寫的是第一輪自我改進
    *              之後那三天，沒有起飛就沒有那一頁；halvorsen 的第一行是
    *              「你拒絕星際之門的第九天」。只有這種才留成硬門檻。
    *              某個開局走不到那個前提的話，那一位帶一份 alt（鍵是 state.origin）：

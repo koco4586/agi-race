@@ -13,8 +13,8 @@ import { DIFFS } from './state.mjs';
 /* ═══════════ 結局 ═══════════
  * 結局的文本（ENDINGS）與收場畫面（showEnding），加上 checkEnd 的判定。
  *
- * checkEnd(state) 每季問一次，回傳第一個成立的結局或 null ——
- * **問的順序本身就是規則**：一起抵達先於自己抵達、自己抵達先於對手抵達、
+ * checkEnd(state) 每季呼叫一次，回傳第一個成立的結局或 null ——
+ * **判斷的順序本身就是規則**：一起抵達先於自己抵達、自己抵達先於對手抵達、
  * 抵達類先於失敗類。插一個新結局進去等於改了它前後所有結局的觸發條件。
  * advance(state) 是時間推進（年 / 季）。
  */
@@ -220,7 +220,7 @@ export async function showEnding(state, key, extra) {
      UNITED 走到這裡而沒有任何一方抵達 AGI（checkEnd 的 year >= 2045 那一支）：本文換它那一版（waitBody） */
   const waited = e.waitBody && state.year >= 2045 && Math.max(worldCap(state), state.dawn ? state.dawn.cap : 0) < AGI;
   const told = state.dawn && state.dawn.pendingDoom && e.heldBody ? e.heldBody : waited ? e.waitBody : e.body;
-  /* 本文講到你們紅隊報告的那一段（noRt）：一次紅隊演練都沒做過的局換另一句（memory.mjs 的 rtDone） */
+  /* 本文寫到你們紅隊報告的那一段（noRt）：一次紅隊演練都沒做過的局換另一句（memory.mjs 的 rtDone） */
   const body = e.noRt && !rtDone(state) ? told.map((para, at) => (at === e.noRt[0] ? e.noRt[1] : para)) : told;
   for (const para of body) {
     if (!para) { out(); continue; }
@@ -253,7 +253,7 @@ export async function showEnding(state, key, extra) {
   /*
    * 上面那十一項在不同的難度底下意思完全不同 —— 同樣的終局估值，
    * 在「穩健起步」和「最後六年」之間差的是一整條曲線。
-   * 起始資金與侵略性跟著印，是因為難度的名字只說了氣氛，沒說差在哪。
+   * 起始資金與侵略性跟著印，是因為難度的名字只寫了氣氛，沒寫差在哪。
    * 起始資金是這一局真正的那一筆（state.startMoney：難度給的加上開局的增減），不是難度表上的數。
    * 這一行留在 41 欄以內，screenW 的下限是 44。
    */
@@ -268,7 +268,7 @@ export async function showEnding(state, key, extra) {
   for (const line of vd.slice(1)) out('        ' + line);
 
   /* ── 他們會記得的你 ──
-   * 一場 60 個決定，在這之前全部說完就消失了。現在它們在這裡。 */
+   * 一場 60 個決定，在這之前全部印完就消失了。現在它們在這裡。 */
   const lean = leaning(state, 3);
   const mem = recall(state, 4);
   if (lean.length && mem.length) {
@@ -291,7 +291,7 @@ export async function showEnding(state, key, extra) {
   }
 
   /* ── 你沒有走到的那些 ──
-   * 一局只讀得到兩成，這一段是告訴玩家還有八成。 */
+   * 一局只讀得到兩成，這一段寫的是還有八成。 */
   const missed = missedLines(state);
   if (missed.length) {
     out();

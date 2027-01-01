@@ -124,7 +124,7 @@ export const ACTION_ACCORD = {
     // 連最反對的那位董事都看得出來它會成真，於是罵得比較小聲。
     state.board -= state.accord >= 72 ? 2 : state.accord >= 45 ? 4 : 5;
     /* 兩句括號裡的數是這一次推完那一刻的進度（推到、停在）；同一季稍後協議自己往前走或倒退（accordTick），
-       結算頁的業界動態另有一行講那一筆 */
+       結算頁的業界動態另有一行寫那一筆 */
     if (chance(odds)) {
       const accordGain = randInt(6, 11);
       state.accord = clamp(state.accord + accordGain, 0, 100);
@@ -141,7 +141,7 @@ export const ACTION_ACCORD = {
       say(state, '▸ ' + ph.n + '停滯：共管協議' + (moved > 0 ? ' +' + moved : '沒有前進') +
              '（停在 ' + round0(state.accord) + ' / 100）', C.Yel);
       /* 批准程序那一階（75 以上）領先太多的停滯不印 STALL_LEAD（對方的議會可能上一季才通過）：印那一階 fail 池
-         照季數輪的那一句（pickFresh 的 at，不抽亂數；念過的往後找）。其餘的 fail 照舊抽一句，記得用過 */
+         照季數輪的那一句（pickFresh 的 at，不抽亂數；念過的往後找）。其餘的 fail 照舊抽一句，用過不再抽 */
       const lead = parity < 0.45 && state.cap > state.dawn.cap;
       const fails = 'accordFail' + ph.at;
       const stall = lead && ph.n === '批准程序'
@@ -587,7 +587,7 @@ export async function accordSign(state) {
    * 那一下不經過行動，行動那一支問不到。少了這一段就是死局：進度條滿格、沒有人問，
    * 而行動因為 unlock 條件裡的 accord < 100 從選單上消失 ——
    * 玩家看著一條滿格的進度條，沒有任何一個鍵按得動它。
-   * 這裡守的是別人替你按滿的那幾場。
+   * 這裡檢查的是別人替你按滿的那幾場。
    */
   await accordAsk(state);
 }
@@ -596,7 +596,7 @@ export async function accordSign(state) {
  * 加分最多推到 96：推到 100 的那一下留給「推動全球共管協議」成功的那一擲。
  *
  * 走這裡的是談判桌上的事件（events.mjs 的 FIELDS.accord）與行動停滯的那 +3；
- * 傳奇科學家（+12 / +10 / +10）與歷史級金框（+7 / +8 / +4）各自照抄同一條頂在 96 的式子。
+ * 傳奇科學家（+12 / +10 / +10）與歷史級金框（+7 / +8 / +4）各自另寫了同一條頂在 96 的式子。
  * 讓它們自己 clamp(…, 0, 100) 的話，一個傳奇科學家加入，
  * 簽不簽那一頁就在你沒按任何東西的時候彈出來。
  *
@@ -614,7 +614,7 @@ export const nudgeAccord = (state, accordShift) => {
  * 六個有選項的事件，掛在進度條上（8 / 20 / 32 / 45 / 60 / 80），大約每十幾點開一個。
  * 60 那一則（talkDefense，must）必出：進度到了那一季就演，它的選項決定簽約之後曙光計畫進不進聯合監測。
  * 簽成之前只有三場 ACCORD_STAGES（25 / 50 / 75），而那三場是讀完就走的場景 ——
- * 玩家推著進度條爬三十幾季，讓他做決定的就是這六個。每一個都在問同一類問題
+ * 玩家推著進度條爬三十幾季，讓他做決定的就是這六個。每一個的題目都是同一類問題
  * 的不同面：你願意為了讓對方留在桌上，付出什麼你自己這邊的東西。
  *
  * 量 300 場（種子 1~300），一場平均開 5.07 個：最前面的 at 8 那一則 96% 的場次開到，最後面的 at 80 那一則 61%；
@@ -627,8 +627,8 @@ export const nudgeAccord = (state, accordShift) => {
  *
  * 於是這六個事件的主戲不是推進。推進是行動的工作
  * （accordTick 的動能上限 96 就是同一句話：推到 100 的那一下留給你）。
- * 事件問的是另一件事：**守得住嗎**。守住了也走一步，這一步的 +3 是作者定的數；那一支的提示講它換到、
- * 數字上看不到的東西；進度到了 96、加分推不動的時候，有加分的那幾支提示先說推不動（HOLD_HINT、talkPage）。
+ * 事件的題目是另一件事：**守得住嗎**。守住了也走一步，這一步的 +3 是作者定的數；那一支的提示寫它換到、
+ * 數字上看不到的東西；進度到了 96、加分推不動的時候，有加分的那幾支提示先寫推不動（HOLD_HINT、talkPage）。
  *
  *   守住桌子的那一支   +3      其餘的報酬寫在信任、安全債、人才上
  *   敷衍過去的那一支    0 / -5  沒有人翻臉，但你也沒有留住什麼
@@ -967,7 +967,7 @@ export function accordAskPage(state) {
 }
 
 /*
- * 不簽的那一頁：eventScreen 吃的那個物件，深紅框、沒有考據行。
+ * 不簽的那一頁：傳給 eventScreen 的那個物件，深紅框、沒有考據行。
  * 不讀 state、不抽亂數；不簽那一支與 --audit / --preview 都走這一支。
  */
 export function accordRefusePage() {
@@ -1082,7 +1082,7 @@ async function signAccord(state) {
  */
 /* 季末新聞那一則無預警視察：聯合稽核那一頁（pactAudit，kicker 是「第一次聯合稽核」）演過之後才抽得到 */
 const PACT_INSPECT = '聯合查核組本季完成了兩次無預警視察，兩邊各一次，都沒有發現問題。';
-/* 簽約之後每一季 34% 推一則（pactTick；記得用過，整池念完才重來） */
+/* 簽約之後每一季 34% 推一則（pactTick；用過不再抽，整池念完才重來） */
 const PACT_NEWS = [
   PACT_INSPECT,
   '共同評估標準第 2.1 版發布，三十一個國家宣布採用。',
@@ -1422,7 +1422,7 @@ export function haltAskPage(state, rival) {
 }
 
 /*
- * 轉了鑰匙之後那一頁（eventScreen 吃的物件，沒有考據行）：real 是通報真的那一頁（金框），否則是誤判那一頁（深紅框）。
+ * 轉了鑰匙之後那一頁（傳給 eventScreen 的物件，沒有考據行）：real 是通報真的那一頁（金框），否則是誤判那一頁（深紅框）。
  * drop、rg 是這一次扣掉的能力與加上的監管；late 是鑰匙轉晚了（演練的空窗沒補、通報是真的），
  * 效果行最後多 SEAT_TEXT 那一行。
  * 被通報的是曙光計畫，字走 HALT_TEXT.dawn（pressText）、第一行寫推進速度。只讀、不抽亂數；
@@ -1455,7 +1455,7 @@ export function haltPressPage(state, rival, { drop, rg, real, late = false, was 
 }
 
 /*
- * 不轉之後那一頁（eventScreen 吃的物件，沒有效果行、沒有考據行）：real 是通報真的那一頁（深紅框），
+ * 不轉之後那一頁（傳給 eventScreen 的物件，沒有效果行、沒有考據行）：real 是通報真的那一頁（深紅框），
  * 否則是誤判那一頁（不帶框的一般事件頁）。只讀、不抽亂數；jointHaltEvent 與 --audit / --preview 都走這一支。
  */
 export function haltHoldPage(rival, real) {
@@ -1652,7 +1652,7 @@ export function selfAskPage(state) {
 }
 
 /*
- * 按在你身上之後那一頁（eventScreen 吃的物件，沒有考據行）：kind 是 'halted'（你停了，金框）、'forced'（對方轉了，
+ * 按在你身上之後那一頁（傳給 eventScreen 的物件，沒有考據行）：kind 是 'halted'（你停了，金框）、'forced'（對方轉了，
  * 深紅框）或 'kept'（都沒轉，一般事件頁、沒有效果行）。drop 是你這一次回退的能力，debtPart 是 derive.mjs 的
  * debtDropText 那一段（不到 1 是空字串），trust、pact 是公眾信任與公約履約度夾完之後落地的差（沒給照名目：-MISS_TRUST；你停了 +SELF_PACT、對方轉了 -HALT_PACT）。不讀 state、不抽亂數；selfHaltEvent 與 --audit / --preview 都走這一支。
  */
@@ -1790,7 +1790,7 @@ export const PACT_EVENTS = [
   },
   {
     id: 'pactTheirSite', w: 5,
-    /* 聯合稽核那一頁（pactAudit）演過才進池：那一頁永遠排在這一則前面，它 kicker 裡「第一次聯合稽核」那個「第一次」才不會講錯 */
+    /* 聯合稽核那一頁（pactAudit）演過才進池：那一頁永遠排在這一則前面，它 kicker 裡「第一次聯合稽核」那個「第一次」才不會寫錯 */
     when: (state) => state.turn >= (state.unitedTurn || 0) + 2 && state.seen.pactAudit === true,
     kicker: '共管公約 · 第四座設施',
     t: '你的視察員在他們那裡看到了不該存在的東西',

@@ -28,11 +28,11 @@ import { tl } from '../timeline.mjs';
  * 跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：hangzhou 是開源那一格那一版、taipei 是台北那一版，
  * 車庫與國防部讀原字（原字留在原位）。普查那一頁台北只寫第一項說明那兩行，結果頁那三句讀通用版（寫 SAME）；
  * ignition 那一則的 siteLine、ignitionTl 兩格各寫自己那一版。
- * 全球算力普查那一頁（這一格算力一直最缺）：說明不講先後，結果頁不寫排名與比例（每一局的算力不一樣）。
+ * 全球算力普查那一頁（這一格算力一直最缺）：說明不寫先後，結果頁不寫排名與比例（每一局的算力不一樣）。
  *   censusFirst   第一項「第一批簽」說明的第一行
  *   censusList    同一項說明的第二行（後面接通用版的句尾）
  *   censusTop     第一項結果頁那份報告的引文第二行（照引文續行的縮排）
- *   censusYou     引文之後那一句（說的是誰）
+ *   censusYou     引文之後那一句（寫的是誰）
  *   censusWatch   再下一句（那份報告查得到什麼、查不到什麼）
  *   siteLine      ignition 內文那一句「它通往……」
  *   ignitionTl    ignition 時間線那一筆的第二句（checkHistorics 讀 historic.id + Tl）
@@ -317,7 +317,7 @@ export const HISTORICS = [
     p: 0.26,
     kicker: '歷史級事件 · 淨能量增益',
     title: '電表第一次倒著轉',
-    /* 火星里程碑好的那一版先演過（那一頁講過托卡馬克 Q=8 的持續燃燒；marsGoodFirst）：演出那一頁讀 again 的標題與 kicker，
+    /* 火星里程碑好的那一版先演過（那一頁寫過托卡馬克 Q=8 的持續燃燒；marsGoodFirst）：演出那一頁讀 again 的標題與 kicker，
        內文換三句（第一次挪到併網）。historic.title 照舊是上面那一句：沒走到的金框、--audit 的金框清單、時間線讀它 */
     again: { when: marsGoodFirst, title: '那座托卡馬克，接上了電網', kicker: '歷史級事件 · 併網送電' },
     body: (state) => [
@@ -458,7 +458,7 @@ export const HISTORICS = [
           historicWord(state, 'censusWatch') || '這份報告原本是要用來看住別人的。',
           '',
           state.dawn.revealed ? '簽署儀式上有一個空位。曙光計畫派了兩位觀察員全程出席，一句話都沒有說，'
-            : '簽署儀式上有一個空位。某個國家級計畫派了兩位觀察員全程出席，一句話都沒有說，',   // 揭露前不點名
+            : '簽署儀式上有一個空位。某個國家級計畫派了兩位觀察員全程出席，一句話都沒有說，',   // 揭露前不寫名字
           '最後一天遞了一份三行的聲明，說他們「需要更多時間研究本框架的技術可行性」。',
           '',
           '一九四六年也發生過一次很像的事。那一次叫巴魯克計畫，',
@@ -689,7 +689,7 @@ function histRoster(state) {
 }
 
 /*
- * 金框 ignition 換版的條件：火星里程碑（milestones.mjs 的 mars）好的那一版先演過 —— 那一頁講過托卡馬克 Q=8 的持續燃燒，
+ * 金框 ignition 換版的條件：火星里程碑（milestones.mjs 的 mars）好的那一版先演過 —— 那一頁寫過托卡馬克 Q=8 的持續燃燒，
  * 這一頁的「第一次」就挪到併網。讀 checkMilestones 記的 state.seen['mars:good']（只給字讀）；只讀 state。
  * HISTORICS 在模組頂層建，body 與 again.when 演出時才呼叫，所以是 function 宣告。
  */
@@ -858,7 +858,7 @@ export async function opaquePlanEvent(state) {
           : '幾家公司在六週之內把整份方案跑起來了。他們沒有等任何人解釋。',
         '',
         state.dawn.revealed ? '曙光計畫沒有發任何聲明。'
-          : '那個不需要對任何人解釋的地方沒有發任何聲明。',   // 揭露前不點名
+          : '那個不需要對任何人解釋的地方沒有發任何聲明。',   // 揭露前不寫名字
         '但他們的算力曲線在那一季之後，斜率變了。',
         '',
         '你的董事會開了一場四個小時的會。有一位董事在會議紀錄裡留下這句話：',
@@ -875,9 +875,9 @@ export async function opaquePlanEvent(state) {
           + measuredLedger(state, ['trust', 'mood'], was),
         measuredLedger(state, ['board', 'reg'], was),
         rival ? C.Red + rival.name + (state.dawn.revealed ? ' 的能力與推進速度上升。曙光計畫也拿到了它。'
-            : ' 的能力與推進速度上升。那個不需要對任何人解釋的地方也拿到了它。') + C.reset   // 揭露前不點名
+            : ' 的能力與推進速度上升。那個不需要對任何人解釋的地方也拿到了它。') + C.reset   // 揭露前不寫名字
           : C.Red + (state.dawn.revealed ? '所有人都拿到了它，包括曙光計畫。'
-            : '所有人都拿到了它，包括那個不需要對任何人解釋的地方。') + C.reset,   // 揭露前不點名
+            : '所有人都拿到了它，包括那個不需要對任何人解釋的地方。') + C.reset,   // 揭露前不寫名字
       ],
       ref: 'Irving, Christiano & Amodei《AI safety via debate》(2018) 與 Christiano et al.《Supervising strong learners by amplifying weak experts》(2018) 處理的正是「人類無法直接驗證時如何監督」；Rudin (2019) 主張高風險場景不該接受事後解釋。開放釋出對安全與擴散的雙向效果，見 Solaiman《The Gradient of Generative AI Release》(2023) 與 Seger et al.《Open-Sourcing Highly Capable Foundation Models》(2023)。',
       color: C.gold,
@@ -939,7 +939,7 @@ export async function opaquePlanEvent(state) {
     color: C.gold,
   });
 }
-/* 日內瓦那兩頁講到「你們的紅隊流程」的兩句：[做過紅隊演練印的, 一次都沒做過印的] */
+/* 日內瓦那兩頁寫到「你們的紅隊流程」的兩句：[做過紅隊演練印的, 一次都沒做過印的] */
 const GENEVA_RT = {
   safe: ['可以交換的：評估方法、紅隊流程、可解釋性工具、失敗案例。',
     '可以交換的：評估方法與流程、可解釋性工具、失敗案例。'],

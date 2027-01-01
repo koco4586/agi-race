@@ -62,7 +62,7 @@ export const GRACE_CHAIN = [
     kicker: '回報 · 有人替你說話',
     title: '聽證會上，替你說話的是你沒見過的人',
     body: (state) => [
-      /* 通用版讀作證過沒有（state.testified）：沒作證過不說聽證會是衝著你們來的 */
+      /* 通用版讀作證過沒有（state.testified）：沒作證過不寫聽證會是衝著你們來的 */
       graceWord(state, 'g2Hearing') || (state.testified > 0
         ? '那場聽證會本來是衝著你們來的。議員手上有三份不利的報告。'
         : '那場聽證會你們沒有被傳喚，議題卻是你們。議員手上有三份不利的報告。'),

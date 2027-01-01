@@ -14,7 +14,7 @@ import { readinessShown } from './derive.mjs';
  * 說明頁的段，一列一段：when(state) 回 true 才印（null 是基底段；條件只讀 state 裡現有的欄位）；onTitle 是 false 的基底段
  * 標題畫面不印（標題畫面本文 44 欄 12 行以內）。text 是一行的字串或兩行的陣列，每一行各自照 screenW − 6 折行；
  * rows 是 44 欄折行之後整段的行數上限。安全債 L2 那一頁（riskSeen）才介紹，那之前印的段不寫它。
- * 各段的字是設計定的。test/contract/rules-sections.test.mjs 守其中幾段在不在、印的條件與順序（哪幾段寫在那一支的檔頭）。
+ * 各段的字是設計定的。test/contract/rules-sections.test.mjs 檢查其中幾段在不在、印的條件與順序（哪幾段寫在那一支的檔頭）。
  */
 export const RULE_SECTIONS = [
   {
@@ -62,7 +62,7 @@ export const RULE_SECTIONS = [
     text: '爭議決策是說得過去、但不好看的那些選擇的累計：它會慢慢淡掉，高的時候人會走。',
   },
   {
-    /* 董事會與全球監管兩欄：開局就在儀表板上，但這一段講監管拖慢誰，不在標題畫面印，跟對齊那一段同一條條件 */
+    /* 董事會與全球監管兩欄：開局就在儀表板上，但這一段寫監管拖慢誰，不在標題畫面印，跟對齊那一段同一條條件 */
     id: 'board', rows: 4,
     when: (state) => state.alignSeen === true,
     text: [
@@ -130,7 +130,7 @@ export const RULE_SECTIONS = [
 /*
  * 建議的終端大小（說明頁 terminal 那一段與 README 的數字）：cols 是版面寬度到頂（screenW 96）的那一個欄數，
  * 再寬版面不變、再窄就有字被截；rows 是全開 14 項的行動選單、最滿的儀表板一行都不丟的最小列數。
- * test/contract/terminal-size.test.mjs 守這兩個數與那兩句。
+ * test/contract/terminal-size.test.mjs 檢查這兩個數與那兩句。
  */
 export const TERM_SIZE = { cols: 98, rows: 50 };
 

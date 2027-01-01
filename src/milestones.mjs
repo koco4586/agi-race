@@ -836,7 +836,7 @@ const MILESTONE_WORD_AT = { persuasionElder: { key: 'persuasion', kind: 'good', 
 
 /*
  * 推出產品那一項還沒按過的局（state.acts.deploy 是 0，同 actions.mjs 的 DEPLOY_NEVER）讀的那幾句：
- * 公司從第一季就有授權收入、推出產品是推向大眾，這個定調是設計定的；所以那幾頁講的是授權客戶那一側。
+ * 公司從第一季就有授權收入、推出產品是推向大眾，這個定調是設計定的；所以那幾頁寫的是授權客戶那一側。
  * 一筆是 key、good 或 bad、內文裡的原句 from、換成的 to；milestonePage 照它換
  */
 const NEVER_DEPLOYED = [
@@ -896,9 +896,9 @@ export function milestonePage(state, milestone, bad) {
 /*
  * 里程碑判好壞的落差地板：落差（能力減對齊）超過「地板與能力 × 0.30 取大的那一個，加 -2～4 的亂數」
  * 就是壞的那一版（風險與安全債那兩條另外判）。能力不到 地板 ÷ 0.30 時能力 × 0.30 比地板小，
- * 所以地板只管得到開頭三格 memory、assistant、multimodal，其餘各格照能力 × 0.30 判。
+ * 所以用到地板的只有開頭三格 memory、assistant、multimodal，其餘各格照能力 × 0.30 判。
  * 值是作者定的數：開局第一擊（memory）的好壞要接近擲硬幣，不是一面倒的懲罰。
- * 管得到哪幾格由 test/contract/milestone-floor.test.mjs 守。
+ * 用到地板的是哪幾格，由 test/contract/milestone-floor.test.mjs 檢查。
  */
 export const MILESTONE_GAP_FLOOR = 7;
 
@@ -919,7 +919,7 @@ export async function checkMilestones(state) {
     /*
      * state.log 在這裡是暫存區：清空 → 跑 fx → 把它寫的那幾行收成 fxLines。
      * **收完要還回去。** 這一支跑在季度結算頁之前，而那一頁印的就是 state.log ——
-     * 直接清掉的話，玩家這一季按的那個行動說過的每一句話都會消失，
+     * 直接清掉的話，玩家這一季按的那個行動印過的每一句話都會消失，
      * 而且畫面上不會有任何徵兆，那一頁只是變短。
      * test/regression/quarterly.test.mjs 有一條「里程碑不會吃掉這一季的行動輸出」鎖著。
      */

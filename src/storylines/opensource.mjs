@@ -58,7 +58,7 @@ const fullDeedWithOrdinal = (ordinal) => '把上一代模型的權重完整公�
 export const fullDeed = (rank, ordinal) => (rank === 2 ? FULL_DEED_SECOND : fullDeedWithOrdinal(ordinal));
 
 /*
- * 三頁共用的兩段：上一代能力與世界排名；第二段分三支 —— 領先很大（dominant）黃字、講比跑最快那一家強幾點，
+ * 三頁共用的兩段：上一代能力與世界排名；第二段分三支 —— 領先很大（dominant）黃字、寫比跑最快那一家強幾點，
  * 小幅領先（narrow，領先 0 到 4 點）一句，不領先一句。
  */
 const factLines = (fact) => [
@@ -143,7 +143,7 @@ export const OS_GATED_TAG = Object.assign(Object.create(null), {
   hangzhou: '這一版太強，擴散風險得先有人審過。',
 });
 
-/* 開源那一家那一段，第 1 次：中間三行是作者定的引文，不在快照裡，由 origin-hangzhou-text.test.mjs 的 W1 逐字守 */
+/* 開源那一家那一段，第 1 次：中間三行是作者定的引文，不在快照裡，由 origin-hangzhou-text.test.mjs 的 W1 逐字檢查 */
 const HZ_EXTRA_FIRST = [
   '',
   '權重送出去之前，上一代要先在新一代用過的工作目錄裡跑完最後一輪測試。',
@@ -190,7 +190,7 @@ export function openSourcePage(state, nth) {
   const dominant = gen.lead > 4;
   const narrow = !dominant && gen.lead > 0;
 
-  /* 學術沙盒的價碼。選項上印的、擋門檻用的、實扣的、結算句寫的都是它。 */
+  /* 學術沙盒的價碼。選項上印的、判斷門檻用的、實扣的、結算句寫的都是它。 */
   const gated = price(state, 18);
   const items = [
     { label: '完整開源權重', value: 'full',

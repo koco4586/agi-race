@@ -6,7 +6,7 @@ import { newDawn } from './storylines/dawn.mjs';
  * 另外三張開局用的表：DIFFS 四個難度、COMPANIES 四個開局、COMPANY_BY_KEY 按 key 查 COMPANIES。
  * DIFFS 的 tone 是開局選單上那句 hint 的顏色，值是 C 表的鍵名（跟效果行 say 同一套），
  * 空字串是終端預設色；intro.mjs 的 difficultyItems() 照它上色。
- * 能力終點 AGI 是一個常數，住在 core/tables.mjs。
+ * 能力終點 AGI 是一個常數，放在 core/tables.mjs。
  */
 export const DIFFS = {
   /* 種子輪。現實錨點：SSI 首輪 $1B、Thinking Machines 種子 $2B。 */
@@ -27,7 +27,7 @@ const TAIPEI_US_HEAD = 1.7;
  * key：hangzhou（開源那一家）· garage · taipei · defense，寫進 state.origin；以開局為鍵的表都用這四個字。
  * tag 是選單上那一格的說明：一行的字串，或兩行的陣列（第一行事實、第二行翻轉它，選單上第二行加粗）；
  * 開場那一頁只印第一行（openingLine）。hint 是選單上名字右邊那一句（開源那一格、台北與國防部有；國防部那一句
- * 講這一格還沒做完），tone 是它的顏色（C 表的鍵名，跟 DIFFS 的 tone 同一套）；intro.mjs 的 originItems() 照它上色。
+ * 寫這一格還沒做完），tone 是它的顏色（C 表的鍵名，跟 DIFFS 的 tone 同一套）；intro.mjs 的 originItems() 照它上色。
  */
 export const COMPANIES = [
   { key: 'hangzhou', name: 'Prophecy', label: '杭州，挑戰者',
@@ -75,7 +75,7 @@ export const lastGenOf = (state) => Math.max(1, state.lastGenCap
   ? Math.min(state.cap, state.lastGenCap) : state.cap - 11);
 
 /*
- * 四家對手的初始狀態。程式認人只看 key（RIVAL_NEWS、state.rivalNewsSeen、state.rel 的鍵）；
+ * 四家對手的初始狀態。程式判斷是哪一家只看 key（RIVAL_NEWS、state.rivalNewsSeen、state.rel 的鍵）；
  * name 與 loc 只拿來顯示。motto 是兩行，每行不超過 46 顯示欄；資訊頁的對手那一頁在寬版面兩句各自起行，
  * 窄版面把兩句接成一段，都照版面寬度折行。
  * 長明多一格 bank：每季的成長先存在那裡，economy.mjs 的 tickRivals 每三季整筆加進能力。
@@ -101,7 +101,7 @@ export function newRivals(agg) {
 /*
  * 開局背景的 fx 在這一支裡套，不在呼叫端套：每一個造局的呼叫端（遊戲、--sim、--audit、
  * --preview、tools/）拿到的都是套過開局 fx 的 state，`tools/balance.mjs` 量的就是玩家玩到的那一個遊戲。
- * 守著它的是 `test/contract/origin-fx.test.mjs`。
+ * 檢查它的是 `test/contract/origin-fx.test.mjs`。
  */
 export function newGame(company, diff) {
   const state = {
@@ -264,8 +264,8 @@ export function newGame(company, diff) {
     chose: {}, marks: {}, acts: {}, ledger: [],
     // newsSeen 是氛圍新聞的一次性旗標（鍵是 FLAVOR 的索引），rivalNewsSeen 是
     // 對手動態的同一種東西，多一層：外層鍵是對手的 key，每一家一個旗標集合，鍵是「L層:索引」（例如 L2:3）。
-    // regNews* 是監管那兩句的冷卻，三者都在擋「同一句一場印十幾次」。
-    // lineSeen 是「同一句記得用過」那幾池的旗標（鍵是「池名:句子」）：derive.mjs 的 pickFresh 寫、讀
+    // regNews* 是監管那兩句的冷卻，有這三者，同一句才不會一場印十幾次。
+    // lineSeen 是「同一句用過不再抽」那幾池的旗標（鍵是「池名:句子」）：derive.mjs 的 pickFresh 寫、讀
     // （人才虹吸、起飛、曙光的業界動態與事故一場一次；訓練、對齊、紅隊、對手事故、Dean、共管與公約那幾池帶 cycle，
     // 整池念完就清掉那一池的旗標重來）
     lineSeen: Object.create(null),

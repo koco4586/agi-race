@@ -46,7 +46,7 @@ function proven(state) {
 
 /*
  * 第 phase 期（1 或 2）那一頁抉擇的 title、desc、allowQuit、confirm 與 items（taipeiLine 的 select 再加頁首的狀態條；
- * --audit、--preview 也畫它）。一次不可逆的決定只認數字鍵（confirm: 'number'）。第一項接受、第二項拒絕，
+ * --audit、--preview 也畫它）。一次不可逆的決定只有數字鍵能選（confirm: 'number'）。第一項接受、第二項拒絕，
  * 沒有 policy：無人值守照 select 的預設選。只讀，不抽亂數。
  */
 export function taipeiAskPage(state, phase) {
@@ -68,7 +68,7 @@ export function taipeiAskPage(state, phase) {
 }
 
 /*
- * 接受第 phase 期之後那一頁（eventScreen 吃的物件，金框）；add 是當季到的算力，其餘分季陸續上線
+ * 接受第 phase 期之後那一頁（傳給 eventScreen 的物件，金框）；add 是當季到的算力，其餘分季陸續上線
  * （第一期九季每季 2.2、第二期十一季每季 3.0）。只讀，不抽亂數。第一期的人才、信任、民意量帳：
  * was 是 firstPhase 施加之前記的那三欄；--audit、--preview 與測試只組頁、沒有施加，照第一期的名目倒推一份。
  */
@@ -125,7 +125,7 @@ export function taipeiGoldPage(state, phase, add, was) {
 }
 
 /*
- * 拒絕第一期之後那一頁（eventScreen 吃的物件）。rival 是被推的那一家（還活著的對手裡 agg 最高的；沒有就是 null）。
+ * 拒絕第一期之後那一頁（傳給 eventScreen 的物件）。rival 是被推的那一家（還活著的對手裡 agg 最高的；沒有就是 null）。
  * 內文不寫那一批貨送去了誰那裡（被推的可能是四家裡任何一家）。只讀，不抽亂數。結算句量帳：was 是 firstPhase
  * 施加之前記的那三欄；--audit、--preview 與測試只組頁、沒有施加，照拒絕那一支的名目倒推一份。
  */

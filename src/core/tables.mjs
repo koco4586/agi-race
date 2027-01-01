@@ -2,13 +2,13 @@ import { C } from './util.mjs';
 
 /* ═══════════ 查表 ═══════════
  * 這個檔只 import util.mjs。不呼叫規則層。
- * 裡面只放查表：常數、對照表、以及「吃一個數字（或一個開局的 key）、查一張表」的純函式。
+ * 裡面只放查表：常數、對照表、以及「拿一個數字（或一個開局的 key）去查一張表」的純函式。
  * 讀 state 的只有 stageOpened 一支（只看 state.osPicks 的長度），因為地位名字的每一個讀者都要它，
  * 其中儀表板是底層；其餘要讀 state 的東西不屬於這裡。
  *
- * 表要住在這裡，是因為 dashboard.mjs 被一大批模組 import，它是底層：
+ * 表要放在這裡，是因為 dashboard.mjs 被一大批模組 import，它是底層：
  * 它要的 AGI / stageName / moodWord / accordPhase 跟 derive.mjs 要的 TL_STYLE
- * 全都只是一張表，留在規則層的話底層就得反過來往上抓 ——
+ * 全都只是一張表，留在規則層的話底層就得反過來 import 上層 ——
  * 那幾條邊正是循環群組的骨架。
  *
  * 頂層會被查的東西一律寫成函式宣告，不寫 const 箭頭函式 ——
@@ -71,7 +71,7 @@ export function moodWord(mood) {
  *         8  12  14  16  23  31      99.7 / 87 / 96 / 100 / 100 / 100 %
  *
  * 前三階刻意推得晚 —— 一家還沒做出東西的公司不該因為帳上有錢就變成
- * 「矽谷最熱的公司」。右邊那一欄要守著：一階被跨過去，那一頁畫面就沒出現過。
+ * 「矽谷最熱的公司」。右邊那一欄要檢查：一階被跨過去，那一頁畫面就沒出現過。
  *
  * 門檻只在這一張。n 是共用那一組名字；按開局換的名字在下面的 STAGE_NAMES，讀名字一律走 stageName。
  */
@@ -88,7 +88,7 @@ export const STAGES = [
 /*
  * 開局變體表（*_ORIGIN_WORDS、PACK3_SEASON、STAGE_BODY、STAGE_NAMES）裡台北那一格寫 SAME：讀通用版是有意的，不是漏了
  * （車庫與國防部讀通用版是規則：通用版就是照美國寫的）。值是 null，查表的那幾支「查不到讀原字」照舊接原字；
- * 每一張表 hangzhou 有的鍵 taipei 也要有，或寫 SAME（origin-words.test.mjs 的 H15 守）
+ * 每一張表 hangzhou 有的鍵 taipei 也要有，或寫 SAME（origin-words.test.mjs 的 H15 檢查）
  */
 export const SAME = null;
 
@@ -201,12 +201,12 @@ export function accordPhase(accord) {
 }
 
 /*
- * 那份 40PB 資料集的來源稽核（storylines/fate.mjs 的 gift_dataset 選稽核那一支）講到的三件事，各一句：
+ * 那份 40PB 資料集的來源稽核（storylines/fate.mjs 的 gift_dataset 選稽核那一支）寫到的三件事，各一句：
  *   pages    報告幾頁、結論幾頁        verdict  結論（哪幾成能用、哪些子集不能碰）
  *   origin   公司最早那批語料的來歷（每一局都成立）
  * 稽核結果頁（fate.mjs）、集體訴訟那一則（events/event-pack-1.mjs）、布魯塞爾與創作者訴訟那兩則
  * （events/event-pack-2.mjs）讀同一份：每一句自己一個內文元素，pages 可以接在前一句同一個元素後面。
- * test/contract/same-page.test.mjs 的 S4 守。
+ * test/contract/same-page.test.mjs 的 S4 檢查。
  */
 export const AUDIT_40PB = Object.freeze({
   pages: '報告有四十頁，結論只有一頁。',

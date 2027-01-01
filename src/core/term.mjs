@@ -8,7 +8,7 @@ import { pick, screenW, syncW, termRows, wrapRows } from './util.mjs';
  * select() 讀鍵並畫選單，paged() 分頁，goldBox / crimsonBox / rainbowBox 畫框，
  * capBegin() / capEnd() 把一整頁收集起來交給分頁。
  *
- * 最容易咬人的一件事：paint() 是從**上面**砍的。
+ * 最容易出錯的一件事：paint() 是從**上面**砍的。
  * 畫面比終端高的時候最上面那幾行會安靜地消失，不捲動也不報錯，
  * 所以每一個自己算分頁的畫面都要按行數算，不能按項數猜。
  */
@@ -52,7 +52,7 @@ const emit = (text) => process.stdout.write(SAFE ? safeText(text) : text);
  * 版面壞掉比沒有連結更糟。直連 arXiv 的條目在畫面上本來就印著
  * 「arXiv:2401.05566」那個編號，那才是給不能點的終端看的東西。
  *
- * 注意：util.mjs 的 strip() 必須吃得掉這段，否則 displayWidth() 會把網址算進寬度。
+ * 注意：util.mjs 的 strip() 必須刪得掉這段，否則 displayWidth() 會把網址算進寬度。
  */
 export const link = (url, text) => (!url || SAFE ? text
   : ESC + ']8;;' + url + '\x07' + text + ESC + ']8;;\x07');
@@ -137,7 +137,7 @@ export const SCROLL_HOLD_MS = 1400;
 
 /*
  * text 從第 from 個顯示欄起取 width 欄，回傳剛好 width 欄（不夠長補空白，不加「…」）。
- * 色碼不佔欄，照原來的位置全部接上（起點之前的也接，切出來的字樣式才接得上）；認法跟 fit 一樣：ESC 起到第一個英文字母。
+ * 色碼不佔欄，照原來的位置全部接上（起點之前的也接，切出來的字樣式才接得上）；哪一段算色碼，跟 fit 一樣：ESC 起到第一個英文字母。
  * 全形字被起點或終點切到一半，切到的那一半補空白。
  */
 export function sliceCols(text, from, width) {
@@ -331,7 +331,7 @@ function menuPainter(opts, items, cursor) {
  * 游標在灰項上時 Enter 不動作，數字鍵按到灰項不理、游標也不動。
  * 灰項的說明（tag）是「為什麼現在不能按」，游標停上去就照一般項目畫在底下。
  *
- * opts.confirm === 'number' 把 Enter 拔掉，只認數字鍵，提示行也跟著換一句。
+ * opts.confirm === 'number' 把 Enter 拔掉，只有數字鍵能選，提示行也跟著換一句。
  * 事件用它、選單不用：翻頁跟確認是同一個 Enter，而事件按下去就是存檔，
  * 選單隨時回得去。
  *
@@ -481,7 +481,7 @@ export function menuLines(opts, items, idx, at) {
   /*
    * 一列是：前導四欄、編號兩欄（一項一鍵的選單印那一項的鍵）、「. 」、選項名補滿 labelWidth()，
    * 再接選項名後面那一段（灰項的「✗ 理由」、可選項的 hint），那一段截在剩下的 rest 欄。
-   * 那一段前面固定一個半形空格：選項名吃滿名字欄寬也不黏字，
+   * 那一段前面固定一個半形空格：選項名佔滿名字欄寬也不黏字，
    * 同一份選單每一列的那一段從同一欄起。只有名字的列（沒有理由、沒有 hint）不補這一格。
    */
   items.forEach((it, i) => {
@@ -681,7 +681,7 @@ export function rainbowBox(lines, indent) {
 
 /*
  * 金框與深紅框共用的畫法：預設縮排三格，框寬是最寬那一行加 2，每一行 pad 到同寬。
- * tint 是框線與框裡的字共用的色碼。--ascii 由 safeText 在輸出時換掉框線，這裡不用管。
+ * tint 是框線與框裡的字共用的色碼。--ascii 由 safeText 在輸出時換掉框線，這裡不用處理。
  */
 function frame(lines, indent, tint) {
   const ind = indent === undefined ? '   ' : indent;

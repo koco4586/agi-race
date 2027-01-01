@@ -39,7 +39,7 @@ import { DIFFS } from './state.mjs';
 export const MED = { open: 16, cover: 7, mend: 8, invite: 5, defer: 2, spend: 1 };
 /* 每一次值幾點，等於 30 ÷ MED 四捨五入：每一種標記在中位的一場裡貢獻 28~32 點。 */
 export const PT = { open: 2, cover: 4, mend: 4, invite: 6, defer: 15, spend: 30 };
-/* 每一種標記最多算到中位的兩倍，擋掉 spend 那種多一次就翻倍的長尾。 */
+/* 每一種標記最多算到中位的兩倍，超過的不再加：spend 那種標記多一次就翻倍，尾巴很長。 */
 export const CAPN = { open: 32, cover: 14, mend: 16, invite: 10, defer: 4, spend: 2 };
 
 /* 一種標記換成的點數：次數先夾在 CAPN，再乘 PT。 */
@@ -106,7 +106,7 @@ const REL_COOLDOWN = 2;
 export const VISIT_MAX = 2;
 /*
  * 跟一家演過幾格：升級格與拜訪格都算（play 每演一格把 state.relPlays 那一家加一；沒演過是 0）。
- * 結算頁那一格（aftermath.mjs 的 PLAYS_LABEL）讀這一支：帳（relGave / relGot）記的也是這幾格，名字跟數講同一件事。
+ * 結算頁那一格（aftermath.mjs 的 PLAYS_LABEL）讀這一支：帳（relGave / relGot）記的也是這幾格，名字跟數寫同一件事。
  */
 export const playsWith = (state, key) => (state.relPlays && state.relPlays[key]) || 0;
 /* 驅動器平常演的兩個池。 */
@@ -304,8 +304,8 @@ const tierAt = (tiers, value) => tiers.reduce((hit, [at], i) => (value >= at ? i
 /*
  * agg / care 那一句：格子照通用表 AGG_WORDS / CARE_WORDS 的下限判；那一家在 RIVAL_WORDS 有表就印表裡同一格的句子，
  * 沒有表就印通用表的句子。agg 先除掉這一局難度的係數（newRivals 乘進去的 DIFFS[state.diff].agg）再判：
- * 那一句講的是這一家跑多快、不是這一局多難，同一家在四個難度的開局印同一句。
- * care 不乘難度，照原值判。守著它的是 test/contract/rival-screen.test.mjs 的「步調那一句不看難度」。
+ * 那一句寫的是這一家跑多快、不是這一局多難，同一家在四個難度的開局印同一句。
+ * care 不乘難度，照原值判。檢查它的是 test/contract/rival-screen.test.mjs 的「步調那一句不看難度」。
  */
 function aggCareLine(state, rival) {
   const own = RIVAL_WORDS[rival.key];

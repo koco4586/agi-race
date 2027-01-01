@@ -15,7 +15,7 @@ import { chainAgo, chainDate } from './event-pack-1.mjs';
 
 /*
  * 當年真正付出去的那一筆。repriceRun 換算完才蓋上去，所以它已經是玩家那一季
- * 帳上扣掉的金額，不是內容裡寫死的基準幣值 —— 回呼講的是幾年前的事，
+ * 帳上扣掉的金額，不是內容裡寫死的基準幣值 —— 回呼寫的是幾年前的事，
  * 印當年的數才對得上他的記憶。
  *
  * 排程的時候沒寫 mark: true 的話 data 是 {}，這裡回 ''，文案要退回不帶數字的
@@ -27,7 +27,7 @@ const paidOf = (data) => (data && data.paid > 0 ? usd(data.paid) : '');
  * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部，另有只有台北寫了的
  * siteKicker、siteOffshore。選項的說明換字不在這裡，在那一項的 tagBy（town_deal_leaks 第 1 項；只有開源那一格，台北讀通用版）。
- *   returnsAsk     whistleblower_returns 內文（保密協議管不住誰可以問什麼）
+ *   returnsAsk     whistleblower_returns 內文（保密協議限制不了誰可以問什麼）
  *   allySaid       whistleblower_ally 內文（他對誰說那句話）
  *   votesCounties  town_votes_yes 內文（有幾個地方寄企劃書來）
  *   votesKicker    town_votes_yes 的 kicker（followupKicker）

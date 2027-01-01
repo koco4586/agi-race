@@ -25,13 +25,13 @@ import { tl } from './timeline.mjs';
  * 這九支裡有四支會抽亂數（自動研究、機櫃、虹吸、磐石），調換任何兩支
  * 都會讓整場的種子位移，平衡的十個數字當場全變。要改先讀 MAINTENANCE 的『數值規則』。
  *
- * 每一支底下的註解記著那條曲線的現實錨點與量過的數字。
+ * 每一支底下的註解寫著那條曲線的現實錨點與量過的數字。
  * 改任何一個係數之前先讀它們，然後用 --sim 300 量前後。
  */
 
 /*
  * 同一句新聞一場印七次就變成背景雜訊。四句輪著走，索引用 state.turn ——
- * **不是 pick()**：這一層每季都會問一次，碰亂數流整場的種子就位移
+ * **不是 pick()**：這一層每季都會被呼叫一次，碰亂數流整場的種子就位移
  * （側寫抽層用的也是同一招，見 memory.mjs）。照季數輪、刻意重印的週期句：標 periodic（derive.mjs 的 PERIODIC）。
  */
 const AUTO_RESEARCH = periodic([
@@ -116,10 +116,10 @@ function runAutoResearch(state) {
  * 那個窗口平均約五季，實測 4.9 次／場、最多 14 次。
  * 這是全遊戲最該被聽見的一句警告之一，連念五季就變成背景雜訊。
  *
- * 門檻存在這件事講一次就夠，數字由那一欄負責：就緒度從「對齊研究」解鎖
+ * 門檻存在這件事印一次就夠，數字印在那一欄：就緒度從「對齊研究」解鎖
  * 那一季起就印在儀表板與事件頁的狀態列上，在這裡重播只會讓這一句失去重量。
  *
- * 那一句講「現在的就緒度」，但推在這一步、印在那一季第一個結算頁（通常是季度結算頁；出了沒有故事的事故是
+ * 那一句寫「現在的就緒度」，但推在這一步、印在那一季第一個結算頁（通常是季度結算頁；出了沒有故事的事故是
  * 「危機處理」那一頁），中間的事件與里程碑還可能動能力與對齊。所以推之前記下它是這一季 state.news 的第幾則
  * （state.takeoffWarnAt），screens.mjs 的 reportScreen 印之前把那個百分比換成印出來那一刻的 ——
  * 跟同一頁狀態條的「就緒」是同一個數。這裡推的字一個不改；只動印出來的數，不抽亂數、判定不讀它。
@@ -293,14 +293,14 @@ function decayQuarter(state) {
  * 每季開頭 lastRevenue 歸零，而部署收入是被動營收的 4.5 倍 ——
  * 單季乘四的話，部署季與非部署季固定差 5.5 倍，所以那個欄位年化的
  * 其實只有一季。實測相鄰兩季在 +523% 與 −80% 之間來回甩。
- * 四季正好是一個年度，平均出來的才是儀表板那一欄宣稱的那個數字。
+ * 四季正好是一個年度，平均出來的才是儀表板那一欄寫的那個數字。
  * 估值不讀 revQ：一次性的進帳在平均裡待滿四季，乘上倍數之後，進來那一季估值暴漲、滑出去那一季掉一截。
  *
  * 分母用「已經過的季數」，不是固定的 4：固定 4 的話開局三季會被
  * 無中生有地打成四分之一，那不是平滑是偏誤，而且玩家看到的第一個
  * 數字就是錯的。
  *
- * lastRevenue 的語意一個字都沒動 —— 董事會信心（settleBoard）吃的是它。
+ * lastRevenue 的語意一個字都沒動 —— 董事會信心（settleBoard）用的是它。
  */
 function rollRevenueWindow(state) {
   state.revHist = (state.revHist || []).concat(state.lastRevenue).slice(-4);
@@ -316,7 +316,7 @@ export function tickEconomy(state) {
   /*
    * 起飛只在這一步記：能力到 TAKEOFF 就把 state.takeoff 記成 true，之後不寫回 false —— 能力被扣回 TAKEOFF 以下，
    * 讀它的幾處（takeoffTick、監管的拖累、儀表板的風險那一格）照舊算起飛；這一季稍後的事件把能力推過去的，下一季這一步才記。
-   * 不跟著能力退，照 storylines/takeoff.mjs 檔頭講的：越過這條線之後，成長率不再由你決定。
+   * 不跟著能力退，照 storylines/takeoff.mjs 檔頭寫的：越過這條線之後，成長率不再由你決定。
    */
   if (state.cap >= TAKEOFF) state.takeoff = true;
   takeoffTick(state);
@@ -357,11 +357,11 @@ export function rivalEcho(state) {
        已經高於 CARE_MAX 的一家在這一季會被拉回 CARE_MAX。 */
     rival.care = clamp(rival.care + step, 0.10, CARE_MAX);
   }
-  /* 第一次跨過門檻的時候講一句，之後就安靜地作用 —— 每季念一次會變成雜訊 */
+  /* 第一次跨過門檻的時候印一句，之後就安靜地作用 —— 每季念一次會變成雜訊 */
   const tag = step > 0 ? 'up' : 'down';
   if (state.rivalEcho === tag) return;
   state.rivalEcho = tag;
-  /* 往下那一句的家數讀狀態：還在的對手加你們；一家都不在了就不講 */
+  /* 往下那一句的家數讀狀態：還在的對手加你們；一家都不在了就不寫 */
   const firms = aliveRivals(state).length + 1;
   if (step < 0 && firms < 2) return;
   /* 家數接量詞「家」：二寫成兩。索引是家數（還在的對手加你們，最多五家） */
@@ -383,16 +383,16 @@ export function rivalEcho(state) {
  * 與選完整開源那一季推的 RIVAL_OS_REPLY（由 osReplyNews 推），也從那一檔來。推出來的每一則都記進 state.rivalLast。
  */
 
-/* key 查不到的時候還是要有東西可講：四家四層攤平再去重，當成只有第零層的一家。整家安靜下去不會當掉，只會變少。 */
+/* key 查不到的時候還是要有東西可印：四家四層攤平再去重，當成只有第零層的一家。整家安靜下去不會當掉，只會變少。 */
 const RIVAL_NEWS_ANY = [...new Set(Object.values(RIVAL_NEWS).flat(2))];
 
 /*
  * 抽一則對手動態。層是那一家的關係等級（state.rel[key]，沒有就當 0），只抽那一層；
  * 那一層是空的才往下退到最近一個有句子的層。tickRivals 在同一季的 rivalEvent 之前呼叫它，
- * 所以升級的那一季講的還是舊的那一層。pools 預設是 RIVAL_NEWS，測試換成假池；
+ * 所以升級的那一季印的還是舊的那一層。pools 預設是 RIVAL_NEWS，測試換成假池；
  * 查不到 key 的家拿 RIVAL_NEWS_ANY 當唯一的一層。
  *
- * 形狀照 flavorNews：先濾掉這一家在那一層講過的，再抽一次；那一層整池念過，就清掉那一層的旗標、從頭再輪，
+ * 形狀照 flavorNews：先濾掉這一家在那一層印過的，再抽一次；那一層整池念過，就清掉那一層的旗標、從頭再輪，
  * 所以一層念完一輪才會有重複的，也永遠抽得出東西。看過的旗標在 state.rivalNewsSeen[key]，鍵是「L層:索引」（例如 L2:3），
  * 層是那一句實際所在的層。
  *
@@ -552,7 +552,7 @@ export async function rollPlayerIncident(state) {
   if (!chance(odds)) return null;
 
   /*
-   * 尾端延遲：Dean 與 Barroso 那篇《The Tail at Scale》講的就是這件事 ——
+   * 尾端延遲：Dean 與 Barroso 那篇《The Tail at Scale》寫的就是這件事 ——
    * 你不是讓平均變好，你是讓最糟的那一次沒有那麼糟。這裡照字面實作：
    * 嚴重度整體下降，而且隨機那一截的上緣被削掉。
    */
@@ -570,7 +570,7 @@ export async function rollPlayerIncident(state) {
   return null;
 }
 
-/* 你累積的善意，在這一天替你擋了一次 */
+/* 你累積的善意用掉一次：這一天的嚴重事故不發生，改演這一頁 */
 async function graceSave(state) {
   state.graceShield = false;
   const debtWas = state.debt;

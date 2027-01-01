@@ -26,7 +26,7 @@ export const cmLeadNow = (state) => state.cap - state.rivals.find((rival) => riv
 
 /* 長明自己這一刻的落差（它的能力減它的對齊；儀表板與對手頁印的同一個數）。第三級那一頁「對齊一直沒追上」大於 CM_GAP_SAID 才印 */
 const cmGapNow = (state) => gapOf(state.rivals.find((rival) => rival.key === 'changming'));
-/* 長明的落差多大才講「對齊一直沒追上」 */
+/* 長明的落差多大才寫「對齊一直沒追上」 */
 const CM_GAP_SAID = 5;
 
 /* 許知行在第一級那一格的年紀。 */
@@ -71,7 +71,7 @@ const deal = (mine, theirs, rash, cut) => {
 const CM_CUT = { l2: 0.1, visit1: 0.06, visit2: 0.04, l3: 0.18 };
 
 /*
- * 升級格：第一到第三級各一格，co ＋ lvl 認格。三級來的是同一個人（許知行），第一級三十一歲，
+ * 升級格：第一到第三級各一格，照 co ＋ lvl 比對。三級來的是同一個人（許知行），第一級三十一歲，
  * 第二、三級的年紀照 ageWords 算；state.relAt.changming[1] 不在的時候（--audit 的探針）不印年紀那一句。
  * 三格都分兩版：state.reckless 是 true 的局（沒有對齊與可解釋性團隊的玩家）演另一版，兩版共用的行不包 echo。
  * 選項的 fx 是這一格的交易（deal 或 effect；不交易的那一項是空宣告），hint 是選單上那一行的說明
@@ -162,8 +162,8 @@ export const CHANGMING_EVENTS = [
         tag: '三週後，第一批硬碟運到，你們的人也出發了。',
         fx: deal({ debt: 8, cap: 4, compute: 10 }, { care: 0.25 },
           [{ talent: -4, debt: 8, cap: 4, compute: 10 }, { agg: 0.06 }], CM_CUT.l2), mark: [],
-        /* 魯莽版付的是人：那一筆印在結算句；選單這一行兩版共用、講對齊效率，
-           逐字等於快照，由 picked-words.test.mjs 的 PW1 守 */
+        /* 魯莽版付的是人：那一筆印在結算句；選單這一行兩版共用、寫對齊效率，
+           逐字等於快照，由 picked-words.test.mjs 的 PW1 檢查 */
         silent: ['talent'] },
       { label: '只給做法，人不過去', hint: '對齊效率 −5%　拿到的算力與安全債都減半',
         tag: '做法寄出去了，收件人只寫了他的名字。',
@@ -249,7 +249,7 @@ export const CHANGMING_EVENTS = [
         fx: deal({ debt: 14, money: 260, compute: 18 }, { care: 0.45 },
           [{ talent: -6, debt: 14, cap: 6, compute: 18 }, { agg: 0.10 }], CM_CUT.l3), mark: [],
         /* 一般版長明付的錢、魯莽版付出去的人，都印在結算句；選單這一行兩版共用，
-           結盟字由 trades.test.mjs 核，灰字那一段由 picked-words.test.mjs 的 PW1 逐字守 */
+           結盟字由 trades.test.mjs 核，灰字那一段由 picked-words.test.mjs 的 PW1 逐字檢查 */
         silent: ['talent', 'money'] },
       { label: '表留下，人不過去', hint: '表上還是沒有那一欄',
         tag: '提議壓進最底下那一疊。他說：這樣也好。',
@@ -262,7 +262,7 @@ export const CHANGMING_EVENTS = [
 ];
 
 /*
- * 拜訪格：停在第二級時第一、二次來訪各一格，co ＋ n 認格。第一次來的是長明的驗收組，第二次是許知行自己，
+ * 拜訪格：停在第二級時第一、二次來訪各一格，照 co ＋ n 比對。第一次來的是長明的驗收組，第二次是許知行自己，
  * 帶來的配額是第一次的一半。第一次分兩版：state.reckless 是 true 的局，驗收組不來看做法，先把配額與樣本送來。
  * 選項的 fx 是這一次來訪的交易（deal；不交易的那一項是空宣告）、hint 是選單上那一行的說明、mark 是空陣列；
  * 本文讀 cm_l3 那一頁演過沒有（chose 回 -1 是還沒演），
@@ -386,7 +386,7 @@ export const CHANGMING_VISITS = [
 export const CHANGMING_FOLLOWUPS = Object.create(null);
 
 /*
- * 對手動態四層，索引是 state.rel 的 0~3：第零層是開局那一級講的，第一～三層是走到那一級之後講的。
+ * 對手動態四層，索引是 state.rel 的 0~3：第零層是開局那一級印的，第一～三層是走到那一級之後印的。
  * 每一句是接在家名後面的述語：季度結算頁印「家名 句子」，對手頁印「· 句子」。
  * 第三層的兩句對兩版第三級（派人去修、派人去合訓）都成立。
  */

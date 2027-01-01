@@ -1,7 +1,7 @@
 name: CI
 
 # 只跑一鍵檢查：npm run check（tools/check.mjs），跟本機跑的是同一支。
-# 每一項擋什麼寫在那一支的檔頭與 MAINTENANCE.md『檢查與測試』；要加一道把關，加在那一支裡，不加在這裡。
+# 每一項什麼時候會失敗，寫在那一支的檔頭與 MAINTENANCE.md『檢查與測試』；要加一道把關，加在那一支裡，不加在這裡。
 on:
   push:
     branches: ['**']

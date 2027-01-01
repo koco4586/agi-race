@@ -13,7 +13,7 @@ import { tl } from './timeline.mjs';
  *   民意      publicTick / PUBLIC_EVENTS，掛在 state.mood 與 state.trust
  *   公司地位  statureOf / STAGE_EVENTS / STAGE_BODY / stagePage / checkStage，掛在 state.stage ——
  *             地位會回頭影響被動營收與請得動誰
- * 另外 checkLevelUp 管「全世界最強的模型跨過一級」時世界的反應。
+ * 另外 checkLevelUp 處理「全世界最強的模型跨過一級」時世界的反應。
  *
  * 查表本身（民意的 moodWord、地位的門檻 STAGES 與按開局換的名字 STAGE_NAMES／stageName）在 core/tables.mjs ——
  * 它們是查表，而且儀表板也要用，放在這裡會讓 dashboard 反過來 import 規則層。
@@ -55,8 +55,8 @@ export function publicTick(state) {
   rd += Math.max(0, lvl - 5) * 0.45;
   state.reg = clamp(state.reg + rd, 0, 100);
   /*
-   * 監管動向那兩句：監管每一季本來就在動，但不是每一季都值得講。
-   * 門檻 2.2，而且同一個方向至少隔四季才再講一次。
+   * 監管動向那兩句：監管每一季本來就在動，但不是每一季都值得印。
+   * 門檻 2.2，而且同一個方向至少隔四季才再印一次。
    * 方向反轉不受冷卻拘束：風向變了本身就是消息。
    * 這一段整段沒有 chance()，所以動它不會位移整場的亂數流。
    */
@@ -121,7 +121,7 @@ export const LEVEL_REACTIONS = [
 
 /*
  * L9 世界的反應、盼的那一版第一句：公開反對過那一次地球工程（historics-2.mjs 的 hist2_free_driver 選了第 3 項
- * 「公開反對，要求停下來」）的局讀這一句，不講它接手了氣候工程（levelBody 換）。
+ * 「公開反對，要求停下來」）的局讀這一句，不寫它接手了氣候工程（levelBody 換）。
  */
 const L9_OPPOSED = '它接手了跨國水資源的長期調度，並主動要求人類保留隨時中止的權限。';
 
@@ -153,7 +153,7 @@ export async function checkLevelUp(state) {
 
 /*
  * 全世界最強的模型跨進第 lvl 級那一頁的內文：那一級的名字，接 LEVEL_REACTIONS 那一級怕（scared）或盼的那一版。
- * 等級表那一句說明（LEVELS[lvl].d）不印：反應那幾句講的是同一件事，兩句都印就是同一頁講兩遍。
+ * 等級表那一句說明（LEVELS[lvl].d）不印：反應那幾句寫的是同一件事，兩句都印就是同一頁寫兩遍。
  * 照開局換字：第 1 級怕的那一版第 1 句換成 OPINION_ORIGIN_WORDS 的 levelSenator（查不到讀原字）；
  * 第 9 級盼的那一版第 1 句，公開反對過那一次地球工程的局換成 L9_OPPOSED。
  * LEVEL_REACTIONS 本身不動。只讀 state.origin 與 state.chose。checkLevelUp 組頁走它，--audit 也用。
@@ -273,7 +273,7 @@ export function publicTitle(state, entry) {
 
 /*
  * 一季一次的輿論事件。選版本在 pick 之後、只讀 state.publicSeen，不抽亂數：
- * 第 n 次（0 起算）用「原本那一版接 again」的第 n 版畫頁，版本用完就不畫頁、結算頁說一行。效果每一次都照算。
+ * 第 n 次（0 起算）用「原本那一版接 again」的第 n 版畫頁，版本用完就不畫頁、結算頁印一行。效果每一次都照算。
  * 標題走 publicTitle（照開局換字）。
  */
 export async function publicEvent(state) {
@@ -311,7 +311,7 @@ export async function publicEvent(state) {
  * 公司地位 = 能力 + 信任 + 人才，不看現金。
  *
  * 現實錨：大家在乎的是模型能做到什麼。一家不商業化、但模型強到能解掉幾十年
- * 難題的公司，一路爬到文明的中心是對的 —— 那正是這條曲線要講的事。
+ * 難題的公司，一路爬到文明的中心是對的 —— 那正是這條曲線要算出來的結果。
  *
  * 係數：能力 0.96 是主幹（它一個人比另外兩項加起來重），信任 0.24 與
  * 人才 0.20 合起來 44 分，夠讓同樣能力的兩家公司差三、四階。

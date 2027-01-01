@@ -9,31 +9,31 @@
  * --write 是同一套流程把「比」換成「寫」：兩個區塊的項照樹把文件裡的區塊整段換掉，其餘各項照跑照判；
  * 可以跟 --fast 一起帶（那時候只換快的區塊）。
  *
- *   組  項                  擋什麼
+ *   組  項                  檢查什麼
  *   快  換行                .cmd 與 .bat 每一行是 CRLF，其餘的檔一個 CR 都沒有（.gitattributes 的規矩）；
- *                           有 .git 的樹掃哪些檔問 git，沒有 .git 的照 .gitignore 判
+ *                           有 .git 的樹掃 git ls-files 印的檔，沒有 .git 的照 .gitignore 判
  *   快  快的區塊與衝突記號  tools/doc-blocks.mjs：文件裡產的快的區塊跟樹一致、記號成對、沒有合併衝突的記號
  *   快  畫面                agi-race.mjs --audit --cols 98 印的判定：超寬的行 0、各項 ✓、沒有 AUDIT ERROR
  *   快  ESLint              eslint .，跟 npm run lint 同一個指令；再餵一份故意寫錯的程式，設定檔裡的規則被拿掉或改鬆就不過。
- *                           npm test 不跑 ESLint，守這一塊的只有這一項
+ *                           npm test 不跑 ESLint，檢查這一塊的只有這一項
  *   快  型別檢查            typescript 照 tsconfig.json 查 src/ 與進入點：忘了 import、import 了來源沒有的名字、
  *                           呼叫多給引數、對字串或陣列叫沒有的方法；再查幾段故意寫錯的程式，設定改鬆到有一段沒報就不過；
  *                           src/ 的檔或進入點寫了 @ts-nocheck 或 @ts-ignore 也不過
  *   快  沒有人用的匯出      knip 照 knip.jsonc 查 src/：沒有別的檔在用的匯出、沒有人載入的模組；再替每一個模組多加一個沒有人用的
- *                           匯出，有一個模組沒被報就不過，印是哪一支檔載入它的寫法 knip 認不出
+ *                           匯出，有一個模組沒被報就不過，印是哪一支檔載入它的寫法 knip 讀不出
  *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
  *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
  *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
  *                           說明梯子的登場 cap（tools/debut.mjs）；平衡的區間記下來的界（balance-bands.json）跟這一次判的一致。
  *                           條數、棘輪、平衡三段與界用的是測試那一項收的，這一項不再跑一次模擬
- *   慢  傳奇可達            tools/check-legends.mjs 每種玩法 200 場、定種子：一位傳奇三種玩法都出不來
+ *   慢  傳奇可達            tools/check-legends.mjs 每種玩法 200 場、定種子：一位傳奇三種玩法都出不來，這一項就失敗
  *   慢  啟動器              dash 照 POSIX sh 真的跑一次 play.sh --levels；有 .git 的樹上 play.sh 在索引裡是可執行的；
  *                           play.sh 找不到 node 時印的兩道安裝指令跟 README.md 那兩行逐字相同
  *
  * 子行程自己判得出過沒過的，看它的結束碼；--audit 的結束碼永遠是 0，那一項讀它印的每一列來判。
  * 過了也要讓人知道的事（換行那一項沒套用的 .gitignore 規則），一行一件印在那一項的摘要底下。
  * 兩個區塊的項不另開行程：tools/doc-blocks.mjs 只讀檔案系統，在這裡直接叫；慢的區塊要的數在這裡量好交給它。
- * 要用套件的那幾項用的是 npm ci 裝進 node_modules/ 的那一份，少一個就那一項不過、訊息叫人跑 npm ci；其餘的零相依。
+ * 要用套件的那幾項用的是 npm ci 裝進 node_modules/ 的那一份，少一個就那一項不過、訊息寫著要跑 npm ci；其餘的零相依。
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -70,7 +70,7 @@ const linesOf = (text) => text.split(LF).map((line) => line.replace(/\s+$/, ''))
 const mjsIn = (dir) => fs.readdirSync(path.join(ROOT, dir), { recursive: true }).filter((name) => name.endsWith('.mjs'))
   .map((name) => dir + '/' + name.split(path.sep).join('/')).sort();
 const readText = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-/* 維護用的套件沒裝齊就回那一項的結果（不過），裝齊了回 null。拉了新的一版、package.json 多了一個套件卻沒重跑 npm ci 也在這裡擋 */
+/* 維護用的套件沒裝齊就回那一項的結果（不過），裝齊了回 null。拉了新的一版、package.json 多了一個套件卻沒重跑 npm ci，也是在這裡失敗 */
 function notInstalled(names) {
   const gone = names.filter((name) => !fs.existsSync(path.join(ROOT, 'node_modules', name, 'package.json')));
   if (!gone.length) return null;
@@ -91,10 +91,10 @@ const plain = (text) => text.split(CR).join('').replace(new RegExp(ESC + '\\[[0-
 
 /* ── 快的一組 ── */
 
-/* 沒有 .git 的樹（git archive 解開的副本、下載的壓縮檔）沒有 git 可問，換行那一項自己讀 .gitignore。
+/* 沒有 .git 的樹（git archive 解開的副本、下載的壓縮檔）執行不了 git ls-files，換行那一項自己讀 .gitignore。
    每一條換成正則：* 不跨 /；結尾是 / 的只比資料夾；中間有 / 的比相對路徑，其餘比名字。
-   ! 開頭的反向規則、**、?、[…] 與反斜線這裡不認：照字面走會掃錯檔，所以那一條不套用、記進 unread，
-   換行那一項照判，摘要底下一條一行講是第幾行的哪一條 —— .gitignore 怎麼寫，都不讓這一項紅。
+   ! 開頭的反向規則、**、?、[…] 與反斜線這裡不處理：照字面走會掃錯檔，所以那一條不套用、記進 unread，
+   換行那一項照判，摘要底下一條一行寫是第幾行的哪一條 —— .gitignore 怎麼寫，都不讓這一項紅。
    這種樹的檔多半是 git archive 照版控放的，被忽略的檔本來就不在裡面 */
 const IGNORE_UNREAD = [
   [(line) => line.startsWith('!'), ' ! 開頭的反向規則'],
@@ -115,7 +115,7 @@ function ignoreRules() {
     if (!line || line.startsWith('#')) return;
     const hit = IGNORE_UNREAD.find(([test]) => test(line));
     if (hit) {
-      unread.push('.gitignore 第 ' + (i + 1) + ' 行「' + line + '」沒套用：這一棵沒有 .git，這一項自己讀 .gitignore，不認' + hit[1]);
+      unread.push('.gitignore 第 ' + (i + 1) + ' 行「' + line + '」沒套用：這一棵沒有 .git，這一項自己讀 .gitignore，不處理' + hit[1]);
       return;
     }
     const dir = line.endsWith('/');
@@ -126,9 +126,9 @@ function ignoreRules() {
 }
 
 /* 換行要掃的檔：樹根起的相對路徑、正斜線、照名字排。
-   有 .git 的樹問 git：追蹤的，加上沒追蹤也沒被忽略的；哪些算忽略照 git 判（.gitignore、.git/info/exclude、
+   有 .git 的樹執行 git ls-files：追蹤的，加上沒追蹤也沒被忽略的；哪些算忽略照 git 判（.gitignore、.git/info/exclude、
    使用者自己的全域設定都算）。git 不經過殼層叫；-z 讓每一個路徑原樣、用 NUL 隔開，帶空白與中文的檔名不跳脫、不切開。
-   問不到（叫不起 git、結束碼不是 0、這一棵不是 git 倉庫的根）就回 why，這一項不過：自己讀 .gitignore 判出來的
+   執行不了（叫不起 git、結束碼不是 0、這一棵不是 git 倉庫的根）就回 why，這一項不過：自己讀 .gitignore 判出來的
    是另一批檔，東西壞了以失敗結束，不安靜地換一條路。
    沒有 .git 的樹走檔案系統，不走 .git 與 .gitignore 忽略的檔與資料夾（node_modules/ 等） */
 function scanList() {
@@ -137,7 +137,7 @@ function scanList() {
     const ask = (args) => {
       const r = run('git', args);
       if (r.status === 0) return { stdout: r.stdout };
-      return { why: ['這一棵有 .git，問 git 哪些檔該掃沒問到：git ' + args.join(' ') + ' '
+      return { why: ['這一棵有 .git，要掃哪些檔照 git 印的，這一次執行 git 失敗：git ' + args.join(' ') + ' '
         + (r.status === null ? '叫不起來，裝好 git、讓它在 PATH 上' : '的結束碼是 ' + r.status + '，照底下 git 印的修好')
         + '。要在沒有 git 的地方查換行，用 git archive 解開的副本（沒有 .git，照 .gitignore 判）',
       ...linesOf(r.out).slice(0, 5)] };
@@ -145,11 +145,11 @@ function scanList() {
     const top = ask(['rev-parse', '--show-toplevel']);
     if (top.why) return top;
     if (path.relative(ROOT, path.resolve(top.stdout.trim())) !== '') {
-      return { why: ['這一棵有 .git，卻不是 git 倉庫的根（git 說根在 ' + top.stdout.trim() + '）：掃哪些檔問不到這一棵的'] };
+      return { why: ['這一棵有 .git，卻不是 git 倉庫的根（git 印的根是 ' + top.stdout.trim() + '）：讀不到這一棵要掃哪些檔'] };
     }
     const r = ask(['ls-files', '-z', '--cached', '--others', '--exclude-standard']);
     if (r.why) return r;
-    return { files: [...new Set(r.stdout.split(NUL).filter(Boolean))].sort(byName), how: '問 git：追蹤的與沒追蹤也沒被忽略的', unread: [] };
+    return { files: [...new Set(r.stdout.split(NUL).filter(Boolean))].sort(byName), how: '照 git ls-files：追蹤的與沒追蹤也沒被忽略的', unread: [] };
   }
   const { rules, unread } = ignoreRules();
   const ignored = (rel, name, isDir) => rules.some((rule) => (!rule.dir || isDir)
@@ -174,7 +174,7 @@ function scanList() {
    跟 git 判二進位的辦法一樣 */
 function newlines() {
   const list = scanList();
-  if (list.why) return { ok: false, note: '這一棵有 .git，問不到 git', detail: list.why };
+  if (list.why) return { ok: false, note: '這一棵有 .git，執行不了 git', detail: list.why };
   const bad = [];
   let files = 0;
   for (const rel of list.files) {
@@ -239,7 +239,7 @@ function audit() {
    還是 0 處，它照樣過。所以把故意寫錯的程式用 --stdin 餵給 ESLint（不在樹裡放寫錯的檔：放了會被 eslint . 掃到），
    風格規則交給 ESLint 的每一條至少一段，每一段都要被報。
    檔名放在 src/ 底下一層的資料夾：那幾條只掃 src/，範圍被改窄成只看最上層也會不過。
-   判的是那一段有沒有被報、不看是哪一條規則報的：換一條規則守同一件事，照樣過 */
+   判的是那一段有沒有被報、不看是哪一條規則報的：換一條規則檢查同一件事，照樣過 */
 const PROBE_FILE = 'src/core/eslint-probe.mjs';
 const PROBES = [
   ['R2 大寫的名字是函式（function 宣告）', ['export function SHOUT() { return 1; }']],
@@ -289,14 +289,14 @@ function eslintProbes(bin) {
   const messages = report[0].messages;
   const fatal = messages.filter((one) => one.fatal);
   if (fatal.length) {
-    return ['規則清單的體檢：ESLint 讀不懂餵給它的程式：'
+    return ['規則清單的體檢：ESLint parse 不了餵給它的程式：'
       + fatal.map((one) => '第 ' + one.line + ' 行 ' + one.message).join('；')];
   }
   const hit = messages.filter((one) => one.severity === 2).map((one) => one.line);
   const missed = spans.filter(({ from, to }) => !hit.some((line) => line >= from && line <= to));
   if (!missed.length) return [];
   return ['規則清單的體檢：故意寫錯的 ' + spans.length + ' 段裡有 ' + missed.length + ' 段 ESLint 沒報，該是 0 段'
-    + '（eslint.config.mjs 裡守它的那一條被拿掉、範圍改窄或選項改鬆）：',
+    + '（eslint.config.mjs 裡檢查它的那一條被拿掉、範圍改窄或選項改鬆）：',
   ...missed.map(({ what, first }) => '  ' + what + '：' + first)];
 }
 
@@ -317,7 +317,7 @@ function eslint() {
 }
 
 /* 設定的體檢。tsconfig.json 改鬆了（例如 checkJs 改成 false），型別檢查什麼都不報，照樣過。
-   所以該擋的每一種錯各寫一段，一段一個檔放進暫存資料夾，那裡的設定檔 extends 倉庫的 tsconfig.json、
+   所以該報的每一種錯各寫一段，一段一個檔放進暫存資料夾，那裡的設定檔 extends 倉庫的 tsconfig.json、
    只換掉要查哪些檔，再跑一次 typescript：每一段都要被報。
    source.mjs 是給那幾段 import 的：只有 plusOne 一個匯出，收一個引數 */
 const TYPE_SOURCE = 'export const plusOne = (count) => count + 1;';
@@ -350,9 +350,9 @@ function typeProbes(bin) {
   });
 }
 
-/* 寫在程式裡、讓 typescript 有錯也不報的兩種字，與各自不報哪裡。files 有一行寫了其中一種，回傳的就多一句，講是哪一個檔、哪一行。
+/* 寫在程式裡、讓 typescript 有錯也不報的兩種字，與各自不報哪裡。files 有一行寫了其中一種，回傳的就多一句，印出是哪一個檔、哪一行。
    照字面找，註解裡只是提到也算。不分大小寫：typescript 讀 @ts-nocheck 就不分大小寫。
-   @ts-expect-error 不擋：它底下那一行沒有錯的時候，typescript 自己會報 */
+   @ts-expect-error 不列進來：它底下那一行沒有錯的時候，typescript 自己會報 */
 const TYPE_MUTES = [
   ['@ts-nocheck', '整個檔都不查'],
   ['@ts-ignore', '下一行的錯不報'],
@@ -410,7 +410,7 @@ function knipReports(bin, dir) {
   return new Set(report.issues.map((one) => one.file));
 }
 
-/* knip 的體檢。一支檔載入模組的寫法，knip 認不出用了哪幾個匯出，就把那個模組的匯出全部當成有人用；knip.jsonc 排除了一個模組，
+/* knip 的體檢。一支檔載入模組的寫法，knip 讀不出用了哪幾個匯出，就把那個模組的匯出全部當成有人用；knip.jsonc 排除了一個模組，
    那個模組的匯出也不報。碰到這兩種，那個模組裡沒有人用的匯出不會被報出來，這一項照樣過。
    所以把這一棵抄到暫存資料夾，src/ 每一個有匯出的模組在檔尾多一個沒有人用的匯出，再跑一次 knip：每一個模組都要被報 */
 const NOBODY = LF + 'export const nobodyReads = 1;' + LF + 'void nobodyReads;' + LF;
@@ -428,18 +428,18 @@ function knipProbe(bin) {
   if (hidden.length) {
     lines.push('knip 的體檢：' + modules.length + ' 個模組各多一個沒有人用的匯出，有 ' + hidden.length + ' 個模組 knip 沒報，該是 0 個：');
     const blamed = whoHides(bin, hidden);
-    for (const { rel, mod } of blamed) lines.push('  ' + mod + '：' + rel + ' 載入它的寫法，knip 認不出用了哪幾個匯出');
+    for (const { rel, mod } of blamed) lines.push('  ' + mod + '：' + rel + ' 載入它的寫法，knip 讀不出用了哪幾個匯出');
     if (blamed.length) {
       lines.push("  載入的那一行就寫出用到的名字：const { 名字 } = await import('…')，或 import { 名字 } from '…'");
-      lines.push("  要用整個模組，就寫 const M = await import('…')、再寫 M.名字；M[變數]、把整個 M 傳給函式，knip 一樣認不出");
+      lines.push("  要用整個模組，就寫 const M = await import('…')、再寫 M.名字；M[變數]、把整個 M 傳給函式，knip 一樣讀不出");
     }
     const rest = hidden.filter((mod) => !blamed.some((one) => one.mod === mod));
-    if (rest.length) lines.push('  每一支檔載入的寫法 knip 都認得，看 knip.jsonc 是不是排除了或改鬆了：' + rest.join('、'));
+    if (rest.length) lines.push('  每一支檔載入的寫法 knip 都讀得出，看 knip.jsonc 是不是排除了或改鬆了：' + rest.join('、'));
   }
   return { count: modules.length, lines };
 }
 /* 是哪一支檔的寫法。提到那幾個模組的檔，一支一個資料夾，旁邊放那幾個模組、內容只有 NOBODY，一次跑完：
-   資料夾裡還是沒被報的模組，就是那一支檔的寫法讓 knip 認不出的 */
+   資料夾裡還是沒被報的模組，就是那一支檔的寫法讓 knip 讀不出的 */
 function whoHides(bin, hidden) {
   return inTemp((dir) => {
     const put = (rel, text) => {
@@ -518,7 +518,7 @@ function failuresOf(tap) {
 
 /* 測試那一項順便收的數，給慢的區塊那一項：三層各幾條、平衡三段、測試用 t.diagnostic 印的棘輪
    （「棘輪「超過 120 欄的程式碼行」上限 43 實測 43」這種一行，tap 裡是 # 開頭的一行）。鍵是引號裡的名字，
-   講的就是它數什麼；慢的區塊照名字取它要的那幾個。測試沒過就不收：沒過的那一次數的不算數 */
+   寫的就是它數什麼；慢的區塊照名字取它要的那幾個。測試沒過就不收：沒過的那一次數的不算數 */
 const measured = { tests: null, ratchets: null, bands: null, balance: null, why: {} };
 const RATCHET = /^\s*# 棘輪「([^「」]+)」上限 (-?[0-9]+) 實測 ([0-9]+)\s*$/gm;
 /* balance.test.mjs 的 BB1 過了才印的兩行：平衡的區間這一次判的界（名字 → [下界, 上界] 的 JSON）；
@@ -581,7 +581,7 @@ function slowBlocks() {
   const bad = [];
   const d = node([path.join('tools', 'debut.mjs'), '--json']);
   let debut = null;
-  try { debut = JSON.parse(d.stdout); } catch { /* 讀不懂：下面把它印的照印出來 */ }
+  try { debut = JSON.parse(d.stdout); } catch { /* 不是 JSON：下面把它印的照印出來 */ }
   if (d.status !== 0 || !debut) {
     bad.push('tools/debut.mjs --json 沒量完（結束碼 ' + d.status + '）：');
     bad.push(...linesOf(d.out).slice(0, 10));
@@ -603,7 +603,7 @@ function slowBlocks() {
   return { ok: res.ok && !bad.length, note: res.note, detail: [...bad, ...res.detail] };
 }
 
-/* 傳奇可達：每一位傳奇是一整頁手寫的內容，三種玩法都出不來就沒有人讀得到，測試層不擋。
+/* 傳奇可達：每一位傳奇是一整頁手寫的內容，三種玩法都出不來就沒有人讀得到，測試層沒有檢查這一件。
    定種子，同一棵樹每次跑的是同一批場次 */
 function legends() {
   const r = node([path.join('tools', 'check-legends.mjs'), String(LEGEND_GAMES), '--seed', '1']);
@@ -630,7 +630,7 @@ function findDash() {
 /* 找不到 node 時 play.sh 印的兩道安裝指令，要跟 README.md 安裝那一節「Linux：」「macOS：」底下那兩行逐字相同：
    兩邊各寫一次，改了一邊另一邊不會跟著動。比的是字、不跑 play.sh，每一個作業系統上結果都一樣。
    play.sh 那一段是 command -v node 之後的 here-document，結束記號沒加引號就照 sh 的規則展開：反斜線接 $、`、反斜線
-   拿掉那個反斜線，$NEED_MAJOR 換成 play.sh 裡寫的值；別的展開這裡不認，認不得就不過。回傳對不上的每一行 */
+   拿掉那個反斜線，$NEED_MAJOR 換成 play.sh 裡寫的值；別的展開這裡不處理，讀不出就不過。回傳對不上的每一行 */
 const INSTALL = [['Linux / WSL2', 'Linux：'], ['macOS', 'macOS：']];
 function installGaps() {
   const sh = fs.readFileSync(path.join(ROOT, 'play.sh'), 'utf8').split(LF);
@@ -645,7 +645,7 @@ function installGaps() {
   let end = at + 1;
   while (end < sh.length && body(end) !== word) end++;
   if (end >= sh.length) return ['play.sh 第 ' + (at + 1) + ' 行開的 here-document 到檔尾都沒有結尾的 ' + word];
-  /* 不加引號的 here-document 印出來的樣子；認不得的展開回 null */
+  /* 不加引號的 here-document 印出來的樣子；讀不出的展開回 null */
   const expand = (text) => {
     let out = '';
     for (let i = 0; i < text.length; i++) {
@@ -674,7 +674,7 @@ function installGaps() {
     }
     const printed = quote ? body(j) : expand(body(j));
     if (printed === null) {
-      bad.push('play.sh 第 ' + (j + 1) + ' 行（「' + label + '」那一道）有這裡認不得的展開：只認 $NEED_MAJOR 與反斜線跳脫');
+      bad.push('play.sh 第 ' + (j + 1) + ' 行（「' + label + '」那一道）有這裡讀不出的展開：只處理 $NEED_MAJOR 與反斜線跳脫');
       continue;
     }
     const r = readme.findIndex((line) => line.trim() === title);

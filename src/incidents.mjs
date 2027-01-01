@@ -130,7 +130,7 @@ export async function fireIncident(state, tier) {
 /*
  * story 給了的時候，敘事掛在選單上面，而且結果不另外開一頁結算 ——
  * say() 寫進 state.log，季度結算會把它印出來。
- * shown 是事故先演完的那一頁（eventScreen 吃的那個物件，fireIncident 傳）：選單上沒有敘事，
+ * shown 是事故先演完的那一頁（傳給 eventScreen 的那個物件，fireIncident 傳）：選單上沒有敘事，
  * 選項頁按 ← 重畫那一頁。按 ← 讀的是 story（跟掛在選單上或先翻過的同一份），沒有 story 才是 shown；
  * 兩個都沒有就沒有 ←。
  */
@@ -190,7 +190,7 @@ export const INCIDENT_ORIGIN_WORDS = Object.assign(Object.create(null), {
 });
 
 /*
- * 壓下來的 count 件事一次外洩那一頁（eventScreen 吃的那個物件）：內文最後一句照開局換字。
+ * 壓下來的 count 件事一次外洩那一頁（傳給 eventScreen 的那個物件）：內文最後一句照開局換字。
  * 只讀 state、不抽亂數；rollLeak 與 --audit 共用。結算句量帳：was 是 rollLeak 施加之前記的那三欄；
  * --audit 只組頁、沒有施加，照 rollLeak 的名目倒推一份。
  */

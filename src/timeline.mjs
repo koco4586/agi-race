@@ -12,7 +12,7 @@ import { refsScreen } from './refs.mjs';
  *
  * 另一半是它的畫面，而那一半有一條硬規則：時間線按**行數**分頁，
  * 不是按項數。金框與彩虹框一項就佔六行，按項數猜會在矮終端上被
- * paint() 從上面吃掉（MAINTENANCE 的『版面規則』說的就是這個檔案的舊傷）。
+ * paint() 從上面截掉（MAINTENANCE 的『版面規則』寫的就是這個檔案出過的錯）。
  * 一筆怎麼畫只寫在 tlEntryLines 一處：時間線頁、--audit 與 --preview 都叫它。
  */
 

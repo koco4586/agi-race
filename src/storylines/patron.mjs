@@ -131,7 +131,7 @@ export async function patronEvent(state) {
   const addC = randInt(14, 20);
   const sign = patronSign(state);
   state.compute += addC;
-  // 頁上那一句講簽約金是「現在」幾次完整訓練：價碼跟著算力漲，所以用加完這一筆算力之後的價碼算
+  // 頁上那一句寫簽約金是「現在」幾次完整訓練：價碼跟著算力漲，所以用加完這一筆算力之後的價碼算
   const runs = sign / trainCost(state);
   state.money += acct(state, '磐石', sign);   // 走 acct() 記一筆，不然現金流表上看不見這筆錢
   const was = { board: state.board, trust: state.trust, mood: state.mood, reg: state.reg };

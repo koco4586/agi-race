@@ -88,7 +88,7 @@ export const LEGENDS_EXTRA = [
         miss: '開放給學術機構的不算；她等的是權重整份放出去的第二次。',
       },
       /* 台北那一格沒有那座機器可以拒絕：前提換成「用比較少的算力做到證明」—— 台北第一期那一頁出現那一季算力低於門檻
-         （state.taipeiLean，storylines/taipei.mjs 記），接受或拒絕第一期都一樣，所以那一頁與錯過的理由只講證明那一季 */
+         （state.taipeiLean，storylines/taipei.mjs 記），接受或拒絕第一期都一樣，所以那一頁與錯過的理由只寫證明那一季 */
       taipei: {
         needs: (state) => state.taipeiLean === true && state.taipeiPhase < 2,   // 接了第二期之後不來這一點是設計定的
         title: '十一年找不到的那個數字',
@@ -130,7 +130,7 @@ export const LEGENDS_EXTRA = [
         take: { label: '回信請她來', tag: '她先讀的是你們追平那一季的訓練紀錄。' },
         /* 台北版自己的考據（抉擇頁、婉拒頁、結果頁）：她的故事是硬體利用率，不是資料效率 */
         ref: 'PaLM 540B 訓練時的模型 FLOPs 使用率（MFU）為 46.2%，這個指標由 Chowdhery et al.《PaLM: Scaling Language Modeling with Pathways》(2022) 提出，衡量硬體的峰值算力有多少比例真的用在模型的運算上；讓運算少等記憶體的代表作是 Dao et al.《FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness》(NeurIPS 2022)。',
-        /* 收下跑的效果：施加照抄原本那一份（同樣的欄位、數與亂數順序），只換回傳的字（legend-alt.test.mjs 守） */
+        /* 收下跑的效果：施加照抄原本那一份（同樣的欄位、數與亂數順序），只換回傳的字（legend-alt.test.mjs 檢查） */
         fx: (state) => {
           const computeGain = randInt(8, 12);
           const k = randFloat(1.8, 3);
@@ -488,7 +488,7 @@ export const LEGENDS_EXTRA = [
     m: { id: 'marchetti', name: 'Dr. Helena Marchetti', honor: '可擴展監督 · 弱者如何監督強者',
          tier: 5, ethic: 3, align: 0.20, voice: 0.15, debtCut: 5, talent: 14,
          line: '「你不需要看懂它。你需要的是一個它沒有辦法對你說謊的問法。」' },
-    /* 前提：她那一頁講的是第一輪自我改進之後那三天 —— 沒有起飛就沒有那一頁 */
+    /* 前提：她那一頁寫的是第一輪自我改進之後那三天 —— 沒有起飛就沒有那一頁 */
     needs: (state) => !!state.takeoff || state.cap >= 70,
     /* 她要的是一個已經在認真做對齊、卻發現自己看不懂的人 */
     want: (state) => aff(ramp(state.align, 35, 75, 0.50),

@@ -142,7 +142,7 @@ export const TIGHT_LINE = 1.6;
 /*
  * 錢不到訓練原價（trainCost）2.2 倍那一段照樣訓練的條件（L3 起與錢夠 1.6 倍這兩個門檻是作者定的數）：L3 起、就緒度達標、安全債不過 30、錢還在原價 1.6 倍
  * （資金緊繃的那條線：gameLoop 記 qTight 用的同一條）以上。種子期照舊先去賺錢，地位階梯的早段不動。訓練這一季按不了就回 null，往下走去賺錢。
- * 守著它的是 test/contract/auto-tight-train.test.mjs AT1。
+ * 檢查它的是 test/contract/auto-tight-train.test.mjs AT1。
  */
 function tightTrain(state, av, tc) {
   if (levelOf(state.cap) < 3 || readiness(state) < readyTarget(state)) return null;
@@ -160,7 +160,7 @@ function autoChoice(state, av) {
     if (state.debt < 26 && chance(0.55)) return want('deploy') || want('raise') || av[0];
     return want('raise') || want('deploy') || av[0];
   }
-  /* tools/debut.mjs 認這一行的字（ANCHOR），量的時候在它後面插一段讓自動玩家按協定：改這一行要照改那一支的 ANCHOR */
+  /* tools/debut.mjs 比對這一行的字（ANCHOR），量的時候在它後面插一段讓自動玩家按協定：改這一行要照改那一支的 ANCHOR */
   if (process.env.REG === '1' && state.reg < 82 && state.appealCooldown <= 0 && state.board > 52) return want('appeal') || av[0];
   if (!state.accordRefused && state.accord > 0 && state.accord < 100 && state.money > tc * 2 && chance(0.55))
     return want('accord') || av[0];
@@ -224,11 +224,11 @@ async function infoMenu(state) {
 }
 
 /*
- * 解鎖通知：一個行動第一次出現在選單上的時候，說一句話。
+ * 解鎖通知：一個行動第一次出現在選單上的時候，印一句話。
  *
  * 掛了 unlock 的行動在條件不成立時整項消失 —— 玩家看不到它，也讀不到它的
- * lockReason。所以「它出現的那一刻」是他唯一會注意到的時機，而那一刻沒有人
- * 講話的話，選單就只是自己長出了一項。
+ * lockReason。所以「它出現的那一刻」是他唯一會注意到的時機，而那一刻一句話都
+ * 沒有印的話，選單就只是自己長出了一項。
  *
  * **不准多花一個畫面。** 兩位試玩者的同一句抱怨是一個決定要按四到八次 Enter，
  * 所以這一條寫進 state.news，掛在季度結算那一頁上 —— 那一頁每一季本來就會出現
@@ -240,7 +240,7 @@ async function infoMenu(state) {
  * 結算頁之後的事件改，所以通知跟選項會落在同一季，通知在季末。
  *
  * 被這個開局閘掉的行動（barred 查得到 state.origin）整項跳過：不記進 state.unlocked、
- * 不推通知 —— 它在選單上是灰的，通知說「新的選項」就是在說一件按不下去的事。
+ * 不推通知 —— 它在選單上是灰的，通知寫「新的選項」，寫的就是一件按不下去的事。
  */
 export function unlockTick(state) {
   state.unlocked = state.unlocked || {};
@@ -338,13 +338,13 @@ export async function gameLoop(state) {
     await selfHaltEvent(state);        // 紅隊報告第 41 頁讓對方送了一份通報給你（一場一次）
     /*
      * 三頁一次性的解說，順序就是玩家拿到它們的順序：L1 拿到對齊研究、
-     * L2 攤開風險組、L2 拿到紅隊演練。風險揭露那一頁的最後一段說了
-     * 「紅隊演練也在今天解鎖」，下一頁接著講它防的是什麼 —— 夾在中間的話
+     * L2 攤開風險組、L2 拿到紅隊演練。風險揭露那一頁的最後一段寫了
+     * 「紅隊演練也在今天解鎖」，下一頁接著寫它防的是什麼 —— 夾在中間的話
      * 那句話會指向一頁還沒出現的東西。
      */
-    await checkAlignUnlock(state);     // 跨進 L1 的那一季，講一次對齊是什麼
+    await checkAlignUnlock(state);     // 跨進 L1 的那一季，印一次對齊是什麼
     await checkRiskReveal(state);      // 跨進 L2 的那一季，風險組一次攤開
-    await checkRedteamUnlock(state);   // 同一季，講一次紅隊是什麼
+    await checkRedteamUnlock(state);   // 同一季，印一次紅隊是什麼
     await checkSafetyChain(state);
     await checkGrace(state, measuredLedger);
     await checkTakeoff(state);
@@ -381,7 +381,7 @@ export async function gameLoop(state) {
      * 內容裡有兩百多處直接寫 state.talent += 3 之類的，全部靠 clampAll 收尾；
      * 只要最後一個動它的人在本季最後一次 clampAll 之後，就會漏出去。
      * 實測 120 場有一場的人才跑到 104 —— 儀表板那一欄是 0~100，
-     * 玩家會看到「人才 104」。test/regression/determinism.test.mjs 守著這件事。
+     * 玩家會看到「人才 104」。test/regression/determinism.test.mjs 檢查這件事。
      */
     settleDebt(state, snap.debt);      // L2 之前，這一季安全債的淨增只算一半
     clampAll(state);

@@ -2,28 +2,19 @@
  * 風格規則 —— 從 Google Python Style Guide 轉譯過來的那幾條，手寫的掃描、ESLint 與 knip 各檢查其中幾條。
  *
  * 為什麼要有：命名、說明、版面與死碼這一類的約定寫錯了，沒有任何一條行為測試會紅，
- * 靠人記得會漏，所以寫成掃描。
+ * 靠人記得會漏，所以寫成掃描。每一條都是一處都不准有。
  *
- * 這一支自己掃 src/ 的，鎖 0 與鎖格式的那幾條（R 是規則的編號，不連號）：
+ * 這一支自己掃 src/ 的（R 是規則的編號，不連號；前兩條沒有編號）：
+ *   頂層匯出上面要有緊鄰的說明，只承認 JSDoc，也就是 /** 開頭的區塊註解（鎖 0）
+ *   程式碼行不超過 120 顯示欄（鎖 0）
  *   R10  每個模組的檔頭至少三行（鎖 0）
  *   R11  TODO 的格式（鎖格式）
  *   R19  縮排兩格、不用 tab（鎖 0）
- * 與兩條棘輪。棘輪不編號，名字就是它數的東西：
- *   沒有緊鄰說明的頂層匯出   檢查「頂層匯出上面要有緊鄰的說明」
- *   超過 120 欄的程式碼行     檢查「程式碼行不超過 120 顯示欄」
  * 交給 knip 的：R20 匯出要有別的檔案在用（一鍵檢查的「沒有人用的匯出」那一項）。
  * 交給 ESLint 的：R2、R3、R4、R7、R12、R18 import 的順序、R20 沒用到的 import 與常數條件、R21，
- * 以及 src/、test/、tools/、agi-race.mjs 四區都開的那一批。規則在倉庫根目錄的 eslint.config.mjs，
- * 每一條都是一處都不准有。npm test 不跑 ESLint：一鍵檢查（tools/check.mjs）的 ESLint 那一項跑它，
- * 任何一個檔多一處就不過，規則清單的體檢（每一條至少餵一段寫錯的程式，都要被報）也在那一項。
- *
- * 棘輪是「記下現況當基準，只准變好不准變差」，基準是各條 describe 裡的 BASE；鎖 0 是一個都不准有。
- * 棘輪的實測要恰好等於 BASE：多了紅、列出每一個；修掉了卻沒把 BASE 收下來也紅，訊息寫要收到幾 —— 不收，餘裕裡會悄悄長回來
- * （跟 ESLint 記數檔一樣只准往下收）。兩條棘輪各用 t.diagnostic 印一行「棘輪「超過 120 欄的程式碼行」上限 N 實測 N」：
- * 一鍵檢查（tools/check.mjs）跑三層時從 tap 收這一行，照引號裡的名字寫進 MAINTENANCE.md 產的那一張棘輪表
- * （tools/doc-blocks.mjs 的 RATCHETS 列著這兩個名字）。這一行的字改了，一鍵檢查的慢的區塊那一項就不過、印出是哪一個沒印。
- * ESLint 那一邊沒有上限要記，每一條都是一處都不准有；記數檔 eslint-suppressions.json
- * （每個檔、每條規則一個數）現在是空的。
+ * 以及 src/、test/、tools/、agi-race.mjs 四區都開的那一批。規則在倉庫根目錄的 eslint.config.mjs。
+ * npm test 不跑 ESLint：一鍵檢查（tools/check.mjs）的 ESLint 那一項跑它，任何一個檔多一處就不過，
+ * 規則清單的體檢（每一條至少餵一段寫錯的程式，都要被報）也在那一項。
  *
  * 這一支的規則判在骨架上，不判在原始碼的行上：src/ 有六千多行是內容（中文敘事字串與資料欄位），
  * `b: ['他說：「先做出來，再談安全。」']` 裡有逗號、冒號、括號與 if/for 這些字，但它一行程式碼都不是。
@@ -37,7 +28,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { classify } from '../../tools/classify.mjs';
-import { srcFiles, SRC_DIR } from '../helpers.mjs';
+import { report, srcFiles, SRC_DIR } from '../helpers.mjs';
 
 const LF = String.fromCharCode(10);
 const FILES = srcFiles();
@@ -62,18 +53,47 @@ for (const f of FILES) {
 
 /* ═══════════ 骨架上的小工具 ═══════════ */
 
-/* 頂層匯出：名字、宣告種類、行號 */
+/* 頂層匯出：名字、行號，與 export 在原始碼裡是第幾個字。一道 export 宣告好幾個名字的算一個；解構的沒有單獨的名字 */
 function exportsOf(f) {
   const { src, code } = SRC[f];
   const out = [];
-  for (const m of code.matchAll(/^export\s+(const|let|var|function|async function|class)\s+([\w$]+)\s*(=)?/gm)) {
-    out.push({ file: f, name: m[2], kw: m[1], line: lineOf(src, m.index), after: m.index + m[0].length });
+  for (const m of code.matchAll(/^export\s+(?:const|let|var|function|async function|class)\b[\s*]*([\w$]*)/gm)) {
+    out.push({ file: f, name: m[1] || '（解構）', line: lineOf(src, m.index), at: m.index });
   }
   return out;
 }
 const ALL_EXPORTS = FILES.flatMap(exportsOf);
 
-/* 每一行歸一類：邏輯／內容／結構／註解／空白。量寬度的那一條棘輪只量邏輯與結構兩類（程式碼那半邊）。 */
+/* 一個檔裡的每一段註解：開頭與結尾在原始碼裡是第幾個字（結尾是註解後面的第一個字）。沒有結尾的算到檔尾 */
+function commentsOf({ src, kind }) {
+  const out = [];
+  let from = kind.indexOf('m');
+  while (from >= 0) {
+    const block = src.startsWith('/*', from);
+    const close = src.indexOf(block ? '*/' : LF, from + 2);
+    const end = close < 0 ? src.length : close + (block ? 2 : 0);
+    out.push({ start: from, end });
+    from = kind.indexOf('m', end);
+  }
+  return out;
+}
+const COMMENTS = Object.fromEntries(FILES.map((f) => [f, commentsOf(SRC[f])]));
+
+/*
+ * 一個匯出上面有沒有緊鄰的說明。說明是一段 /** 開頭的區塊註解，自己開一行，最後一行就是 export 的上一行。
+ * 所以只看 export 前面的最後一段註解：它後面到 export 只准有一個換行，它前面到行首只准有空白。
+ */
+function hasDoc({ file, at }) {
+  const { src } = SRC[file];
+  const last = COMMENTS[file].findLast(({ end }) => end < at);
+  if (!last) return false;
+  const between = src.slice(last.end, at);
+  if (between.trim() || between.split(LF).length !== 2) return false;
+  const lineStart = src.lastIndexOf(LF, last.start) + 1;
+  return !src.slice(lineStart, last.start).trim() && /^\/\*\*(?!\/)/.test(src.slice(last.start, last.end));
+}
+
+/* 每一行歸一類：邏輯／內容／結構／註解／空白。量寬度的那一條只量邏輯與結構兩類（程式碼那半邊）。 */
 const LOGIC = /[(=]|=>|[+\-*/%<>!&|?]|\b(?:if|else|for|while|do|switch|case|catch|try|return|const|let|var|function|class|await|async|new|typeof|delete|throw|import|export|of|in)\b/;
 function lineKinds(f) {
   const { codeLines, kindLines } = SRC[f];
@@ -146,30 +166,19 @@ describe('掃描器自己', () => {
 
 describe('頂層匯出上面要有緊鄰的說明', () => {
   /*
-   * 判準是「不讀程式碼就寫得出呼叫」。這個專案的「為什麼」註解是教科書等級的
-   * （eraInflation 有 36 行寫著每一級的現實錨點，giftInflation 寫著三次調整各量到什麼），
-   * 缺的只有「這是什麼」那一層 —— 讀完 smallSpendInflation 的註解還是不知道它回傳倍率還是金額。
-   *
-   * 棘輪往下走的方式有兩條：補說明，或是沒有別的檔在用、根本不該 export（一鍵檢查的「沒有人用的匯出」那一項會報）。
+   * 判準是「不讀程式碼就寫得出呼叫」：說明寫這個匯出是什麼、回傳什麼，或什麼時候用。
+   * 只寫為什麼這樣算，讀的人還是不知道拿到的是倍率還是金額。
+   * 只承認 /** 開頭的：編輯器在用到這個名字的地方顯示的是這一種，/* 開頭的與 // 的都不顯示。
+   * 沒有別的檔在用的匯出不必補說明，把 export 拿掉（一鍵檢查的「沒有人用的匯出」那一項會報）。
    */
-  const BASE = 0;
-  test('沒有緊鄰說明的頂層匯出只准變少', (t) => {
+  test('每一個頂層匯出上面都緊鄰一段 /** */ 的說明（鎖 0）', () => {
     const bare = [];
-    for (const e of ALL_EXPORTS) {
-      const { raw, kindLines } = SRC[e.file];
-      const prev = raw[e.line - 2];
-      const prevKind = kindLines[e.line - 2] || '';
-      const ok = prev !== undefined && prev.trim() && prevKind.includes('m')
-        && (/\*\/\s*$/.test(prev.trim()) || /^\s*(?:\/\/|\/\*)/.test(prev));
-      if (!ok) bare.push(`${e.file}:${e.line} ${e.name}`);
+    for (const one of ALL_EXPORTS) {
+      if (hasDoc(one)) continue;
+      const above = (SRC[one.file].raw[one.line - 2] || '').trim();
+      bare.push(`${one.file}:${one.line} ${one.name}：上一行的結尾不是自己開一行的 /** */：${above.slice(0, 60) || '（空行）'}`);
     }
-    t.diagnostic(`棘輪「沒有緊鄰說明的頂層匯出」上限 ${BASE} 實測 ${bare.length}`);
-    assert.ok(bare.length >= BASE,
-      `沒有緊鄰說明的頂層匯出只剩 ${bare.length} 個，上限還寫 ${BASE}：把 test/contract/style.test.mjs 這一條的 BASE 收到 ${bare.length}`
-      + '（修掉的那幾個不收，會在餘裕裡悄悄長回來）');
-    assert.ok(bare.length <= BASE,
-      `沒有緊鄰說明的頂層匯出變成 ${bare.length} 個，上限 ${BASE}：新的那一個補上說明（全部 ${bare.length} 個照檔名列在底下）\n  `
-      + bare.join('\n  '));
+    assert.equal(bare.length, 0, report('頂層匯出上面沒有緊鄰的 /** */，補一句它是什麼、回傳什麼，或什麼時候用', bare));
   });
 });
 
@@ -225,8 +234,7 @@ describe('程式碼行不超過 120 顯示欄', () => {
    * import 的名單超過 120 欄，就在大括號裡換行。R10 與 module-headers.test.mjs 從檔案開頭往下找檔頭，
    * 一道 import 寫成幾行都整道略過。
    */
-  const BASE = 0;
-  test('超過 120 欄的程式碼行只准變少', (t) => {
+  test('沒有一行程式碼超過 120 顯示欄（鎖 0）', () => {
     const over = [];
     for (const f of FILES) {
       const kinds = lineKinds(f);
@@ -234,16 +242,10 @@ describe('程式碼行不超過 120 顯示欄', () => {
       kinds.forEach((k, i) => {
         if (k !== 'logic' && k !== 'structure') return;
         const w = displayWidth(raw[i]);
-        if (w > 120) over.push(`${f}:${i + 1}（${w} 欄）`);
+        if (w > 120) over.push(`${f}:${i + 1}：${w} 欄`);
       });
     }
-    t.diagnostic(`棘輪「超過 120 欄的程式碼行」上限 ${BASE} 實測 ${over.length}`);
-    assert.ok(over.length >= BASE,
-      `超過 120 欄的程式碼行只剩 ${over.length} 行，上限還寫 ${BASE}：把 test/contract/style.test.mjs 這一條的 BASE 收到 ${over.length}`
-      + '（修掉的那幾行不收，會在餘裕裡悄悄長回來）');
-    assert.ok(over.length <= BASE,
-      `超過 120 欄的程式碼行變成 ${over.length} 行，上限 ${BASE}：新的那一行縮到 120 欄以內（全部 ${over.length} 行照檔名列在底下）\n  `
-      + over.join('\n  '));
+    assert.equal(over.length, 0, report('程式碼行超過 120 顯示欄，折成幾行', over));
   });
 });
 

@@ -402,67 +402,6 @@ export function claimsOf(txt) {
 }
 
 /*
- * 逐檔記帳的棘輪。記帳是 test/contract/ratchet-counts.json，一條棘輪一份「檔 → 幾處」，鍵是那一條棘輪的名字
- * （棘輪不編號，名字寫的就是它數什麼，例如「名字超過 60 字的測試」）；hits 是實測的每一處 { file, line, what }。
- * 每一支的實測要恰好等於記的：多了列那一支的每一處，少了印出那一支要收到幾 ——
- * 只記一個總數的話，一處從這一支搬到那一支照樣是綠的，多了的時候也點不到是哪一支。
- * 鍵不對的兩種也寫出來：記帳最上層沒有這個名字（名字寫錯了，或棘輪改了名字、記帳沒跟著改），那一份整份當 0；
- * 記帳底下的檔路徑指到已經不在的檔（搬走、改名、刪掉，或路徑寫錯了），而實測多出一支記帳沒有的 ——
- * 多半是搬了檔、鍵沒跟著換，訊息寫把哪一個舊鍵改成哪一個新路徑。
- * 印一行「棘輪「名字」上限 N 實測 N」（各支加起來）；回傳不一樣的地方寫成的訊息，都一樣回空字串。
- */
-export const COUNTS = 'test/contract/ratchet-counts.json';
-export function countsByFile(t, name, hits) {
-  const LF = String.fromCharCode(10);
-  const rootDir = fileURLToPath(ROOT);
-  const all = JSON.parse(fs.readFileSync(path.join(rootDir, COUNTS), 'utf8'));
-  const named = Object.hasOwn(all, name);
-  const kept = Object.assign(Object.create(null), named ? all[name] : {});
-  const got = Object.create(null);
-  for (const hit of hits) got[hit.file] = (got[hit.file] || 0) + 1;
-  t.diagnostic('棘輪「' + name + '」上限 ' + Object.values(kept).reduce((a, b) => a + b, 0) + ' 實測 ' + hits.length);
-  /* 記帳裡指到已經不在的檔的鍵，與實測有、記帳沒有的檔：兩邊各一支、數一樣，多半是同一支搬了 */
-  const gone = Object.keys(kept).filter((file) => !fs.existsSync(path.join(rootDir, file))).sort();
-  const fresh = Object.keys(got).filter((file) => !Object.hasOwn(kept, file)).sort();
-  const pairOf = (file, pool, count) => {
-    const same = pool.filter((one) => one !== file && count(one) === count(file));
-    return same.length === 1 ? same[0] : '';
-  };
-  const heads = [];
-  const lines = [];
-  for (const file of [...new Set([...Object.keys(kept), ...Object.keys(got)])].sort()) {
-    const was = kept[file] || 0;
-    const now = got[file] || 0;
-    if (now === was && now) continue;
-    heads.push(file + ' 記 ' + was + ' 處、實測 ' + now + ' 處');
-    if (now > was) {
-      lines.push('多了 ' + file + '：記 ' + was + ' 處、實測 ' + now + ' 處，那一支的每一處：');
-      for (const hit of hits.filter((one) => one.file === file).sort((a, b) => a.line - b.line)) {
-        lines.push('  ' + hit.file + ':' + hit.line + '  ' + hit.what);
-      }
-      if (named && !was && gone.length) {
-        const old = pairOf(file, gone, (one) => (one === file ? now : kept[one]));
-        lines.push('  記帳沒有這一支。要是它是從別處搬來或改名來的，把記帳「' + name + '」底下舊路徑的鍵改成「' + file + '」、數照實測'
-          + (old ? '：記的數一樣、檔已經不在的是「' + old + '」' : '；記帳裡指到不在的檔的鍵有 ' + gone.map((one) => '「' + one + '」').join('、')));
-      }
-    } else if (gone.includes(file)) {
-      const moved = pairOf(file, fresh, (one) => (one === file ? was : got[one]));
-      lines.push('少了 ' + file + '：這一支已經不在（記 ' + was + ' 處），記帳的鍵是舊路徑或寫錯了。'
-        + (moved ? '搬成了「' + moved + '」的話，把鍵改成它；' : '搬了或改名的話，把鍵改成新路徑；')
-        + '真的刪掉了，把記帳「' + name + '」底下的「' + file + '」那一列刪掉');
-    } else lines.push('少了 ' + file + '：記 ' + was + ' 處、實測 ' + now + ' 處。把記帳「' + name + '」底下的「' + file + '」' + (now ? '收到 ' + now : '那一列刪掉'));
-  }
-  if (!heads.length) return '';
-  const key = !named ? '；記帳最上層沒有「' + name + '」這一份，整份當 0（鍵寫錯了，或棘輪改了名字、記帳沒跟著改）'
-    : gone.length && fresh.length ? '；記帳有 ' + gone.length + ' 個鍵指到已經不在的檔，多半是搬了檔、鍵沒跟著換' : '';
-  return name + '（每一支只准變少）跟記帳不一樣：' + heads.slice(0, 3).join('、') + (heads.length > 3 ? ' 等 ' + heads.length + ' 支' : '') + key
-    + LF + '（記帳在 ' + COUNTS + ' 的「' + name + '」底下：多了的改掉；少了的把那一支記的收下來，不收，修掉的那幾處會在餘裕裡悄悄長回來）'
-    + (named ? '' : LF + '  記帳最上層現在有：' + Object.keys(all).map((one) => '「' + one + '」').join('、')
-      + '。名字跟這一條交給 countsByFile 的「' + name + '」一字不差才找得到')
-    + LF + '  ' + lines.join(LF + '  ');
-}
-
-/*
  * ── 掃很多處、把違規列成清單的測試，紅的時候怎麼印 ─────────────────────────
  *
  * 呼叫端寫 assert.equal(bad.length, 0, report(標題, bad))：bad 是只往裡面加的陣列（const bad = []; 之後只 push），

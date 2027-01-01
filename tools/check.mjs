@@ -14,18 +14,18 @@
  *                           有 .git 的樹掃 git ls-files 印的檔，沒有 .git 的照 .gitignore 判
  *   快  快的區塊與衝突記號  tools/doc-blocks.mjs：文件裡產的快的區塊跟樹一致、記號成對、沒有合併衝突的記號
  *   快  畫面                agi-race.mjs --audit --cols 98 印的判定：超寬的行 0、各項 ✓、沒有 AUDIT ERROR
- *   快  ESLint              eslint .，跟 npm run lint 同一個指令；再餵一份故意寫錯的程式，設定檔裡的規則被拿掉或改鬆就不過。
- *                           npm test 不跑 ESLint，檢查這一塊的只有這一項
+ *   快  ESLint              eslint .，跟 npm run lint 同一個指令；再餵一份故意寫錯的程式，設定檔裡的規則被拿掉或改鬆就不過；
+ *                           倉庫根目錄有 eslint-suppressions.json 也不過。npm test 不跑 ESLint，檢查這一塊的只有這一項
  *   快  型別檢查            typescript 照 tsconfig.json 查 src/ 與進入點：忘了 import、import 了來源沒有的名字、
  *                           呼叫多給引數、對字串或陣列叫沒有的方法；再查幾段故意寫錯的程式，設定改鬆到有一段沒報就不過；
  *                           src/ 的檔或進入點寫了 @ts-nocheck 或 @ts-ignore 也不過
  *   快  沒有人用的匯出      knip 照 knip.jsonc 查 src/：沒有別的檔在用的匯出、沒有人載入的模組；再替每一個模組多加一個沒有人用的
  *                           匯出，有一個模組沒被報就不過，印是哪一支檔載入它的寫法 knip 讀不出
- *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
- *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
- *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
+ *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數與 balance.test.mjs 印的兩行：
+ *                           這一次判的界、三段各自的十個數字
+ *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、44 欄超寬的行、平衡三段、
  *                           說明梯子的登場 cap（tools/debut.mjs）；平衡的區間記下來的界（balance-bands.json）跟這一次判的一致。
- *                           條數、棘輪、平衡三段與界用的是測試那一項收的，這一項不再跑一次模擬
+ *                           條數、平衡三段與界用的是測試那一項收的，這一項不再跑一次模擬
  *   慢  傳奇可達            tools/check-legends.mjs 每種玩法 200 場、定種子：一位傳奇三種玩法都出不來，這一項就失敗
  *   慢  啟動器              dash 照 POSIX sh 真的跑一次 play.sh --levels；有 .git 的樹上 play.sh 在索引裡是可執行的；
  *                           play.sh 找不到 node 時印的兩道安裝指令跟 README.md 那兩行逐字相同
@@ -235,8 +235,8 @@ function audit() {
   return { ok: !bad.length, note, detail: bad };
 }
 
-/* 規則清單的體檢。eslint . 只看違規數等於記數檔：設定檔裡的一條規則被拿掉或改鬆，現在 0 處的那幾條拿掉之後
-   還是 0 處，它照樣過。所以把故意寫錯的程式用 --stdin 餵給 ESLint（不在樹裡放寫錯的檔：放了會被 eslint . 掃到），
+/* 規則清單的體檢。樹上一處違規都沒有，所以設定檔裡的一條規則被拿掉或改鬆，eslint . 照樣通過。
+   這裡把故意寫錯的程式用 --stdin 餵給 ESLint（不在樹裡放寫錯的檔：放了會被 eslint . 掃到），
    風格規則交給 ESLint 的每一條至少一段，每一段都要被報。
    檔名放在 src/ 底下一層的資料夾：那幾條只掃 src/，範圍被改窄成只看最上層也會不過。
    判的是那一段有沒有被報、不看是哪一條規則報的：換一條規則檢查同一件事，照樣過 */
@@ -244,6 +244,15 @@ const PROBE_FILE = 'src/core/eslint-probe.mjs';
 const PROBES = [
   ['R2 大寫的名字是函式（function 宣告）', ['export function SHOUT() { return 1; }']],
   ['R2 大寫的名字是函式（const 接箭頭）', ['export const YELL = () => 1;']],
+  /* 這兩段都呼叫了那支函式：沒有人呼叫的話，no-unused-vars 也會報，R2 改回只看匯出就看不出來 */
+  ['R2 大寫的名字是函式（function 宣告，沒有匯出）', [
+    'function BARK() { return 1; }',
+    'export const barked = BARK();']],
+  ['R2 大寫的名字是函式（const 接箭頭，寫在函式裡面）', [
+    'export function howls() {',
+    '  const HOWL = () => 1;',
+    '  return HOWL();',
+    '}']],
   ['R3 白名單以外的單字元名字', ['export const q = 1;']],
   ['R4 匯出的名字以型別結尾（變數）', ['export const countNum = 1;']],
   ['R4 匯出的名字以型別結尾（函式）', ['export function nameStr() { return 1; }']],
@@ -306,19 +315,23 @@ function eslintProbes(bin) {
   ...missed.map(({ what, first }) => '  ' + what + '：' + first)];
 }
 
-/* ESLint：跟 npm run lint 同一個指令掃一遍，再做規則清單的體檢 */
+/* ESLint：跟 npm run lint 同一個指令掃一遍，再做規則清單的體檢。ESLint 讀到倉庫根目錄的 SUPPRESSIONS，寫在裡面的違規就不報；
+   每一條規則都是一處都不准有，所以那個檔在，這一項就不過，裡面是空的也一樣 */
+const SUPPRESSIONS = 'eslint-suppressions.json';
 function eslint() {
   const gone = notInstalled(['eslint', 'eslint-plugin-simple-import-sort']);
   if (gone) return gone;
   const bin = path.join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js');
   const r = node([bin, '.']);
-  const meaning = {
-    1: '1 是有違規，或某個檔某條規則比 eslint-suppressions.json 記的多',
-    2: '2 是記數檔記的比實際多（照底下那一句跑 npm run lint -- --prune-suppressions），或設定檔本身寫壞了',
-  }[r.status];
+  const meaning = { 1: '1 是有違規', 2: '2 是設定檔寫壞了，或 ESLint 自己出錯' }[r.status];
+  const kept = fs.existsSync(path.join(ROOT, SUPPRESSIONS));
   const missed = eslintProbes(bin);
-  const detail = [...missed, ...(r.status === 0 ? [] : [meaning, ...linesOf(r.out)].filter(Boolean))];
-  return { ok: !detail.length && r.status === 0, note: 'exit code ' + r.status
+  const detail = [
+    ...(kept ? ['倉庫根目錄有 ' + SUPPRESSIONS + '：寫在裡面的違規 ESLint 不報。把這個檔刪掉，再照 npm run lint 印的改程式'] : []),
+    ...missed,
+    ...(r.status === 0 ? [] : [meaning, ...linesOf(r.out)].filter(Boolean)),
+  ];
+  return { ok: !detail.length && r.status === 0, note: 'exit code ' + r.status + (kept ? '；有 ' + SUPPRESSIONS : '')
     + (missed.length ? '；規則清單的體檢沒過' : '；故意寫錯的 ' + PROBES.length + ' 段都報了'), detail };
 }
 
@@ -404,7 +417,7 @@ function types() {
       + (missed.length ? '；設定的體檢沒過' : '；故意寫錯的 ' + TYPE_PROBES.length + ' 段都報了') };
 }
 
-/* 給 knip 的旗標。--no-suppressions 是一處都不准有：knip 也有記帳的檔，不用它 */
+/* 給 knip 的旗標。knip 也可以把現有的違規寫進一個檔、之後不報；--no-suppressions 讓它不讀那個檔，一處都不准有 */
 const KNIP = ['--include', 'files,exports', '--no-suppressions', '--no-progress'];
 /* 在暫存資料夾 dir 跑一次 knip，回傳它報了哪幾個檔。--no-gitignore：暫存資料夾要是在別的 git 倉庫裡面，
    knip 會照那個倉庫的 .gitignore 少看檔 */
@@ -522,12 +535,9 @@ function failuresOf(tap) {
   return out;
 }
 
-/* 測試那一項順便收的數，給慢的區塊那一項：三層各幾條、平衡三段、測試用 t.diagnostic 印的棘輪
-   （「棘輪「超過 120 欄的程式碼行」上限 43 實測 43」這種一行，tap 裡是 # 開頭的一行）。鍵是引號裡的名字，
-   寫的就是它數什麼；慢的區塊照名字取它要的那幾個。測試沒過就不收：沒過的那一次數的不算數 */
-const measured = { tests: null, ratchets: null, bands: null, balance: null, why: {} };
-const RATCHET = /^\s*# 棘輪「([^「」]+)」上限 (-?[0-9]+) 實測 ([0-9]+)\s*$/gm;
-/* balance.test.mjs 的 BB1 過了才印的兩行：平衡的區間這一次判的界（名字 → [下界, 上界] 的 JSON）；
+/* 測試那一項順便收的數，給慢的區塊那一項：三層各幾條、平衡三段與這一次判的界。測試沒過就不收：沒過的那一次數的不算數 */
+const measured = { tests: null, bands: null, balance: null, why: {} };
+/* balance.test.mjs 的 BB1 過了才用 t.diagnostic 印的兩行（tap 裡是 # 開頭）：平衡的區間這一次判的界（名字 → [下界, 上界] 的 JSON）；
    三段各自的十個數字（種子 1、301、601 各 300 場，跟 tools/balance.mjs --json 印的同一個形狀，三份排成一個陣列）。
    三段九百場測試本來就要跑，這裡收它算的，一次一鍵檢查只跑這一次 */
 const BANDS = /^\s*# 平衡的區間 (\{.*\})\s*$/m;
@@ -538,7 +548,6 @@ function tests() {
   const bad = [];
   const parts = [];
   const counts = {};
-  const seen = Object.create(null);
   let judged = null;
   let played = null;
   let total = 0;
@@ -556,7 +565,6 @@ function tests() {
     const [pass, fail, cancelled] = [num('pass'), num('fail'), num('cancelled')];
     total += pass || 0;
     counts[layer] = pass;
-    for (const m of r.stdout.matchAll(RATCHET)) seen[m[1]] = { base: +m[2], now: +m[3] };
     judged = judged || BANDS.exec(r.stdout);
     played = played || SEGMENTS.exec(r.stdout);
     parts.push(layer + ' ' + pass + ' 條 ' + sec + ' 秒');
@@ -567,12 +575,11 @@ function tests() {
     }
   }
   if (bad.length) {
-    for (const key of ['tests', 'ratchets', 'bands', 'balance']) {
-      measured.why[key] = '測試那一項沒過：條數、棘輪實測、平衡三段與這一次判的界不收';
+    for (const key of ['tests', 'bands', 'balance']) {
+      measured.why[key] = '測試那一項沒過：條數、平衡三段與這一次判的界不收';
     }
   } else {
     measured.tests = counts;
-    measured.ratchets = seen;
     if (judged) measured.bands = JSON.parse(judged[1]);
     else measured.why.bands = 'balance.test.mjs 的 BB1 沒印「平衡的區間」那一行';
     if (played) measured.balance = JSON.parse(played[1]);
@@ -581,7 +588,7 @@ function tests() {
   return { ok: !bad.length, note: '共 ' + total + ' 條（' + parts.join('、') + '）', detail: bad };
 }
 
-/* 慢的區塊：說明梯子的登場 cap（tools/debut.mjs --json）與 44 欄的 --audit 在這裡量，條數、棘輪、平衡三段與這一次判的界
+/* 慢的區塊：說明梯子的登場 cap（tools/debut.mjs --json）與 44 欄的 --audit 在這裡量，條數、平衡三段與這一次判的界
    用測試那一項收的；量好交給 tools/doc-blocks.mjs 比或寫回。量不到的那一塊不比、不寫，這一項就不過 */
 function slowBlocks() {
   const bad = [];
@@ -599,7 +606,6 @@ function slowBlocks() {
   if (a.status !== 0 || !wide) measured.why.audit46 = '--audit --cols 46 的 exit code 是 ' + a.status + (wide ? '' : '、找不到「超寬的行：N」');
   const res = docBlocks({ write, slow: {
     tests: measured.tests,
-    ratchets: measured.ratchets,
     audit46: a.status === 0 && wide ? +wide[1] : null,
     balance: measured.balance,
     bands: measured.bands,

@@ -207,9 +207,7 @@ async function infoMenu(state) {
       title: '查看資訊　' + C.gray + '（不消耗時間）' + C.reset,
       allowQuit: false,
       items: [
-        { label: '對手', value: 'rivals',
-          hint: C.gray + aliveRivals(state).length + ' 家' +
-                alliedTag(state) + C.reset,
+        { label: '對手', value: 'rivals', hint: C.gray + aliveRivals(state).length + ' 家' + alliedTag(state) + C.reset,
           tag: '他們是誰、他們現在怎麼看你，以及你在他們眼裡累積了什麼。' },
         { label: '團隊名冊', hint: C.gray + researchers(state).length + ' 位具名研究員' + C.reset, value: 'roster' },
         { label: '發展時間線', hint: C.gray + state.timeline.length + ' 項紀錄' + C.reset, value: 'timeline' },

@@ -143,7 +143,8 @@ async function displaySettings() {
           hint: C.gray + (SAFE ? '你的終端似乎沒問題' : '如果上面有折行或沒切齊，選這個') + C.reset,
           tag: 'ASCII 相容模式會把畫線與圖示換成必定佔一欄的符號，犧牲一點美觀換取正確對齊。',
           value: 'toggle' },
-        { label: '就這樣，返回', value: 'back' },
+        { label: '就這樣，返回',
+          value: 'back' },
       ],
     });
     if (picked === 'toggle') setSafe(!SAFE);

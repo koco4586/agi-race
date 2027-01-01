@@ -1584,8 +1584,16 @@ const SELF_TEXT = {
     ],
     question: '第 41 條：停，還是不停？',
   },
-  stop: { label: '停下這一輪', hint: '履約 +6　能力回退', tag: '鑰匙轉下去，停下的是自己的那一輪。' },
-  keep: { label: '不停，繼續跑', hint: C.red + '對方可以自己轉鑰匙' + C.reset, tag: '「不停」也要簽名，簽在同一行。' },
+  stop: {
+    label: '停下這一輪',
+    hint: '履約 +6　能力回退',
+    tag: '鑰匙轉下去，停下的是自己的那一輪。'
+  },
+  keep: {
+    label: '不停，繼續跑',
+    hint: C.red + '對方可以自己轉鑰匙' + C.reset,
+    tag: '「不停」也要簽名，簽在同一行。'
+  },
   halted: {
     kicker: '歷史級抉擇 · 四點十五分',
     title: '鑰匙轉下去，停下的是你們自己',

@@ -21,7 +21,8 @@ export const ORACLE = 'Χρησμός';
 export const ORACLE_ORIGIN_PARA = Object.assign(Object.create(null), {
   hangzhou: ['那一晚，最早拿你們權重做東西的那一批人，有一大半在同一個聊天群組裡看直播。',
     '董事會那幾位老合夥人，在老公司的會議室裡看，投影打在當年看報表的那面牆上。'],
-  taipei: ['那一晚，島上幾所大學的系館都沒有熄燈，直播投在教室的白板上。', '第一個投資人沒有到場。他傳來一則訊息，只有兩個字：到了。'],
+  taipei: ['那一晚，島上幾所大學的系館都沒有熄燈，直播投在教室的白板上。',
+    '第一個投資人沒有到場。他傳來一則訊息，只有兩個字：到了。'],
 });
 /* 那一段加一個空行（查不到的開局是空陣列），接在三頁的命名那一段前面 */
 const originPara = (state) => (ORACLE_ORIGIN_PARA[state.origin] ? [...ORACLE_ORIGIN_PARA[state.origin], ''] : []);

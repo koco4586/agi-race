@@ -228,7 +228,8 @@ export function recruitPage(state, member) {
     items: [
       { label: '收下這個人', value: 'yes', hint: C.gray + usd(ask) + C.reset,
         tag: lineOf(state, member), disabled: state.money < ask, reason: '資金不足' },
-      { label: '婉拒', value: 'no', tag: '你現在有更急的事要做。' },
+      { label: '婉拒', value: 'no',
+        tag: '你現在有更急的事要做。' },
     ],
   };
 }

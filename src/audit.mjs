@@ -668,9 +668,11 @@ function hangzhouRegional(hz, menuAt, check) {
   const choice = { title: '你要怎麼做？', confirm: 'number', allowQuit: false, back: noBack };
   const acted = { ...hz, acts: { ...hz.acts, lobby: 2 } };
   const echoes = [
-    { ...acted, chose: { ...hz.chose, senator_visit: 0, ratepayer: 2, town_water: 0, api_distill: 1, grid_curtail: 1,
-      neighbor_hum: 2, robocall: 0, deepfake_ceo: 1 } },
-    { ...acted, chose: { ...hz.chose, town_water: 2, robocall: 2, deepfake_ceo: 2 } },
+    { ...acted,
+      chose: { ...hz.chose, senator_visit: 0, ratepayer: 2, town_water: 0, api_distill: 1, grid_curtail: 1,
+        neighbor_hum: 2, robocall: 0, deepfake_ceo: 1 } },
+    { ...acted,
+      chose: { ...hz.chose, town_water: 2, robocall: 2, deepfake_ceo: 2 } },
   ];
   /** @type {[any[], string, number][]} */
   const pages = [[MINOR, 'senator_visit', 0], [MINOR, 'town_water', 0], [MINOR, 'state_vs_fed', 0],
@@ -1209,7 +1211,8 @@ function midgameState() {
       note: sampleGame.dawn.name + ' 能力 21.3' },
     { y: 2033, q: 1, kind: 'historic', text: ORACLE + ' 發表：最聰明，而且最有把握',
       note: '就緒度 83%　這一次那句話有數字當證據' },
-    { y: 2033, q: 2, kind: 'crimson', text: '沒有簽署全球共管協議', note: '公信力拿去綁住了對手' },
+    { y: 2033, q: 2, kind: 'crimson', text: '沒有簽署全球共管協議',
+      note: '公信力拿去綁住了對手' },
   ];
   recomputeRisk(sampleGame);
   return sampleGame;

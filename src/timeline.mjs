@@ -160,7 +160,8 @@ export async function postEnding(state, back) {
       items: [
         { label: '回顧發展時間線', hint: C.gray + state.timeline.length + ' 項紀錄' + C.reset, value: 'tl',
           tag: 'Prophecy 與這個世界，從 2026 年走到現在的每一步。' },
-        { label: '研究考據', value: 'refs', tag: '遊戲裡每個機制背後的真實論文。' },
+        { label: '研究考據', value: 'refs',
+          tag: '遊戲裡每個機制背後的真實論文。' },
         { label: '回到主選單', value: 'back' },
       ],
     });

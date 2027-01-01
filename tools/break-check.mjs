@@ -2,9 +2,9 @@
 /*
  * 機械關： node tools/break-check.mjs <清單.json> [--work <資料夾>]
  *
- * 一條測試說它守著一件事，就交一筆「把哪一處改壞、哪幾條該紅」。這一支真的改壞、只跑點名的那幾支測試檔、
- * 核對該紅的紅了沒有，印紅的那一條訊息的第一行。說會紅、其實沒紅的那一筆，結束碼 1、點到是哪一筆。
- * 清單的寫法與怎麼讀它印的，在 MAINTENANCE 的『會擋你的東西』測試那一段。
+ * 一條測試的名字寫它檢查哪一件事，就交一筆「把哪一處改壞、哪幾條該紅」。這一支真的改壞、只跑清單列的那幾支測試檔、
+ * 核對該紅的紅了沒有，印紅的那一條訊息的第一行。清單寫會紅、其實沒紅的那一筆，結束碼 1、點到是哪一筆。
+ * 清單的寫法與怎麼讀它印的，在 MAINTENANCE 的『檢查與測試』測試那一段。
  *
  * 清單是一個 JSON 陣列，一筆一個物件：
  *   id     這一筆的名字，印的就是它
@@ -16,17 +16,17 @@
  *   改那一份、跑那一份、跑完刪掉；
  *   副本開在 --work 給的資料夾底下，沒給就是作業系統的暫存資料夾。那個資料夾在這一棵裡面，一筆都不跑、結束碼 2：
  *   副本會被抄進自己，中途停下來的話改壞的檔就留在工作區；
- *   清單裡的路徑不准是絕對路徑、不准帶 ..，寫檔之前再核一次落點在副本裡；跑完核清單點名的檔在這一棵裡一個位元組都沒變。
+ *   清單裡的路徑不准是絕對路徑、不准帶 ..，寫檔之前再核一次落點在副本裡；跑完核清單列出的檔在這一棵裡一個位元組都沒變。
  *
- * 跑法：先在一份沒改的副本把點名的每一支測試檔跑一次，點名的每一條都要恰好對到一條、而且是綠的
- * （改壞之前就紅的，改壞之後紅了也不算數）；再一筆一筆改壞、跑。沒點名卻紅了的印條數，不算沒過。
- * 改壞之後那一支載不起來、點名的那一條沒跑到，算沒紅：說它守的是那一條，不是整支檔。
+ * 跑法：先在一份沒改的副本把清單列的每一支測試檔跑一次，清單列的每一條都要恰好對到一條、而且是綠的
+ * （改壞之前就紅的，改壞之後紅了也不算數）；再一筆一筆改壞、跑。清單沒列卻紅了的印條數，不算沒過。
+ * 改壞之後那一支載不起來、清單列的那一條沒跑到，算沒紅：該紅的是那一條，不是整支檔。
  * 跑測試的子行程帶 AGI_MUTATING=1（跟 tools/mutate.mjs 一樣），不帶 GOOD、REG、SAFE、TGT、TRACE。帶著它跳過的只有一條：
- * mutate-anchors.test.mjs 守 tools/mutate.mjs 每一筆 from 的那一條。測試一個套件都不用，副本不必裝。
- * 點名被跳過的，改壞之前就算被跳過，那一筆不跑、算沒照宣稱。一支檔跑超過 RUN_TIMEOUT 判不出紅沒紅，算沒過。
+ * mutate-anchors.test.mjs 檢查 tools/mutate.mjs 每一筆 from 的那一條。測試一個套件都不用，副本不必裝。
+ * 清單列了被跳過的測試，那一筆改壞之前就算被跳過、不跑，算沒照清單。一支檔跑超過 RUN_TIMEOUT 判不出紅沒紅，算沒過。
  *
- * 結束碼：每一筆都照宣稱紅了是 0；有一筆沒照宣稱（沒紅、對不到那一條、改壞之前就紅、from 不是恰好一次、跑不完）是 1；
- * 參數、清單的形狀或副本的位置不對，一筆都不跑，是 2；跑到一半它自己出錯（抄檔、刪檔被擋這一類），判不出來，也是 2。零相依。
+ * 結束碼：每一筆都照清單紅了是 0；有一筆沒照清單（沒紅、對不到那一條、改壞之前就紅、from 不是恰好一次、跑不完）是 1；
+ * 參數、清單的形狀或副本的位置不對，一筆都不跑，是 2；跑到一半它自己出錯（抄檔、刪檔失敗這一類），判不出來，也是 2。零相依。
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -37,14 +37,14 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LF = String.fromCharCode(10);
-/* 跑到一半它自己出錯（讀不到 .gitignore、抄檔或刪檔被擋）：不是哪一筆沒照宣稱，是判不出來，結束碼跟「沒照宣稱」分開 */
+/* 跑到一半它自己出錯（讀不到 .gitignore、抄檔或刪檔失敗）：不是哪一筆沒照清單，是判不出來，結束碼跟「沒照清單」分開 */
 process.on('uncaughtException', (err) => {
   console.log('✗ 判不出來：它自己出錯了（' + String(err && err.message ? err.message : err).split(LF)[0] + '）；'
     + '這一次的結果不算，暫存資料夾裡 break-check- 開頭的副本若還在可以刪');
   process.exit(2);
 });
 const RUN_TIMEOUT = 300000;   // 一支測試檔最多跑幾毫秒：改壞之後卡住的不讓整個關跟著卡
-/* 副本不抄的頂層資料夾：.git、node_modules，與 .gitignore 裡整個資料夾忽略的那幾行（只認「名字/」這一種寫法，其餘照抄） */
+/* 副本不抄的頂層資料夾：.git、node_modules，與 .gitignore 裡整個資料夾忽略的那幾行（只處理「名字/」這一種寫法，其餘照抄） */
 const IGNORED = fs.existsSync(path.join(ROOT, '.gitignore'))
   ? fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8').split(LF).map((line) => line.trim())
     .filter((line) => /^[A-Za-z0-9_.$-]+[/]$/.test(line)).map((line) => line.slice(0, -1))
@@ -209,7 +209,7 @@ function runFile(dest, file) {
   }
   return { sec, tests, error: '' };
 }
-/* 點名的一條對到 tap 裡的哪幾條：名字一樣，或以「代號 」開頭 */
+/* 清單列的一條對到 tap 裡的哪幾條：名字一樣，或以「代號 」開頭 */
 const matches = (tests, name) => tests.filter((one) => one.name === name || one.name.startsWith(name + ' '));
 
 /* ── 主流程 ── */
@@ -238,7 +238,7 @@ for (const one of list) {
   if (why.length) unusable[one.id] = why;
 }
 console.log('改壞之前：' + files.length + ' 支測試檔跑過（' + ((Date.now() - t0) / 1000).toFixed(1) + ' 秒）'
-  + (Object.keys(unusable).length ? '，' + Object.keys(unusable).length + ' 筆點名的那幾條不成立' : '，點名的每一條都在、都是綠的'));
+  + (Object.keys(unusable).length ? '，' + Object.keys(unusable).length + ' 筆列的那幾條測試不成立' : '，清單列的每一條都在、都是綠的'));
 
 const failed = [];
 for (const one of list) {
@@ -264,8 +264,8 @@ for (const one of list) {
       for (const want of one.red) {
         const run = runs[want.file];
         const hit = matches(run.tests, want.name);
-        if (!hit.length) why.push('說會紅、改壞之後沒跑到：' + want.file + '「' + want.name + '」' + (run.error ? '（' + run.error + '）' : ''));
-        else if (hit[0].ok) why.push('說會紅、其實沒紅：' + want.file + '「' + want.name + '」');
+        if (!hit.length) why.push('清單寫會紅、改壞之後沒跑到：' + want.file + '「' + want.name + '」' + (run.error ? '（' + run.error + '）' : ''));
+        else if (hit[0].ok) why.push('清單寫會紅、其實沒紅：' + want.file + '「' + want.name + '」');
         else shown.push(hit[0].name + '：' + (hit[0].error || '（沒有訊息）'));
       }
       for (const [file, run] of Object.entries(runs)) {
@@ -281,18 +281,18 @@ for (const one of list) {
     failed.push(one.id);
     console.log('✗ ' + one.id + '  ' + why.join('；') + '（' + sec + '）');
   } else {
-    console.log('✓ ' + one.id + '  該紅的 ' + one.red.length + ' 條都紅了' + (extra ? '，沒點名卻紅的 ' + extra + ' 條' : '') + '（' + sec + '）');
+    console.log('✓ ' + one.id + '  該紅的 ' + one.red.length + ' 條都紅了' + (extra ? '，清單沒列卻紅的 ' + extra + ' 條' : '') + '（' + sec + '）');
   }
   for (const line of shown) console.log('    ' + line);
 }
 
 const changed = Object.entries(before).filter(([file, sum]) => sha(path.join(ROOT, file)) !== sum).map(([file]) => file);
 if (changed.length) {
-  console.log('✗ 這一棵裡被點名的檔變了：' + changed.join('、') + '（這一支不寫這一棵；是跑的時候有別的東西在改它）');
+  console.log('✗ 這一棵裡被列出的檔變了：' + changed.join('、') + '（這一支不寫這一棵；是跑的時候有別的東西在改它）');
   process.exitCode = 1;
 } else if (failed.length) {
-  console.log('✗ 沒照宣稱 ' + failed.length + ' 筆：' + failed.join('、'));
+  console.log('✗ 沒照清單 ' + failed.length + ' 筆：' + failed.join('、'));
   process.exitCode = 1;
 } else {
-  console.log('✓ ' + list.length + ' 筆都照宣稱紅了');
+  console.log('✓ ' + list.length + ' 筆都照清單紅了');
 }

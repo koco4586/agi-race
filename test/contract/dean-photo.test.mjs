@@ -5,14 +5,14 @@
  * （storylines/cancer.mjs 的 CANCER_FOLLOWUPS.paed_onc_result 無償版）。
  * 那一頁演出那一刻記 state.cancerPhotoTurn，他的 cond 讀它：照片演在 turn T，他最早在 T + 2。
  *
- * 守三件事：
+ * 檢查三件事：
  *   N1  cond 的邊界：照片沒演（−1）不來、T 與 T + 1 不來、T + 2 起來、成本價那一版不來
  *   N2  照片那一頁記時點：無償那一支寫 turn、回傳的結算句不變；成本價那一支不寫
  *   N3  每季的傳奇檢查（legends.mjs 的 checkOtherLegends）真的讀它：T + 1 不給、T + 2 給
  *       （到來那一頁是抉擇，按 1 合作；到來那一季記在 state.legendMet）
  *
  * 整局的形狀（到來那一季等於照片 + 2、走得到那一季的局他都來過）由
- * test/regression/balance.test.mjs 在三段 900 場上守。
+ * test/regression/balance.test.mjs 在三段 900 場上檢查。
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

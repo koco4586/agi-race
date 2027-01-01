@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { makeState } from '../helpers.mjs';
 
 /*
- * 沒有選項就動錢的那幾則，錢花在哪寫在帳上；字不否認帳上進的錢。
+ * 沒有選項就動錢的那幾則，錢花在哪寫在帳上；字不寫成沒有進帳。
  *
  *   Y1  九則    沒有選項就扣錢的後續、金框與里程碑（下面 NINE）：效果行裡「資金 -$NNM」後面緊接一個全形括號，
  *               括號裡是錢花在哪 —— 不空、30 欄以內、不寫金額
  *       三則    卷軸、四萬個名字的效果行與血品的內文，不再是原來那句沒收錢的話；帳上那一筆進帳照舊印
  *       稽核    fate.mjs 的 gift_dataset_audit 回傳的帳等於量到的帳（measuredLedger），全球監管那一段在
  *
- * 九則括號裡的字是設計定的，不逐字守、不寫死在這裡：比括號的位置、不空、寬度與不寫金額。三則比換掉的原句不在；
- * 換上的字只有卷軸效果行那一句在快照裡、由 picked-words.test.mjs 的 PW1 逐字守，另兩則換上的字不逐字守是設計定的。
+ * 九則括號裡的字是設計定的，不逐字檢查、不寫死在這裡：比括號的位置、不空、寬度與不寫金額。三則比換掉的原句不在；
+ * 換上的字只有卷軸效果行那一句在快照裡、由 picked-words.test.mjs 的 PW1 逐字檢查，另兩則換上的字不逐字檢查是設計定的。
  * fx 直接跑、不經 repriceRun，金額是基準幣值。三條測試，各把自己那幾則的問題收齊一次報。
  * 這一檔不呼叫 enableAuto()：只讀 fx 的回傳字串、state.log 與內文陣列。
  */
@@ -72,7 +72,7 @@ test('Y1 沒有選項就扣錢的九則，效果行在金額後面用括號寫�
   assert.deepEqual(bad, [], '\n  ' + bad.join('\n  '));
 });
 
-test('Y1 卷軸、四萬個名字與血品三則，字不否認帳上進的錢', async () => {
+test('Y1 卷軸、四萬個名字與血品三則，字不寫成沒有進帳', async () => {
   const bad = [];
   const scroll = await fxLines(byId(HISTORICS_EXTRA, 'herculaneum').fx);
   if (scroll.includes(SCROLL)) bad.push('卷軸：效果行還是原來那句');

@@ -6,13 +6,13 @@
  * 節奏曲線 13 個轉折、里程碑 20 個、起飛 70、成本曲線轉折 50、側寫地板 26。
  * 要回答「L7 到底代表什麼」得同時打開八個檔案，而在那八個檔案裡它各自都說得通。
  *
- * 那八份資料各自都待在正確的地方（里程碑就該住在 milestones.mjs），
+ * 那八份資料各自都待在正確的地方（里程碑就該放在 milestones.mjs），
  * 所以缺的不是結構，是視圖 —— cap-axis.mjs 不搬任何資料，只把切點讀回來
  * 排在同一根軸上。
  *
- * 這一檔守三件事：
+ * 這一檔檢查三件事：
  *   1. 七套切法一套都不能從表上掉下去（掉下去的話表會安靜地少一欄）
- *   2. 切點是**讀回來的**，不是抄一份 —— 改了來源，表要跟著動
+ *   2. 切點是**讀回來的**，不是另寫一份 —— 改了來源，表要跟著動
  *   3. 每一級的內容密度（棘輪）：目前有幾級是空的，不准再變多
  */
 import { test, describe } from 'node:test';
@@ -45,15 +45,15 @@ describe('七套切法都在表上', () => {
     }
   });
 
-  test('每一筆都說得出它住在哪一個檔案 —— 那一欄就是追蹤成本的答案', () => {
+  test('每一筆都寫著它放在哪一個檔案 —— 那一欄就是追蹤成本的答案', () => {
     for (const m of marks) {
       assert.ok(m.from && m.from.endsWith('.mjs'), `${m.name} @ ${m.at} 沒有來源檔`);
     }
   });
 });
 
-describe('切點是讀回來的，不是抄一份', () => {
-  test('說明梯子的層數直接來自 ACTIONS 自己記著的 tiers', () => {
+describe('切點是讀回來的，不是另寫一份', () => {
+  test('說明梯子的層數直接來自 ACTIONS 自己存著的 tiers', () => {
     const fromActions = new Set();
     for (const a of ACTIONS) {
       if (typeof a.tag === 'function' && a.tag.axis === 'cap' && a.tag.tiers) {
@@ -73,7 +73,7 @@ describe('切點是讀回來的，不是抄一份', () => {
     const ms = marks.filter((m) => m.key === 'ms');
     assert.equal(ms.length, MILESTONES.length);
     assert.deepEqual([...new Set(ms.map((m) => m.from))], ['milestones.mjs'],
-      '里程碑只住在一個檔案，這裡指到別的地方就是清單又被拆開了');
+      '里程碑只放在一個檔案，這裡指到別的地方就是清單又被拆開了');
   });
 
   test('等級每 10 點一級，11 級都在', () => {
@@ -103,7 +103,7 @@ describe('每一級的內容密度（棘輪）', () => {
       `沒有里程碑的等級變成 ${empty.length} 級：${empty.map((L) => 'L' + L.lv).join(' ')}`);
   });
 
-  test('每一級都說得出它是什麼 —— 名字與一句話的描述', () => {
+  test('每一級都寫著它是什麼 —— 名字與一句話的描述', () => {
     for (const L of levels) {
       assert.ok(L.name && L.desc, `L${L.lv} 缺名字或描述`);
       assert.equal(L.marks.every((m) => m.at >= L.lo && m.at <= L.hi), true,
@@ -131,7 +131,7 @@ describe('印出來的那張表', () => {
     }
   });
 
-  test('四種對帳都說得出「為什麼這值得看」', async () => {
+  test('四種對帳都寫著「為什麼這值得看」', async () => {
     const { CAP_ISSUE_KINDS } = await import('../../src/cap-axis.mjs');
     const kinds = new Set(capIssues().map((i) => i.kind));
     for (const k of kinds) {

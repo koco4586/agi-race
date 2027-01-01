@@ -16,10 +16,10 @@ import { REID, reidReady } from './storylines/reid.mjs';
  * 這一頁不列清單 —— 列清單是劇透，而且沒有人會為了一份清單重玩。
  * 它做的是三件事：
  *   1. 給一個數字，讓你知道自己看到了多少
- *   2. 從這一局條件沒成立過的人裡指名一到兩位，**並且說出那條路要怎麼走**
+ *   2. 從這一局條件沒成立過的人裡指名一到兩位，**並且寫出那條路要怎麼走**
  *      （傳奇的 needs／want 是這個遊戲最大的隱藏維度：Yoon 要你公開呼籲過，
  *        Hinton 還要你跑在最前面，halvorsen 要你拒絕過那座機器。玩家完全看不到這件事。）
- *      條件成立過的不念：名額滿、局先結束、機率沒抽到的那一位，錯過句說的那件事其實做了。
+ *      條件成立過的不念：名額滿、局先結束、機率沒抽到的那一位，錯過句寫的那件事其實做了。
  *      成立過 ＝ 季中記在 state.legendReady，或終局 legendReady（瑞德是 reidReady）成立。
  *      一位都沒有的時候，開頭那一段不印傳奇那一句
  *   3. 念兩個沒有發生過的歷史時刻的標題，只有標題
@@ -28,7 +28,7 @@ import { REID, reidReady } from './storylines/reid.mjs';
 const titleOf = (historic) => historic.title || historic.t || '';
 
 /*
- * 金框跟里程碑講同一件事的那兩對（金框 id → 里程碑 key）。里程碑好的那一版演過（時間線上有那一格 good 或
+ * 金框跟里程碑寫同一件事的那兩對（金框 id → 里程碑 key）。里程碑好的那一版演過（時間線上有那一格 good 或
  * again 標題的 milestone 那一筆，checkMilestones 記的），那一則金框就不算「這一局沒有發生」。只讀
  */
 const TWINS = Object.assign(Object.create(null), { tenDays: 'earth', ignition: 'mars' });
@@ -88,7 +88,7 @@ export const historicCount = (state) => state.timeline
   .filter((entry) => entry.kind === 'historic' || entry.kind === 'crimson').length;
 
 /*
- * 回傳要印出來的行（已經含縮排與顏色）。沒有東西可講的時候回空陣列。
+ * 回傳要印出來的行（已經含縮排與顏色）。沒有東西可印的時候回空陣列。
  */
 export function missedLines(state) {
   const lines = [];

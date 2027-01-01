@@ -3,24 +3,24 @@ import assert from 'node:assert/strict';
 import { allFxSources, makeState, runFx, claimsOf } from '../helpers.mjs';
 
 /*
- * 「結算那一行說的，要等於實際發生的事。」
+ * 「結算那一行寫的，要等於實際發生的事。」
  *
  * 每一個效果都有兩份表述：一份是 fx 真正改的 state，一份是印在結算與時間線上
  * 的那句話。兩份會漂開，而且漂開之後不會有任何錯誤訊息 ——
  * 玩家看到「全球監管 +20」，帳上只動了 11。
  *
  * 所以這裡不逐筆硬編期望值，而是掃過每一個 fx：把它跑在一個乾淨的狀態上，
- * 比對「字串裡宣稱的數字」與「state 的實際差」。新增的內容會自動被守住。
+ * 比對「字串裡寫的數字」與「state 的實際差」。新增的內容會自動納入檢查。
  *
- * 只檢查「有被宣稱的欄位」。沒寫進字串的副作用（board、incidents、mood）
+ * 只檢查「結算句寫到的欄位」。沒寫進字串的副作用（board、incidents、mood）
  * 是刻意不宣告的，不在這條的範圍裡 —— 那是編輯選擇，不是錯誤。
  *
  * 選單上那一行（hint）另有一條（FX5）：四家對手的交易選項，fx 動到信任、對齊、安全債、
  * 人才、資金的哪一欄，hint 都要提到那一欄的名字，不提的那一欄寫進那一項的 silent，當成明寫的編輯選擇；
- * silent 裡每一欄都要真的有動（死的也紅）。長明用 deal 的那七項，hint 逐字由 picked-words.test.mjs 的 PW1 守
+ * silent 裡每一欄都要真的有動（死的也紅）。長明用 deal 的那七項，hint 逐字由 picked-words.test.mjs 的 PW1 檢查
  * （第三級那一項 PW1 只比灰字那一段，綠字的結盟字由 trades.test.mjs 比），沒提的照樣寫 silent。
  *
- * 走 gainDecay 的那一筆也一樣：宣稱的必須是玩家真的拿到的那個數字，
+ * 走 gainDecay 的那一筆也一樣：寫的必須是玩家真的拿到的那個數字，
  * 不可以印名目值再用一句註記去補救。宣告式的 fx 天生如此（帳是量出來的），
  * 手寫的要自己算好再印（historics 那幾則的 round1(capGain) 就是）。
  *
@@ -31,7 +31,7 @@ const { sources: SOURCES, missing } = await allFxSources();
 /* 容差：擲骰與 tempoAt 整形會讓實際值差個百分之幾。 */
 const matches = (claim, actual) => Math.abs(actual - claim) <= Math.max(0.05, Math.abs(claim) * 0.05);
 
-describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
+describe('結算句寫的數字，要等於 fx 實際改的量', () => {
   test('內容池都找得到', () => {
     assert.deepEqual(missing, [],
       '這些池子沒有匯出，掃描會安靜地跳過它們：\n  ' + missing.join('\n  '));
@@ -50,12 +50,12 @@ describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
         }
       }
     }
-    assert.ok(checked >= 2300, `只掃到 ${checked} 個宣稱，探針八成壞了`);
+    assert.ok(checked >= 2300, `只掃到 ${checked} 個「欄位 ±數字」，探針八成壞了`);
     assert.deepEqual(bad, [],
       '結算那一行是玩家唯一看得到的帳：\n  ' + bad.join('\n  '));
   });
 
-  test('每一個 fx 都至少宣稱了一件事 —— 沒有沉默的效果', async () => {
+  test('每一個 fx 的結算句都至少寫了一個欄位加減多少', async () => {
     const { MILESTONES } = await import('../../src/milestones.mjs');
     const { PUBLIC_EVENTS, STAGE_EVENTS } = await import('../../src/opinion.mjs');
     const core = [
@@ -71,7 +71,7 @@ describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
     assert.deepEqual(silent, [], silent.join('、'));
   });
 
-  test('會翻旗標的里程碑，good 與 bad 都要說出來', async () => {
+  test('會翻旗標的里程碑，good 與 bad 的結算句都要寫「解鎖」', async () => {
     /*
      * checkMilestones 的 `if (milestone.flag) state[milestone.flag] = true` 不分好壞無條件執行。
      * 只有 good 那條寫「並解鎖……」的話，走到壞結局的玩家會在接下來幾十季
@@ -82,7 +82,7 @@ describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
     for (const m of MILESTONES.filter((x) => x.flag)) {
       for (const k of ['good', 'bad']) {
         const { txt } = await runFx(m[k].fx);
-        if (!/解鎖/.test(txt)) bad.push(`里程碑 ${m.key}/${k} 翻了 ${m.flag}，卻沒有說`);
+        if (!/解鎖/.test(txt)) bad.push(`里程碑 ${m.key}/${k} 翻了 ${m.flag}，結算句卻沒有寫「解鎖」`);
       }
     }
     assert.deepEqual(bad, [], bad.join('\n  '));

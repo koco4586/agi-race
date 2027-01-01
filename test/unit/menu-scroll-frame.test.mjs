@@ -8,7 +8,7 @@ import { enableAuto, fixTerm } from '../helpers.mjs';
  * 一停上去名字就完整；先停一下才動、一格一欄、到尾巴停一下再跳回，讓人讀得完開頭與結尾；
  * 游標那一列先滾完，說明才一行一行輪：一起滾的話，讀完名字要讀說明還得等它繞回來。
  * 無人值守沒有人在看、也不讀鍵，一個計時器都不掛。
- * 規則寫在 MAINTENANCE『版面規則』。這一支只管一幀畫什麼（sliceCols、scrollPlan、scrollAt 與 menuLines 的第四個參數），
+ * 規則寫在 MAINTENANCE『版面規則』。這一支只檢查一幀畫什麼（sliceCols、scrollPlan、scrollAt 與 menuLines 的第四個參數），
  * 不碰計時器；互動的 select 什麼時候掛、什麼時候清計時器，在 test/contract/menu-scroll.test.mjs。
  *
  *   SF1a  切出來的就是那幾欄的原字，剛好 width 欄
@@ -27,7 +27,7 @@ import { enableAuto, fixTerm } from '../helpers.mjs';
  * 前提：這一檔先 enableAuto()——SF4 要無人值守的 select，而 AUTO 是 util.mjs 載入那一刻就定的；
  * menuLines 在無人值守下照樣畫。版面固定 46×24（fixTerm），SF3f 暫時換成 46×30。
  * SF2 拿手寫的計畫（{ white, tags }）餵 scrollAt，不經 scrollPlan；SF3 的計畫從 scrollPlan 來。
- * 「放得下的不滾」守在 select 那一層（menu-scroll.test.mjs#MS2c）：scrollAt 這一層把它改壞，是停不下來，不是紅。
+ * 「放得下的不滾」在 select 那一層檢查（menu-scroll.test.mjs#MS2c）：scrollAt 這一層把它改壞，是停不下來，不是紅。
  */
 
 enableAuto();
@@ -59,7 +59,7 @@ function changes(plan, until) {
 const redraw = (ms) => (ms === Infinity ? '不再重畫' : '在 ' + ms + ' 毫秒重畫');
 const listed = (bad) => bad.slice(0, 5).join('；') + (bad.length > 5 ? '；……共 ' + bad.length + ' 處' : '');
 const colText = (off) => (off === null ? '不滾' : '第 ' + off + ' 欄');
-/* scrollAt 的結果講成一句：游標那一列與說明每一行各在第幾欄 */
+/* scrollAt 的結果寫成一句：游標那一列與說明每一行各在第幾欄 */
 const cellsText = (white, tags) =>
   ['游標那一列' + colText(white), ...tags.map((off, k) => '說明第 ' + (k + 1) + ' 行' + colText(off))].join('、');
 /* 一行跟該有的樣子差在哪：看得見的字不同印看得見的字，只差色碼印原始字串 */
@@ -90,7 +90,7 @@ function stylesOf(text) {
 }
 const styleName = (style) => [[C.bold, '加粗'], [C.Cyn, '青色']].filter(([code]) => style.includes(code))
   .map(([, word]) => word).join('、') || '沒有樣式';
-/* 兩幀第一個不一樣的地方講成一句；一樣回空字串 */
+/* 兩幀第一個不一樣的地方寫成一句；一樣回空字串 */
 function frameDiff(got, want) {
   if (got.length !== want.length) return got.length + ' 行，該是 ' + want.length + ' 行';
   const n = got.findIndex((line, row) => line !== want[row]);
@@ -235,7 +235,7 @@ describe('SF3 menuLines 的每一幀', () => {
   });
   test('SF3e 灰項滾的是名字接「✗ 理由」那一串，整串同一個灰、不加粗', () => {
     const plan = scrollPlan(opts, items, 4);
-    assert.ok(plan.white > 0, '測試用的灰項要放不下才滾得起來，scrollPlan 說游標那一列' + colText(plan.white));
+    assert.ok(plan.white > 0, '測試用的灰項要放不下才滾得起來，scrollPlan 回傳的是游標那一列' + colText(plan.white));
     const lines = T.menuLines(opts, items, 4, { white: plan.white, tags: [null] });
     const raw = lines[cursorAt(lines)];
     assert.ok(strip(raw).endsWith('沒人願意投'), '灰項滾到尾巴（第 ' + plan.white + ' 欄），游標那一列 ' + displayWidth(raw) +

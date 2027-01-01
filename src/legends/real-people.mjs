@@ -90,7 +90,7 @@ export const REAL_LEGENDS = [
     kicker: '？？？',
     title: '他是看到那張照片才寫信的',
     miss: '他是看到兒童腫瘤聯盟那張照片才寫信的。這一局你沒有做到那個程度。',
-    /* Halvorsen 還在名冊上的局（收下過、已經離職的不算），那封信講等待的那一句換一句：她量過的是等記憶體那一段，
+    /* Halvorsen 還在名冊上的局（收下過、已經離職的不算），那封信寫等待的那一句換一句：她量過的是等記憶體那一段，
        他看的是資料（legends.mjs 的 swapPage）。from 要跟內文那一句逐字相同 */
     swap: {
       when: (state) => state.staff.some((member) => member.id === 'halvorsen'),

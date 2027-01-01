@@ -5,9 +5,9 @@ import { makeState } from '../helpers.mjs';
 /*
  * 業界動態的重播，與對手動態的分池。同一句話連印十幾次，它就不再是消息了。
  *
- * 各組守一種做法：
+ * 各組檢查一種做法：
  *   起飛警告整場只印一次        一次性旗標
- *   監管那兩句不可以每一季都講  冷卻 + 門檻
+ *   監管那兩句不可以每一季都印  冷卻 + 門檻
  *   每季都會印的那幾句要有變體  變體輪替：自動研究、機櫃通電、起飛的週期句
  *   對手動態：每一家講自己的那一池
  *                               四家各抽自己的那一池；一池分四層，抽 state.rel 那一級的那一層，
@@ -16,9 +16,9 @@ import { makeState } from '../helpers.mjs';
  *                               長明不解散，普通一家會解散的那一季它兩句都不推，亂數照樣抽
  *
  * 輪替的索引一律是 state.turn / takeoffQ，**不是 pick()** —— 這幾句每一季
- * 都會問一次，碰亂數流整場的種子就位移，平衡的十個數字會全部變。
+ * 都會挑一次，碰亂數流整場的種子就位移，平衡的十個數字會全部變。
  * 對手動態那一池同理：選層只讀 state.rel、篩子加在 pick() 前面，pick() 自己只准被呼叫一次；
- * 換哪一句解散句也只讀 state.rel。news-flavor.test.mjs 的「每呼叫一次只消耗一次亂數」守的是同一件事。
+ * 換哪一句解散句也只讀 state.rel。news-flavor.test.mjs 的「每呼叫一次只消耗一次亂數」檢查的是同一件事。
  */
 
 const { strip, rand, seedRng, unseedRng } = await import('../../src/core/util.mjs');
@@ -58,19 +58,19 @@ const holdWorld = (mood) => (state) => {
   for (const r of state.rivals) r.cap = 20;
 };
 
-describe('監管那兩句不可以每一季都講', () => {
-  test('方向一直不變的時候，十二季最多講四次', async () => {
+describe('監管那兩句不可以每一季都印', () => {
+  test('方向一直不變的時候，十二季最多印四次', async () => {
     const lines = await run(12, publicTick, { cap: 40, mood: 100, reg: 50 }, holdWorld(() => 100));
     const hits = lines.filter(isReg);
-    assert.ok(hits.length <= 4, `十二季講了 ${hits.length} 次：\n  ` + hits.join('\n  '));
-    assert.ok(hits.length >= 2, `十二季只講 ${hits.length} 次，冷卻壓過頭了`);
+    assert.ok(hits.length <= 4, `十二季印了 ${hits.length} 次：\n  ` + hits.join('\n  '));
+    assert.ok(hits.length >= 2, `十二季只印 ${hits.length} 次，冷卻壓過頭了`);
   });
 
-  test('風向反轉的時候立刻講 —— 冷卻只擋同一個方向', async () => {
+  test('風向反轉的時候立刻印 —— 冷卻期間只有同一個方向不印', async () => {
     const lines = await run(12, publicTick, { cap: 40, mood: 100, reg: 50 },
       holdWorld((state) => (state.turn % 2 ? 100 : 5)));
     const hits = lines.filter(isReg);
-    assert.ok(hits.length >= 8, `方向每季都翻，卻只講了 ${hits.length} 次`);
+    assert.ok(hits.length >= 8, `方向每季都翻，卻只印了 ${hits.length} 次`);
   });
 });
 
@@ -134,7 +134,7 @@ describe('對手動態：每一家講自己的那一池', () => {
   });
 
   test('四家都查得到自己的池子，也沒有多出來的池子', () => {
-    /* 查不到的那家掉到退路上講別家的話；多出來的那池沒有人講，只會混進退路。 */
+    /* 查不到的那家掉到退路上，印的是別家的句子；多出來的那池沒有一家會印，只會混進退路。 */
     const keys = newRivals(1).map((r) => r.key).sort();
     assert.deepEqual(Object.keys(RIVAL_NEWS).sort(), keys, 'RIVAL_NEWS 的鍵跟四家的 key 對不上');
   });
@@ -276,12 +276,12 @@ describe('對手動態：每一家講自己的那一池', () => {
       }
     }
     unseedRng();
-    assert.deepEqual(bad, [], '第一級抽過的旗標擋到了第二層：\n  ' + bad.join('\n  '));
+    assert.deepEqual(bad, [], '第一級抽過的旗標影響了第二層，第二級沒有每一句各抽一次：\n  ' + bad.join('\n  '));
   });
 
   test('季度結算推出來的每一則，都在那一家那一級的池裡', async () => {
-    /* 池子接錯線的症狀是「還是有新聞，只是講錯家、講錯級」—— 沒有任何東西會當掉。
-       四家停在四個不同的等級：tickRivals 沒把 state.rel 接到 rivalNews 的話，至少三家講錯級。 */
+    /* 池子接錯線的症狀是「還是有新聞，只是印錯家、印錯級」—— 沒有任何東西會當掉。
+       四家停在四個不同的等級：tickRivals 沒把 state.rel 接到 rivalNews 的話，至少三家印錯級。 */
     const all = new Set(newRivals(1).flatMap((r) => RIVAL_NEWS[r.key].flat()));
     const rel = { helion: 3, changming: 2, aurelian: 1, covenant: 0 };
     const state = await makeState({ cap: 40, rel: { ...rel } });
@@ -303,7 +303,7 @@ describe('對手動態：每一家講自己的那一池', () => {
     }
     unseedRng();
     assert.ok(hits >= 20, `六十季只推出 ${hits} 則對手動態，這條測不出東西`);
-    assert.deepEqual(bad, [], `${bad.length} 則講到別家或別級池子裡的話：\n  ` + bad.join('\n  '));
+    assert.deepEqual(bad, [], `${bad.length} 則寫到別家或別級池子裡的話：\n  ` + bad.join('\n  '));
   });
 });
 

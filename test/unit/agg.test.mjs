@@ -37,6 +37,6 @@ describe('pushAgg：往下推停在 AGG_FLOOR；care 的上界是 CARE_MAX', () 
     assert.equal(under.agg, 0.4, '已經低於下限的一家被拉回或推得更低：' + under.agg);
     const up = { agg: 0.4 };
     pushAgg(up, 0.1);
-    assert.equal(up.agg, 0.5, '推高那一半被下限擋了：' + up.agg);
+    assert.equal(up.agg, 0.5, '推高那一筆套到了下限：' + up.agg);
   });
 });

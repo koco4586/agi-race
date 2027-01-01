@@ -70,7 +70,7 @@ export const MINOR_EXTRA3 = [
     w: 3,
     after: ['union_drive', 'intern_exploit'],
     kicker: '小事件 · 內部',
-    // 講的是你們紅隊那六個人：一次紅隊演練都沒做過的局，標題換另一句（memory.mjs 的 rtDone；進池條件不讀紅隊）
+    // 寫的是你們紅隊那六個人：一次紅隊演練都沒做過的局，標題換另一句（memory.mjs 的 rtDone；進池條件不讀紅隊）
     t: (state) => (rtDone(state) ? '紅隊那六個人的心理評估回來了' : '六個人的心理評估回來了'),
     b: (state) => [
       '他們的工作是每天八小時，想盡辦法讓模型講出最壞的那些東西，然後一句一句記下來。',
@@ -1334,7 +1334,7 @@ export const MINOR_EXTRA3 = [
  *   patchNine        state_patchwork 讀 ratepayer 的兩支回聲裡「這九部裡有一部」那一行（只有台北）
  *   patchSubsidy     state_patchwork 讀 ratepayer 選第 1、2 項的那一段回聲的第二行，先前選第 2 項的局才讀（只有台北；選第 1 項的局讀原字）
  *   patchOther       state_patchwork 讀 resume_screen 的那一段回聲的第一行（只有台北）
- *   robocallVoice    robocall 內文第 1 個元素（電話裡的聲音叫人做什麼；台北那三句不講選舉；兩格都照季換，見 PACK3_SEASON）
+ *   robocallVoice    robocall 內文第 1 個元素（電話裡的聲音叫人做什麼；台北那三句不寫選舉；兩格都照季換，見 PACK3_SEASON）
  *   robocallSummons  robocall 內文（誰寄來的文件、哪一天到）
  *   robocallFile     robocall 讀 deepfake_ceo 選第 3 項的那一段回聲的第二行
  *   siteRate      ratepayer 內文第 3 個元素（只有台北）
@@ -1393,7 +1393,7 @@ export const PACK3_ORIGIN_WORDS = Object.assign(Object.create(null), {
 
 /*
  * PACK3_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。PACK3_SEASON 查得到的鍵照 state.q 讀季
- * （字裡的季節跟遊戲的季對得上，season-words.test.mjs 的 S3 守；PACK3_SEASON 第一季那一句跟 PACK3_ORIGIN_WORDS 那一句逐字相同，查得到的鍵四季一律讀 PACK3_SEASON）。只讀 state.origin 與 state.q。
+ * （字裡的季節跟遊戲的季對得上，season-words.test.mjs 的 S3 檢查；PACK3_SEASON 第一季那一句跟 PACK3_ORIGIN_WORDS 那一句逐字相同，查得到的鍵四季一律讀 PACK3_SEASON）。只讀 state.origin 與 state.q。
  * PACK3_SEASON 匯出是給 origin-gates.test.mjs 的 G15 收（以開局為鍵的表：沒有原型、鍵都是開局）。
  */
 export const PACK3_SEASON = Object.assign(Object.create(null), {

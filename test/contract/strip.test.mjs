@@ -5,7 +5,7 @@
  * 同一個 L9 局面，舊幣值是「$75B · 估值 $60T」，新幣值是
  * 「$3.25T · 估值 $132T」，多出來的位數把整行推過 screenW-2。
  * statusStrip 的處理是整欄拿掉，不截斷數字（截斷會變成「估值 $32…」，
- * 玩家看到的是錯的量級）。那個處理是對的，這裡守的是**拿掉的順序**。
+ * 玩家看到的是錯的量級）。那個處理是對的，這裡檢查的是**拿掉的順序**。
  *
  * COLS=80 不是隨便挑的：util.mjs 的 termCols() 沒有 TTY 時就回 80，
  * 所以那是這個遊戲實際上最常見的寬度，也是最會擠的那一檔。
@@ -16,7 +16,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeState } from '../helpers.mjs';
 
-/* screenW 是 export let，syncW() 會重新指派它 —— 抓整個 namespace，不要解構。 */
+/* screenW 是 export let，syncW() 會重新指派它 —— 留著整個 namespace，不要解構。 */
 const U = await import('../../src/core/util.mjs');
 const { displayWidth, strip, syncW } = U;
 const { statusStrip, header } = await import('../../src/dashboard.mjs');
@@ -41,7 +41,7 @@ describe('狀態列：就緒度一出現就不會再被犧牲', () => {
    * 所以溢位時該先丟的是估值，不是就緒。
    *
    * 它在「對齊研究」解鎖之前本來就不畫（derive.mjs 的 readinessShown，
-   * 門檻對跑在 align-reveal）。那幾層跳過 —— 這一節問的是犧牲順序，
+   * 門檻對跑在 align-reveal）。那幾層跳過 —— 這一節檢查的是犧牲順序，
    * 不是閘門本身，而最窄的那一層也正好是最不會溢位的那一層。
    */
   test('COLS=80：每一個畫得出就緒的能力層，都沒有被犧牲掉', async () => {

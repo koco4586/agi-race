@@ -7,8 +7,8 @@ import { makeState } from '../helpers.mjs';
  * 各演一次「為什麼需要這件事」。
  *
  * 三件會安靜壞掉的事：
- *   1. 門檻漂開 —— 頁面的條件是抄的，選單的 unlock 改了它不會跟著紅，
- *                  結果是解說頁講一件玩家這一季按不到的事。這裡拿兩邊對跑
+ *   1. 門檻漂開 —— 頁面的條件是另寫的一份，選單的 unlock 改了它不會跟著紅，
+ *                  結果是解說頁寫一件玩家這一季按不到的事。這裡拿兩邊對跑
  *   2. 旗標    —— 一場各只演一次，能力掉回去再爬回來也不行
  *   3. 動到 state —— 純說明頁。動了一欄，平衡那十個數字就不再是純文案改寫
  *                    該有的樣子，而畫面上沒有任何徵兆
@@ -38,7 +38,7 @@ async function draw(check, state) {
   return T.capEnd(null);
 }
 
-describe('解說頁跟它講的那個行動同一季出現', () => {
+describe('解說頁跟它寫的那個行動同一季出現', () => {
   for (const [name, , check, , actId] of PAGES) {
     test(`${name}：頁面的門檻跟選單的 unlock 是同一條`, async () => {
       const act = ACTIONS.find((a) => a.id === actId);

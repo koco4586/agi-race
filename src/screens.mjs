@@ -14,8 +14,8 @@ import { gameDate, readiness } from './derive.mjs';
  * state.news 的每一則都把色碼包在字串裡（見 accord / economy / takeoff），
  * 那是 wrap() 唯一會碰到自帶色碼的呼叫端 —— 它自己會處理，見 util.mjs。
  *
- * 結算頁與 --audit 共用這一份。同一段版面邏輯兩邊各寫一次是這個專案被咬過的
- * 傷（refs.mjs 與 audit.mjs 那一對），結果是量到的不是玩家看到的。
+ * 結算頁與 --audit 共用這一份。同一段版面邏輯兩邊各寫一次，這個專案出過
+ * 錯（refs.mjs 與 audit.mjs 那一對），結果是量到的不是玩家看到的。
  */
 export function newsRows(newsItem, width) {
   const ls = wrap(newsItem, width);
@@ -117,7 +117,7 @@ export function askItems(items) {
 }
 
 /*
- * 人物到來的抉擇頁（legends.mjs 的 personAsk 叫它）：e 是 eventLines 吃的物件、不帶 fx，items 先過 askItems。
+ * 人物到來的抉擇頁（legends.mjs 的 personAsk 叫它）：e 是傳給 eventLines 的物件、不帶 fx，items 先過 askItems。
  * 照 storylines/accord.mjs 的 jointHaltEvent 畫：狀態列接內文，整頁放不下就先翻內文，選單上方只留 kicker 與框；
  * 放不放得下把說明文字的行數算進去（menuBodyH）。選單沒有 policy、沒有 good，選項頁按 ← 回內文。
  * 回選到的索引；不抽亂數，無人值守由 select 照預設挑（那一兩次是唯一的亂數）。
@@ -139,10 +139,10 @@ export async function askPage(state, e, items) {
 /* 起飛前那一句裡，就緒度那個百分比前面的字（economy.mjs 的 markLevelAndWarn 推的那一句） */
 const READY_AT = '就緒度 ';
 /*
- * 起飛前那一句（economy.mjs 的 markLevelAndWarn 推，state.takeoffWarnAt 記它是這一季 state.news 的第幾則）講
+ * 起飛前那一句（economy.mjs 的 markLevelAndWarn 推，state.takeoffWarnAt 記它是這一季 state.news 的第幾則）寫
  * 「現在的就緒度」，推在季中、印在那一季第一個結算頁。reportScreen 印之前叫這一支：把「就緒度 」後面那個百分比
  * 換成印出來這一刻的，跟同一頁狀態條的「就緒」同一個數，其餘一個字不動；換完清掉記號。就地換那一格、不換整個陣列：
- * 換陣列等於清掉一次，盯著 state.news 換新陣列收句子的測試會把這一季收兩次。
+ * 換陣列等於清掉一次，在 state.news 換新陣列時收句子的測試，會把這一季收兩次。
  */
 function repriceTakeoffWarn(state) {
   const at = state.takeoffWarnAt ?? -1;

@@ -1,15 +1,15 @@
 /*
  * 用法：node tools/mutate.mjs <副本路徑>
- * 突變測試：故意把程式改壞，看測試抓不抓得到。
+ * 突變測試：故意把程式改壞，看測試會不會失敗。
  *
- * 測試說它在守某件事。這裡把那件事弄壞，如果測試還是全綠，
- * 那條測試就是假的 —— 它宣稱的保護不存在。
+ * 測試的名字寫它檢查某件事。這裡把那件事弄壞，如果測試還是全綠，
+ * 那條測試就是假的 —— 那件事其實沒有測試檢查。
  *
  * 十八筆，每一筆跑一次整套測試，全部約二十六分鐘。它會真的改寫那個路徑底下的檔案、跑完再寫回去，
  * 中途被打斷的話被改的那個檔留在突變的樣子 —— 所以給一份副本（git archive HEAD 解開，
  * 再放進要驗的改動），不要給工作中的 repo。
  *
- * 跑測試時帶 AGI_MUTATING=1：test/contract/mutate-anchors.test.mjs 守的就是每一筆 from 找不找得到，
+ * 跑測試時帶 AGI_MUTATING=1：test/contract/mutate-anchors.test.mjs 檢查的就是每一筆 from 找不找得到，
  * 突變中一定紅，它看到這個變數就跳過。
  */
 import { execSync } from 'node:child_process';
@@ -131,7 +131,7 @@ const MUTATIONS = [
 
 /*
  * 明確指定 tap reporter：管線下 node --test 預設走 spec，不輸出 `not ok` 行，
- * 靠那個樣式抓失敗明細會永遠拿到空陣列。檔案清單跟 npm test 同一串，test/helpers.mjs 不算一條。
+ * 靠那個樣式讀失敗明細會永遠拿到空陣列。檔案清單跟 npm test 同一串，test/helpers.mjs 不算一條。
  */
 const TEST_CMD = 'node --test --test-reporter=tap '
   + 'test/unit/*.test.mjs test/contract/*.test.mjs test/regression/*.test.mjs';
@@ -161,7 +161,7 @@ for (const m of MUTATIONS) {
 }
 const restore = () => { for (const [p, txt] of backup) fs.writeFileSync(p, txt); };
 
-console.log('突變          抓到？  紅了幾條   測試宣稱守的是');
+console.log('突變          有測試失敗？  紅了幾條   測試該檢查的是');
 console.log('─'.repeat(78));
 
 const missed = [];
@@ -177,7 +177,7 @@ for (const m of MUTATIONS) {
   const r = parse(run());
   const caught = r.fail > 0;
   if (!caught) missed.push(m);
-  console.log(m.name.padEnd(28) + (caught ? '  ✓ 抓到' : '  ✗ 沒抓到') +
+  console.log(m.name.padEnd(28) + (caught ? '  ✓ 有測試失敗' : '  ✗ 沒有測試失敗') +
     String(r.fail).padStart(7) + '   ' + m.claim);
   if (caught) console.log('    └ ' + r.names.slice(0, 3).join(' · ').slice(0, 96));
 }
@@ -185,8 +185,8 @@ restore();
 
 console.log();
 if (missed.length === 0) {
-  console.log('全部都抓到了 —— 這幾條宣稱是真的。');
+  console.log('每一筆都有測試失敗 —— 上面列的那幾件真的有測試檢查。');
 } else {
-  console.log('沒抓到的 ' + missed.length + ' 筆（測試宣稱在守，但弄壞了它不會紅）：');
+  console.log('沒有測試失敗的 ' + missed.length + ' 筆（該有測試檢查，弄壞了卻一條都沒紅）：');
   for (const m of missed) console.log('  · ' + m.claim + '　（破壞方式：' + m.name + '）');
 }

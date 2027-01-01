@@ -9,7 +9,7 @@ import { SRC_DIR, srcFiles } from '../helpers.mjs';
  *
  *   L1  src 裡不寫死模型的代數與改版次數：「第 N 代模型」「在第 N 代的時候」「第 N 次改版」一處都沒有
  *       （遊戲記不得訓練到第幾代，state 裡沒有那個欄位；叢集、資料、星艦的「第 N 代」不在這條）
- *   L2  斷線二十六小時那一則的 kicker 與整段效果行不寫「實驗」，這一點是設計定的；Hassabis 那一句不說「已經證明了它可以做研究」
+ *   L2  斷線二十六小時那一則的 kicker 與整段效果行不寫「實驗」，這一點是設計定的；Hassabis 那一句不寫「已經證明了它可以做研究」
  *       （做研究是能力等級 L4 的事，Hassabis 沒有等級門檻、第 8 季後就可能來）；能力等級 L2 的 assistant 標題不寫「自己做研究」（L4 的事）
  */
 
@@ -40,10 +40,10 @@ describe('能力等級與代數', () => {
     assert.ok(!fx.includes('實驗'), '效果行還寫「實驗」：' + fx);
   });
 
-  test('L2 Hassabis 到來那一頁不說你們的模型已經證明能做研究', () => {
+  test('L2 Hassabis 到來那一頁不寫你們的模型已經證明能做研究', () => {
     const hassabis = REAL_LEGENDS.find((one) => one.id === 'hassabis');
     assert.ok(hassabis, '找不到 Hassabis');
-    assert.ok(!hassabis.body.join('').includes('已經證明了它可以做研究'), 'Hassabis 還說「你們已經證明了它可以做研究」');
+    assert.ok(!hassabis.body.join('').includes('已經證明了它可以做研究'), 'Hassabis 那一頁還寫「你們已經證明了它可以做研究」');
   });
 
   test('L2 里程碑 assistant 的標題不寫自己做研究，那是能力等級 L4 的事', () => {

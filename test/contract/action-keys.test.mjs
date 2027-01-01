@@ -8,14 +8,14 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
  * 行動選單一項一鍵：每一項一個鍵，按了就送出，Enter 不送出；1～9、0、-、=、Backspace 剛好是鍵盤最上面那一排，上下鍵留給讀游標那一項的說明。
  * 鍵綁行動：每一個行動拿 ACTION_KEYS 裡跟它在 ACTIONS 同一個位置的鍵，還沒解鎖的行動那一個號碼空著；鍵不會動，才能靠肌肉記憶。
  *
- * 守的是：
+ * 檢查的是：
  *   A1  14 項的行動選單（13 個行動＋查看資訊，L3 起那一種）：1～9、0、-、=、Backspace 各送出第 1～13 項，
  *       h 送出查看資訊，編號欄印的就是那一個鍵；Backspace 兩種序列（BS、DEL）都是第 13 項；ACTIONS 不超過 13 項
  *   A4  Backspace 的鍵標：Windows 上沒有 WT_SESSION 的舊主控台印兩個以內的 ASCII 字，其餘印 KEY_BS（bsShown）；
  *       ASCII 相容模式（setSafe(true)）畫出來的第 13 項也是那一個 ASCII 字
  *   A5  不該送出的鍵不送出：灰項的鍵不送出、游標不動；L0 那一張（看得到 1、2、6、7、- 與 h）按沒解鎖的那幾個號碼
  *       （3、4、5、8、9、0、=、Backspace）都不送出，h 送出查看資訊。灰項與沒解鎖是兩處程式、同一句規矩，
- *       紅的時候講是灰項還是 L0
+ *       紅的時候印出是灰項還是 L0
  *   A2  Enter（CR、LF）不送出、游標也不動；↑/↓ 只換游標與底下的說明、不送出；提示行是 KEY_HINT、不提 Enter，
  *       46 與 98 欄都在版面寬度以內（一行不折）
  *   A3  五種局（L0、L2 遊說沒解鎖、L2 遊說解鎖、L4 共管在選單上、L4 共管不在）：同一個行動每一種局拿到同一個鍵；
@@ -24,7 +24,7 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
  * 按鍵從真的 readline 解出來：位元組寫進一條 PassThrough，emitKeypressEvents 解成 (str, key) 再轉給 process.stdin，
  * 跟遊戲 initInput() 同一個解法 —— '-'、'=' 沒有 key.name、BS 與 DEL 都叫 backspace，是 readline 給的、不是測試捏的。
  * 提示行與 Backspace 的鍵標讀 core/term.mjs 的 KEY_HINT、KEY_BS：這兩個常數的字逐字等於快照，
- * 由 picked-words.test.mjs 的 PW1 守。
+ * 由 picked-words.test.mjs 的 PW1 檢查。
  * 鍵標看終端（bsShown 讀 process.platform 與 WT_SESSION），這一檔先把 WT_SESSION 定住：畫出來的一律是 KEY_BS，不看跑的機器。
  *
  * 這一檔不能 enableAuto()：AUTO 下 select() 自己選、out() 是空操作，畫面一行都收不到。

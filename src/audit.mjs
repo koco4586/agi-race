@@ -53,7 +53,7 @@ import { tl, tlBudget, tlEntryLines, tlPageLines, tlPaginate, tlRowH } from './t
  *
  * 其他內容都是靜態的池子，走一遍陣列就掃完了。業界動態不是：每一則都是季度
  * 結算的 tick 函式當場組出來的字串（而且自己帶色碼），所以掃法只能是把那幾支
- * tick 跑在一整排不同的狀態上，把吐出來的每一則收起來。
+ * tick 跑在一整排不同的狀態上，把推出來的每一則收起來。
  *
  * 亂數先上種子、跑完還原，這樣每次跑出來的是同一批 ——
  * 否則「超寬的行：0」會變成運氣。
@@ -159,7 +159,7 @@ function endingProbe() {
 }
 
 /** 一個結局的整頁渲染。--audit 與合約測試共用這一支。 */
-/* key 那一個結局頁整頁抓下來；tweak 改 endingProbe() 那一局（量讀 state 的評語變體用） */
+/* 把 key 那一個結局頁整頁讀下來；tweak 改 endingProbe() 那一局（量讀 state 的評語變體用） */
 export async function collectEnding(key, tweak = (probe) => probe) {
   const wasNoPause = NOPAUSE;
   setNoPause(true);
@@ -908,7 +908,7 @@ async function taipeiSweep(tp, check) {
 /*
  * 業界安全協定的結算句。除了失敗句梯子（匯出的，每一格 × 四家的短名直接叫），字只寫在 actions.mjs 裡，
  * 所以在 sampleGame 的拋棄式副本上真的跑一次 run()，收那一次 say 的每一句。四家都在第三級：簽的是四家（不擲骰），
- * 破局時沒有家可以退出（印不點名的那一句）。談成與破局只差 chance(成功率) 那一次：種子 1 的第一個 rand()
+ * 破局時沒有家可以退出（印不寫名字的那一句）。談成與破局只差 chance(成功率) 那一次：種子 1 的第一個 rand()
  * 是 0.1767，低於成功率的底 0.22，一定談成；種子 30 的是 0.9321，高於上限 0.85，一定破局。
  */
 function treatySays(sampleGame) {
@@ -1223,7 +1223,7 @@ function echoProbes(sampleGame) {
     const marks = {}; for (const key of ['open', 'cover', 'pay', 'mend', 'defer', 'people', 'spend', 'invite', 'quiet']) marks[key] = 8;
     return { ...sampleGame, chose: picks, acts, marks };
   });
-  /* 第六組是第一組換成一次紅隊演練都沒做過的局、第七組是上一季剛做過：講到「你們的紅隊」的句子讀狀態換字
+  /* 第六組是第一組換成一次紅隊演練都沒做過的局、第七組是上一季剛做過：寫到「你們的紅隊」的句子讀狀態換字
      （memory.mjs 的 rtDone、state.rtLast），另一句只有它們印得出來。 */
   PROBES.push({ ...PROBES[0], reckless: true }, { ...PROBES[0], origin: 'hangzhou' },
     { ...PROBES[0], acts: { ...PROBES[0].acts, redteam: 0 } }, { ...PROBES[0], rtLast: sampleGame.turn - 1 });
@@ -1529,7 +1529,7 @@ async function endingSweep(check) {
   for (const key of Object.keys(ENDINGS)) check(await collectEnding(key), '結局頁 ' + key);
   const held = (probe) => ({ ...probe, dawn: { ...probe.dawn, pendingDoom: true } });
   check(await collectEnding('AUTHORITARIAN', held), '結局頁 AUTHORITARIAN（曙光那一份沒有授權）');
-  /* 本文講到你們紅隊報告的結局（noRt）：endingProbe 一次紅隊都沒做過、印的是另一句，做過一次的那一版另外量 */
+  /* 本文寫到你們紅隊報告的結局（noRt）：endingProbe 一次紅隊都沒做過、印的是另一句，做過一次的那一版另外量 */
   const rtOnce = (probe) => ({ ...probe, acts: { ...probe.acts, redteam: 1 } });
   for (const key of Object.keys(ENDINGS).filter((one) => ENDINGS[one].noRt)) {
     check(await collectEnding(key, rtOnce), '結局頁 ' + key + '（做過紅隊）');

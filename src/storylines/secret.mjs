@@ -53,8 +53,8 @@ export const SECRETS = [
     kicker: '？？？',
     title: '她在報告的第 63 頁替你們說了一句話',
     /*
-     * 附註描述的做法講到你們的紅隊報告：一次紅隊演練都沒做過的局印另一句（memory.mjs 的 rtDone）。
-     * 「她」是 letGo 那一位：去了哪一家讀她的 wentTo，讀不到（她走的那一季沒有活著的對手）印不講去向那一句。
+     * 附註描述的做法寫到你們的紅隊報告：一次紅隊演練都沒做過的局印另一句（memory.mjs 的 rtDone）。
+     * 「她」是 letGo 那一位：去了哪一家讀她的 wentTo，讀不到（她走的那一季沒有活著的對手）印不寫去向那一句。
      * cond 讀同一位：要有研究員走過才演，只有顧問結束合作的局不演
      */
     body: (state) => [
@@ -412,7 +412,7 @@ export const SECRET_ORIGIN_WORDS = Object.assign(Object.create(null), {
 const secretWord = (state, key) => (SECRET_ORIGIN_WORDS[state.origin] || {})[key];
 
 /*
- * the_one_you_let_go 的內文講的那一位：lostStaff 裡最後一位不是顧問的研究員（真人顧問結束合作也進 lostStaff、
+ * the_one_you_let_go 的內文寫的那一位：lostStaff 裡最後一位不是顧問的研究員（真人顧問結束合作也進 lostStaff、
  * 也記 wentTo，那不是從你們這裡走掉）；沒有就是 undefined。只讀 state。
  */
 const letGo = (state) => (state.lostStaff || []).filter((member) => !member.advisor).pop();

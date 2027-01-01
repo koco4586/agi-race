@@ -13,13 +13,13 @@ import { TAKEOFF } from './storylines/takeoff.mjs';
  * import 另一個的切點**。要回答「L7 到底代表什麼」，得同時打開八個檔案 ——
  * 而在那八個檔案裡，它各自都說得通。坑就活在那個縫裡。
  *
- * **這個檔案不搬任何資料。** 那七份切點各自都待在正確的地方（里程碑就該住在
+ * **這個檔案不搬任何資料。** 那七份切點各自都待在正確的地方（里程碑就該放在
  * milestones.mjs，跟它的兩頁內容放在一起），搬過去只會讓每一個單獨的問題變貴。
  * 缺的從來不是結構，是視圖 —— 所以這裡只做一件事：把七份切點讀回來，
  * 排在同一根軸上。
  *
- * 讀回來，不是抄一份。說明梯子的層是從 ACTIONS 自己記著的 tag.tiers 撈的，
- * 節奏曲線就是 TEMPO_PTS 本身，起飛就是 TAKEOFF。抄一份的話這張表會在
+ * 讀回來，不是另寫一份。說明梯子的層是從 ACTIONS 自己存著的 tag.tiers 撈的，
+ * 節奏曲線就是 TEMPO_PTS 本身，起飛就是 TAKEOFF。另寫一份的話這張表會在
  * 第一次有人改門檻的時候變成謊話，而那正是它要解決的病。
  *
  * 產表的邏輯與輸出格式是分開的：capMarks() / capLevels() / capIssues() 是資料，
@@ -40,7 +40,7 @@ const SYS = Object.fromEntries(CAP_SYSTEMS.map((system) => [system.key, system])
 
 /**
  * 能力軸上所有的切點，照 cap 排好。
- * 每一筆是 { at, key, name, col, from, text, title }，`from` 是它住的那個檔案 ——
+ * 每一筆是 { at, key, name, col, from, text, title }，`from` 是它寫在哪一個檔案 ——
  * 那一欄就是「追蹤成本」這個問題的答案。只有里程碑有 title：text 是它的鍵，title 是好的那一版的標題。
  */
 export function capMarks() {
@@ -50,7 +50,7 @@ export function capMarks() {
 
   LEVELS.forEach((level, i) => add(i * 10, 'level', 'core/levels.mjs', level.n));
 
-  /* 說明梯子：不抄一份門檻，直接讀行動自己記著的那一份。says() 會在函式上留下
+  /* 說明梯子：不另寫一份門檻，直接讀行動自己存著的那一份。says() 會在函式上留下
      axis 與 tiers；算力那一條的 tiers 是手掛的（四條旗標子梯子的聯集），
      saysOn() 掛的是別條進度條（不算）。 */
   const rungs = new Set();
@@ -84,7 +84,7 @@ function capRows() {
   return rows;
 }
 
-/** 照等級分組。回歸測試問「這一級上有什麼」的時候讀這一份。 */
+/** 照等級分組。回歸測試從這一份讀「這一級上有什麼」。 */
 export function capLevels() {
   const marks = capMarks();
   return LEVELS.map((level, i) => ({
@@ -130,7 +130,7 @@ export function capIssues() {
       text: padL(String(row.at), 4) + '　' + keys.map((k) => SYS[k].name).join('·') });
   }
 
-  /* 3. 差一點點就對齊的切點：玩家在同一季連吃兩頁，而兩邊都不知道對方存在 */
+  /* 3. 差一點點就對齊的切點：玩家在同一季連看兩頁，而兩邊都沒有讀對方的切點 */
   for (const mark of marks) {
     if (mark.key === 'level' || mark.at > 100) continue;
     const lv = Math.round(mark.at / 10);
@@ -155,10 +155,10 @@ export function capIssues() {
 /** 對帳的四種發現，各自一句話解釋為什麼它值得看。 */
 export const CAP_ISSUE_KINDS = [
   ['empty', '跨進去什麼都不會發生的等級 —— 升級那一頁之外沒有任何內容，' +
-            '而行動選單上講的還是上一級那兩句'],
+            '而行動選單上印的還是上一級那兩句'],
   ['pinned', '釘在同一個能力值上的切點 —— 這是隱性合約：' +
              '沒有任何一個檔案 import 另一個的切點，所以只動一邊不會有人抗議'],
-  ['adjacent', '差一點點就對齊的切點 —— 玩家會在同一季連吃兩頁，而兩邊都不知道對方存在'],
+  ['adjacent', '差一點點就對齊的切點 —— 玩家會在同一季連看兩頁，而兩邊都沒有讀對方的切點'],
   ['tempo', '節奏曲線的急轉彎 —— 它決定「每一級停留多久」，轉彎落在哪一級要對得上'],
 ];
 
@@ -169,7 +169,7 @@ const COLW = { says: 5, tempo: 6, ms: 12 };
 /**
  * 一個 cap 值的那一列。里程碑（鍵、標題）與「其他」共用最後一欄，那一欄用掉剩下的寬度。
  *
- * 只有等級邊界本身的列不畫 —— 那件事等級的標題行已經說過了，
+ * 只有等級邊界本身的列不畫 —— 那件事等級的標題行已經印過了，
  * 留著會變成一排空欄，把真正有東西的那幾列淹掉。
  */
 function rowLine(row) {

@@ -5,7 +5,7 @@ import { fixTerm, makeState } from '../helpers.mjs';
 /*
  * 開源提案那一頁：遊戲裡畫出來的，就是 openSourcePage 組的那一份。
  *
- * openSourceEvent、--preview、--audit 三處都拿 openSourcePage 的回傳值；這一檔守的是第一處沒有自己再組一份：
+ * openSourceEvent、--preview、--audit 三處都拿 openSourcePage 的回傳值；這一檔檢查的是第一處沒有自己再組一份：
  *   第 1、2、3 次真的跑一次 openSourceEvent，選單上方那一段 story（去色碼）逐行等於 openSourcePage(state, n) 的；
  *   三次的標題三個不同，各自是第 n 格的標題；
  *   太高先翻頁時，留在選單上方的是那一頁的標題與「上一代能力 …　〈名次標籤〉：…」那一行；名次照現在排，標籤帶「現在」。

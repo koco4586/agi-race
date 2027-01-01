@@ -14,7 +14,7 @@ import { ROOT, SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.
  *        四次的效果與抽完的下一個 rand() 跟把 again 拿掉的同一顆種子相同
  *   R2   里程碑：earth 讀 seen.tenDays、mars 讀 seen.ignition，成立印 again 的頁，不成立印 good 的；again.body 是非空陣列
  *   R3   作證：公信力 > 45 連作證兩次，第二次那一句換過、結尾照舊；testified 與 hardAppeals 每次各加一
- *        （第一次那一季，「▸ 你作證了」下一行是憲章頁後來引的那一行，作證那一句接在它後面；那一行由 R20 守）
+ *        （第一次那一季，「▸ 你作證了」下一行是憲章頁後來引的那一行，作證那一句接在它後面；那一行由 R20 檢查）
  *   R4   按住發表會：連按三次，三句各不相同
  *   R22  兩場作者訴訟（lawsuit、artist_suit）：另一則沒演過，印稽核的正本（AUDIT_40PB.origin，自己一個元素）；
  *        另一則先演過，同一個位置換成回指（不是正本、兩則的回指不同），其餘元素照舊。先演的那一則照印正本
@@ -41,7 +41,7 @@ import { ROOT, SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.
  *   R21  播客那一則（rival_podcast）的第一句照呼籲過（hardAppeals）與擴建過（acts.compute）分四種、各不相同：
  *        兩樣都有是原句；沒擴建過的局整則不出現「擴到三倍」、沒呼籲過的局整則不出現「呼籲」（回聲讀的那一則選過哪一項都一樣）
  *   R23  疫苗那封信（金框 thirtyDays）：放進抽屜那一項，回報頁列的善行（state.goodDeeds）不多一筆；回信那一項多一筆、記在那一季
- *   （這封信兩項結算句的安全債由 debt-before-reveal.test.mjs 的 DR38 守）
+ *   （這封信兩項結算句的安全債由 debt-before-reveal.test.mjs 的 DR38 檢查）
  *   R13  退休的字：D1～D28 的改前與整句被取代的十三句，src/ 每一個 .mjs 的原文裡都是 0 處
  *   R14  獎項規矩：虛構人物頭銜裡帶獎名的每一段，都以 2026 以上的四位數年份結尾；真人不在此限
  *   R15  結局頁的銘牌：瑞德的頭銜不帶獎名與年份（設計定的），2028、2033 結束的局都印完整頭銜
@@ -166,7 +166,7 @@ describe('重播的頁換版本', () => {
     assert.equal(new Set(titles).size, 3, '前三次的標題有重複：' + titles.join(' / '));
     for (const [k, step] of shown.slice(0, 3).entries()) {
       assert.ok(step.page.includes('  ' + step.title), `第 ${k + 1} 次沒有畫頁`);
-      assert.deepEqual(step.said, [], `第 ${k + 1} 次畫了頁又多說了一行`);
+      assert.deepEqual(step.said, [], `第 ${k + 1} 次畫了頁又多印了一行`);
     }
     assert.deepEqual(shown[3].page, [], '第四次還畫了一頁');
     assert.equal(shown[3].said.length, 1, '第四次結算頁沒有多一行');
@@ -318,7 +318,7 @@ describe('字裡的前提照這一局的狀態寫', () => {
     const event = CHAINS.find((one) => one.id === 'early_client');
     const sold = bodyOf(event, await makeState({ acts: { deploy: 1 } }));
     const never = bodyOf(event, await makeState({ acts: { train: 3 } }));
-    /* 推過產品那一句不寫人數，因為四個開局的起始人數不同；下一行逐字比推過的那一句（sold[0]），逐字守這一句是設計定的 */
+    /* 推過產品那一句不寫人數，因為四個開局的起始人數不同；下一行逐字比推過的那一句（sold[0]），逐字檢查這一句是設計定的 */
     assert.equal(sold[0], '那份合約是公司還很小的時候簽的。', '推過產品那一句不是這一個斷言寫死的那一句，實際是「' + sold[0] + '」');
     assert.equal(never[0], '那份合約簽得很早，買的只是模型授權。', '沒推過產品那一句不是原本那一句，實際是「' + never[0] + '」');
     assert.notEqual(never[0], sold[0], '沒推過產品還是推過的那一句');

@@ -25,7 +25,7 @@ describe('開局背景的起始加成', () => {
     for (const co of COMPANIES) {
       const b = base(DIFFS.normal);
       const probe = probeOf(DIFFS.normal);
-      co.fx(probe);                       // 這一格宣稱它改了什麼
+      co.fx(probe);                       // probe 上變了的欄位，就是這一格的 fx 改的
       const g = newGame(co, DIFFS.normal); // newGame 造出來的實際長相
 
       const moved = Object.keys(b).filter((k) => probe[k] !== b[k]);

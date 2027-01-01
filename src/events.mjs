@@ -69,8 +69,8 @@ const evWeight = (state) => (e) => (e.w || 1) * afterBoost(e, state);
  * 支出看選項的 wage —— 掛 wage: true 的走 wageInflation（買人的時間、少數幾個人、一件固定的東西，跟招募同一條），
  * 其餘走 smallSpendInflation。結算那一側的第四個參數由下面的 optionCurve 給，兩邊讀同一個欄位。
  *
- * 方向從 cost 認：會扣錢的選項一律有 cost，而且等於它扣的數字
- * （option-cost 那條守著），所以沒有 cost 又寫了金額的就是進帳型。
+ * 方向照 cost 判斷：會扣錢的選項一律有 cost，而且等於它扣的數字
+ * （option-cost 那條檢查），所以沒有 cost 又寫了金額的就是進帳型。
  */
 const optionK = (state, opt) => {
   if (!opt.cost) return giftInflation(state);
@@ -97,10 +97,10 @@ export const refOf = (state, e) => (e.refBy && e.refBy[state.origin]) || e.ref;
  * 一頁抉擇的選單項目。**只有這一份** —— choiceEvent 與合約測試都走它，
  * 同一段邏輯在測試裡再寫一次，兩份就會漂開。
  *
- * cost 與 wage 選換算的乘數（見上面的 optionK）、擋掉買不起的、寫「資金不足」的理由，
+ * cost 與 wage 決定換算的乘數（見上面的 optionK）、哪幾項買不起不能選、「資金不足」的理由，
  * 但不決定換不換：換算是無條件的（repriceTxt 對不含金額的字串是 no-op）。
  * 買不買得起看的是門檻：選項的當期價碼加半次訓練的錢。灰掉與理由讀同一個門檻，
- * 理由印的就是擋住你的那個數，走 usdUp() 在顯示的那一位進位。
+ * 理由印的就是那個門檻，走 usdUp() 在顯示的那一位進位。
  *
  * 開局的閘門（選項的 barred，以 state.origin 為鍵、值是 (state) => 一行）優先於資金不足：
  * 查得到就是灰項，行內理由跟行動選單的灰項同一句，說明換成閘門回傳的那一行。
@@ -155,7 +155,7 @@ export function later(state, turns, id, data) {
  *   摘要    照**宣告的順序**排，印**施加之後量到的差**。所以掛了遞減的欄位直接印
  *           「對齊 +0.9」，而不是「對齊 +2（越高越難再推進）」——
  *           後者是在承諾一個玩家沒有拿到的數字，再用括號註去補救。
- *           漏講的欄位也不會再漏：帳是量出來的，不是抄的。
+ *           漏寫的欄位也不會再漏：帳是量出來的，不是另外寫的。
  *
  * 敘事仍然手寫：`tail` 接在帳後面，`after` 是多出來的幾行，兩個都完全自由。
  * 真的需要條件或擲骰的那些走 `raw:`，繼續是一個函式。
@@ -169,12 +169,12 @@ export function later(state, turns, id, data) {
  */
 
 /*
- * 效果宣告認得的全部欄位，一欄四件事：
+ * 效果宣告可以寫的全部欄位，一欄四件事：
  *   label       摘要裡叫什麼
  *   min / max   定義域：有界的那幾欄讀 derive.mjs 的 BOUNDS（clampAll 讀同一份）；沒有上界的不寫 max
  *   decay       加減要不要先過 gainDecay（宣告端可以用 { add, decay: false } 關掉）
  * money 的數字是**基準幣值**，跟內容裡寫死的 12 / 30 / 60 同一個單位，
- * 由 repriceRun() 換算成當期價碼；摘要印成 $NNM，repriceTxt 認得這個形狀。
+ * 由 repriceRun() 換算成當期價碼；摘要印成 $NNM，repriceTxt 比對得到這個形狀。
  */
 export const FIELDS = {
   money: { label: '資金', unit: 'base' },
@@ -199,7 +199,7 @@ export const FIELDS = {
 };
 
 /*
- * 欄位以外認得的鍵。宣告上出現別的東西一律是打錯字，要當場炸掉 ——
+ * 欄位以外還可以寫的鍵。宣告上出現別的東西一律是打錯字，要當場炸掉 ——
  * 安靜地跳過的話，`taelnt: -5` 會是一個沒有效果、也沒有摘要的選項。
  * 檢查在 fx 被跑的那一刻做（見上面關於 TDZ 的那一段），
  * 而 fx-claims 那條契約會把每一個 fx 都跑一次，所以打錯字在 CI 上跑不掉。
@@ -289,10 +289,10 @@ function pushOf(field, spec, raw, now) {
  * 實際減掉不到 1 那一段不印（join 的「、」跟著少一個），1 以上取一位小數。
  *
  * 對齊那一欄在它的解說頁演完之前、安全債那一欄在風險揭露頁演完之前整格不印
- * （derive.mjs 的 alignShown、debtShown）。擋的只有這一行字：state 照樣加減，
- * 所以那一頁揭開的不是 0，是一個已經被推了好幾季的數字。擋到數值的話平衡會跟著動，
+ * （derive.mjs 的 alignShown、debtShown）。不印的只有這一行字：state 照樣加減，
+ * 所以那一頁揭開的不是 0，是一個已經被推了好幾季的數字。連數值都不加減的話，平衡會跟著動，
  * 而畫面上不會有任何徵兆 —— align-reveal 與 debt-before-reveal 拿整批內容池兩邊逐位元對過。
- * 安全債那一格擋掉、而這一筆讓它減了 1 以上（揭露之後會印「安全債 -N」的那幾種）：多一句不帶數、不寫「安全債」
+ * 安全債那一格不印、而這一筆讓它減了 1 以上（揭露之後會印「安全債 -N」的那幾種）：多一句不帶數、不寫「安全債」
  * 的話（derive.mjs 的 debtQuiet，照印過幾次輪、不抽亂數）。effect() 的帳（帶 decl）接在整句最後、tail 後面；
  * 手寫的帳（measuredLedger）不在這裡接 —— 呼叫端會把回的字拼進自己的行，能用幾欄要看前面那一段 ——
  * 改記一筆（state.debtQuietDue，跟 debtDropText(…, state) 同一筆），由 repriceRun 跑完接：陣列多一行，字串接在最後。
@@ -303,7 +303,7 @@ function ledgerOf(state, keys, before, decl) {
   let quiet = '';
   for (const key of keys) {
     const field = FIELDS[key];
-    if (!field) throw new Error('結算句不認得的欄位：' + key + ' —— 要在 FIELDS 上');
+    if (!field) throw new Error('結算句寫了不存在的欄位：' + key + ' —— 要在 FIELDS 上');
     if (key === 'align' && !alignShown(state)) continue;
     if (key === 'debt' && !debtShown(state)) {
       const debtWas = within(field, before[key]);
@@ -356,7 +356,7 @@ function applyEffect(state, decl, data) {
   if (decl.raw) return decl.raw(state, data);
   for (const key of Object.keys(decl)) {
     if (key in FIELDS || VERBS.includes(key)) continue;
-    throw new Error('效果宣告上不認得的鍵：' + key + ' —— 欄位要在 FIELDS 上，動詞只有 ' + VERBS.join(' / '));
+    throw new Error('效果宣告上寫了不存在的鍵：' + key + ' —— 欄位要在 FIELDS 上，動詞只有 ' + VERBS.join(' / '));
   }
   const keys = Object.keys(decl).filter((key) => key in FIELDS);
   const before = {};
@@ -364,7 +364,7 @@ function applyEffect(state, decl, data) {
   for (const key of keys) applyField(state, key, decl[key]);
   runVerbs(state, decl);
   const line = ledgerOf(state, keys, before, decl);
-  /* 帳整段被閘擋掉（揭露前只動安全債的那幾個選項）：那一行整行不印，不留空行 */
+  /* 帳整段都不印的（揭露前只動安全債的那幾個選項）：那一行整行拿掉，不留空行 */
   const head = line ? [line] : [];
   const txt = decl.after ? [...head, ...decl.after] : line;
   if (!decl.say) return txt;
@@ -374,7 +374,7 @@ function applyEffect(state, decl, data) {
 }
 
 /*
- * 把一份效果宣告變成一個 fx 函式。呼叫端完全不必知道有這件事 ——
+ * 把一份效果宣告變成一個 fx 函式。呼叫端完全不必改寫法 ——
  * 拿到的東西跟手寫的 fx 一樣是 `(state, data) => 摘要`，
  * 所以 repriceRun(state, () => opt.fx(state, data), …) 那十幾處一行都不用動。
  *
@@ -394,7 +394,7 @@ export function effect(decl) {
  * SAFE 兩種性格共用的事件側（行動側在 loop.mjs 的 safeChoice，那裡也寫著兩者的差別）。
  *
  * 預設的無人值守有 72% 機率按第一項。那個偏誤壓低的正好是安全鏈在數的東西 ——
- * 它只認 mend（回頭把欠的補完）與 open（把對自己不利的先公布）兩種側寫，
+ * 安全鏈只讀 mend（回頭把欠的補完）與 open（把對自己不利的先公布）兩種側寫，
  * 所以「某一階沒有人到得了」量到的有多少是門檻、有多少是那個偏誤，
  * 預設玩法分不出來。這一支照那兩種側寫挑。
  *
@@ -462,7 +462,7 @@ export async function choiceEvent(state, e, data, kind) {
   const profileNote = weighOutcome(state, opt, prof, before);    // 同一個選項，你不同就不一樣
   clampAll(state);                                               // bend 會把值推出去，再收一次
   /*
-   * 回頭補那一支（memory.mjs 的 weighOutcome 放大安全債的那一段「安全債 ±N → ±M」）揭露頁演過之前不接進結算句與時間線（揭露頁講完安全債是什麼之前就先提它，玩家不知道它是什麼）；
+   * 回頭補那一支（memory.mjs 的 weighOutcome 放大安全債的那一段「安全債 ±N → ±M」）揭露頁演過之前不接進結算句與時間線（揭露頁寫明安全債是什麼之前就先提它，玩家不知道它是什麼）；
    * why 照印、bend 照寫回。接的時候「；」之前拿掉左邊結尾的「。」（bendJoin）
    */
   const bend = profileNote && !(profileNote.fx.startsWith(FIELDS.debt.label + ' ') && !debtShown(state))
@@ -494,7 +494,7 @@ export async function minorEvent(state) {
   await choiceEvent(state, e, null, 'minor');
 }
 
-/* 有後續掛在上面的關鍵事件，不能讓機率把它吃掉 */
+/* 有後續掛在上面的關鍵事件，不能因為機率抽不到就不演 */
 export async function forcedChains(state) {
   const must = [{ id: 'paed_onc', at: 12, ok: () => state.cap >= 34 && state.stage >= 2 }];
   for (const forced of must) {
@@ -587,7 +587,7 @@ function emergencyFloor(state, before) {
  * （後續：runPending；金框：checkHistorics）。第二項起各帶自己的 fx。內文（b／body）只寫到要你決定的那裡，
  * 之後的字在每一項的 after。無人值守按第一項、不抽亂數（select 的 policy），十個平衡數字跟沒有選項時逐位元相同。
  * 不走 choiceEvent（那一條照側寫彎效果、寫側寫、無人值守抽亂數），不寫側寫；選了第幾項記在 state.decided[e.id]。
- * 事件要有 id（後續的 id 等於它在 CHAIN_FOLLOWUPS 的鍵）。decide-events.test 守這一段。
+ * 事件要有 id（後續的 id 等於它在 CHAIN_FOLLOWUPS 的鍵）。decide-events.test 檢查這一段。
  */
 
 /* 抉擇頁與結果頁共用的頁頭：金框照 checkHistorics 組（金框、kicker、標題），後續照 runPending 組 */
@@ -619,14 +619,14 @@ export function decideItems(state, e, how) {
 /*
  * 金框那一筆時間線的兩句：第一句預設是那一頁的標題，帶 tlOwn 的讀自己那一句（tl[0]）；第二句是 tl 剩下的那一句
  * （tlOwn 的 tl[1]，其餘的 tl[0]）。decideApply、historics-1.mjs 的 checkHistorics 與 --audit 的金框探針都讀這一支，
- * same-page.test.mjs 的 S3 守。只讀
+ * same-page.test.mjs 的 S3 檢查。只讀
  */
 export function frameTl(e) {
   return e.tlOwn ? [e.tl[0], e.tl[1]] : [e.title, e.tl[0]];
 }
 
 /*
- * 選了第 i 項：記下來、施加，回傳結果頁（eventLines 吃的物件：頁頭、那一項的 after、效果行、考據）。
+ * 選了第 i 項：記下來、施加，回傳結果頁（傳給 eventLines 的物件：頁頭、那一項的 after、效果行、考據）。
  * 施加的路跟改前一行一行相同 —— 後續：repriceRun 走 smallSpendInflation、緊急融資、clampAll、時間線一筆（標題、效果）；
  * 金框：repriceRun 走 giftInflation、clampAll、時間線一筆（frameTl 那兩句）。
  */

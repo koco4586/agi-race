@@ -12,7 +12,7 @@ export const ARGV = process.argv.slice(2);
 export const AUTO = ARGV.includes('--sim');
 export const SIM_N = AUTO ? Math.max(1, parseInt(ARGV[ARGV.indexOf('--sim') + 1] || '1', 10)) : 0;
 /* --sim 要跑哪一個難度的原始字串。'all' 是四個都跑，不給就是標準。
-   這裡只讀字串不查表 —— DIFFS 住在 state.mjs，而這個檔案的 import 數要維持 0。
+   這裡只讀字串不查表 —— DIFFS 放在 state.mjs，而這個檔案的 import 數要維持 0。
    跟 AUTO / SIM_N 一樣，是載入那一刻就凍結的常數。 */
 export const SIM_DIFF = (() => { const i = ARGV.indexOf('--diff'); return i >= 0 ? String(ARGV[i + 1] || '') : ''; })();
 /* --sim 的起始種子。第 i 場跑的是 SIM_SEED + i，所以不給 --seed 的時候，
@@ -48,7 +48,7 @@ export const aff = (...parts) => clamp(parts.reduce((total, part) => total + par
  * ═══ 亂數：全遊戲唯一的出口 ═══
  *
  * 平常就是 Math.random。留這一層插座是為了測試 ——
- * 平衡是這個專案唯一沒辦法用單元測試守住的東西（它是一整場遊戲的湧現結果），
+ * 平衡是這個專案唯一沒辦法用單元測試檢查的東西（它是一整場遊戲的湧現結果），
  * 而要把它變成可以斷言的回歸測試，前提是同一顆種子跑出同一場遊戲。
  *
  * sfc32：四個 32 位元狀態字，週期夠長、分布夠好，十行寫得完，維持零相依。
@@ -110,7 +110,7 @@ export const usdDown = (have) => (have < 0 ? '-' + usdUp(-have)
 /*
  * 去掉控制序列，只留看得見的字。量寬度全靠它。
  *   \x1b[...m         顏色（SGR）
- *   \x1b]8;;URL\x07   超連結（OSC 8）—— 不吃掉的話 displayWidth() 會把整條網址算進寬度，
+ *   \x1b]8;;URL\x07   超連結（OSC 8）—— 不刪掉的話 displayWidth() 會把整條網址算進寬度，
  *                     --audit 會報一堆假的超寬行。
  */
 export const strip = (text) => String(text)
@@ -221,9 +221,9 @@ function wrapPlain(text, width) {
 /*
  * 自帶色碼的內容也走這裡。
  *
- * 上面那個迴圈是 displayWidth(cur + ch) 逐字量寬度的，而 displayWidth() 只認得**完整的** SGR
+ * 上面那個迴圈是 displayWidth(cur + ch) 逐字量寬度的，而 displayWidth() 只比對得到**完整的** SGR
  * 序列：斷點落在色碼中間的時候，那半截 ESC[9 會被當成四欄可見寬度，序列就被
- * 切成兩行（行尾留半截控制碼，下一行的開頭被終端當成參數吃掉，或是把 0m 當文字
+ * 切成兩行（行尾留半截控制碼，下一行的開頭被終端當成參數、沒有印出來，或是把 0m 當文字
  * 印出來）。就算沒切中，還沒關掉的顏色也不會帶到下一行。
  *
  * 所以先把色碼抽出來、對純文字斷行（禁則處理與不切英文單字本來就該對著看得見的

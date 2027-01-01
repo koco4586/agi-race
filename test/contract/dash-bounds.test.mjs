@@ -6,13 +6,13 @@ import { makeState, fixTerm } from '../helpers.mjs';
  * 儀表板上的數字、協議那一行、揭露之後的安全債那三個字，與欄位的上下界。
  *
  *   B1  印在畫面上的落差夾在 0 以上、對齊夾在 100 以下：儀表板、狀態條、結局頁、風險揭露頁四處；
- *       狀態本身照舊（gapOf 還是負的、對齊還是 118.6），只管印出來的字
+ *       狀態本身照舊（gapOf 還是負的、對齊還是 118.6），只改印出來的字
  *   B2  協議那一行：曙光揭露之前不畫；揭露之後照畫；推過的進度回到 0 照畫一行、不整行消失；拒簽與沒推過不畫
  *   B3  協議那一行是核心狀態：header 的預算再小也在；22 列、全開 14 項的行動選單整幀放得下，而且畫得到它
  *   B4  上下界只有一份（derive.mjs 的 BOUNDS）：BOUNDS 每一欄都在 FIELDS 裡、界相同（沒有上界的 FIELDS 不寫 max）；
  *       clampAll 收的九欄逐欄造界外的值，收完等於 FIELDS 的 min／max；沒有上界的不往下夾、界內的不動。
  *       公約履約在 BOUNDS 裡、不在 clampAll 裡（accord.mjs 動它的時候當場夾）
- * 揭露頁演過之後，風險那一行多了「安全債」三個字（演過之前不印，是 debt-before-reveal.test.mjs 的 DR29 守的）：
+ * 揭露頁演過之後，風險那一行多了「安全債」三個字（演過之前不印，是 debt-before-reveal.test.mjs 的 DR29 檢查的）：
  *   B5  只印三個字、後面不接數
  *   B6  顏色照 30／50／70 分四段：綠、黃、橙、紅（門檻是結局判定的那三道）
  *   B7  46 欄：多了那三個字也不超寬、同一行民意的字不被截
@@ -190,7 +190,7 @@ function codeBefore(line, mark) {
   const from = at < 0 ? -1 : line.lastIndexOf(ESC, at);
   return from < 0 ? '' : line.slice(from, line.indexOf('m', from) + 1);
 }
-/* 在 cols × rows 的終端畫儀表板（含色碼）；budget 為真時照行動選單吃的行數畫。畫完還原成 100 × 44 */
+/* 在 cols × rows 的終端畫儀表板（含色碼）；budget 為真時照行動選單佔的行數畫。畫完還原成 100 × 44 */
 function dashAt(cols, rows, state, budget = false) {
   fixTerm(cols, rows);
   syncW();

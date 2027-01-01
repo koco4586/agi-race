@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
  * 條件成立 ＝ legends.mjs 的 legendReady（needs 成立、而且 p × want 過池子的門檻）；
  * 瑞德是 reid.mjs 的 reidReady。季中成立過的記在 state.legendReady —— checkOtherLegends 與
  * checkLegend 每季一開頭記，名額滿、早期阻尼照記 —— 終局成立也算。名額滿、局先結束、機率沒抽到的
- * 那一位，錯過句說「這一局你沒有做到」的那件事其實做了，所以不念。
+ * 那一位，錯過句寫「這一局你沒有做到」的那件事其實做了，所以不念。
  *
  *   L1  季中記過的不念
  *   L2  條件沒成立過的念，名牌底下是它的錯過句
@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
  *   L7  十四位的錯過句與開頭那一句在 46 與 98 欄都不超寬
  *
  * 「空白終局」把讓條件成立的欄位壓到底：十三位與瑞德的條件都不成立（L1 先斷言這件事）。
- * 陪念的是 needs 擋住的兩位（曙光沒揭露、沒公開呼籲過），L3 動到的欄位推不動它們。
+ * 陪念的是 needs 不成立的兩位（曙光沒揭露、沒公開呼籲過），L3 動到的欄位推不動它們。
  */
 
 const U = await import('../../src/core/util.mjs');
@@ -34,7 +34,7 @@ const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
 const POOL = [...LEGENDS, REID];
 const IDS = POOL.map((who) => who.id);
 const WHO = Object.fromEntries(POOL.map((who) => [who.id, who]));
-/* 陪念的兩位；目標就是其中一位時換另外兩位（也是 needs 擋住的） */
+/* 陪念的兩位；目標就是其中一位時換另外兩位（也是 needs 不成立的） */
 const PAIR = ['voloshin', 'yoon'];
 const SPARE = ['boateng', 'kerr'];
 const pairFor = (id) => (PAIR.includes(id) ? SPARE : PAIR);

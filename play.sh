@@ -19,7 +19,7 @@ NEED_MAJOR=24            # 跟 package.json 的 engines 同一條線，也是 CI
 # 有人會把它 ln -s 到 ~/bin 底下，那時候 $0 的 dirname 是連結的位置，不是專案。
 #
 # 這一段刻意不用 ${BASH_SOURCE[0]} —— 那是 bash 專用的陣列語法，
-# 有人 `sh play.sh` 的時候 dash 會直接吐 Bad substitution。整支腳本是 POSIX sh。
+# 有人 `sh play.sh` 的時候 dash 會直接印 Bad substitution。整支腳本是 POSIX sh。
 src=$0
 while [ -L "$src" ]; do
   dir=$(cd -P "$(dirname "$src")" && pwd)

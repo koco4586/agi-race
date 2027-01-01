@@ -217,7 +217,7 @@ export async function hireMenu(state) {
 }
 
 /* 主動來信那一頁的 title、desc、allowQuit、confirm 與 items（recruitOffer 的 select 再加頁首的狀態條；--audit 也畫它），頭銜走 honorOf；
-   收人是一次不可逆的決定，只認數字鍵 */
+   收人是一次不可逆的決定，只有數字鍵能選 */
 export function recruitPage(state, member) {
   const ask = hireCost(state, member, 0.8);
   return {
@@ -374,7 +374,7 @@ function advisorTitle(advs) {
  * 離職那一頁。只有研究員：照舊（引一句辭職台詞、寫去向、最後一行紅字）。
  * 有顧問的頁帶 real（考據行的位置印白字聲明）：只有顧問 —— 標題與第一句是結束合作，不引台詞、不寫去向、
  * 不印紅字那一行；兩種都有 —— 標題、第一句與去向只寫研究員，紅字那一行（「現在在對手手上」那一句）緊接在
- * 研究員的去向後面、排在顧問那一行之前，讀得出只講研究員；空一行之後一行寫顧問結束合作。
+ * 研究員的去向後面、排在顧問那一行之前，讀得出只寫研究員；空一行之後一行寫顧問結束合作。
  * 人才與信任那一行照整份離開的人算（數值照算），常駐效果那一行誰帶著就印。
  */
 function defectionPage(leaving, gone, said) {

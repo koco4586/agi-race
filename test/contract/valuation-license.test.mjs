@@ -105,7 +105,7 @@ describe('VL1 估值只算每季都會進來的授權收入', () => {
       for (let i = 1; i <= 3; i++) quarter(state);
       quarter(state, (st) => deploy.run(st));
 
-      /* 儀表板營收那一欄照舊印 revQ：名字講平均的印它本身，講近四季的印它乘四 */
+      /* 儀表板營收那一欄照舊印 revQ：名字寫平均的印它本身，寫近四季的印它乘四 */
       const times = REV_LABEL.includes('平均') ? 1 : 4;
       fixTerm(98, 44);
       U.syncW();

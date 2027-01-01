@@ -9,7 +9,7 @@ import { makeState } from '../helpers.mjs';
  *                 當場夾回 100：結算句不准出現負的信任，印「公眾信任 ＋ LEDGER_ZERO.top」。
  *                 安全債 0 時宣告扣安全債，印「安全債 ＋ LEDGER_ZERO.floor」。手寫 fx 的 measuredLedger 同一套。
  *
- * 安全債等風險揭露頁演完才上結算句（擋字不擋數）是 debt-before-reveal.test.mjs 的 B2 守的。
+ * 安全債等風險揭露頁演完才上結算句（不印字，數照算）是 debt-before-reveal.test.mjs 的 B2 檢查的。
  * 字不寫死在這裡：比的是 events.mjs 匯出的 LEDGER_ZERO。
  * 這一檔不呼叫 enableAuto()：只讀 fx 的回傳字串與 state。
  */
@@ -50,6 +50,6 @@ test('B1 帳照實際：前後夾進上下界再算差，差是 0 而撞上上�
 
   const mid = await makeState({ trust: 60, riskSeen: true });
   assert.equal(effect({ trust: 9 })(mid, {}), '公眾信任 +9', '沒撞到界的照舊印差');
-  assert.throws(() => measuredLedger(mid, ['trsut'], { trsut: 1 }), /不認得的欄位/, '欄名寫錯（trsut）該丟「不認得的欄位」');
+  assert.throws(() => measuredLedger(mid, ['trsut'], { trsut: 1 }), /不存在的欄位/, '欄名寫錯（trsut）該丟「不存在的欄位」');
   assert.throws(() => measuredLedger(mid, ['trust'], {}), /施加之前的值/, '沒給施加之前的值該丟「施加之前的值」');
 });

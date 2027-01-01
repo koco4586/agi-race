@@ -19,10 +19,10 @@ import { C, displayWidth, fit, screenW, syncW, titleRule, wrapRows } from './cor
  */
 
 /*
- * 現實的事一題一句正本：考據行、本文與這一頁的 d 講同一件事的，都讀這裡。鍵是題目，值是那一句；
+ * 現實的事一題一句正本：考據行、本文與這一頁的 d 寫同一件事的，都讀這裡。鍵是題目，值是那一句；
  * 有長短兩版的題目值是 { long, short }（long 接在考據行裡；short 是本文那一句，WHO 那一題是頭銜）。
- * 會變的事寫「至某日止」。內容裡用 fact(題目, 版本) 接，查不到就丟錯。這一張只守兩處不打架，考據行對不對是查證員的事；
- * refs-facts.test.mjs 的 RF 守：每一題一個錨，src/ 裡 refs.mjs 以外的字串字面值命中錨就紅、每一題至少有一個讀者。
+ * 會變的事寫「至某日止」。內容裡用 fact(題目, 版本) 接，查不到就丟錯。這一張只檢查兩處不打架，考據行對不對是查證員的事；
+ * refs-facts.test.mjs 的 RF 檢查：每一題一個錨，src/ 裡 refs.mjs 以外的字串字面值命中錨就紅、每一題至少有一個讀者。
  */
 export const FACTS = Object.assign(Object.create(null), {
   'bwc-2001': {
@@ -422,8 +422,8 @@ export async function refsScreen() {
       /*
        * 三行：標題（連結）、作者與出處、簡介。
        *
-       * 第一行是標題，不是引用鍵：「Vaswani et al. (2017)」不會告訴你這篇在講
-       * 什麼，《Attention Is All You Need》會。作者、年份、期刊與 arXiv 編號
+       * 第一行是標題，不是引用鍵：從「Vaswani et al. (2017)」讀不出這篇寫的是
+       * 什麼，從《Attention Is All You Need》讀得出。作者、年份、期刊與 arXiv 編號
        * 合併成第二行 —— 靠右對齊會跑版（標題一長就把出處擠到下一行，
        * 長短不一），所以是第二行。
        *

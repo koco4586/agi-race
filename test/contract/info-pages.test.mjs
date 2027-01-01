@@ -5,13 +5,13 @@ import { fixTerm, makeState } from '../helpers.mjs';
 /*
  * 沒有選項的頁弱化，以及那個國家計畫第一份簡報的深紅框。
  *
- * 守的是：
+ * 檢查的是：
  *   弱化        eventScreen 畫的、不帶框的頁：kicker 沒有 ◆、不上色、不加粗；標題白字不加粗；內文跟決定頁同一種白字；
  *               效果行照 e.color；真實人物那一行白字與考據行不動。去色碼之後只差 kicker 前面的「◆ 」，行數相同
  *   不動的頁     帶框的頁（金框、彩虹框、深紅框）走 eventScreen 跟不帶旗標的 eventLines 逐字相同；
  *               決定頁（事故「你要怎麼處理？」的兩條路、choiceEvent）還有 ◆ 與粗體白標題
  *   深紅框       跟金框同形、C.red 不加粗；金框的輸出逐位元不變；--ascii 下框線與 ⬢ 換成 ASCII
- *   第一份簡報    深紅框、kicker 是歷史級、kicker 與效果行用 C.red 不加粗；效果行講揭露那一季解鎖的兩個行動，
+ *   第一份簡報    深紅框、kicker 是歷史級、kicker 與效果行用 C.red 不加粗；效果行寫揭露那一季解鎖的兩個行動，
  *               共管那一行跟 ACTION_ACCORD.unlock 同一條、不印門檻數字（推不動時是行動名接缺什麼的一行）；
  *               除了 reportLevel 與時間線一項不動 state、
  *               不抽亂數。第二、三份沒有框、只弱化，效果行仍是 C.Red
@@ -371,7 +371,7 @@ describe('寬度', () => {
         }
         const rows = [{ y: 2031, q: 1, kind: 'minor', text: '一段長度接近上限的事件標題，用來把那一欄撐到最寬', note: '附註' },
           entry, { ...entry, kind: 'dawn' }];
-        /* 從第四行量起：前三行是空行、標題尺、空行。標題尺在 44 欄量到 45 欄，不是這一檔守的東西 */
+        /* 從第四行量起：前三行是空行、標題尺、空行。標題尺在 44 欄量到 45 欄，不是這一檔檢查的東西 */
         pages.push(['時間線', tlPageLines(probe, rows, 0, 1, rows.length).slice(3)]);
         for (const [name, lines] of pages) {
           lines.forEach((line, i) => {

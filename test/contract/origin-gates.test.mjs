@@ -18,28 +18,28 @@ import { ROOT, SRC_DIR, load, report, srcFiles } from '../helpers.mjs';
  *   不推通知           unlockTick 對查得到閘門的行動不寫 state.unlocked、
  *                      不推「◈ 新的選項」、不寫 state.log；別的開局照推。
  *
- * 每一件都守：哪個開局的哪一項是灰的、別的開局不受影響（「別的開局」從 COMPANIES 扣掉被閘的那一格算）、
+ * 每一件都檢查：哪個開局的哪一項是灰的、別的開局不受影響（「別的開局」從 COMPANIES 扣掉被閘的那一格算）、
  * 說明的形狀（行數、隨階段換層、不超寬）、表沒有原型（拿 state.origin 當鍵查表，toString / constructor
- * 不可以查出 Object.prototype 上的函式）。事件那一側另外守：每個被閘的開局，那一則至少留一項沒被閘的選項；
+ * 不可以查出 Object.prototype 上的函式）。事件那一側另外檢查：每個被閘的開局，那一則至少留一項沒被閘的選項；
  * 一頁全部灰的時候，optionItems 的整批解開只解開因為錢不夠而灰的，閘掉的那一項仍然是灰的。
  *
  * 行內理由：查得到 barredWhy 的開局印那一句（台北的偷情報與出口管制、開源那一格的出口管制），查不到的印預設句
- * （國防部的公開呼籲與軍事合約第 2、3 項同一句）；G1、G6、G9、G16 守。預設句只有一個，是 derive.mjs 的 BARRED_WHY：
- * 行動、事件選項、開源提案三處查不到自己那一句都印它，G18 守。
+ * （國防部的公開呼籲與軍事合約第 2、3 項同一句）；G1、G6、G9、G16 檢查。預設句只有一個，是 derive.mjs 的 BARRED_WHY：
+ * 行動、事件選項、開源提案三處查不到自己那一句都印它，G18 檢查。
  *
- * G16、G17 守台北開局的出口管制灰項：曙光揭露之後是灰項、照能力分層的說明與行內理由（沒有佔位）、
+ * G16、G17 檢查台北開局的出口管制灰項：曙光揭露之後是灰項、照能力分層的說明與行內理由（沒有佔位）、
  * 不推通知、曙光第一份簡報不印那一行；車庫與國防部照舊。
- * G19 守三個灰項的說明照能力分層、跟通用那一條同一組切點；G20 守台北證明那一季的兩組字。
- * G21 守 --audit 掃到台北那兩個灰項的每一層：audit.mjs 的 taipeiActSweep 在 44、96 欄各把 tiers 每一層畫一次。
+ * G19 檢查三個灰項的說明照能力分層、跟通用那一條同一組切點；G20 檢查台北證明那一季的兩組字。
+ * G21 檢查 --audit 掃到台北那兩個灰項的每一層：audit.mjs 的 taipeiActSweep 在 44、96 欄各把 tiers 每一層畫一次。
  *
  * G15 收全部以開局為鍵的表（拿 state.origin 查的表）：從 src/ 每一個模組的匯出往下走陣列與一般物件，兩種物件算一張——
  *   有一個鍵是開局 key、或跟開局 key 只差一個字母（打錯的那一種）的；
- *   掛在 KNOWN 那一份名字底下的（匯出名或鍵名；名字以 _ORIGIN_WORDS 結尾的也算）：鍵整個寫成認不出的字，照樣認得出它是一張。
+ *   掛在 KNOWN 那一份名字底下的（匯出名或鍵名；名字以 _ORIGIN_WORDS 結尾的也算）：鍵整個寫成讀不出的字，照樣算一張。
  * 新的一張只要匯出、或掛在匯出的東西上，不必改這一支就收得到，KNOWN 不必跟著加；KNOWN 裡的名字底下一張都走不到就紅，
- * 所以那一份不會安靜地過時。認不出的只剩兩種：不在 KNOWN 底下、每一個鍵都寫成認不出是開局的字的新表；掛在函式上的表
+ * 所以那一份不會安靜地過時。讀不出的只剩兩種：不在 KNOWN 底下、每一個鍵都寫成讀不出是開局的字的新表；掛在函式上的表
  * （函式不進去：說明梯子的 tag.ladders 照梯子取名，general、taipei 這種，不是以開局為鍵的表）。
  * 每一張的鍵都要是 COMPANY_BY_KEY 查得到的開局、表沒有原型，退休的開局 key 在 src/ 與 test/ 一處都不留 ——
- * 換格、退格之後的殘表與打錯的 key 由它擋。走漏了也紅：原始碼裡寫成 Object.assign(Object.create(null), { 開局: … })
+ * 換格、退格之後留下殘表，或 key 打錯，這一條就紅。走漏了也紅：原始碼裡寫成 Object.assign(Object.create(null), { 開局: … })
  * 的表照它前面那個名字（匯出名或鍵名）數，每一種名字走到的不能比寫了的少；沒匯出、也沒掛在匯出的東西上的表，
  * 這一條查不到它的鍵與原型，所以要它匯出。
  */
@@ -127,7 +127,7 @@ const WHY_W = 61;
 /** 閘門說明每一層的字，照它掛的那一條進度條（saysOn 留下的 axis 與 tiers）由低到高。 */
 function layersOf(gate, key) {
   assert.ok(typeof gate === 'function' && typeof gate.axis === 'string' && Array.isArray(gate.tiers),
-    '閘門說明要掛 axis 與 tiers（saysOn 會掛），這裡才知道照哪一條進度條掃');
+    '閘門說明要掛 axis 與 tiers（saysOn 會掛），這裡才讀得到要照哪一條進度條掃');
   return [...gate.tiers].sort((a, b) => a - b).map((v) => {
     const state = opening(key);
     state[gate.axis] = v;
@@ -289,7 +289,7 @@ describe('閘門說明的形狀', () => {
   test('G3 至少兩層、最低層與最高層不同；每一層正好兩行、沒有空句子、不超寬', () => {
     const gate = gateOf();
     assert.ok(typeof gate.axis === 'string' && Array.isArray(gate.tiers),
-      '閘門說明要掛 axis 與 tiers（saysOn 會掛），這裡才知道照哪一條進度條掃');
+      '閘門說明要掛 axis 與 tiers（saysOn 會掛），這裡才讀得到要照哪一條進度條掃');
     const tiers = [...gate.tiers].sort((a, b) => a - b);
     assert.ok(tiers.length >= 2, `閘門說明只有 ${tiers.length} 層，不會隨階段換`);
     const layers = tiers.map((v) => {
@@ -355,7 +355,7 @@ describe('灰項說明照能力分層', () => {
     assert.equal(bad.length, 0, report('三個灰項的說明照能力分層（每一個灰項、每一層）', bad));
   });
 
-  test('G19 台北與開源開局的灰項說明不抄通用那一條，幾個灰項之間也沒有同一句', () => {
+  test('G19 台北與開源開局的灰項說明不重複通用那一條，幾個灰項之間也沒有同一句', () => {
     const gates = [['台北偷情報', ESP.barred.taipei, ESP.tag, 'taipei'],
       ['台北出口管制', ACTION_EXPORT.barred.taipei, ACTION_EXPORT.tag, 'taipei'],
       ['開源出口管制', ACTION_EXPORT.barred.hangzhou, ACTION_EXPORT.tag, 'hangzhou']];
@@ -367,7 +367,7 @@ describe('灰項說明照能力分層', () => {
       layers.forEach((lines, i) => {
         const at = where + ' 第 ' + (i + 1) + ' 層：';
         for (const line of lines) {
-          if (plain[i].includes(line)) bad.push(at + '抄了通用那一層：' + line);
+          if (plain[i].includes(line)) bad.push(at + '跟通用那一層同一句：' + line);
           if (seen.has(line) && seen.get(line) !== where) bad.push(at + '跟' + seen.get(line) + '同一句：' + line);
           seen.set(line, where);
         }
@@ -589,9 +589,9 @@ describe('以開局為鍵的表', () => {
   /* 這個鍵是開局 key，或跟某一個開局 key 只差一下（打錯的那一種）：有這種鍵的物件就算一張以開局為鍵的表 */
   const originish = (key) => Object.keys(COMPANY_BY_KEY).some((one) => typos(key, one) <= 1);
   /*
-   * 已經知道是以開局為鍵的表的名字：掛在這些鍵名或匯出名底下的物件一定是一張，鍵整個寫成認不出的字也認得出來。
+   * 這裡列的都是以開局為鍵的表的名字：掛在這些鍵名或匯出名底下的物件一定是一張，鍵整個寫成讀不出的字也算。
    * 新的一張不必加進來（它有開局 key 就收得到）；這裡的名字底下一張都走不到就紅，拿掉或改名的時候跟著改這一份。
-   * 名字以 _ORIGIN_WORDS 結尾的（一個模組一張換地域字的表）照名字認，不必一張一張列。
+   * 名字以 _ORIGIN_WORDS 結尾的（一個模組一張換地域字的表）照名字比對，不必一張一張列。
    */
   const KNOWN = ['barred', 'barredWhy', 'tagBy', 'labelBy', 'refBy', 'alt', 'SG_ROUTE', 'OS_BARRED', 'OS_BARRED_WHY', 'OS_GATED_OPEN',
     'OS_GATED_TAG', 'OS_EXTRA', 'OS_BEATS', 'COMMUNITY', 'STAGE_NAMES', 'STAGE_NAMES_UNOPENED', 'STAGE_BODY', 'STAGE_SEASON',

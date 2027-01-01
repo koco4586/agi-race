@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
- * 紅隊刀：講到「你們的紅隊」的字照遊戲記著的狀態印。
+ * 紅隊刀：寫到「你們的紅隊」的字照遊戲存的狀態印。
  * 狀態是 state.acts.redteam（紅隊演練按過幾次，memory.mjs 的 rtDone 讀）與三個欄位：
  * rtLast（上一次紅隊在哪一季，actions.mjs 的紅隊演練寫）、rtCrew（紅隊那一線怎麼收，心理評估那一則的選項寫）、
  * rtOpen（公開紅隊大賽那一則怎麼選，三個選項寫）。
@@ -16,15 +16,15 @@ import { enableAuto, makeState } from '../helpers.mjs';
  *   R4 選項記欄位    心理評估第一、三項記 rtCrew，第二項不記；公開大賽第一項記 open、第二、三項記 shut
  *   R5 兩句側寫      「上一份報告」要做過紅隊；「報告是公開的」要做過紅隊而且公開大賽選了公開（rtOpen 是 open）
  *   R6 兩段回聲      工會與辭呈那兩段讀 rtCrew，不讀心理評估選了第幾項
- *   R7 長明兩格      第二級那一句與拜訪第一格：沒做過紅隊印另一句；示範那一句只有上一季做過才說「上一季」
+ *   R7 長明兩格      第二級那一句與拜訪第一格：沒做過紅隊印另一句；示範那一句只有上一季做過才寫「上一季」
  *   R8 第七輪        沒做過紅隊，第一句與「那天之後」那一句換另一句；做過照原句
  *   R9 日內瓦        兩句（genevaRt）：沒做過印另一句，做過照原句
  *   R10 隱藏事件     她在報告第 63 頁那一則：沒做過印另一句，做過照原句
  *   R11 按住發表會   三句：沒做過讀另一組，做過照原句
- *   R12 結局         UNEASY 與 DOOM_SELF 的 noRt 指到講紅隊報告的那一段；沒做過印另一句，做過照原本文
+ *   R12 結局         UNEASY 與 DOOM_SELF 的 noRt 指到寫紅隊報告的那一段；沒做過印另一句，做過照原本文
  *                    （另開一個不帶 --sim 的行程收結局頁）
  *   R13 零紅隊的局   一次紅隊都沒做過的局，池子裡畫得出來的每一頁（標題、內文、選項說明）都不印「紅隊」，
- *                    名單上講別家、講外面、只是要求的那幾句除外；按住發表會、日內瓦兩句、工會與辭呈兩段也不印
+ *                    名單上寫別家、寫外面、只是要求的那幾句除外；按住發表會、日內瓦兩句、工會與辭呈兩段也不印
  *   R14 只讀         換句的那幾支不寫 state、不抽亂數
  *   R15 開源那一對   開源那一格業界動態第七對（官方紅隊沒找到的三個越獄）：沒做過兩側各印另一句，做過照定稿；
  *                    零紅隊的局，業界動態抽得到的每一則都不印「紅隊」
@@ -117,7 +117,7 @@ describe('R2 輪調', () => {
 });
 
 describe('R3 心理評估', () => {
-  test('進池不讀紅隊；標題做過紅隊照原句，沒做過印另一句（不講紅隊）', async () => {
+  test('進池不讀紅隊；標題做過紅隊照原句，沒做過印另一句（不寫紅隊）', async () => {
     const e = byId(MINOR, 'redteam_burnout');
     const none = await at(0, { turn: 10, debt: 10 });
     const once = await at(1, { turn: 10, debt: 10 });
@@ -126,7 +126,7 @@ describe('R3 心理評估', () => {
     assert.equal(typeof e.t, 'function');
     assert.equal(e.t(once), '紅隊那六個人的心理評估回來了');
     const alt = e.t(none);
-    assert.ok(alt && !alt.includes(RT), '另一個標題是空的或講了紅隊：' + alt);
+    assert.ok(alt && !alt.includes(RT), '另一個標題是空的或寫了紅隊：' + alt);
   });
 });
 
@@ -186,7 +186,7 @@ describe('R5 兩句側寫', () => {
   test('「報告是公開的」：沒做過、公開大賽沒演過或選了不公開，一季都讀不到；做過而且選了公開讀得到', async () => {
     assert.equal(await seen(open, 0), 0);
     assert.equal(await seen(open, 1, { rtOpen: 'shut' }), 0);
-    /* 公開大賽那一則沒演過（rtOpen 還是開局的空字串）：沒有承諾過公開，不說「報告是公開的」（rtOpenOk） */
+    /* 公開大賽那一則沒演過（rtOpen 還是開局的空字串）：沒有承諾過公開，不寫「報告是公開的」（rtOpenOk） */
     assert.equal(await seen(open, 1), 0);
     assert.ok(await seen(open, 1, { rtOpen: 'open' }) > 0);
   });
@@ -210,7 +210,7 @@ describe('R7 長明兩格', () => {
   const ASK = '表上問的是你們的評估與紅隊怎麼做；看不懂的地方他們不問細節，只問那一格該填什麼。';
   const DEMO = '下午，紅隊示範了上一季找到的一招：一串像亂碼的字，接在問題後面，';
 
-  test('第二級：做過紅隊印原句，沒做過印另一句（不講紅隊）', async () => {
+  test('第二級：做過紅隊印原句，沒做過印另一句（不寫紅隊）', async () => {
     const e = byId(RIVAL_EVENTS, 'cm_l2');
     const none = lines(e, await at(0));
     const once = lines(e, await at(1));
@@ -220,7 +220,7 @@ describe('R7 長明兩格', () => {
     assert.deepEqual(redLines(none), []);
   });
 
-  test('長明第一次拜訪提到紅隊的兩句：上一季做過印原句，更早或這一季做過不說「上一季」，沒做過不提紅隊', async () => {
+  test('長明第一次拜訪提到紅隊的兩句：上一季做過印原句，更早或這一季做過不寫「上一季」，沒做過不提紅隊', async () => {
     const e = byId(RIVAL_VISITS, 'cm_visit1');
     const last = await at(2, { turn: 30 });
     last.rtLast = 29;
@@ -233,7 +233,7 @@ describe('R7 長明兩格', () => {
     assert.ok(a.includes(ASK) && a.includes(DEMO), '上一季做過的局沒有印原句');
     for (const [got, where] of [[b, '更早'], [c, '這一季']]) {
       assert.ok(got.includes(ASK), where + '做過的局沒有印表上那一句的原句');
-      assert.ok(!got.includes(DEMO), where + '做過的局還說「上一季」');
+      assert.ok(!got.includes(DEMO), where + '做過的局還寫「上一季」');
     }
     assert.deepEqual(b, c, '更早與這一季做過的兩局印的不一樣');
     assert.ok(!d.includes(ASK) && !d.includes(DEMO));
@@ -246,7 +246,7 @@ describe('R8 第七輪', () => {
   const FIRST = '那是一組例行的紅隊測試，第三十九次跑同一份協議。沒有人預期會有什麼事。';
   const AFTER = '那天之後，你們的紅隊每次開始測試前，都會先跑一段話 ——';
 
-  test('做過紅隊照原句；沒做過兩句都換另一句，整頁不講紅隊', async () => {
+  test('做過紅隊照原句；沒做過兩句都換另一句，整頁不寫紅隊', async () => {
     const e = byId(HISTORICS, 'itAsked');
     const once = lines(e, await at(1));
     const none = lines(e, await at(0));
@@ -258,7 +258,7 @@ describe('R8 第七輪', () => {
 });
 
 describe('R9 日內瓦', () => {
-  test('兩句：做過紅隊照原句，沒做過印另一句（不講紅隊）', async () => {
+  test('兩句：做過紅隊照原句，沒做過印另一句（不寫紅隊）', async () => {
     const want = {
       safe: '可以交換的：評估方法、紅隊流程、可解釋性工具、失敗案例。',
       flag: '那條線的一個行為，在你們給的紅隊流程裡被標成紅色。',
@@ -267,13 +267,13 @@ describe('R9 日內瓦', () => {
       assert.equal(genevaRt(await at(1), key), want[key]);
       const alt = genevaRt(await at(0), key);
       assert.notEqual(alt, want[key]);
-      assert.ok(alt && !alt.includes(RT), key + '：另一句是空的或講了紅隊');
+      assert.ok(alt && !alt.includes(RT), key + '：另一句是空的或寫了紅隊');
     }
   });
 });
 
 describe('R10 隱藏事件', () => {
-  test('她在報告第 63 頁：做過紅隊照原句，沒做過印另一句、整頁不講紅隊', async () => {
+  test('她在報告第 63 頁：做過紅隊照原句，沒做過印另一句、整頁不寫紅隊', async () => {
     const e = byId(SECRETS, 'the_one_you_let_go');
     const ORIG = '把紅隊報告直接寄給全體員工，不經過公關部門。';
     const once = lines(e, await at(1));
@@ -286,13 +286,13 @@ describe('R10 隱藏事件', () => {
 });
 
 describe('R11 按住發表會', () => {
-  test('三句：做過紅隊照原句，沒做過讀另一組、不講紅隊；三句兩兩不同', async () => {
+  test('三句：做過紅隊照原句，沒做過讀另一組、不寫紅隊；三句兩兩不同', async () => {
     const said = [];
     for (const oracleHeld of [1, 2, 3]) {
       const once = heldLine(await at(1, { oracleHeld }));
       const none = heldLine(await at(0, { oracleHeld }));
       assert.ok(once.includes(RT), '第 ' + oracleHeld + ' 次：做過紅隊的那一句不是原句');
-      assert.ok(none && !none.includes(RT), '第 ' + oracleHeld + ' 次：另一句是空的或講了紅隊');
+      assert.ok(none && !none.includes(RT), '第 ' + oracleHeld + ' 次：另一句是空的或寫了紅隊');
       said.push(none);
     }
     assert.equal(new Set(said).size, 3);
@@ -300,7 +300,7 @@ describe('R11 按住發表會', () => {
 });
 
 describe('R12 結局', () => {
-  test('UNEASY 與 DOOM_SELF：noRt 指到講紅隊報告的那一段；沒做過印另一句，做過照原本文', async () => {
+  test('UNEASY 與 DOOM_SELF：noRt 指到寫紅隊報告的那一段；沒做過印另一句，做過照原本文', async () => {
     const MARK = '@@redteam-state@@';
     const child = [
       'const H = await import(' + JSON.stringify(new URL('../helpers.mjs', import.meta.url).href) + ');',
@@ -329,8 +329,8 @@ describe('R12 結局', () => {
       const { noRt, body, said } = got[key];
       assert.ok(Array.isArray(noRt) && noRt.length === 2, key + ' 沒有 noRt');
       const orig = body[noRt[0]];
-      assert.ok(orig && orig.includes(RT), key + '：noRt 指到的那一段沒有講紅隊：' + orig);
-      assert.ok(noRt[1] && !noRt[1].includes(RT), key + '：另一句是空的或講了紅隊');
+      assert.ok(orig && orig.includes(RT), key + '：noRt 指到的那一段沒有寫紅隊：' + orig);
+      assert.ok(noRt[1] && !noRt[1].includes(RT), key + '：另一句是空的或寫了紅隊');
       const [none, once] = said.map(squash);
       assert.ok(once.includes(squash(orig)), key + '：做過紅隊的局沒有印原句');
       assert.ok(!none.includes(squash(orig)), key + '：沒做過紅隊的局還印原句');
@@ -344,8 +344,8 @@ describe('R12 結局', () => {
 
 describe('R13 零紅隊的局', () => {
   /*
-   * 一次紅隊都沒做過的局畫得出來的頁裡，還准印「紅隊」的句子：講別家的、講外面辦的、只是要求的。
-   * 每一列是那一行裡的一段字（逐字、取一段就夠認）。
+   * 一次紅隊都沒做過的局畫得出來的頁裡，還准印「紅隊」的句子：寫別家的、寫外面辦的、只是要求的。
+   * 每一列是那一行裡的一段字（逐字、取一段就夠比對）。
    */
   const ALLOW = [
     '有人辦了一場公開的紅隊大賽',                 // 公開大賽的標題：外面辦的
@@ -402,7 +402,7 @@ describe('R13 零紅隊的局', () => {
     assert.deepEqual(redLines(said), []);
   });
 
-  test('工會與辭呈那兩段（一線標註移到外包商之後才印）：零紅隊的局也印得到，不講紅隊', async () => {
+  test('工會與辭呈那兩段（一線標註移到外包商之後才印）：零紅隊的局也印得到，不寫紅隊', async () => {
     const said = [];
     for (const [pool, id, mark] of [[MINOR, 'union_drive', '連署書上有一句話'], [CHAINS, 'resign_senior', '她說那不是附件']]) {
       const state = await at(0, { talent: 40 });
@@ -445,7 +445,7 @@ describe('R15 開源那一對', () => {
     '一個社群在權重釋出的第九天，找出了官方紅隊沒找到的三個越獄。修法那一頁是空的。',
   ];
 
-  test('第七對：做過照定稿，沒做過兩側各印另一句（不講紅隊、兩側不同）；零紅隊的局業界動態不印紅隊', async () => {
+  test('第七對：做過照定稿，沒做過兩側各印另一句（不寫紅隊、兩側不同）；零紅隊的局業界動態不印紅隊', async () => {
     const once = await at(1, { origin: 'hangzhou' });
     const none = await at(0, { origin: 'hangzhou' });
     const pair = PAIR.map((text) => FLAVOR.filter((f) => flavorText(once, f) === text));
@@ -455,7 +455,7 @@ describe('R15 開源那一對', () => {
       return flavorText(none, f);
     });
     alt.forEach((text, i) => {
-      assert.ok(text && text !== PAIR[i] && !text.includes(RT), '另一句是空的、照定稿或講了紅隊：' + text);
+      assert.ok(text && text !== PAIR[i] && !text.includes(RT), '另一句是空的、照定稿或寫了紅隊：' + text);
     });
     assert.notEqual(alt[0], alt[1], '兩側的另一句一樣');
     /* 要做過紅隊才抽得到的那幾則（零紅隊的局抽不到）跳過 */

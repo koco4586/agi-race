@@ -2,32 +2,32 @@
  * 推動業界安全協定（actions.mjs 的 treaty）的契約。
  *
  * autoChoice（loop.mjs 的決策樹）不走這個 id，--sim 按它 0 次：tools/balance.mjs 的十個數字
- * 與平衡回歸的九百場量不到這裡的任何一條規則，守它們的是這一檔，與 test/unit/agg.test.mjs 裡 AGG_FLOOR、CARE_MAX 那一組（底下的 T6）。每一條守一件：
+ * 與平衡回歸的九百場量不到這裡的任何一條規則，檢查它們的是這一檔，與 test/unit/agg.test.mjs 裡 AGG_FLOOR、CARE_MAX 那一組（底下的 T6）。每一條檢查一件：
  *
  *   T1   成功率：還在的對手每一家關係第二級以上 +0.08（只算還在的公司）、監管 reg / 150、公信力 ÷ 180（讀遊戲的
- *        credibility()，公信力的式子由 credibility-text.test.mjs 守）、上限 0.85
+ *        credibility()，公信力的式子由 credibility-text.test.mjs 檢查）、上限 0.85
  *   T2   抽籤的亂數：關係第三級那一家必簽、不擲骰；其餘一家擲一次，照 state.rivals 的順序
  *   T3   簽約率：帶敵意的 35%（敵意的家不是必定不簽）、其餘照 care（actions.mjs 的 signOdds：0.4 + 0.3 × care，
  *        夾在 0.4～0.9；底 0.4、斜率 0.3 與上限 0.9 是作者定的數）。三條：兩千次量 Heliacal 帶不帶敵意的率；
  *        signOdds 本身逐點等於那一條式子、越在乎越常簽，開局四家照 care 排就是照機率排；四家都在時兩千次各落在自己的機率附近
  *   T4   保底：一家都沒簽時，還在的家裡最審慎（care 最高）的那一家簽
- *   T5   第一次簽成：agg ×0.88 走 pushAgg（受 AGG_FLOOR 管）、care ×1.22 不超過 CARE_MAX、清掉敵意、
+ *   T5   第一次簽成：agg ×0.88 走 pushAgg（最低推到 AGG_FLOOR）、care ×1.22 不超過 CARE_MAX、清掉敵意、
  *        算一件好事、寫時間線、簽成那三行（簽署那一句兩行：第一行簽了的家名；四家全名接成一句，結算句一行 66 欄放不下）；
  *        簽的家記成 state.treatyMembers、那一季的能力記成 state.treatyCap
  *   T7   維持協定：同一項換名字與說明、位置不變、不另推通知；agg ×0.95、care 不動、不算好事、不寫時間線；
  *        成員裡有家簽了印「續簽完成」：這一次之前的成員全部列出來，沒再簽的接 TREATY_SKIP（設計定的）；
- *        第一次簽的印「新加入」並記進成員，最後一行那份文件。另一條專守續簽完成那一行：四家都是成員、這一次兩家沒簽，
+ *        第一次簽的印「新加入」並記進成員，最後一行那份文件。另一條專門檢查續簽完成那一行：四家都是成員、這一次兩家沒簽，
  *        那一行列四家、沒簽的兩家接 TREATY_SKIP，而且 TREATY_SKIP 不是空的（空的話沒簽的看起來跟簽了一樣）
  *   T8   冷卻：第 N 季破局，第 N+3 季才能再談；兩種形狀的破局都一樣
  *   T9   退出的家：還在、關係不是第三級、agg 最高的那一家，短名進失敗句；簽成之後先從成員裡挑、退出的從成員拿掉，
  *        成員一家都挑不到才挑其餘的家、印「拒絕加入」
  *   T10  失敗句梯子：一整場一條，兩種形狀的破局都往下一格，超過格數停在最後一格
- *   T11  沒有家可以退出：印不點名的那一句，照樣加信任、加失敗次數、冷卻
+ *   T11  沒有家可以退出：印不寫名字的那一句，照樣加信任、加失敗次數、冷卻
  *   T12  第一種形狀的字（推過一次之後；還沒推過的局 20 那一層讀第一次那一版）、解鎖句、簽成那三行、
  *        好事與時間線那兩句
  *   T13  第二種形狀進了說明梯子的掃描（test/helpers.mjs 的 allTagRows）
  *   T14  協定的字：維持協定的名字、短說明、九層說明（20 那一層第二行讀 state.treatyCap），續簽、新加入、拒絕加入那幾句，
- *        失敗句八格、不點名那一句，破局冷卻的理由 —— 沒有「（佔位」、放得下（名字 24、短說明 32、理由 23、
+ *        失敗句八格、不寫名字那一句，破局冷卻的理由 —— 沒有「（佔位」、放得下（名字 24、短說明 32、理由 23、
  *        結算句一行 66 欄）、八格各不相同、四家都是成員又都簽的那一次續簽第一行是四家的家名
  * T6（AGG_FLOOR 與 CARE_MAX 本身）在 test/unit/agg.test.mjs。
  *
@@ -99,8 +99,8 @@ const near = (got, want, what) => assert.ok(Math.abs(got - want) < 1e-12, `${wha
 
 describe('T1 成功率照關係、監管與公信力算，上限 0.85', () => {
   /*
-   * 公信力那一項讀遊戲自己的 credibility()（÷180），不在這裡抄一份式子：事故怎麼扣公信力是公信力自己的規矩，
-   * 由 credibility-text.test.mjs 守；這一條守的是成功率怎麼讀它、讀關係與監管、夾在上限
+   * 公信力那一項讀遊戲自己的 credibility()（÷180），不在這裡另寫一份式子：事故怎麼扣公信力是公信力自己的規矩，
+   * 由 credibility-text.test.mjs 檢查；這一條檢查的是成功率怎麼讀它、讀關係與監管、夾在上限
    */
   test('業界安全協定的成功率照關係、監管與公信力相加、到上限為止，解散的與關係第一級的對手不加分', async () => {
     const calm = await table({ trust: 40, align: 20, incidents: 0, coverups: 0, reg: 15 });
@@ -414,7 +414,7 @@ describe('T10 每破局一次，失敗句往下一格', () => {
 });
 
 describe('T11 沒有家可以退出', () => {
-  test('只剩第三級那一家、或四家都解散：照樣信任 +1、失敗 +1、冷卻，印不點名的那一句', async () => {
+  test('只剩第三級那一家、或四家都解散：照樣信任 +1、失敗 +1、冷卻，印不寫名字的那一句', async () => {
     const heads = TREATY_BREAKS.map((grid) => grid('＠').split('＠')[0]);
     for (const alive of [['helion'], []]) {
       const state = await table({}, { helion: 3 });
@@ -427,7 +427,7 @@ describe('T11 沒有家可以退出', () => {
       assert.equal(TREATY.can(state), false, '沒有家可以退出也照樣冷卻（' + who + '）');
       const line = lastLine(state);
       for (const rival of state.rivals) {
-        assert.ok(!line.includes(rival.name) && !line.includes(shortName(rival)), '點了名：' + line);
+        assert.ok(!line.includes(rival.name) && !line.includes(shortName(rival)), '寫了對手的名字：' + line);
       }
       assert.ok(!heads.some((head) => line.startsWith(head)), '沒有家可以退出卻印了梯子那一格：' + line);
     }
@@ -455,7 +455,7 @@ describe('T12 第一種形狀的字', () => {
     [90, ['四家公司的談判代表，有三家派的是模型。',
       '它們在四十分鐘內談完了人類兩年沒談完的那一條。']],
   ];
-  /* 協定還沒推過（state.acts.treaty 是 0）的局，20 那一層讀的那兩行：不說「這一次」、不寫家數 */
+  /* 協定還沒推過（state.acts.treaty 是 0）的局，20 那一層讀的那兩行：不寫「這一次」、不寫家數 */
   const FIRST = ['坐到桌邊的多半是法務，不是技術長。', '第一次見面，他們不答應任何事，只把每一句話記下來。'];
 
   test('第一種形狀的名字、短說明、九層說明（推過一次之後；還沒推過的局 20 那一層讀第一次那一版）、鎖住的理由與解鎖句', () => {
@@ -530,8 +530,8 @@ describe('T14 協定的字沒有佔位、放得下、各不相同', () => {
     for (const rival of alone.rivals) rival.alive = rival.key === 'helion';
     runSeeded(alone, SEED_LOSE);
     const nobody = lastLine(alone);
-    noPlaceholder(nobody, '不點名的破局句');
-    assert.ok(wide(nobody) <= LIMIT.said && !breaks.includes(nobody), '不點名的破局句：' + nobody);
+    noPlaceholder(nobody, '不寫名字的破局句');
+    assert.ok(wide(nobody) <= LIMIT.said && !breaks.includes(nobody), '不寫名字的破局句：' + nobody);
 
     const kept = await table({ treatySigned: true, treatyMembers: ['helion', 'changming', 'aurelian', 'covenant'] });
     runSeeded(kept, SEED_ALL4);

@@ -505,7 +505,7 @@ describe('N10 組頁', () => {
     for (const [name, fn] of calls) assert.deepEqual(await measure(state, fn), { same: true, drew: false }, name);
   });
 
-  test('第 41 條，對方通報你的抉擇頁：兩項是停與不停，第一項標成好的選擇，只認數字鍵、不能退出', async () => {
+  test('第 41 條，對方通報你的抉擇頁：兩項是停與不停，第一項標成好的選擇，只有數字鍵能選、不能退出', async () => {
     const state = await watchedState();
     const ask = selfAskPage(state);
     assert.deepEqual(ask.items.map((it) => it.value), ['stop', 'keep']);
@@ -613,7 +613,7 @@ describe('N12 退出條款', () => {
 });
 
 describe('N13 結局本文', () => {
-  /* 去掉半形空白（wrap 折行會吃掉段落裡的空白）之後比 */
+  /* 去掉半形空白（wrap 折行會刪掉段落裡的空白）之後比 */
   const squash = (text) => strip(text).split(' ').join('');
 
   test('AUTHORITARIAN：曙光那一份沒有授權的那條路印另一版本文、其餘的路印原本文；另一版至少換掉一段', async () => {

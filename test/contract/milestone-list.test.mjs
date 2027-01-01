@@ -8,9 +8,9 @@
  *
  * 陣列字面值是照 at 由小到大交錯寫下來的，沒有 sort —— 讀的人看到的順序就是
  * 里程碑實際觸發的順序，不用在心裡再排一次。代價是新的一條要插在正確的位置，
- * 接在檔尾不會有 sort 在執行時幫忙補救，底下最後一條守的就是這件事。
+ * 接在檔尾不會有 sort 在執行時幫忙補救，底下最後一條檢查的就是這件事。
  *
- * ── 底下四條各擋什麼 ──
+ * ── 底下四條各什麼時候會失敗 ──
  *
  *   完整   registry.mjs 再往 MILESTONES 裡 push 就紅。
  *   不改   src/ 裡任何檔案（milestones.mjs 以外）動這個陣列就紅 ——
@@ -47,8 +47,8 @@ const MUTATORS = ['push', 'unshift', 'splice', 'sort', 'reverse', 'pop', 'shift'
  * 一個檔案裡所有「對 MILESTONES 這個識別字做了什麼」的位置。
  *
  * 掃的是 classify() 挖空之後的骨架，所以中文敘事字串裡剛好寫到這個字不會誤中。
- * 只認完整的識別字：MILESTONES_EXTRA 那種帶後綴的名字算另一份清單，
- * 由「不分家」那一條去管。
+ * 只比對完整的識別字：MILESTONES_EXTRA 那種帶後綴的名字算另一份清單，
+ * 由「不分家」那一條檢查。
  */
 function touches(f) {
   const src = read(f);
@@ -113,7 +113,7 @@ describe('里程碑是一份完整的清單', () => {
       }
     }
     assert.deepEqual(bad, [],
-      '里程碑只住在 milestones.mjs。這幾份要併回去，不是接在 registry 裡：'
+      '里程碑只放在 milestones.mjs。這幾份要併回去，不是接在 registry 裡：'
       + LF + '  ' + bad.join(LF + '  '));
   });
 

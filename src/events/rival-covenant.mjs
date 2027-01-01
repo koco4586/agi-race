@@ -27,7 +27,7 @@ const deal = (mine, agg, gift) => {
 const TAIL = '（你們那一頁只有下半頁）';
 
 /*
- * 升級格：第一到第三級各一格，co ＋ lvl 認格。三級來的是同一個人（他們的納森·佩斯）。
+ * 升級格：第一到第三級各一格，照 co ＋ lvl 比對。三級來的是同一個人（他們的納森·佩斯）。
  * 選項的 fx 是這一格的交易（deal 或 effect；不交易的那一項是空宣告），hint 是選單上那一行的說明
  * （第三級第一項是結盟字），mark 是空陣列（不推側寫）；本文用 echo 讀這一家前幾格的選擇與側寫。
  */
@@ -164,7 +164,7 @@ export const COVENANT_EVENTS = [
 ];
 
 /*
- * 拜訪格：停在第二級時第一、二次來訪各一格，co ＋ n 認格。兩次來的人不一樣，第二次給的比第一次少。
+ * 拜訪格：停在第二級時第一、二次來訪各一格，照 co ＋ n 比對。兩次來的人不一樣，第二次給的比第一次少。
  * 選項的 fx 是這一次來訪的交易（不交易的那一項是空宣告）、hint 是選單上那一行的說明、mark 是空陣列。
  * 第一次讀 cov_l3 那一頁演過沒有（chose 回 -1 是還沒演）；
  * 第二次不讀 cov_l3，讀的是第一次按了哪一項。
@@ -247,9 +247,9 @@ export const COVENANT_VISITS = [
 
 /*
  * 這一家的字裡跟玩家在哪裡有關的那幾句，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，
- * 查不到讀原字（原字留在原位；考據行照印，講的是同一條法）。hangzhou 是開源那一格那一版、taipei 是台北那一版，
- * 兩版用同一組短鍵，都講那一家所在地的法、不寫州名。
- *   visitLaw       cov_visit2 縮排引文第一行（在哪裡沒有一份合約攔得住人）
+ * 查不到讀原字（原字留在原位；考據行照印，寫的是同一條法）。hangzhou 是開源那一格那一版、taipei 是台北那一版，
+ * 兩版用同一組短鍵，都寫那一家所在地的法、不寫州名。
+ *   visitLaw       cov_visit2 縮排引文第一行（在哪裡，合約限制不了人換工作）
  *   visitStatute   cov_visit2 法務長查回來的那一句
  */
 export const COVENANT_ORIGIN_WORDS = Object.assign(Object.create(null), {
@@ -270,7 +270,7 @@ const covenantWord = (state, key) => (COVENANT_ORIGIN_WORDS[state.origin] || {})
 export const COVENANT_FOLLOWUPS = Object.create(null);
 
 /*
- * 對手動態四層，索引是 state.rel 的 0~3：第零層是開局那一級講的，第一～三層是走到那一級之後講的。
+ * 對手動態四層，索引是 state.rel 的 0~3：第零層是開局那一級印的，第一～三層是走到那一級之後印的。
  * 每一句是接在家名後面的述語：季度結算頁印「家名 句子」，對手頁印「· 句子」。
  */
 export const COVENANT_NEWS = [

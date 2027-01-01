@@ -10,12 +10,12 @@ import { fixTerm, makeState } from '../helpers.mjs';
  *   全面揭露       董事會降、強硬呼籲 +2、未爆彈歸零；活著的對手 agg 降而且 hostile 為真，解散的那一家不動
  *   算了           只寫一句 log：監管、資金、呼籲次數、冷卻與時間線都不動
  *
- * 只有這裡守得到：autoChoice 只在 REG=1 才按公開呼籲，而無人值守下 select() 多半挑第一項，
+ * 只有這裡檢查得到：autoChoice 只在 REG=1 才按公開呼籲，而無人值守下 select() 多半挑第一項，
  * 作證與全面揭露在 --sim 裡是靠亂數撞到的。
  *
  * 這一檔不能 enableAuto()：要從外面按數字鍵挑分支。APPEAL.run(state) 呼叫的同一個同步段落裡
  * select() 就掛上 keypress 監聽，所以呼叫之後立刻按得到，不靠亂數、不靠種子。
- * 選單是 confirm: 'number'，只認數字鍵；按哪一個數字從畫出來的選單上照標籤找，不寫死位置。
+ * 選單是 confirm: 'number'，只有數字鍵能選；按哪一個數字從畫出來的選單上照標籤找，不寫死位置。
  */
 
 const U = await import('../../src/core/util.mjs');

@@ -374,7 +374,7 @@ export const MINOR = [
     kicker: '小事件 · 媒體',
     t: '對手的執行長在播客上點名你',
     b: (state) => [
-      /* 照這一局讀得到的事挑：對手執行長那一句講玩家做過的事，這一局沒做過的那一件不說成做過。呼籲過＝作證或全面揭露過（state.hardAppeals），擴建過＝按過擴建算力 */
+      /* 照這一局讀得到的事挑：對手執行長那一句寫玩家做過的事，這一局沒做過的那一件不寫成做過。呼籲過＝作證或全面揭露過（state.hardAppeals），擴建過＝按過擴建算力 */
       (state.hardAppeals || 0) > 0 && actCount(state, 'compute') > 0
         ? '他說：有些人一邊呼籲踩煞車，一邊把叢集擴到三倍。'
         : (state.hardAppeals || 0) > 0
@@ -1576,10 +1576,10 @@ function hangzhouOnly(state) { return state.origin === 'hangzhou'; }
 function hangzhouGood(state) { return hangzhouOnly(state) && state.mood >= 75 && readiness(state) >= 0.75; }
 function hangzhouBad(state) { return hangzhouOnly(state) && (state.mood <= 45 || readiness(state) <= 0.50); }
 /* 台北那一組讀的兩個條件：證明之前、證明之後（含拒絕過第一期）。證明之前跟 roster.mjs 的 taipeiPreProof 是同一個判斷 ——
-   這一檔在循環 import 那一組裡，不為一行判斷多拉一條 import；改那邊的定義要一起改這裡（origin-words.test.mjs 的 H14 守兩邊相同） */
+   這一檔在循環 import 那一組裡，不為一行判斷多拉一條 import；改那邊的定義要一起改這裡（origin-words.test.mjs 的 H14 檢查兩邊相同） */
 function taipeiBefore(state) { return state.origin === 'taipei' && !state.taipeiPhase && !state.taipeiDeclined; }
 function taipeiAfter(state) { return state.origin === 'taipei' && !taipeiBefore(state); }
-/* 兩家都還在：四家之間那四則業界動態的 when（寫的是現在式，任一家解散就不講；長明不解散） */
+/* 兩家都還在：四家之間那四則業界動態的 when（寫的是現在式，任一家解散就不寫；長明不解散） */
 function bothAlive(state, firstKey, secondKey) { return [firstKey, secondKey].every((key) => state.rivals.some((rival) => rival.key === key && rival.alive)); }
 
 /*
@@ -1747,7 +1747,7 @@ export const FLAVOR = [
   { lv: [3, 6], t: '業界第一份模型退役準則草案出爐，只有兩家公司簽署。' },
   { lv: [3, 6], t: '全球第一起 AI 輔助醫療誤判的判決出爐，責任歸屬寫了四百頁。' },
   { lv: [3, 6], t: '三個國家宣布聯合設立前沿模型的共同評估中心，地點還在吵。' },
-  /* 颱風那一則照季換字（state.q）：第一季到第四季各一版，字裡的季節跟遊戲的季對得上，別的季不寫颱風（season-words.test.mjs 的 S2 守） */
+  /* 颱風那一則照季換字（state.q）：第一季到第四季各一版，字裡的季節跟遊戲的季對得上，別的季不寫颱風（season-words.test.mjs 的 S2 檢查） */
   { lv: [3, 6], t: (state) => [
     '一場暴風雪讓某座資料中心離線十九小時，三大洲的客服同時變慢。',
     '一場雷雨打壞了某座資料中心的變電設備，離線十九小時，三大洲的客服同時變慢。',
@@ -1819,7 +1819,7 @@ export const FLAVOR = [
     t: '那個郡的電力公司公開了「尖峰自願降載戶」名單。名單上有一家實驗室。' },
 
   /* ───────────── 四家之間（兩家都還在才抽得到，4 則）─────────────
-   * 四家兩兩之間各一則：講的是兩家之間發生了什麼，寫現在式，所以 when 要兩家都還在。不讀開局，四個開局都抽得到。
+   * 四家兩兩之間各一則：寫的是兩家之間發生了什麼，寫現在式，所以 when 要兩家都還在。不讀開局，四個開局都抽得到。
    */
 
   { lv: [2, 8], when: (state) => bothAlive(state, 'aurelian', 'changming'), t: '長明發表新模型，技術報告寫明起點是 Antecessor 公開的權重，接著練了四個月。' },
@@ -1877,7 +1877,7 @@ export const FLAVOR = [
   { lv: [2, 8], when: hangzhouGood, t: '一群人替某家實驗室的模型做了賽博寵物，會按使用頻率長大或打盹，下載量破百萬。' },
   { lv: [2, 8], when: hangzhouBad,
     t: '一群人替某家實驗室的模型做了賽博寵物。三個月後，那家實驗室把使用率寫進了留存率簡報。' },
-  /* 第七對講「官方紅隊」：一次紅隊演練都沒做過的局（memory.mjs 的 rtDone），兩側各印另一句 */
+  /* 第七對寫「官方紅隊」：一次紅隊演練都沒做過的局（memory.mjs 的 rtDone），兩側各印另一句 */
   { lv: [2, 8], when: hangzhouGood,
     t: (state) => (rtDone(state)
       ? '一個社群在權重釋出的第九天，找出了官方紅隊沒找到的三個越獄，把方法跟修法貼在同一頁。'
@@ -1943,7 +1943,7 @@ export function flavorText(state, entry) {
  * CHAINS：起始場景，某些選項會排程 3~5 季之後的後續（後續在 followups.mjs 的 CHAIN_FOLLOWUPS）。
  */
 
-/* 時間感：告訴玩家這件事是什麼時候種下的 */
+/* 時間感：寫出這件事是什麼時候種下的 */
 export const chainDate = (data) => (data && data.y ? data.y + ' 年 Q' + data.q : '那一季');
 export const chainAgo = (state, data) => {
   const turns = (data && typeof data.t0 === 'number') ? Math.max(1, state.turn - data.t0) : 4;

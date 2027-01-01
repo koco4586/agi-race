@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
- * 行動的 run 真的跑得起來，而且往它說的方向動。
+ * 行動的 run 真的跑得起來，而且各欄往該動的方向動。
  *
  *   遊說        監管過了 UNLOCK_LOBBY_REG 的中局按一次：監管降、信任降、董事會升、爭議決策升、
  *               付了錢、寫了 log。只鎖方向，不鎖數字
  *   全部行動    registry 接完之後 ACTIONS 裡每一個有 run 的行動，在一個每一項都按得下去的中局上
  *               （loop.mjs 的 actionItems 畫得出來、不是灰項），十二顆種子各跑一次：不丟例外，而且動了 state
  *
- * 遊說只有這裡守得到：loop.mjs 的 autoChoice 從不按它，--sim 與 tools/balance.mjs 都跑不到那一支。
+ * 遊說只有這裡檢查得到：loop.mjs 的 autoChoice 從不按它，--sim 與 tools/balance.mjs 都跑不到那一支。
  *
  * 這一檔要 enableAuto()：招募、公開呼籲與共管簽署的 run 會停在 select()，無人值守下它自己挑。
  * 公開呼籲四條分支各自的方向在 appeal-branches.test.mjs（不開 AUTO，用數字鍵驅動）。

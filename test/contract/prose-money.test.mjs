@@ -3,11 +3,11 @@
  *
  * 遊戲裡的每一筆錢都是用「一家 2026 年新創」的尺度寫死在內容裡的，
  * 顯示的時候才乘上當期物價（derive.mjs 的 BASE / repriceTxt）。那條換算
- * 只認 `$NNM` 這一個形狀，而且只有三個地方會呼叫它：選項的 hint、選項的
+ * 只比對 `$NNM` 這一個形狀，而且只有三個地方會呼叫它：選項的 hint、選項的
  * tag、fx 的結算句。**內文（b）不在裡面。**
  *
  * 所以內文裡寫死的金額有兩種死法，都不會報錯：
- *   中文寫的      「一千八百萬美元」——  換算永遠吃不到，L8 的玩家實付 $127M
+ *   中文寫的      「一千八百萬美元」——  永遠不會換算，L8 的玩家實付 $127M
  *   $NNM 寫的     沒有人呼叫 repriceTxt 的話，印出來還是基準幣值
  *
  * 兩種的後果一樣：同一格的 hint 印當期價、內文印 2026 年的價，
@@ -62,18 +62,18 @@ describe('內文裡的金額跟著當期幣值走', () => {
    */
   const CAP = 62;
 
-  test('api_distill：內文講的那一筆，就是選項上那一筆', async () => {
+  test('api_distill：內文寫的那一筆，就是選項上那一筆', async () => {
     const state = await makeState({ cap: CAP });
     const e = evt('api_distill');
     const inBody = shownIn(bodyOf(e.b, state, {}).join('\n'));
     const inHints = shownIn(optionItems(state, e).map((i) => i.hint).join(' '));
     assert.equal(inBody.length, 1,
-      '內文應該只講那一筆進帳，而且要印得出來（實際印到的：' + inBody.join('、') + '）');
+      '內文應該只寫那一筆進帳，而且要印得出來（實際印到的：' + inBody.join('、') + '）');
     assert.ok(inHints.includes(inBody[0]),
       '內文印 ' + inBody[0] + '，選項上寫的是 ' + inHints.join('、') +
       ' —— 兩個數字指的是同一筆錢');
     assert.ok(!inBody.includes('$18M'),
-      '印的是基準幣值 $18M，表示換算沒有吃到這一行');
+      '印的是基準幣值 $18M，表示這一行沒有換算');
   });
 
   test('open_weights_hearing：回頭提起那一筆，印的也是當期幣值', async () => {
@@ -98,15 +98,15 @@ describe('內文裡的金額跟著當期幣值走', () => {
     assert.ok(spent > 0, '這一則後續應該是扣錢的');
     const inBody = shownIn(bodyOf(f.b, state, {}).join('\n'));
     assert.deepEqual(inBody, [usd(spent)],
-      '內文說的罰款要等於帳上真的扣掉的 ' + usd(spent));
+      '內文寫的罰款要等於帳上真的扣掉的 ' + usd(spent));
   });
 });
 
 /*
- * 回呼講的是幾年前的事，所以它該印的不是「現在這筆錢值多少」，
+ * 回呼寫的是幾年前的事，所以它該印的不是「現在這筆錢值多少」，
  * 而是玩家當年真的刷出去的那個數字。chainMark 蓋在 data 上，
  * 但蓋章的那一刻（runVerbs 裡）money 還是基準幣值 —— 金額是 repriceRun
- * 換算完才回頭蓋上去的。這一段守的就是那個時序。
+ * 換算完才回頭蓋上去的。這一段檢查的就是那個時序。
  */
 const CAP = 62;
 
@@ -169,7 +169,7 @@ describe('連鎖回呼印的是當年真正付的那一筆', () => {
       }
     }
     assert.deepEqual(bad, [],
-      '蓋章的金額對不上，回呼就會拿一個玩家沒付過的數字去講故事：\n  ' + bad.join('\n  '));
+      '蓋章的金額對不上，回呼印的就是一個玩家沒付過的數字：\n  ' + bad.join('\n  '));
   });
 
   test('七處回呼印出來的就是蓋在章上的那一筆', async () => {
@@ -219,11 +219,11 @@ describe('連鎖回呼印的是當年真正付的那一筆', () => {
  *
  * 走資料結構，不走行比對：六千多行裡大部分是內容字串，而 echo() 的分支只有在
  * 「當初那樣選過」的狀態下才展開 —— 掃原始碼的行會同時掃到考據、掃不到分支。
- * Git Bash 的 grep 又抓不到中文字元類（C locale 逐位元組比對），所以掃描
+ * Git Bash 的 grep 又比對不到中文字元類（C locale 逐位元組比對），所以掃描
  * 一律寫在這裡。
  *
- * 抓的形狀是「數字＋量級」，量級是 萬／億／兆，後面接不接「美元」都算 ——
- * 「這一季的公益預算是兩千萬」跟「八千萬美元」都會被抓到。
+ * 比對的形狀是「數字＋量級」，量級是 萬／億／兆，後面接不接「美元」都算 ——
+ * 「這一季的公益預算是兩千萬」跟「八千萬美元」都會列出來。
  * 代價是量詞也長這樣（兩百萬個壓縮檔、四萬兩千劑、十萬年），所以看後綴排掉，
  * 排不掉的走 EXEMPT。
  */
@@ -307,7 +307,7 @@ describe('內容池裡不准再有寫死的中文金額', () => {
   const HAS_CORE = new RegExp('[' + CORE + ']');
   /*
    * 量詞。數字後面緊接著這些字的時候，數的不是錢。
-   * 「元」「塊」「美」不在裡面 —— 那幾個正好是要抓的。
+   * 「元」「塊」「美」不在裡面 —— 那幾個正好是要列出來的。
    */
   const UNITS = new Set([...(
     '人個位名家戶張台部支隻顆件份本冊卷篇則頁字句段行條項種類場局回次遍趟輪屆期級層' +
@@ -384,14 +384,14 @@ describe('內容池裡不准再有寫死的中文金額', () => {
       .filter((said) => !seen.has(said));
     assert.deepEqual(unwalked, [], '對手動態有這幾句沒被掃到：\n  ' + unwalked.join('\n  '));
 
-    /* 豁免生鏽了要報出來：句子改寫之後，留在名單上的那一條就不再擋任何東西 */
+    /* 豁免生鏽了要報出來：句子改寫之後，留在名單上的那一條就一句都比對不到 */
     const stale = EXEMPT.filter(([snippet]) => ![...seen].some((s) => s.includes(snippet)))
       .map(([snippet, why]) => snippet + '（' + why + '）');
     assert.deepEqual(stale, [],
       '豁免名單上這幾條已經對不到任何一句了：\n  ' + stale.join('\n  '));
 
     assert.deepEqual([...hits.keys()].sort(), [],
-      '中文寫的金額永遠停在 2026 年的幣值，換算吃不到，而且沒有任何東西會變紅：\n  ' +
+      '中文寫的金額永遠停在 2026 年的幣值，換算時比對不到，而且沒有任何東西會變紅：\n  ' +
       [...hits.keys()].sort().join('\n  '));
   });
 });

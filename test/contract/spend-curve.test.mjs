@@ -11,9 +11,9 @@ import { enableAuto, makeState } from '../helpers.mjs';
  *                               群眾包圍 40、罷工 28、量不準的尺 30；維也納選單第一項的 cost 等於它扣的）；
  *                               維運指數在能力 40 以下是 0.62、95 以上是 0.80，中間照直線
  *
- * 有選項的那幾條（mild 是 true 或 'wage'）由 option-cost.test.mjs「兩條支出曲線」守；
- * 行動的價（price()、trainCost）走 spendInflation，economy.test.mjs 守；
- * 決定型金框的選單價等於結算扣的錢，decide-events.test.mjs 的 D2 守。
+ * 有選項的那幾條（mild 是 true 或 'wage'）由 option-cost.test.mjs「兩條支出曲線」檢查；
+ * 行動的價（price()、trainCost）走 spendInflation，economy.test.mjs 檢查；
+ * 決定型金框的選單價等於結算扣的錢，decide-events.test.mjs 的 D2 檢查。
  *
  * 開局資金 0，所以 money 就是實際動的錢（不帶浮點的差）；SC3 的 fx 直接跑、不經 repriceRun，量到的是基準幣值。
  * SC2 的探針：只剩一格沒過，能力等於那一格的 at、對齊等於能力（落差 0，判好的那一版），風險與安全債是 0；

@@ -8,7 +8,7 @@ import { HELION_AFTERMATH, HELION_EVENTS, HELION_FOLLOWUPS } from './rival-helio
 import { HELION_GONE3, HELION_NEWS, HELION_VISITS } from './rival-helion.mjs';
 
 /* ═══════════ 四家對手的內容：組裝 ═══════════
- * 四家對手的字各住在自己的檔：rival-helion.mjs、rival-aurelian.mjs、rival-covenant.mjs、rival-changming.mjs。
+ * 四家對手的字各放在自己的檔：rival-helion.mjs、rival-aurelian.mjs、rival-covenant.mjs、rival-changming.mjs。
  * 這一檔只組裝，把四家的檔接成讀者讀的名字：
  *   RIVAL_EVENTS / RIVAL_VISITS   升級格與拜訪格，驅動器（rivals.mjs 的 rivalEvent）直接讀
  *   RIVAL_FOLLOWUPS               升級格與拜訪格掛的後續，registry.mjs 併進 CHAIN_FOLLOWUPS
@@ -26,7 +26,7 @@ import { HELION_GONE3, HELION_NEWS, HELION_VISITS } from './rival-helion.mjs';
  * 一格只宣告自己是哪一家的第幾級（升級格）或第幾次來訪（拜訪格），以及額外的閘門：
  *
  *   co      那一家的 key（newRivals() 給的：helion / changming / aurelian / covenant）
- *   lvl     升級格才有：演完升到第幾級。驅動器拿 co ＋ lvl 找格，同一組只認第一格
+ *   lvl     升級格才有：演完升到第幾級。驅動器拿 co ＋ lvl 找格，同一組只取第一格
  *   n       拜訪格才有：那一家停在第二級時的第幾次來訪（1 或 2）。驅動器拿 co ＋ n 找格
  *   when    升級格選用，只放額外的閘門
  *   accept  第三級那一格要有：「答應」那個選項的索引。按了它才升級；按其他項不升，那一格也不再問

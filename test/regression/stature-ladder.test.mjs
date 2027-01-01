@@ -1,7 +1,7 @@
 /*
  * 公司地位階梯的節奏。
  *
- * balance.test.mjs 守的是「一整場的湧現結果」，但它看不到地位：
+ * balance.test.mjs 檢查的是「一整場的湧現結果」，但它看不到地位：
  * 七個階段的抵達季可以整條往前塌，結局分布仍然落在區間裡 ——
  * 而玩家感覺得到的正是那條節奏。一家還沒有產品的公司在第 8 季就被叫做
  * 「矽谷最熱的公司」，後面所有掛 state.stage >= N 的內容跟著一起提早，
@@ -9,8 +9,8 @@
  *
  * 抵達季從時間線讀（tl(state, 'stage', …) 記的是 y / q，turn 與它同步遞增）。那一項寫的是那一場開局
  * 那一組的名字（core/tables.mjs 的 stageName），還沒答過開源提案時某幾階是另一個名字（STAGE_NAMES_UNOPENED），
- * 所以每一場照自己的 origin、兩個名字都認，對回階。
- * 區間抄的是設計意圖：中後期停在原來的位置，早期刻意往後推。
+ * 所以每一場照自己的 origin、兩個名字都比對，對回階。
+ * 區間寫的是設計意圖：中後期停在原來的位置，早期刻意往後推。
  */
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ const N = 120;
 let b;
 let arrivals;                       // arrivals[階] = 各場的抵達季
 
-/* 那一場的開局那一組名字（答過與還沒答過開源提案的兩個名字都認）→ 階；對不回任何一階是 undefined */
+/* 那一場的開局那一組名字（答過與還沒答過開源提案的兩個名字都比對）→ 階；對不回任何一階是 undefined */
 function nameToStage(origin, name) {
   const i = STAGES.findIndex((x, k) => stageName(origin, k) === name || stageName(origin, k, false) === name);
   return i >= 0 ? i : undefined;
@@ -105,7 +105,7 @@ describe('階梯要走得完，而且每一階都要真的走過', () => {
 
   test('沒有任何一階是常態被跳過去的 —— 每一階至少六成的場次辦過那一場', () => {
     /*
-     * checkStage 一次只認最高的那一階，中間被跨過去的階不會有畫面。
+     * checkStage 一次只取最高的那一階，中間被跨過去的階不會有畫面。
      * 某一階如果長期落在六成以下，那一頁的內容等於寫了沒人讀，
      * 而且不會有任何錯誤訊息 —— 跟回聲鏈漏補 after 是同一種壞法。
      */

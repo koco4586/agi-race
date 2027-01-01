@@ -1,25 +1,25 @@
 /*
- * 內容模組住在資料夾裡 —— 資料夾就是路標。
+ * 內容模組放在資料夾裡 —— 資料夾就是路標。
  *
  * ── 為什麼要有這些資料夾 ──
  *
  * 事件包有四個。打開 events/event-pack-1.mjs 看到 MINOR，這個檔案裡沒有任何一個字
- * 會告訴你還有第二、三、四包 —— 把它們併進 MINOR 的那三行 append 寫在 registry.mjs，
+ * 寫到還有第二、三、四包 —— 把它們併進 MINOR 的那三行 append 寫在 registry.mjs，
  * 而讀的人沒有理由知道 registry.mjs 存在。
  *
  * 資料夾解決的就是這件事：打開 events/event-pack-1.mjs，IDE 的檔案樹上旁邊就是
  * event-pack-2、-3 和 -4。不用讀註解，不用先知道組裝點在哪，不用全域搜尋。
  * 同一套用在金框（historics/）、故事線（storylines/）與傳奇（legends/）上。
  *
- * ── 這一條在擋什麼 ──
+ * ── 這一條在什麼時候會失敗 ──
  *
  * 下一個人寫了第五包事件，把它存成 src/event-pack-5.mjs，再去 registry.mjs
  * 加一行 append。程式會跑，整批測試一條都不會紅，而路標從此斷在第四包。
  *
- * 所以這裡用兩種方式問同一件事：
+ * 所以這裡用兩種方式檢查同一件事：
  *   1. 一張「哪個檔屬於哪個資料夾」的表 —— 那些檔案真的在那裡，而且 src/ 的
  *      頂層沒有留下同名的一份。
- *   2. registry.mjs 組裝的每一個來源模組，不是住在這四個資料夾裡，就是那五個
+ *   2. registry.mjs 組裝的每一個來源模組，不是放在這四個資料夾裡，就是那五個
  *      「容器本人的擁有者」之一（ACTIONS / ENDINGS / INCIDENTS / REFS / ROSTER
  *      是系統模組的資料，它們平放）。新的事件包丟在頂層，兩邊都會紅。
  */
@@ -32,7 +32,7 @@ import { SRC_DIR, srcFiles } from '../helpers.mjs';
 const LF = String.fromCharCode(10);
 const FILES = srcFiles();
 
-/** 內容模組 → 它該住的資料夾。 */
+/** 內容模組 → 它該放的資料夾。 */
 const HOME = {
   'events/': ['event-pack-1.mjs', 'event-pack-2.mjs', 'event-pack-3.mjs', 'event-pack-4.mjs',
     'followups.mjs', 'incidents-extra.mjs', 'rival-events.mjs',
@@ -43,7 +43,7 @@ const HOME = {
   'legends/': ['legends.mjs', 'legends-extra.mjs', 'real-people.mjs'],
 };
 
-/* registry.mjs 組裝的容器本人住在哪 —— 這五個是系統模組自己的資料，平放。 */
+/* registry.mjs 組裝的容器本人放在哪 —— 這五個是系統模組自己的資料，平放。 */
 const CONTAINER_OWNERS = ['actions.mjs', 'endings.mjs', 'incidents.mjs', 'refs.mjs', 'roster.mjs'];
 
 /* 這些匯出是內容池本身。它們出現在 src/ 的頂層就是有人把內容放回平層了。 */
@@ -82,7 +82,7 @@ describe('內容模組的位置', () => {
       }
     }
     assert.deepEqual(bad, [],
-      '內容池要住在 events/ · historics/ · storylines/ · legends/ 其中一個資料夾裡：'
+      '內容池要放在 events/ · historics/ · storylines/ · legends/ 其中一個資料夾裡：'
       + LF + '  ' + bad.join(LF + '  '));
   });
 
@@ -100,7 +100,7 @@ describe('registry.mjs 的來源模組', () => {
 
   test('掃得到 registry 的 import —— 空掃證明不了任何事', () => {
     assert.ok(targets.length >= 20,
-      `registry.mjs 只掃到 ${targets.length} 行 import —— 掃描器瞎了，下面那條會恆真`);
+      `registry.mjs 只掃到 ${targets.length} 行 import —— 掃描器讀漏了，下面那條會恆真`);
   });
 
   test('每一個來源都在內容資料夾裡，或者是容器本人的擁有者', () => {

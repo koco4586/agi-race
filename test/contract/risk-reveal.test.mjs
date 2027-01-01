@@ -8,20 +8,20 @@ import { fixTerm, makeState } from '../helpers.mjs';
  * 事故率的斷崖在 L2：L0 0%、L1 3%、L2 67%。所以那三個數字在 L2 之前
  * 不上儀表板、累積只算一半，跨過去的那一季一次攤開。
  *
- * 這一檔守四件會安靜壞掉的事：
+ * 這一檔檢查四件會安靜壞掉的事：
  *   1. 版面 —— 風險那一欄整欄拿掉，不可以把同一行的民意一起帶走；
  *             44 列以上的終端畫完整的對手清單，對手那幾行的落差跟著同一道閘（80×44、100×44 也量），
  *             對手頁每一家能力那一行也是；30 列擠成一行的對手清單，落差上畫面之前名字不帶落差的顏色
  *   2. 帳  —— 砍半只碰「增加」那一側，扣除（紅隊、安全鏈）照原樣算
  *   3. 單向 —— 攤開之後能力掉回 L2 以下，兩欄不可以又消失、帳不可以又砍半：
- *             那一頁說的是「從今天起常駐」與「從現在起全額」
- *   4. 旗標 —— 攤開那一頁一場只出現一次，掉回去再爬回來也不行；那一頁講儀表板多了什麼的那一句與小標不講「數字」
+ *             那一頁寫的是「從今天起常駐」與「從現在起全額」
+ *   4. 旗標 —— 攤開那一頁一場只出現一次，掉回去再爬回來也不行；那一頁寫儀表板多了什麼的那一句與小標不寫「數字」
  *             （安全債在儀表板上只印會變色的三個字）
  *
  * 這一檔不呼叫 enableAuto()：AUTO 下 term.mjs 的 out() 是空操作，
  * 畫面一行都收不到，測試會安靜地通過（見 screen-money.test.mjs 的同一段）。
  *
- * 沒有測試守的：行動選單的游標記憶（select 的 opts.start）。
+ * 沒有測試檢查的：行動選單的游標記憶（select 的 opts.start）。
  * 它只在互動模式下有效，而互動模式要真的鍵盤事件。
  */
 
@@ -128,15 +128,15 @@ describe('攤開那一頁一場只出現一次', () => {
     assert.ok(lines.length > 0, '跨進 L2 那一季沒有攤開');
     const text = lines.map(strip).join('\n');
     for (const k of ['落差', '安全債', '風險']) {
-      assert.ok(text.includes(k), `攤開的那一頁沒有講到「${k}」：\n${text}`);
+      assert.ok(text.includes(k), `攤開的那一頁沒有寫到「${k}」：\n${text}`);
     }
-    /* 講儀表板多了什麼的那一句與那一頁的小標不講「數字」：安全債在儀表板上是會變色的三個字，不是一個數 */
+    /* 寫儀表板多了什麼的那一句與那一頁的小標不寫「數字」：安全債在儀表板上是會變色的三個字，不是一個數 */
     for (const line of text.split('\n').filter((one) => one.includes('儀表板'))) {
-      assert.ok(!line.includes('數字'), `那一頁講儀表板的那一句還在講數字：${line}`);
+      assert.ok(!line.includes('數字'), `那一頁寫儀表板的那一句還在寫數字：${line}`);
     }
     const kicker = riskRevealPage(state).kicker;
     assert.ok(text.includes(kicker), `那一頁沒有印小標：${kicker}`);
-    assert.ok(!kicker.includes('數字'), `那一頁的小標還在講數字：${kicker}`);
+    assert.ok(!kicker.includes('數字'), `那一頁的小標還在寫數字：${kicker}`);
     assert.equal(state.riskSeen, true, '跨進 L2、畫了那一頁之後，riskSeen 該記成 true');
 
     assert.equal((await draw()).length, 0, '同一場攤開了第二次');

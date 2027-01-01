@@ -5,8 +5,8 @@
  *
  * 分兩塊：
  *   一、四區（src/、test/、tools/、agi-race.mjs）都開：寫錯了不一定會當掉的那一類（打錯的全域、重複的鍵、
- *       沒有人讀的名字、永遠成立的條件……）。現在都是 0 處，開著擋以後。
- *   二、只掃 src/：風格規則裡 ESLint 守得了的那幾條，範圍跟留在 style.test.mjs 的手寫規則一樣。
+ *       沒有人讀的名字、永遠成立的條件……）。現在都是 0 處；以後多一處，這一項就失敗。
+ *   二、只掃 src/：風格規則裡 ESLint 檢查得了的那幾條，範圍跟留在 style.test.mjs 的手寫規則一樣。
  * R 開頭的是風格規則的編號；哪一條在這裡、哪一條留在手寫，對照在 MAINTENANCE.md。
  *
  * 每一條規則都是一處都不准有：任何一個檔多一處，結束碼 1。eslint-suppressions.json 是記數檔
@@ -79,7 +79,7 @@ export default [
       'no-constant-condition': 'error',
       /* 全形空白是畫面上的字：註解、樣板字串、正則與字串裡的都不算，其餘的地方一個都不准有 */
       'no-irregular-whitespace': ['error', { skipComments: true, skipTemplates: true, skipRegExps: true }],
-      /* 只抓同一層裡先用後宣告的（載入時就丟錯）；函式裡讀外層後面才宣告的，叫到的時候已經有了 */
+      /* 只報同一層裡先用後宣告的（載入時就丟錯）；函式裡讀外層後面才宣告的，叫到的時候已經有了 */
       'no-use-before-define': ['error', { functions: false, classes: false, variables: false }],
     },
   },
@@ -98,9 +98,9 @@ export default [
       /* R18 import 的路徑與大括號內的名字都照字母排、不分大小寫，node: 與 src/ 的模組之間空一行。用外掛的預設、
          不給選項；順序錯了跑 npm run lint -- --fix。排序不只是整齊：ESM 的模組照 import 的書寫順序求值，而 src/ 有一個
          循環群組，自己排的順序等於一個沒有人記得的約定。求值順序會不會炸，由 modules.test.mjs 的
-         「每一個模組都能單獨當進入點載入」守 */
+         「每一個模組都能單獨當進入點載入」檢查 */
       'simple-import-sort/imports': 'error',
-      /* R21 用 === 與 !==：== null 也不放過，要「null 或 undefined」就寫 ?? */
+      /* R21 用 === 與 !==：== null 也會報，要「null 或 undefined」就寫 ?? */
       eqeqeq: ['error', 'always'],
       /* R21 不用 var */
       'no-var': 'error',

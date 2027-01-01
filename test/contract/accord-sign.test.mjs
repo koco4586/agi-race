@@ -8,7 +8,7 @@ import { SRC_DIR, fixTerm, makeState, srcFiles } from '../helpers.mjs';
 /*
  * 共管到 100 的兩頁：決定頁（storylines/accord.mjs 的 accordAskPage）與不簽頁（accordRefusePage）。
  *
- * 守的是：
+ * 檢查的是：
  *   同一份      非無人值守下驅動保險絲 accordSign、按 2：選單開著的時候還沒簽、問的那一季已經記下；
  *              畫出來的決定頁（游標在第 1、第 2 項）、狀態條與不簽頁，去色碼逐行等於兩支組頁函式那一份
  *   只有一份    兩頁的字在 src/ 只出現一次 —— accordAsk、--audit、--preview 都走那兩支，沒有人自己再組一份

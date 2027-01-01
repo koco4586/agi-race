@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
- * 畫面宣稱的數字 = 實際發生的。
+ * 畫面寫的數字 = 實際發生的。
  *
- * 一條守一句畫面上的字：
+ * 一條檢查一句畫面上的字：
  *   付不起的時候        需要額進位（usdUp）、手上的錢捨去（usdDown），兩個顯示一定不同；
  *                      行動選單的理由、儀表板、結局頁各走該走的那一支
- *   事件選項的灰項      理由印擋人的那個門檻（選項價加半次訓練的錢），不是只印選項價
+ *   事件選項的灰項      理由印的是要有多少錢才能選（選項價加半次訓練的錢），不是只印選項價
  *   推動共管兩句        括號裡的數是這一次推完那一刻的：有進展印推了多少、推到幾分與推完那一刻的那一階；
  *                      停滯印 nudgeAccord 實際推了多少、停在幾分，頂在 96 的時候是「沒有前進」
  *   彩虹級那一位加入    人才印名冊那一份加 fx 那一份、夾到 100 之後的差；差是 0 就不印（探針演過風險揭露頁）
  *   結局頁的起始資金    這一局真正的起始資金：難度給的加上開局的增減
  *   結局頁的日期        最後玩過的那一季；結束之後回顧時間線的頁首同一季，遊戲中照舊
  *   紅隊演練            對齊印實際加的量
- *   側寫加乘與聯合訓練  印 clampAll 收完之後落地的差；放大整個被地板吃掉就不印加乘那一行（聯合訓練的探針演過風險揭露頁）
+ *   側寫加乘與聯合訓練  印 clampAll 收完之後落地的差；放大整個被地板截掉就不印加乘那一行（聯合訓練的探針演過風險揭露頁）
  *   自動結算的後續      帳上扣的是基準 × 那一則的曲線（帶 wage 的薪資那一則 wageInflation，不帶的調查罰款那一則
  *                      smallSpendInflation），金框排出去的也是；結算行印的就是那一筆
  *                      （金框排出去的舊廠來信是決定型抉擇：按第一項，它就是原本那一支）
@@ -126,7 +126,7 @@ async function firstFrame(fn, label) {
   return frame;
 }
 
-describe('畫面宣稱的數字 = 實際發生的', () => {
+describe('畫面寫的數字 = 實際發生的', () => {
   test('付不起的時候：需要額進位、手上的錢捨去，兩個數一定不同', async () => {
     const TABLE = [
       [182.84, '$183M', '$183M', '$182M'],
@@ -180,7 +180,7 @@ describe('畫面宣稱的數字 = 實際發生的', () => {
     assert.ok(differs >= 4, `只有 ${differs} 項的進位跟四捨五入不同，探針沒有量到`);
   });
 
-  test('事件選項的灰項：理由印擋人的門檻（選項加半次訓練的錢）', async () => {
+  test('事件選項的灰項：理由印要有多少錢才能選（選項加半次訓練的錢）', async () => {
     const e = { opts: [{ label: '要錢的那一項', cost: 12, fx: () => '' }, { label: '不要錢的那一項', fx: () => '' }] };
     const reasonOf = (bar) => '資金不足（需 ' + usdUp(bar) + '：選項加半次訓練的錢）';
     /* 試玩那一季：選項 $66M、半次訓練 $49M，資金 $113.5M */
@@ -316,7 +316,7 @@ describe('畫面宣稱的數字 = 實際發生的', () => {
     };
     const mend = { label: '補', fx: effect({ debt: -6 }) };
     const eaten = await makeState({ debt: 3.65 });
-    assert.equal(choose(eaten, mend, { mend: 5 }), null, '放大整個被地板吃掉，不該有加乘那一行');
+    assert.equal(choose(eaten, mend, { mend: 5 }), null, '放大整個被地板截掉，不該有加乘那一行');
     assert.equal(eaten.debt, 0, '安全債 3.65 補 6 之後該夾到 0，實際是 ' + eaten.debt);
     const room = await makeState({ debt: 20 });
     assert.equal(choose(room, mend, { mend: 5 }).fx, '安全債 -6 → -7.8', '安全債 20 補 6、側寫加乘之後，加乘那一行該印 clampAll 收完落地的差');

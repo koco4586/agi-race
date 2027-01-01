@@ -18,10 +18,10 @@ import { SRC_DIR, fixTerm, makeState, srcFiles } from '../helpers.mjs';
  *             （要寫這一題就用 fact('題目')）；每一題的正本命中自己的錨；每一題至少有一個 refs.mjs 以外的讀者，
  *             讀的題目都在 FACTS 裡；會變的事（CHANGING）的正本帶「至 20…」那一型的時點
  *
- * 研究鏈的頁是當場畫的（SAFETY_CHAIN 不匯出），所以照玩家看到的抓：停在第 lv 階、safetyGift 讓這一次直接走下一階，
+ * 研究鏈的頁是當場畫的（SAFETY_CHAIN 不匯出），所以照玩家看到的讀：停在第 lv 階、safetyGift 讓這一次直接走下一階，
  * NOPAUSE 下把 checkSafetyChain 畫的整頁收回來。不能 enableAuto()：AUTO 下 out() 是空操作，收不到行。
  * 100 欄終端內文照 90 欄折，這幾頁每一個元素都在 80 欄以內，一個元素一行，字串比對不會被折行切斷。
- * RF 掃字面值走 tools/classify.mjs（字串內容的位置），不用行比對；考據行對不對是查證員的事，這一條只守兩處不打架。
+ * RF 掃字面值走 tools/classify.mjs（字串內容的位置），不用行比對；考據行對不對是查證員的事，這一條只檢查兩處不打架。
  */
 fixTerm(100, 44);
 const U = await import('../../src/core/util.mjs');
@@ -62,16 +62,16 @@ describe('考據與本文對得上', () => {
     assert.ok(!tokamak.includes('點火'), `托卡馬克那一句還寫「點火」：${tokamak}`);
 
     const lie = await chainPage(0);
-    assert.ok(lie.includes('14,092'), '第 1 階那一頁沒抓到（找不到那個特徵的編號）');
+    assert.ok(lie.includes('14,092'), '第 1 階那一頁沒讀到（找不到那個特徵的編號）');
     assert.ok(!lie.includes('幻覺率'), '說謊燈那一頁還寫「幻覺率」');
 
     const weak = await chainPage(4);
-    assert.ok(weak.includes('監督者'), '第 5 階那一頁沒抓到');
+    assert.ok(weak.includes('監督者'), '第 5 階那一頁沒讀到');
     assert.ok(!weak.includes('九個'), '弱監督強那一頁還寫九個領域');
 
     const warned = await chainPage(5, { warned: true });
     const calm = await chainPage(5, { warned: false });
-    assert.ok(warned.includes('十四個月') && calm.includes('十四個月'), '第 6 階那一頁沒抓到');
+    assert.ok(warned.includes('十四個月') && calm.includes('十四個月'), '第 6 階那一頁沒讀到');
     assert.ok(warned.includes(NEAR_MISS), '演過近災的局，自我報告那一階沒有回到那一句');
     assert.ok(!calm.includes(NEAR_MISS), '沒演過近災的局，自我報告那一階提了那一句');
     for (const [page, which] of [[warned, '演過近災'], [calm, '沒演過近災']]) {
@@ -126,12 +126,12 @@ function literalsOf(src) {
 const versionsOf = (one) => (typeof one === 'string' ? [one] : Object.values(one));
 
 describe('RF 現實的事一題一句正本', () => {
-  test('RF FACTS 沒有原型，每一題在 ANCHORS 裡恰好有一個認它的正規表示式', () => {
+  test('RF FACTS 沒有原型，每一題在 ANCHORS 裡恰好有一個比對它的正規表示式', () => {
     assert.ok(FACTS && Object.getPrototypeOf(FACTS) === null, 'FACTS 不在或有原型');
     assert.deepEqual(Object.keys(FACTS).sort(), Object.keys(ANCHORS).sort(), 'FACTS 的題目跟錨的題目不同');
   });
 
-  test('RF FACTS 每一題的正本都有字，而且 ANCHORS 裡那一題的正規表示式認得它', () => {
+  test('RF FACTS 每一題的正本都有字，而且 ANCHORS 裡那一題的正規表示式比對得到它', () => {
     const bad = [];
     for (const [key, one] of Object.entries(FACTS)) {
       const versions = versionsOf(one);

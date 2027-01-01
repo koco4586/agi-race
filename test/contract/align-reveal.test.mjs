@@ -8,7 +8,7 @@ import { allFxSources, fixTerm, makeState } from '../helpers.mjs';
  * 一個數字該出現的時機，是玩家第一次有辦法動它、或第一次有故事撐住它的
  * 那一刻。兩格各有各的閘門：
  *
- *   就緒度  對齊除以能力，跟同一行的落差講的是同一件事 —— 落差已經押到
+ *   就緒度  對齊除以能力，跟同一行的落差寫的是同一件事 —— 落差已經押到
  *           L2（risk-reveal），就緒度卻從第一季就印：藏了原始值，露了
  *           衍生值。所以它跟著「對齊研究」上選單的那一季一起出現。
  *   對齊    開局印「對齊 4」，沒有滿分也沒有比較的對象。解鎖那一頁演完
@@ -16,7 +16,7 @@ import { allFxSources, fixTerm, makeState } from '../helpers.mjs';
  *           加減也一起等，那一頁揭開的才會是一個已經被推了好幾季的數字。
  *
  * 四件會安靜壞掉的事：
- *   門檻漂開  就緒度的閘門是抄 actions.mjs 那個 unlock 的。選單那邊改了
+ *   門檻漂開  就緒度的閘門是照 actions.mjs 那個 unlock 另寫的一份。選單那邊改了
  *             門檻，這邊不會紅，結果是儀表板上有一個玩家這一季推不動的
  *             數字 —— 或者反過來。所以這裡拿兩邊對跑。
  *   接錯旗標  對齊那一格接的是解說頁自己的那一次。改成接等級或別的計數器
@@ -25,7 +25,7 @@ import { allFxSources, fixTerm, makeState } from '../helpers.mjs';
  *   整行消失  藏的是一格。同一頁上的能力、民意、資金一個都不准被帶走。
  *             paint() 是從上面截斷的，儀表板少一行不會有人紅，只會在小
  *             終端上安靜地把別的東西擠出畫面。
- *   擋到數值  結算句那一條只擋顯示。擋到 state.align 的話平衡的十個數字
+ *   數值沒算  結算句那一條不印的只有字。連 state.align 也不加的話，平衡的十個數字
  *             會跟著動，而畫面上沒有任何徵兆 —— 所以整批內容池的宣告式
  *             效果都拿閘門開與關各跑一次，兩邊的 state 逐位元對過。
  *
@@ -163,7 +163,7 @@ describe('那一頁之前，結算句不印對齊的加減', () => {
     const txt = effect(decl)(state, {});
     assert.ok(state.align - before > 0.5, `對齊沒有動：${before} → ${state.align}`);
     assert.doesNotMatch(txt, ALIGN_CLAIM, `結算句還是印了對齊：${txt}`);
-    assert.match(txt, /公眾信任 \+5/, `同一句裡別的欄位被一起吃掉了：${txt}`);
+    assert.match(txt, /公眾信任 \+5/, `同一句裡別的欄位被一起刪掉了：${txt}`);
   });
 
   test('那一頁演完之後照原樣印', async () => {
@@ -172,7 +172,7 @@ describe('那一頁之前，結算句不印對齊的加減', () => {
     assert.match(txt, ALIGN_CLAIM, `那一頁演完了，結算句還是不印：${txt}`);
   });
 
-  test('擋的是顯示不是數值 —— 整批內容池兩邊逐位元相同', async () => {
+  test('不印的只有字，數值照算 —— 整批內容池兩邊逐位元相同', async () => {
     const bad = [];
     let checked = 0;
     for (const { where, fx } of SOURCES) {

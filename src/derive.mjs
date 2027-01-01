@@ -27,8 +27,8 @@ export const accordPart = (state, accordGain) => (state.dawn.revealed ? '共管�
  *   alignPrinted  對齊夾在 100 以下
  *   gapPrinted    能力減夾過的對齊、夾在 0 以上：同一頁上「能力 102.2、對齊 100」，落差就是 2.2
  *   capPrinted    能力往下取到小數一位：99.95 印 99.9，跟等級（core/levels.mjs 的 levelOf 取整數位）
- *                 同一個方向，不會印成 100 配 L9；加 1e-9 是吃掉浮點把 0.8 存成 0.7999… 的那一點
- * 只管印出來的字；gapOf、對齊本身、levelOf 與風險式照舊（對齊跑在能力前面的那一段，風險式照舊算，最多 -10）。
+ *                 同一個方向，不會印成 100 配 L9；加 1e-9 是抵銷浮點把 0.8 存成 0.7999… 的那一點
+ * 只影響印出來的字；gapOf、對齊本身、levelOf 與風險式照舊（對齊跑在能力前面的那一段，風險式照舊算，最多 -10）。
  */
 export const alignPrinted = (state) => Math.min(100, state.align);
 export const gapPrinted = (state) => Math.max(0, state.cap - alignPrinted(state));
@@ -48,7 +48,7 @@ export const capPrinted = (state) => Math.floor(state.cap * 10 + 1e-9) / 10;
  *
  * 遊戲實際是每級 3.41~3.74 倍（量的是 eraInflation(cap)/gainDecay(cap) 在等級中心的逐級比），
  * 也就是貼在這個區間的下緣。現實的一代漲得比這快得多，慢下來的那一段有一部分本來就會被
- * 兩件事吃掉：演算法效率每年約 3 倍（同樣的能力越來越便宜），
+ * 兩件事抵銷：演算法效率每年約 3 倍（同樣的能力越來越便宜），
  * 以及你的營收也在指數成長。再往上取也塞不進來 —— 每級 7 倍的話，
  * 走完十級就是 10^8.5，一場幾十季的遊戲裝不下那個數字。
  *
@@ -74,7 +74,7 @@ export const gainDecay = (capOrAlign) => Math.pow(0.5,
  * —— 對齊研究、紅隊、安全研究鏈、事件裡照 gainDecay 給的、effect() 往上加的那一種 —— 一律寫成 alignDecay(state)，
  * 不直接寫 gainDecay(state.align)；面額寫死、不遞減的那幾筆（decay: false 與手寫的定值）不乘，對齊往下扣也不乘。
  * state.alignCut 是答應過的那幾筆扣的合計（0.1 是一成）；效率是 1 減掉它，到 ALIGN_EFF_FLOOR 為止。
- * 對手頁長明那一塊印它（rivals.mjs 的 cmEffRows）；test/contract/align-eff.test.mjs 守這一段與「對齊的加法只走這裡」。
+ * 對手頁長明那一塊印它（rivals.mjs 的 cmEffRows）；test/contract/align-eff.test.mjs 檢查這一段與「對齊的加法只走這裡」。
  */
 export const ALIGN_EFF_FLOOR = 0.62;
 export const ALIGN_EFF_LABEL = '對齊效率';
@@ -113,7 +113,7 @@ export const trainBoost = (state) => 1 + Math.max(0, 24 - state.cap) * 0.030
  * 後期算力擴張不動了，L8 又會拖成泥巴。gainDecay 是單調的，修不了這種不平整 ——
  * 所以這條曲線單獨存在，它只做這一件事。
  * 跨進 L2 那一段是一條斜坡、不是斷崖：訓練效果分幾季慢慢降，不在一季裡掉一截；
- * test/contract/wage-legal.test.mjs 的 WL1 守那一段一路往下、一個能力點掉不到一成五。
+ * test/contract/wage-legal.test.mjs 的 WL1 檢查那一段一路往下、一個能力點掉不到一成五。
  * 乘它的不只你的訓練：對齊（讀的是對齊值）、自主研究、對手與曙光計畫的成長都乘同一條，改轉折會一起動。
  */
 export const TEMPO_PTS = [[0, 1.00], [9, 1.00], [12, 1.36], [16, 1.36], [26, 0.57], [32, 0.62],
@@ -132,11 +132,11 @@ export const readiness = (state) => clamp(state.align / Math.max(1, state.cap), 
 /*
  * 就緒度上不上畫面，看「對齊研究」在不在選單上。
  *
- * 它跟同一行的落差講的是同一件事 —— 而落差已經被 riskShown 押到 L2。
- * 在那之前玩家沒有任何選項推得動它：訓練完看到 46%、規則書說 52% 以下
+ * 它跟同一行的落差寫的是同一件事 —— 而落差已經被 riskShown 押到 L2。
+ * 在那之前玩家沒有任何選項推得動它：訓練完看到 46%、規則書寫 52% 以下
  * 會親手結束一切，然後在選單上找不到安全那一欄。
  *
- * 門檻是抄 actions.mjs 那個 align.unlock 的，兩邊對跑在
+ * 門檻照 actions.mjs 那個 align.unlock 另寫了一份，兩邊對跑在
  * test/contract/align-reveal.test.mjs：按得到那一項的那一季，數字才出現。
  */
 const ALIGN_LEVEL = 1;
@@ -147,7 +147,7 @@ export const readinessShown = (state) => levelOf(state.cap) >= ALIGN_LEVEL;
  *
  * 開局印出來的「對齊 4」沒有滿分、沒有故事、也沒有比較的對象 —— 兩位試玩者
  * 獨立說的都是「我是看到對手是 10 才反推出 4 很糟」。那一頁用一個真實的案例
- * 講完「寫下來要它做的」跟「真正要的」差在哪，這個數字才有東西撐住。
+ * 寫明「寫下來要它做的」跟「真正要的」差在哪，這個數字才有東西撐住。
  *
  * 接的是那一頁自己的那一次，不是等級：那一頁揭開的不是 0，是一個已經被事件
  * 推了好幾季的數字，而等級會掉回去、那一頁不會重演。
@@ -155,8 +155,8 @@ export const readinessShown = (state) => levelOf(state.cap) >= ALIGN_LEVEL;
 export const alignShown = (state) => state.alignSeen;
 /*
  * 安全債上不上結算句與儀表板，看風險揭露頁演過了沒有（safety.mjs 的 checkRiskReveal 記的 riskSeen）：
- * 那一頁講完它是什麼之前，結算句不印那一段（減了 1 以上的那一筆另接 debtQuiet 那一句）、儀表板沒有那三個字。
- * 跟 alignShown 同一套：擋的只有字，state.debt 照樣加減。
+ * 那一頁寫明它是什麼之前，結算句不印那一段（減了 1 以上的那一筆另接 debtQuiet 那一句）、儀表板沒有那三個字。
+ * 跟 alignShown 同一套：不印的只有字，state.debt 照樣加減。
  */
 export const debtShown = (state) => state.riskSeen === true;
 /* 安全債七十以下、五十以上那一段的顏色（256 色的橙；C 那一張表沒有橙） */
@@ -247,7 +247,7 @@ export function debtQuietTail(state, txt, debtWas, debtNow) {
  *   L8  擴建 $613B    一季的擴建超過星際之門四年的總額
  *   L9  擴建 $1.48T   一次點擊超過整個兆元計畫
  *
- * 而且它管的不只是訓練：叢集、評估、律師、事故的善後、一個肯來的人，
+ * 而且它影響的不只是訓練：叢集、評估、律師、事故的善後、一個肯來的人，
  * 全部跟著同一個水位走。你越強，你想做的每一件事（包括好事）就越貴。
  *
  * 平衡不會因為抬高而跑掉：spendInflation 與 revenueInflation 同時乘上 eraInflation，
@@ -260,7 +260,7 @@ export const eraInflation = (cap) => Math.exp(Math.max(0, Math.min(100, cap) - 5
  * 新創有餘裕，前沿實驗室沒有 —— OpenAI 2025 年營收 $13.1B、
  * 營業虧損 $20.9B（外流的審計財報，2026-06 報導；OpenAI 沒有公布）。那不是意外，那是站在這個位置的常態。
  *
- * 兩個係數各管一邊，而且要跟 eraInflation 一起看：物價每一季漲 23%，
+ * 兩個係數各影響一邊，而且要跟 eraInflation 一起看：物價每一季漲 23%，
  * 存下來的錢貶值得很快，係數一動緊繃度的雙峰就會塌成高原。
  * sin 項（0.42）撐的是中段的隆起，progress² 項（0.46）收的是終局的尾巴。
  * 前沿端的現實錨是 revenueCostRatio(92) = 0.54，跟 OpenAI 2025 那組數字同一個量級。
@@ -333,7 +333,7 @@ export const trainCost = (state) => price(state, 15);
 export const taipeiPhaseOf = (state) => (state.origin === 'taipei' ? state.taipeiPhase || 0 : 0);
 /*
  * 台北那一格的第 0～1 級：訓練打七折（taipeiTrainOff 的第一段）與訓練、募資那兩項讀台北那兩層說明（actions.mjs）
- * 是同一個判斷。第 2 級那一段折扣不歸它管：說明從第 2 級起讀原本那一條
+ * 是同一個判斷。第 2 級那一段折扣不讀這一支：說明從第 2 級起讀原本那一條
  */
 export const taipeiEarly = (state) => state.origin === 'taipei' && levelOf(state.cap) <= 1;
 /* 台北那一格的訓練折扣分兩段收：第 0～1 級 0.7、第 2 級 0.85，第 3 級起原價（兩段的折扣與從哪一級換段都是作者定的數） */
@@ -379,7 +379,7 @@ export const pay = (state, base) => { const cost = price(state, base); state.mon
  * 所以「玩家實際付了多少」只有換算完才知道，金額是回頭蓋上去的。
  * 幾季之後那則後續回來找你的時候，它印的就是當年帳上真的扣掉的那個數字。
  *
- * 只蓋淨支出：進帳型的選項付出去的是 0，回呼講「你花了」對不上敘事。
+ * 只蓋淨支出：進帳型的選項付出去的是 0，回呼寫「你花了」對不上敘事。
  * 沒蓋到的連鎖 data 就是 {}，文案那一端要有不帶數字的寫法。
  */
 function stampPaid(state, from, paid) {
@@ -458,7 +458,7 @@ export const smallSpendInflation = (state) => BASE * Math.pow(eraInflation(state
  * （完全不跟漲的話，後期整批內容會失去意義：在 $886B 一次訓練的年代，
  *   一筆 $60M 的獎金等於零。）
  *
- * 指數 0.79 是「金框不要變成帳單」和「兩峰的緊繃度守得住」之間量出來的落點（--sim 300）：
+ * 指數 0.79 是「金框不要變成帳單」和「兩峰的緊繃度不掉下去」之間量出來的落點（--sim 300）：
  * 緊繃 13%/7%、L8 24%、L9 43%、UNITED 42%、RIVAL_DOOM 28%。
  * 推到 0.83 會讓終局的餽贈對物價比回到設計水位，但量下去太鬆
  * （緊繃掉到 12%、付不出訓練掉到 6%，L8 掉到 22%），所以停在 0.79。
@@ -479,9 +479,9 @@ export const RISK_LEVEL = 2;
 /*
  * 揭露過了沒有：風險與落差上不上儀表板、安全債全不全額入帳，都看這一支。
  *
- * 揭露是單向的。攤開那一頁講的是「從今天起常駐」與「從現在起全額」，而能力
+ * 揭露是單向的。攤開那一頁寫的是「從今天起常駐」與「從現在起全額」，而能力
  * 掉得下來（事件裡有 cap -0.6 ~ -5 的選項），只看 levelOf 的話玩家會看到兩欄
- * 自己消失、帳自己回到砍半，而那一頁已經說過相反的話了。所以看 riskSeen。
+ * 自己消失、帳自己回到砍半，而那一頁已經寫過相反的話了。所以看 riskSeen。
  */
 export const riskShown = (state) => state.riskSeen || levelOf(state.cap) >= RISK_LEVEL;
 /* 安全債的累積係數：L2 之前只算一半。只有下面那一支在用。 */
@@ -491,7 +491,7 @@ const debtScale = (state) => (riskShown(state) ? 1 : 0.5);
  * 整季的安全債結算：L2 之前，這一季的**淨增**只有一半進帳（扣除那一側不打折）。
  *
  * 收在整季的淨增上，不是收在每一個加安全債的地方：內容池裡幾百個 fx 各自寫
- * state.debt +=，逐一乘係數的話結算句宣稱的數字就不再是它實際改的量。
+ * state.debt +=，逐一乘係數的話結算句寫的數字就不再是它實際改的量。
  * 每一句結算在它被印出來的那一刻都還是真的，這一支是季末另外一個系統
  * ——跟 tickEconomy 的 0.97 衰減、名冊的 debtCut 同一類——再動它一次。
  */
@@ -551,7 +551,7 @@ export function regDrag(reg, cap, align, takeoff) {
  *
  * 事故還是事故 —— 折抵不折到零 —— 但把根因分析、日誌與評估失效的地方交出去、讓監管機關拿它來管你，
  * 不該跟把同一件事壓在某個人的硬碟裡算同一筆。掩蓋維持 6，它仍然是最重的那一項。
- * 印給玩家看的那兩行在 actions.mjs 的 credibilityLines，test/contract/credibility-text.test.mjs 守兩邊對得上。
+ * 印給玩家看的那兩行在 actions.mjs 的 credibilityLines，test/contract/credibility-text.test.mjs 檢查兩邊對得上。
  */
 export function credibility(state) {
   const ms = state.msIncidents || 0;
@@ -638,7 +638,7 @@ export function recapLines(state) {
   lines.push('  ' + C.gray + '現在的它 ' + C.reset + nameBit + lvBit + C.gray + '  ' + desc + C.reset);
   /*
    * 自己的模型在 L7 以上、起飛已經開始才印這一句；能力掉回 L6 走訓練那一支。
-   * 成長率有多少已經不是你的，由同一個畫面上 dashboard.mjs 迴圈閉合那一行講（有一部分，比例在上升）
+   * 成長率有多少已經不是你的，由同一個畫面上 dashboard.mjs 迴圈閉合那一行寫（有一部分，比例在上升）
    */
   if (loopClosed(state)) {
     lines.push('  ' + C.gray + '這帶來   ' + C.reset + C.Mag + C.bold +
@@ -809,13 +809,13 @@ export function pickDeanQuip(state) {
 }
 
 /*
- * 同一句記得用過（設計定的）：照 pick 抽一下亂數、落在同一個位置；抽到唸過的那一句就往後找第一句還沒唸過的，
+ * 同一句用過不再抽（設計定的）：照 pick 抽一下亂數、落在同一個位置；抽到唸過的那一句就往後找第一句還沒唸過的，
  * 整池都唸過回 undefined（呼叫端不推）。state.lineSeen 記「池名:句子」（key 給句子的鍵，預設是句子本身）；
  * ok 篩掉這一季不能抽的（還是佔一個位置，亂數照樣抽）；reuse 為真時整池都唸過就回抽到的那一句（事故一定要有一則）；
  * cycle 為真時整池都唸過就清掉這一池的旗標、從抽到的那個位置重來（economy.mjs 的 rivalNews 同一個做法），
  * 所以一池念完一輪才會重印；at 給了就不抽亂數、從那個位置開始找（照季數輪的那幾句）。
  * 亂數的次數與位置跟 pick 一模一樣（at 那一種一下都不抽），十個數字不動。隨機抽字串一律走這一支：
- * test/contract/news-once.test.mjs 的 O4（不准直接 pick 字串陣列）與 O5（一局裡同一句不重印）守。
+ * 由 test/contract/news-once.test.mjs 的 O4（不准直接 pick 字串陣列）與 O5（一局裡同一句不重印）檢查。
  */
 export function pickFresh(state, pool, lines, opts = {}) {
   const { key = (line) => line, ok = () => true, reuse = false, cycle = false, at } = opts;
@@ -872,7 +872,7 @@ export function debtDropText(debtWas, debtNow, state) {
  * 欄位的上下界只寫這一份：[下界, 上界]，沒有上界的是 Infinity；鍵是 state 上的欄名（沒有原型）。讀它的四處：
  *   events.mjs 的 FIELDS（結算句的「+0（已滿）」「−0（已是 0）」看它；沒有上界的欄，FIELDS 不寫 max）、
  *   這一檔的 clampAll（季末收邊）、economy.mjs 對手動態之後那一次監管的夾、accord.mjs 公約履約那十一處夾。
- * 公約履約不在 clampAll 裡：accord.mjs 每一次動它當場就夾。clampAll 的界等於 FIELDS 的界由 dash-bounds.test 的 B4 守。
+ * 公約履約不在 clampAll 裡：accord.mjs 每一次動它當場就夾。clampAll 的界等於 FIELDS 的界由 dash-bounds.test 的 B4 檢查。
  */
 export const BOUNDS = Object.assign(Object.create(null), {
   talent: [0, 100], trust: [0, 100], mood: [0, 100], reg: [0, 100], board: [0, 100],

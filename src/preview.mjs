@@ -123,7 +123,7 @@ function taipeiPreview(tp) {
  * 業界安全協定（sampleGame 是 runPreview 那個中局狀態，世界 L2 以上，那一項在選單上）：破局冷卻中的行動選單
  * （灰的理由是冷卻）、簽成之後的行動選單（同一項的第二種形狀），游標都停在那一項上，錢都給足 ——
  * 付得起才畫得出短說明，灰的理由也才不是資金不足；
- * 再印三句結算句，走 logRows：失敗句梯子第一格（Heliacal 的短名）、不點名的破局句、維持協定成功那一句。
+ * 再印三句結算句，走 logRows：失敗句梯子第一格（Heliacal 的短名）、不寫名字的破局句、維持協定成功那一句。
  * 後兩句的字只寫在 actions.mjs 裡，所以在 sampleGame 的拋棄式副本上真的跑一次 run()：四家都在第三級，簽的是四家、
  * 破局時沒有家可以退出。種子 30 的第一個 rand() 是 0.9321（高於上限 0.85，一定破局），種子 1 的是 0.1767
  * （低於底 0.22，一定談成）。
@@ -152,7 +152,7 @@ function treatyPreview(sampleGame) {
   const lines = [TREATY_BREAKS[0](sampleGame.rivals[0].name.split(' ')[0]), ...runOnce(30, {}),
     ...runOnce(1, { treatySigned: true })];
   out(); out(rule('═')); out();
-  out('  ' + C.gray + '業界安全協定的結算句（失敗句第一格、不點名的破局句、維持協定成功）' + C.reset); out();
+  out('  ' + C.gray + '業界安全協定的結算句（失敗句第一格、不寫名字的破局句、維持協定成功）' + C.reset); out();
   for (const line of lines) for (const row of logRows(line, screenW - 5)) out(row);
   flush();
 }

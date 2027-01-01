@@ -6,7 +6,7 @@ import { enableAuto, makeState } from '../helpers.mjs';
  * 開源那一家（key hangzhou）在無人值守下的兩件事：
  *
  *   星際之門    兩期對這一格都不觸發：門檻、錢都給足，stargateOffer 與 stargatePhase2 前後 state 一個字都不動、
- *               亂數一顆都不抽（SG_ROUTE 那一道閘在任何 select 與 randInt 之前）；SG_ROUTE 查不到的開局同一個狀態會走進提案（台北走自己的兩期，由 taipei-line.test.mjs 的 T2 守）
+ *               亂數一顆都不抽（SG_ROUTE 那一道閘在任何 select 與 randInt 之前）；SG_ROUTE 查不到的開局同一個狀態會走進提案（台北走自己的兩期，由 taipei-line.test.mjs 的 T2 檢查）
  *   開源提案    上一代領先不超過 OS_GATED_OPEN 的門檻時只有完整開源按得到：每演一次 osOpen +25、osCount +1、
  *               osPicks 多一筆 full；超過時選的是完整開源或學術機構（學術機構 osOpen +12），門檻兩邊都要演到；
  *               車庫那一格同一顆種子、同樣的次數裡選過別項（探針分得出兩種開局）
@@ -46,7 +46,7 @@ describe('星際之門', () => {
   test('N2 另外三格同一個狀態：第一期會問（簽或拒絕），第二期會演', async () => {
     seedRng(31);
     try {
-      /* 走通用那一條的開局（SG_ROUTE 查不到的）；台北走自己的兩期，通用兩期不觸發由 taipei-line.test.mjs 的 T2 守 */
+      /* 走通用那一條的開局（SG_ROUTE 查不到的）；台北走自己的兩期，通用兩期不觸發由 taipei-line.test.mjs 的 T2 檢查 */
       for (const key of OTHERS.filter((key) => SG_ROUTE[key] === undefined)) {
         const offered = await ripe(key);
         await stargateOffer(offered);

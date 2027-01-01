@@ -13,7 +13,7 @@
  * 區塊分兩種，BLOCKS 裡帶 slow 的是慢的：
  *   快的  一秒上下數得出來：每一次都比，--fast 也比。數的地方有四種：
  *         檔案系統（幾個模組、幾支測試檔），在這一支的行程裡數；
- *         測試檔的檔頭（誰在守：「規矩「名」：」那一行），在這一支的行程裡讀（下面「誰在守」那一段）；
+ *         測試檔的檔頭（哪一支在檢查：「規矩「名」：」那一行），在這一支的行程裡讀（下面「哪一支在檢查」那一段）；
  *         內容的個數（各池幾則、registry.mjs 併完前後、帶 after／until／decide 的、換字的表幾張、
  *         小事件與金框畫出來的版面、傳奇人物頁幾行幾字、--audit 取樣的業界動態幾則幾行），載入 src/ 的模組去數，
  *         在另開的子行程裡數（下面「內容的個數」那一段）；
@@ -22,20 +22,20 @@
  *         量的是一鍵檢查：測試那一項跑三層時順便收條數、棘輪與平衡三段（balance.test.mjs 跑的那三段），慢的區塊那一項跑
  *         tools/debut.mjs 與 --audit --cols 46，量到的交給 docBlocks({ slow })。這一支自己不跑模擬、不跑測試
  *
- * 整份產的檔在 FILES：不能夾記號、整份由這一支產的。那一幀第一季的畫面的圖（docs/first-quarter.svg）是快的；守平衡的區間
+ * 整份產的檔在 FILES：不能夾記號、整份由這一支產的。那一幀第一季的畫面的圖（docs/first-quarter.svg）是快的；平衡的區間
  * 記下來的界（test/regression/balance-bands.json）帶 slow，是慢的。跟快的、慢的區塊一起比、一起寫回：比的時候跟產出來的差一個
  * 位元組就不過，印第一個不一樣的是第幾行；寫回整份換掉。
  *
- * 核數的句子在 SENTENCES：文件裡手寫、講著樹上看得到的數的那幾句（README 圖底下那一句）。字是人寫的，這一支不產、
- * 不寫回，只核那一句講的數與引的字跟樹上的對不對得上：跟快的區塊一起核，對不上就不過，印那一句寫的與現在是多少，
+ * 核數的句子在 SENTENCES：文件裡手寫、寫著樹上數得到的數的那幾句（README 圖底下那一句）。字是人寫的，這一支不產、
+ * 不寫回，只核那一句寫的數與引的字跟樹上的對不對得上：跟快的區塊一起核，對不上就不過，印那一句寫的與現在是多少，
  * --write 也照樣不過（等人照訊息改那一句）。
  *
  * 中間那一段整段由這一支產。只比對：跟產出來的不一樣就不過，印哪一份文件、第幾行、哪一塊、哪幾行不一樣；
- * 寫回：整段換掉，同一套流程只是把「比」換成「寫」。兩種跑法都先擋下面幾件，擋到了一個檔都不寫：
+ * 寫回：整段換掉，同一套流程只是把「比」換成「寫」。兩種跑法都先檢查下面幾件，有一件就不過、一個檔都不寫：
  *   區塊外面有合併衝突的記號（<<<<<<< ======= >>>>>>> ||||||| 開頭的行）：重產換不掉，要手清
  *   記號不成對：開了沒關、關了沒開、頭尾的名字對不上、一塊開在另一塊裡面；長得像記號卻不是自己一行的
- *   不認得的名字、同一塊出現兩次、放錯文件，或是 BLOCKS 裡的一塊在文件裡找不到
- * 區塊裡面的衝突記號不擋：只比對會不一樣，寫回整段換掉。量不到的那一塊（內容的個數數不出來、慢的沒量到）不比、不寫，這一次不過。
+ *   名字不在 BLOCKS 裡、同一塊出現兩次、放錯文件，或是 BLOCKS 裡的一塊在文件裡找不到
+ * 區塊裡面的衝突記號不在這幾件裡：只比對會不一樣，寫回整段換掉。量不到的那一塊（內容的個數數不出來、慢的沒量到）不比、不寫，這一次不過。
  *
  * 每一塊產什麼、放在哪一份文件，在 BLOCKS；整份產的檔在 FILES；核數的句子在 SENTENCES；內容的個數產哪幾筆，在 COUNTS。
  * 匯出的 testNames 是讀測試名的那一套，
@@ -105,7 +105,7 @@ function tree() {
   ];
 }
 
-/* ── 快的區塊：誰在守（從測試檔的檔頭抽） ── */
+/* ── 快的區塊：哪一支在檢查（從測試檔的檔頭抽） ── */
 
 /*
  * 測試名：每一個 test(、it( 與 describe( 第一個引數裡直接寫的字串（不算括號更深一層裡的），照字面接起來，
@@ -141,25 +141,25 @@ export function testNames(src) {
 }
 
 /*
- * 一條規矩的家在自己的檔頭寫一行；別處也守它的，在自己的檔頭寫一行（寫法在 MAINTENANCE 的『會擋你的東西』測試那一段）：
- *   規矩「名」：這一支是家，這一支守 DR1～DR6。
- *   規矩「名」：這一支是家，整支都守它。
- *   規矩「名」：家在 debt-before-reveal.test.mjs，這一支守 B2（為什麼在這裡，一句）。
- * 機器只認這三種，照規矩名聚成一張表；括號裡是給人讀的說明，照抄進表。「整支都守它」是家裡每一條都守這一條規矩、
- * 不一條一條點代號（棘輪不編號，點不到），表上寫「整支」。每一頁都要守的性質（寬度、行數）沒有家，不寫這一行。
+ * 一條規矩的家在自己的檔頭寫一行；別處也檢查它的，在自己的檔頭寫一行（寫法在 MAINTENANCE 的『檢查與測試』測試那一段）：
+ *   規矩「名」：這一支是家，檢查它的是 DR1～DR6。
+ *   規矩「名」：這一支是家，整支都檢查它。
+ *   規矩「名」：家在 debt-before-reveal.test.mjs，這一支檢查它的是 B2（為什麼在這裡，一句）。
+ * 程式只比對得到這三種，照規矩名聚成一張表；括號裡是給人讀的說明，照抄進表。「整支都檢查它」是家裡每一條都檢查這一條規矩、
+ * 不一條一條點代號（棘輪不編號，點不到），表上寫「整支」。每一頁都要符合的性質（寬度、行數）沒有家，不寫這一行。
  * 註解裡一行的開頭是「規矩「」就要是這三種之一：形狀不對、寫在檔頭以外（第一個 test( 或 describe( 之後）、
- * 點的代號在那一支的測試名裡找不到、寫「整支都守它」的那一支一條測試都沒有、家那一支不在或沒寫它是家、
- * 一條規矩兩個家，這一塊都不產，訊息講是哪一支第幾行。
+ * 點的代號在那一支的測試名裡找不到、寫「整支都檢查它」的那一支一條測試都沒有、家那一支不在或沒寫它是家、
+ * 一條規矩兩個家，這一塊都不產，訊息印出是哪一支第幾行。
  * 只分類原始碼裡有「規矩「」這幾個字的檔：其餘的檔不分類，這一塊才在一秒內產得出來
  */
-const RULE_HOME = /^規矩「([^「」]+)」：這一支是家，這一支守 ([^（）。]+?)(（[^（）]*）)?。$/;
-const RULE_WHOLE = /^規矩「([^「」]+)」：這一支是家，整支都守它。$/;
-const RULE_AWAY = /^規矩「([^「」]+)」：家在 ([a-z0-9][a-z0-9-]*)\.test\.mjs，這一支守 ([^（）。]+?)(（[^（）]*）)?。$/;
+const RULE_HOME = /^規矩「([^「」]+)」：這一支是家，檢查它的是 ([^（）。]+?)(（[^（）]*）)?。$/;
+const RULE_WHOLE = /^規矩「([^「」]+)」：這一支是家，整支都檢查它。$/;
+const RULE_AWAY = /^規矩「([^「」]+)」：家在 ([a-z0-9][a-z0-9-]*)\.test\.mjs，這一支檢查它的是 ([^（）。]+?)(（[^（）]*）)?。$/;
 const TAG = /^([A-Z]+)([0-9]+)([a-z]?)$/;
-const RULE_FORM = '「規矩「名」：這一支是家，這一支守 代號。」、「規矩「名」：這一支是家，整支都守它。」'
-  + '或「規矩「名」：家在 檔名.test.mjs，這一支守 代號（說明）。」';
+const RULE_FORM = '「規矩「名」：這一支是家，檢查它的是 代號。」、「規矩「名」：這一支是家，整支都檢查它。」'
+  + '或「規矩「名」：家在 檔名.test.mjs，這一支檢查它的是 代號（說明）。」';
 
-/* 「DR1～DR6」「B2、GB3」攤成代號的陣列；看不懂回 null */
+/* 「DR1～DR6」「B2、GB3」攤成代號的陣列；格式不對回 null */
 function tagsOf(list) {
   const out = [];
   for (const part of list.split('、').map((one) => one.trim())) {
@@ -191,7 +191,7 @@ function ruleLinesOf(src) {
   return { names, found };
 }
 
-/* 誰在守：每一條規矩一列，家與別處（照檔名排）。有一處不對就整塊不產 */
+/* 哪一支在檢查：每一條規矩一列，家與別處（照檔名排）。有一處不對就整塊不產 */
 function rules() {
   const files = mjsUnder('test').filter((file) => file.endsWith('.test.mjs'));
   const byBase = Object.create(null);
@@ -214,7 +214,7 @@ function rules() {
       const home = whole || RULE_HOME.exec(one.text);
       const away = home ? null : RULE_AWAY.exec(one.text);
       if (!home && !away) {
-        bad.push(where + '「' + one.text.slice(0, 60) + '」形狀不對：只認 ' + RULE_FORM);
+        bad.push(where + '「' + one.text.slice(0, 60) + '」形狀不對：只能寫 ' + RULE_FORM);
         continue;
       }
       const name = home ? home[1] : away[1];
@@ -225,12 +225,12 @@ function rules() {
       const list = whole ? '整支' : home ? home[2] : away[3];
       if (whole) {
         if (!read[file].names.some(({ call }) => call !== 'describe')) {
-          bad.push(where + '規矩「' + name + '」寫整支都守它，這一支卻一條測試都沒有');
+          bad.push(where + '規矩「' + name + '」寫整支都檢查它，這一支卻一條測試都沒有');
         }
       } else {
         const tags = tagsOf(list);
         if (!tags) {
-          bad.push(where + '代號「' + list + '」看不懂：一個代號是大寫字母接數字（可以再接一個小寫字母），幾個用「、」接，一段寫成 DR1～DR6');
+          bad.push(where + '代號「' + list + '」格式不對：一個代號是大寫字母接數字（可以再接一個小寫字母），幾個用「、」接，一段寫成 DR1～DR6');
           continue;
         }
         const miss = tags.filter((tag) => !has(file, tag));
@@ -253,7 +253,7 @@ function rules() {
     if (homes.length > 1) bad.push('規矩「' + name + '」寫了 ' + homes.length + ' 個家：' + homes.map((file) => 'test/' + file).join('、') + '（一條規矩一個家）');
     for (const one of row.aways) {
       if (one.home && !homes.includes(one.home)) {
-        bad.push(one.where + '規矩「' + name + '」說家在 test/' + one.home + '，那一支的檔頭沒有「規矩「' + name + '」：這一支是家…」那一行');
+        bad.push(one.where + '規矩「' + name + '」寫家在 test/' + one.home + '，那一支的檔頭沒有「規矩「' + name + '」：這一支是家…」那一行');
       }
     }
   }
@@ -262,7 +262,7 @@ function rules() {
   const cell = (one) => code(one.file.replace(/\.test\.mjs$/, '')) + ' ' + one.list + one.note;
   const byFile = (a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0);
   return [
-    '| 規矩 | 家 | 別處也守的 |',
+    '| 規矩 | 家 | 別處也檢查它的 |',
     '|---|---|---|',
     ...[...rows.keys()].sort().map((name) => {
       const row = rows.get(name);
@@ -280,11 +280,11 @@ function rules() {
  *   二、載入 registry.mjs（它把擴充的內容併進主資料），數 merged（併完幾則）
  *   三、src/ 底下每一個模組都載入，數 count（換字的表、帶 decide／until／after 的、考據、氛圍新聞分格、版面、人物頁、業界動態取樣）
  * src/ 有一個模組載不起來（語法錯、import 的名字不見了、頂層丟錯），內容的個數全部不比：缺了那一個，別的數也可能是殘的。
- * 一列數不出來（匯出的名字不見了、形狀不對、數到的不是數），那一列所在的那一塊不比。兩種都講是哪一個模組或哪一列。
+ * 一列數不出來（匯出的名字不見了、形狀不對、數到的不是數），那一列所在的那一塊不比。兩種都印出是哪一個模組或哪一列。
  * 子行程印的只准是那一份 JSON：多印了字、結束碼不是 0、超過 COUNT_TIMEOUT，內容的個數全部不比。
  */
 
-/* 讀一個匯出：沒有這個名字、或形狀不對，丟錯並講是哪一個模組的哪一個名字 */
+/* 讀一個匯出：沒有這個名字、或形狀不對，丟錯並印出是哪一個模組的哪一個名字 */
 function exported(mod, file, name, shape) {
   if (!Object.hasOwn(mod, name)) throw new Error('src/' + file + ' 沒有匯出 ' + name);
   const value = mod[name];
@@ -384,7 +384,7 @@ function flavorGroups(at) {
     if (!reads) return null;
     if (draws.size !== 1 || !ORIGIN_NAME[[...draws][0]]) {
       throw new Error('FLAVOR 第 ' + (i + 1) + ' 則讀開局，抽得到的是「' + ([...draws].join('、') || '哪一格都抽不到')
-        + '」：這一列只認只在一格抽得到的');
+        + '」：這一列要的是只在一格抽得到的');
     }
     return [...draws][0];
   };
@@ -519,7 +519,7 @@ function newsSample(at) {
 
 /*
  * 內容的個數產哪幾筆：一筆一列。改判某一筆只動那一列：拿掉那一列就不產，加一列就進它的 block（那一塊照列的順序排）。
- *   id      這一列的名字（訊息講的就是它）
+ *   id      這一列的名字（訊息寫的就是它）
  *   block   放在哪一塊（BLOCKS 的名字）
  *   池的列  file 是 src/ 底下的模組；own 在 registry.mjs 之前數、merged 在它之後數；into 是 registry.mjs 把它併進哪一個池
  *   其餘    count 在三步都載入之後數；kind 是數到的形狀（n 一個數、ns 幾個數、names 幾個名字、pairs 名字配數、
@@ -593,7 +593,7 @@ const COUNTS = [
     row: (n) => '| 帶 `after` 的小事件與連鎖 | ' + n + ' 則 |' },
   { id: '回聲鏈', block: 'echoes', kind: 'n',
     count: (at) => echoPool(at).reduce((sum, one) => sum + (one && Array.isArray(one.after) ? one.after.length : 0), 0),
-    row: (n) => '| 回聲鏈（那幾則 `after` 點名的 id 合起來） | ' + n + ' 條 |' },
+    row: (n) => '| 回聲鏈（那幾則 `after` 列的 id 合起來） | ' + n + ' 條 |' },
   /* ADDING-CONTENT『全球共管的兩種事件』 */
   { id: 'TALK_EVENTS', block: 'accord', kind: 'ns',
     count: (at) => exported(at.load('storylines/accord.mjs'), 'storylines/accord.mjs', 'TALK_EVENTS', 'array').map((one) => one.at),
@@ -754,7 +754,7 @@ function testCounts(counts) {
 }
 
 /* style.test.mjs 的兩條棘輪：各用 t.diagnostic 印「棘輪「超過 120 欄的程式碼行」上限 N 實測 N」，測試那一項從 tap 收，
-   鍵是引號裡的名字。棘輪不編號，名字講的就是它數什麼，跟那兩條印的一字不差。
+   鍵是引號裡的名字。棘輪不編號，名字寫的就是它數什麼，跟那兩條印的一字不差。
    這裡列的就是該收到的那幾個：少了一個（diagnostic 被拿掉或改了字）就不產，免得那一列安靜地消失 */
 const RATCHETS = ['沒有緊鄰說明的頂層匯出', '超過 120 欄的程式碼行'];
 function ratchets(seen) {
@@ -787,7 +787,7 @@ const BAND_OF = {
   季數: '平均季數', '緊繃%': '緊繃季度佔比', '付不出訓練%': '付不出訓練的季度', 終局能力: '終局能力', 終局對齊: '終局對齊',
   傳奇: '每場傳奇人數', UNITED: 'UNITED', RIVAL_DOOM: 'RIVAL_DOOM', ALIGNED: 'ALIGNED', BANKRUPT: '破產率', [GAP]: GAP,
 };
-/* 守平衡的區間記下來的界：一項一行 [下界, 上界]。照這一次跑測試時真的判的產，那一份 balance.test.mjs 的 BB1 對過、沒有放寬才印；
+/* 平衡的區間記下來的界：一項一行 [下界, 上界]。照這一次跑測試時真的判的產，那一份 balance.test.mjs 的 BB1 對過、沒有放寬才印；
    照名字排，測試搬位置這一份不跟著變 */
 const BAND_FILE = 'test/regression/balance-bands.json';
 const bandFile = (judged) => '{' + LF + Object.keys(judged).sort()
@@ -890,11 +890,11 @@ function debutTable(m) {
 
 /* 名字 → 放在哪一份文件、產什麼。一塊只准出現一次：同一個數只在一個區塊裡。
    slow 是慢的區塊要的那一份量到的數（docBlocks 的 slow 參數裡的鍵）；沒有 slow 的是快的。
-   against 是不一樣的時候訊息講「跟什麼不一樣」，沒寫是「樹上數的」。內容的個數那幾塊產哪幾筆在 COUNTS */
+   against 是不一樣的時候訊息寫「跟什麼不一樣」，沒寫是「樹上數的」。內容的個數那幾塊產哪幾筆在 COUNTS */
 const counted = (name) => (ctx) => countBlock(ctx, name);
 const BLOCKS = {
   tree: { doc: 'MAINTENANCE.md', what: 'src/、test/、tools/ 各有幾個 .mjs、怎麼分', make: tree },
-  rules: { doc: 'MAINTENANCE.md', what: '測試檔頭「規矩「名」：」那一行抽的：每一條規矩的家與別處也守的', make: rules },
+  rules: { doc: 'MAINTENANCE.md', what: '測試檔頭「規矩「名」：」那一行抽的：每一條規矩的家與別處也檢查它的', make: rules },
   'rule-pools': { doc: 'MAINTENANCE.md', what: '規則層那幾池各幾則、registry.mjs 併完之後', make: counted('rule-pools') },
   'content-pools': { doc: 'MAINTENANCE.md', what: '內容層那幾池各幾則、registry.mjs 併完之後', make: counted('content-pools') },
   'origin-words': { doc: 'MAINTENANCE.md', what: '換字的表幾張、帶 tagBy／labelBy 的選項幾個', make: counted('origin-words') },
@@ -923,7 +923,7 @@ const BLOCKS = {
 /* 整份產的檔：路徑（樹根起、正斜線）→ 產什麼；slow、against 跟 BLOCKS 的同一個意思 */
 const FILES = {
   [SVG_FILE]: { what: '玩法那一幀第一季的畫面的圖，tools/first-quarter.mjs 畫的', against: '遊戲畫的', make: (ctx) => ctx.frame().svg },
-  [BAND_FILE]: { slow: 'bands', what: '守平衡的區間記下來的界', make: bandFile },
+  [BAND_FILE]: { slow: 'bands', what: '平衡的區間記下來的界', make: bandFile },
 };
 const LONG = 160;   // 整份產的檔不一樣的時候，那一行最多印幾個字
 
@@ -933,7 +933,7 @@ const SENTENCES = [
     gaps: (ctx, line) => sentenceGaps(line, ctx.frame().facts) },
 ];
 
-/* 一份文件裡的區塊與擋下來的事；行號從 1 起 */
+/* 一份文件裡的區塊，與不過的每一處；行號從 1 起 */
 function parse(doc, text) {
   const lines = text.split(LF);
   const found = [];
@@ -964,10 +964,10 @@ function parse(doc, text) {
 
 /*
  * 比對或寫回：回傳 { ok, note, detail }，跟一鍵檢查每一項同一個形狀。
- * 不帶 slow：只管快的區塊、快的整份產的檔與核數的句子（慢的照樣核記號，內容不比）；內容的個數與那一幀第一季的畫面在這時候各開一個子行程。
- * 帶 slow（{ tests, ratchets, audit46, balance, debut, bands, why }，量不到的那一份是 null，why 講為什麼）：只管慢的區塊與慢的整份產的檔；
+ * 不帶 slow：只處理快的區塊、快的整份產的檔與核數的句子（慢的照樣核記號，內容不比）；內容的個數與那一幀第一季的畫面在這時候各開一個子行程。
+ * 帶 slow（{ tests, ratchets, audit46, balance, debut, bands, why }，量不到的那一份是 null，why 寫為什麼）：只處理慢的區塊與慢的整份產的檔；
  * 量不到的那一塊不比、不寫，ok 為假。
- * write 為真：記號都對、名字都認得，就把不一樣的區塊整段換掉、寫回那一份文件
+ * write 為真：記號都對、名字都在 BLOCKS 裡，就把不一樣的區塊整段換掉、寫回那一份文件
  */
 export function docBlocks({ write = false, slow = null } = {}) {
   const bad = [];
@@ -980,7 +980,7 @@ export function docBlocks({ write = false, slow = null } = {}) {
     for (const block of parsed.found) {
       const def = Object.hasOwn(BLOCKS, block.name) ? BLOCKS[block.name] : null;
       const where = doc + ':' + block.line + '  gen:' + block.name;
-      if (!def) bad.push(where + ' 不認得：認得的是 ' + Object.keys(BLOCKS).join('、') + '（tools/doc-blocks.mjs 的 BLOCKS）');
+      if (!def) bad.push(where + ' 沒有這個名字：可以寫的是 ' + Object.keys(BLOCKS).join('、') + '（tools/doc-blocks.mjs 的 BLOCKS）');
       else if (def.doc !== doc) bad.push(where + ' 該放在 ' + def.doc);
       else if (seen.has(block.name)) bad.push(where + ' 第二次出現（第一次在 ' + seen.get(block.name) + '）：一塊只准一次');
       else seen.set(block.name, doc + ':' + block.line);
@@ -1130,7 +1130,7 @@ function around(line, other) {
   return (from ? '…' : '') + cut + (from + LONG < line.length ? '…' : '');
 }
 
-/* 單獨跑：node tools/doc-blocks.mjs [--write]，只管快的區塊與整份產的檔。--count 是這一支叫自己的那一半（數內容的子行程），印一份 JSON */
+/* 單獨跑：node tools/doc-blocks.mjs [--write]，只處理快的區塊與整份產的檔。--count 是這一支叫自己的那一半（數內容的子行程），印一份 JSON */
 if (process.argv[1] && path.resolve(process.argv[1]) === SELF) {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === '--count') {

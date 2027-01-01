@@ -8,7 +8,7 @@ import { SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
 /*
  * 開源那一格（key hangzhou）補上的字接的線：公司地位七階的名字、升階那一頁、開源提案頁的通用字、
  * 灰項的行內理由、擴建算力叢集的說明、結算頁的頁首、共管那一條線，與這一格讀不到的通用句補上的那幾格。
- * 這一格讀到的字講的是這一格：不讀共用那一份、不提這一格沒有的東西；另外三格照舊。
+ * 這一格讀到的字寫的是這一格：不讀共用那一份、不提這一格沒有的東西；另外三格照舊。
  *
  *   F1 名字          STAGE_NAMES.hangzhou 逐字是那七個、表沒有原型；stageName 對查不到的開局回 STAGES 的名字
  *   F2 讀名字的地方  src/ 除了 core/tables.mjs 沒有一處讀 STAGES 的 n；這一格階 0~6 的兩種標題列帶這一組，車庫帶共用那一組
@@ -19,7 +19,7 @@ import { SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
  *                    至少三個字、screenW 44~96 不切開英數（開源提案的事實行三支都量）
  *   F5 開源提案頁    標題、內文、事實行、回聲行沒有佔位、四個開局逐字相同（這一格只多 OS_EXTRA 那一段）；
  *                    事實行帶上一代能力與世界排名，領先那一支帶最強那一家、領先幾點與黃字
- *   F6 灰項理由      這一格每一個灰項一句：不是預設句、一行、61 欄以內、不抄那一項的說明；同一頁各不相同；
+ *   F6 灰項理由      這一格每一個灰項一句：不是預設句、一行、61 欄以內、不重複那一項的說明；同一頁各不相同；
  *                    查不到理由的開局（國防部）印同一個預設句；台北的偷情報印自己那一句（barredWhy.taipei）
  *   F7 算力說明      這一格在能力 0~90 讀自己那一條（十層、一級一層）；車庫四種旗標讀的子梯子照舊
  *   F8 結算頁頁首    四個開局同一句、沒有佔位、44 欄放得下
@@ -27,13 +27,13 @@ import { SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
  *                    不寫聽證、要求舉行、我不投票這幾種別處的程序；pactDomestic 第一項的名字是這一格自己那一版、不寫作證
  *   F10 沒有園區     這一格沒有園區：業界動態房租那一則、冷卻水第一項的名字、融合併網那一頁與它的時間線都讀不到園區
  *
- * F2、F3、F4 量這一組名字的探針都答過開源提案（osPicks 有一筆）：第 2 階還沒答過時的名字由 origin-words.test.mjs 的 H8 守。
+ * F2、F3、F4 量這一組名字的探針都答過開源提案（osPicks 有一筆）：第 2 階還沒答過時的名字由 origin-words.test.mjs 的 H8 檢查。
  * F9、F10 只看那幾個詞在不在，不比字面；考據行不算（那是現實的軍控史，不是這一格的程序）。F10 的融合併網那一頁量的是
  * 那一則寫的資料（kicker、標題、內文），不量畫出來的那一頁（帶 again 的那一支畫的是 again 的 kicker 與標題）；時間線那一筆
  * 照 origin-words.test.mjs 的 IGNITION_TL 那一種造法：真的跑一次 checkHistorics（名單只有它、條件與機率換成一定成立）收下來，
- * 那一次畫的頁用 draw() 吞掉、不看。
+ * 那一次畫的頁用 draw() 收走，不印出來、也不看。
  *
- * 公司地位七階的名字寫字面值（作者定的字，F1 逐字比）；這一格其餘的字不寫在這裡，這一檔守形狀、讀法與「沒有佔位」。
+ * 公司地位七階的名字寫字面值（作者定的字，F1 逐字比）；這一格其餘的字不寫在這裡，這一檔檢查形狀、讀法與「沒有佔位」。
  * 要收 checkStage 的畫面（F3），不能 enableAuto()：AUTO 下 out() 是空操作。
  */
 
@@ -511,7 +511,7 @@ describe('F6 這一格每一個灰項印自己的一句行內理由', () => {
     if (reason.includes('\n')) bad.push(where + '：不是一行：' + reason);
     if (displayWidth(reason) > WHY_W) bad.push(where + '：' + displayWidth(reason) + ' 欄，上限 ' + WHY_W + '：' + reason);
     for (const line of lines) {
-      if (reason === line || reason.includes(line)) bad.push(where + '：抄了說明：' + line);
+      if (reason === line || reason.includes(line)) bad.push(where + '：重複了說明的一行：' + line);
     }
   }
 

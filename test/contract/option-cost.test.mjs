@@ -8,18 +8,18 @@ import { compare, draw, explain, readSnap } from '../../tools/snapshot.mjs';
  *
  * cost 從來不扣款 —— events.mjs 的 optionItems() 拿它做三件事：選換算的乘數
  * （有 cost 的走支出曲線：掛 wage: true 的走 wageInflation、其餘走 smallSpendInflation；
- * 沒有 cost 的走 giftInflation，見 optionK）、擋掉買不起的選項、寫「資金不足」的理由。
+ * 沒有 cost 的走 giftInflation，見 optionK）、讓買不起的選項不能選、寫「資金不足」的理由。
  * 真正扣款的是 fx 自己。所以 cost 唯一正確的值，就是「fx 實際扣的那個數字」（基準幣值）。
  *
  * hint / tag 一律換算，換不換不讀 cost；乘數的分岔跟結算那一側同一個：
  * choiceEvent 把 optionCurve(opt) 當 repriceRun 的第四個參數，這裡的探針也傳它。進帳型的選項
  * （hint 寫「$30M 進帳」那種）**不掛 cost**：cost 的語意是「你要先有這麼多餘裕」，
- * 掛上去等於說「錢不夠不能收禮」，擋掉的理由還會印成「資金不足」。
+ * 掛上去就變成「錢不夠不能收禮」，不能選的理由還會印成「資金不足」。
  *
  * 這裡不逐筆硬編期望值，而是把每個選項的 fx 跑在一個乾淨的狀態上，
- * 量 state.money 的差 —— 之後新加的選項會自動被這條守住。
+ * 量 state.money 的差 —— 之後新加的選項會自動納入這一條的檢查。
  *
- * 各組守的事：
+ * 各組檢查的事：
  *   選項的 cost 等於它真正要花的錢 —— 會扣錢的一律有 cost、等於扣的數字；hint / tag 的金額對得上 fx
  *   無條件換算是安全的 —— 沒寫金額的 hint / tag，換算前後一個字都不差
  *   選單的價碼與結算的價碼是同一個數字 —— 支出型與進帳型各掃過每一個寫了價碼的選項
@@ -50,7 +50,7 @@ const collect = (pool, key, e) => {
 MINOR.forEach((e, i) => collect('小事件', e.id || '#' + i, e));
 CHAINS.forEach((e, i) => collect('連鎖', e.id || '#' + i, e));
 for (const [k, f] of Object.entries(CHAIN_FOLLOWUPS)) collect('後續', k, f);
-/* 談判、共管與對手的事件也走同一支 choiceEvent，所以受同一條規矩管 */
+/* 談判、共管與對手的事件也走同一支 choiceEvent，所以照同一條規矩檢查 */
 TALK_EVENTS.forEach((e, i) => collect('談判', e.id || '#' + i, e));
 PACT_EVENTS.forEach((e, i) => collect('共管', e.id || '#' + i, e));
 ACCORD_STAGES.forEach((e, i) => collect('共管階段', e.id || '#' + i, e));
@@ -66,7 +66,7 @@ async function moneyDelta(o, over) {
   return state.money - before;
 }
 
-/** hint 與 tag 上寫的金額（基準幣值的 $NNM，repriceTxt 認得的就是這個形狀）。 */
+/** hint 與 tag 上寫的金額（基準幣值的 $NNM，repriceTxt 比對得到的就是這個形狀）。 */
 const amountsOf = (o) => [...[o.hint, o.tag]
   .filter((x) => typeof x === 'string').join(' ')
   .matchAll(/\$(\d+(?:\.\d+)?)M/g)].map((m) => Number(m[1]));
@@ -85,7 +85,7 @@ describe('選項的 cost 等於它真正要花的錢', () => {
         bad.push(`${where}：fx 扣 ${spend}，cost 是 ${o.cost ?? '（沒寫）'}`);
       }
     }
-    assert.equal(bad.length, 0, report('cost 對不上 fx 扣的錢（對不上的話，選單的價碼與擋選的門檻都是錯的）', bad));
+    assert.equal(bad.length, 0, report('cost 對不上 fx 扣的錢（對不上的話，選單的價碼與能不能選的門檻都是錯的）', bad));
   });
 
   test('hint / tag 上寫的金額，要對得上 fx 實際動的那筆錢', async () => {
@@ -177,7 +177,7 @@ describe('選單的價碼與結算的價碼是同一個數字', () => {
  * 最後那幾則人與法律那一類（集體訴訟那一頁 lawsuit 和解與公開全部資料來源兩項都掛）另在 wage-legal.test.mjs 的 LEGAL_OPTS。
  * 買的是人的時間、少數幾個人、一件固定的東西，與人與法律的錢（律師費、和解金、違約金）才掛；算力、電力、罰款、禁令的損失、
  * 整間公司的薪資或營收不掛。新加一項要掛，掛完跑 node tools/snapshot.mjs --accept "<事件 id> 第 N 項" 把那一項收進名單；
- * 拿掉一項也一樣點名收下。名單跟遊戲不一樣，掛 wage 那一條就紅，講是哪一項少掛了、還是多掛了。
+ * 拿掉一項也一樣點名收下。名單跟遊戲不一樣，掛 wage 那一條就紅，印出是哪一項少掛了、還是多掛了。
  */
 
 describe('兩條支出曲線', () => {
@@ -202,7 +202,7 @@ describe('兩條支出曲線', () => {
 
   test('掛 wage 的恰好是名單上那幾項：少掛、多掛就紅，只改選項名不紅', async () => {
     const drawn = await draw('wage-places');
-    /* 先核名單的取字表收的池子跟這一支的 OPTIONS 同一批：取字表少收一池，下面那一比會把那幾項說成遊戲少掛了 */
+    /* 先核名單的取字表收的池子跟這一支的 OPTIONS 同一批：取字表少收一池，下面那一比會把那幾項寫成遊戲少掛了 */
     const seen = new Set();
     const missed = [];
     for (const { where, key, at, o } of OPTIONS) {

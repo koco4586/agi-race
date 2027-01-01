@@ -9,7 +9,7 @@ import { fixTerm, makeState, report, srcFiles, SRC_DIR } from '../helpers.mjs';
  * 寫玩家做過什麼的句子，要讀得到那件事。
  *
  *   AR1  src/（refs.mjs 除外）每一個有中文的字串字面值，只看字串內容（tools/classify.mjs 的骨架），比詞彙表
- *        （VOCAB：講玩家做過什麼常用的寫法，一列一個標籤與正規表示式）。命中的那一句要嘛在讀 state
+ *        （VOCAB：寫玩家做過什麼常用的寫法，一列一個標籤與正規表示式）。命中的那一句要嘛在讀 state
  *        的分支裡，要嘛在白名單（WHITELIST：[檔, 句子片段, 理由]）。白名單的每一筆都要真的命中一句：句子改了、
  *        那一筆就死了，死的也紅。
  *   AR2  memory.mjs 的 DID 每一個鍵：開局的 state 是假；照 MADE 造的那一種 state 是真、NEAR 那一種（只差一點）是假；
@@ -26,7 +26,7 @@ import { fixTerm, makeState, report, srcFiles, SRC_DIR } from '../helpers.mjs';
  *        （就算爭議決策比掩蓋大）；同一個種子、離職那一季跑完下一個亂數，等於擲骰的人數（有人走再加照抽的那一次）之後的那一顆。
  *        這一檔不呼叫 enableAuto()：無人值守下 out() 是空操作，離職頁一行都收不到。
  *
- * 分支怎麼認（branchOf）：從字面值往外一層一層找 ——
+ * 分支怎麼判（branchOf）：從字面值往外一層一層找 ——
  *   包住它的 echo(…)、saysOn(…)，或 says(…) 的第二個參數（側寫那一層；第一個參數是能力的梯子，不算）
  *   同一層的三元（? 之前）或 &&，條件讀 state（state、did、chose、actCount、markCount、rtDone、agoOf）
  *   if (…) 讀 state 的那一句或那一塊、else 那一塊
@@ -34,14 +34,14 @@ import { fixTerm, makeState, report, srcFiles, SRC_DIR } from '../helpers.mjs';
  *   選項的 fx 寫成具名函式（fx: 名字）的，那一支函式裡的字
  *   *_FOLLOWUPS 表裡的一則（後續是排它的那一件排進來的）
  * when／cond 不算：事件多半有 when，讀的是季數與能力，不是那一件事。結果頁、錯過句、變體表的條件寫在
- * 別的地方，這裡認不出來，那幾句寫進白名單，理由寫「有條件：」接條件寫在哪裡。
- * 主詞不是「你」的句子與台詞裡的指控，詞彙表抓不到，不在這一條的範圍。
+ * 別的地方，這裡讀不出來，那幾句寫進白名單，理由寫「有條件：」接條件寫在哪裡。
+ * 主詞不是「你」的句子與台詞裡的指控，詞彙表比對不到，不在這一條的範圍。
  */
 
 const LF = String.fromCharCode(10);
 
 /* AR1 紅的時候接在「檔:行 句子」後面印的那一句 */
-const AR_MSG = '這一句講玩家做過的事：放進讀得到那件事的分支（echo／chose／did），或寫進白名單附理由';
+const AR_MSG = '這一句寫玩家做過的事：放進讀得到那件事的分支（echo／chose／did），或寫進白名單附理由';
 
 /* 詞彙表：[標籤, 正規表示式（只比字串內容）] */
 const VOCAB = [
@@ -84,7 +84,7 @@ const VOCAB = [
 ];
 
 /*
- * 白名單：命中詞彙表、但不是斷言玩家做過什麼，或條件寫在這裡認不出來的地方。[檔（src/ 起算）, 句子片段, 理由]；
+ * 白名單：命中詞彙表、但不是斷言玩家做過什麼，或條件寫在這裡讀不出來的地方。[檔（src/ 起算）, 句子片段, 理由]；
  * 理由寫它為什麼不算斷言（當場敘述、假設語氣、標題這一類），或「有條件：」接條件寫在哪裡。一筆蓋同一檔裡含這一段的每一句。
  */
 const WHITELIST = [
@@ -107,7 +107,7 @@ const WHITELIST = [
   ['actions.mjs', '是它幫你潤過的', '行動說明：這一次呼籲自己的敘述'],
   ['actions.mjs', '你問過自己一次', '有條件：變體表 barred.taipei（只分開局）；開局設定，不是玩家的選擇'],
   ['economy.mjs', '有人替你擋了一次', '時間線標題與 kicker'],
-  ['economy.mjs', '是因為你之前做過的那些選擇', '有條件：graceSave 只在 state.graceShield 時演；泛指，不點名哪一件'],
+  ['economy.mjs', '是因為你之前做過的那些選擇', '有條件：graceSave 只在 state.graceShield 時演；泛指，不寫是哪一件'],
   ['endings.mjs', '在你之前跨過了那條線', '結局敘述'],
   ['endings.mjs', '不是你按下的那個按鈕', '結局標題'],
   ['endings.mjs', '你曾經有機會讓世界停下來聽你說話', '有條件：結局類型本身；泛指'],
@@ -117,12 +117,12 @@ const WHITELIST = [
   ['endings.mjs', '年你做了', '有條件：結局摘要讀 state.turn'],
   ['events/event-pack-1.mjs', '你沒見過的病名', '不是斷言'],
   ['events/event-pack-1.mjs', '公關長建議你拒絕', '建議，不是斷言'],
-  ['events/event-pack-1.mjs', '追到了你們兩年前的水準', '講能力，不是行為'],
+  ['events/event-pack-1.mjs', '追到了你們兩年前的水準', '寫的是能力，不是行為'],
   ['events/event-pack-1.mjs', '鎮長在議會上把用水報表投影出來', '用水報表是法定申報，不是玩家的選擇'],
   ['events/event-pack-1.mjs', '鎮長在鎮人代會上把用水報表投影出來', '杭州那一格的用水報表，跟通用版同判'],
   ['events/event-pack-1.mjs', '鎮長在鎮民代表會上把用水報表投影出來', '台北那一格的用水報表，跟通用版同判'],
   ['events/event-pack-1.mjs', '你們去年開放的那套偵測工具', '有條件：變體表 opsTools，呼叫端在 robocall 第一項的 echo 裡'],
-  ['events/event-pack-2.mjs', '一段你沒說過的話', '標題，講的是假影片'],
+  ['events/event-pack-2.mjs', '一段你沒說過的話', '標題，寫的是假影片'],
   ['events/event-pack-2.mjs', '你如果拒絕', '假設語氣'],
   ['events/event-pack-2.mjs', '其中一部分是你們自己的輸出', '世界前提'],
   ['events/event-pack-2.mjs', '你支持過一次', '有條件：變體表 vsFedEcho，呼叫端在 state_patchwork 第一項的 echo 裡'],
@@ -195,7 +195,7 @@ const WHITELIST = [
   ['storylines/secret.mjs', '那時候你半夜問它一些完全沒有用的問題', '創辦人個人的回憶，不是遊戲裡的決定'],
   ['storylines/stargate.mjs', '你拒絕了一座城市大小的機器', '有條件：拒絕之後的結果頁'],
   ['storylines/taipei.mjs', '你們超過了美國最好的那一個', '有條件：讀 state.taipeiAhead'],
-  ['storylines/takeoff.mjs', '你們沒有教過的表示法', '講模型'],
+  ['storylines/takeoff.mjs', '你們沒有教過的表示法', '寫的是模型'],
   ['storylines/takeoff.mjs', '你回信說，你們的名字響', '杭州那一格的這一句放進白名單是設計定的'],
 ];
 
@@ -543,7 +543,7 @@ async function playQuarter(money, action) {
 
 describe('寫玩家做過什麼的句子要讀得到那件事', () => {
   test('AR1 命中詞彙表的每一句：在讀 state 的分支裡或在白名單；白名單沒有死的', () => {
-    /* 分支的判法自己先過一遍：認得的形狀要認得、不算的形狀要不算（判法壞了，下面那一條會安靜地全綠） */
+    /* 分支的判法自己先過一遍：算分支的形狀要判成分支、不算的形狀要判成不算（判法壞了，下面那一條會安靜地全綠） */
     const SHAPES = [
       ["x = [...echo(state, chose(state, 'a') === 0, '你上一次查過。')];", 'echo'],
       ["x = (state) => (did(state, 'k') ? '你上一次查過。' : '查過了。');", '三元'],

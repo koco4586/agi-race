@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
- * 同一頁不重講同一件事；講到那一級的字不比等級表說得更滿。
+ * 同一頁不重寫同一件事；寫到那一級的字不比等級表寫得更滿。
  *
  *   S1  世界反應頁（opinion.mjs 的 levelBody，checkLevelUp 與 --audit 都走它）L1～L9 怕與盼兩版都不印等級表那一句
- *       （LEVELS[lvl].d），第一行照舊是那一級的名字。L3、L5、L8 那三頁，等級表那一句跟反應講同一件事用的詞（SAME），
+ *       （LEVELS[lvl].d），第一行照舊是那一級的名字。L3、L5、L8 那三頁，等級表那一句跟反應寫同一件事用的詞（SAME），
  *       整頁（標題＋內文）最多出現一次。
- *   講到起飛的那幾頁：等級表 L7 說「速率開始不由你決定」，起飛頁說到能力 90 才完全。
+ *   寫到起飛的那幾頁：等級表 L7 寫「速率開始不由你決定」，起飛頁寫的是到能力 90 才完全。
  *   S2  儀表板（迴圈閉合的局，recap 與 header）、起飛頁（自己的模型先過線）、L7 世界反應（標題＋兩版內文）
- *       不說成長率已經或完全不由你決定（起飛頁講「到 90 的時候」那一句是以後的事，除外）、不說曲線垂直
- *   S2b 起飛頁讀 diff 的恰好一句，不說沒有人讀（同一頁說審的人是抽樣在審）
- *   S2c 發表會（名副其實的那一局）：說出那兩個字的選項名用「」說出講稿標題裡的那個詞，時間線說同一個詞
- *   S3  金框的時間線跟那一頁講同一件事用同一個名字：每一則金框整支演一次（checkHistorics，帶 decide 的按第一項），
+ *       不寫成長率已經或完全不由你決定（起飛頁寫「到 90 的時候」那一句是以後的事，除外）、不寫曲線垂直
+ *   S2b 起飛頁讀 diff 的恰好一句，不寫沒有人讀（同一頁寫了審的人是抽樣在審）
+ *   S2c 發表會（名副其實的那一局）：站上台那一項的選項名用「」寫出講稿標題裡的那個詞，時間線寫同一個詞
+ *   S3  金框的時間線跟那一頁寫同一件事用同一個名字：每一則金框整支演一次（checkHistorics，帶 decide 的按第一項），
  *       時間線那一筆的第一句等於那一頁的標題；要另寫一句的帶 tlOwn，那一句就是 tl 的第一句，而且至少一個詞
  *       （相連的兩個漢字）出現在標題或內文裡。tl 的形狀跟著：帶 tlOwn 的兩句、其餘只剩第二句那一句。
  *       結局頁「這一局沒有發生」的金框不列里程碑雙胞胎（tenDays 對地球、ignition 對火星）已經演過好的那一版的那一則；
@@ -24,7 +24,7 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
  *       季數（隔一季、隔四季）
  *   S4c 共管 75 以上領先太多的停滯印批准程序那一階 fail 池的一句、不印 STALL_LEAD（60 那一階照印領先那一句）
  *   S4d 共管簽成之後、聯合稽核那一頁（pactAudit）演過之前，季末新聞抽不到無預警視察那一則、簽後事件池（pactEvent）
- *       抽不到第四座設施那一則（pactTheirSite）；演過之後兩樣都抽得到。同一句規矩在兩處程式，紅的時候講是哪一處
+ *       抽不到第四座設施那一則（pactTheirSite）；演過之後兩樣都抽得到。同一句規矩在兩處程式，紅的時候印出是哪一處
  *
  * 字不寫死在這裡：比的是等級表、講稿、金框自己的標題、共管那一階的池子與 AUDIT_40PB。
  * 這一檔不呼叫 enableAuto()：起飛頁、發表會、共管進場頁與帶 decide 的金框從外面按鍵、收畫面
@@ -73,18 +73,18 @@ async function pages(run, key) {
 /* 一頁的字接成一串再照句號切：折行把一句切在兩行的時候，句子還是完整的 */
 const sentencesOf = (lines) => lines.map((line) => strip(String(line)).trim()).join('').split(/[。！？]/).filter(Boolean);
 
-/* 說成長率「已經」或「完全」不由你決定 */
+/* 寫成長率「已經」或「完全」不由你決定 */
 const NOW_ALL = /(已經|完全)\s*(不由你|不是你|不再是你)/;
 const STEEP = /垂直/;
 
 /*
- * 那三頁裡，等級表那一句跟反應講同一件事用的詞（L3 的說明與 hope 第一句、L5 的說明與標題和 hope 第一句、
+ * 那三頁裡，等級表那一句跟反應寫同一件事用的詞（L3 的說明與 hope 第一句、L5 的說明與標題和 hope 第一句、
  * L8 的說明「幾十年…壓進幾個月」與 hope 第一句「三十年份…十八個月內」）。「科學」不算：等級名自己就叫科學引擎
  */
 const SAME = { 3: ['開軟體', '跑程式', '交出成品'], 5: ['幾千個分身', '時間跨度', '以週計算'], 8: ['十年', '個月'] };
 const countOf = (text, word) => text.split(word).length - 1;
 
-test('S1 世界反應頁九級都不印等級表那一句；L3、L5、L8 那三頁同一件事只講一次', async () => {
+test('S1 世界反應頁九級都不印等級表那一句；L3、L5、L8 那三頁同一件事只印一次', async () => {
   const bad = [];
   const state = await makeState({ cap: 40 });
   for (let lvl = 1; lvl <= 9; lvl++) {
@@ -96,19 +96,19 @@ test('S1 世界反應頁九級都不印等級表那一句；L3、L5、L8 那三�
       if (!SAME[lvl]) continue;
       const page = [LEVEL_REACTIONS[lvl].t, ...body].join('\n');
       for (const word of SAME[lvl]) {
-        if (countOf(page, word) > 1) bad.push(where + '：「' + word + '」這一頁講了 ' + countOf(page, word) + ' 次');
+        if (countOf(page, word) > 1) bad.push(where + '：「' + word + '」這一頁寫了 ' + countOf(page, word) + ' 次');
       }
     }
   }
   assert.equal(bad.length, 0, report('世界反應頁不照規矩的（哪一級哪一版、哪一樣）', bad));
 });
 
-/* 收一頁每一句：說成長率已經或完全不由你、說曲線垂直的，記進 bad（except 為真的那一句除外） */
+/* 收一頁每一句：寫成長率已經或完全不由你、寫曲線垂直的，記進 bad（except 為真的那一句除外） */
 function claimsInto(bad, where, lines, except) {
   for (const one of sentencesOf(lines)) {
     if (except && except(one)) continue;
-    if (NOW_ALL.test(one)) bad.push(where + '：說成長率已經或完全不由你：' + one);
-    if (STEEP.test(one)) bad.push(where + '：說曲線垂直：' + one);
+    if (NOW_ALL.test(one)) bad.push(where + '：寫成長率已經或完全不由你：' + one);
+    if (STEEP.test(one)) bad.push(where + '：寫曲線垂直：' + one);
   }
 }
 
@@ -120,7 +120,7 @@ async function takeoffPage() {
   return pages(() => checkTakeoff(up), 'return');
 }
 
-test('S2 講到起飛的儀表板、起飛頁與 L7 世界反應，不比等級表說得滿', async () => {
+test('S2 寫到起飛的儀表板、起飛頁與 L7 世界反應，不比等級表寫得更滿', async () => {
   const bad = [];
 
   /* 儀表板：自己的模型在 L7、起飛已經開始（loopClosed） */
@@ -131,7 +131,7 @@ test('S2 講到起飛的儀表板、起飛頁與 L7 世界反應，不比等級�
   claimsInto(bad, '儀表板 recap', recap);
   claimsInto(bad, '儀表板 header', header(dash).map((line) => strip(line)));
 
-  /* 起飛頁：講「到 90 的時候」那一句是以後的事，除外 */
+  /* 起飛頁：寫「到 90 的時候」那一句是以後的事，除外 */
   const later = '到 ' + (TAKEOFF + 20);
   claimsInto(bad, '起飛頁', await takeoffPage(), (one) => one.includes(later));
 
@@ -140,19 +140,19 @@ test('S2 講到起飛的儀表板、起飛頁與 L7 世界反應，不比等級�
   for (const scared of [true, false]) {
     claimsInto(bad, 'L7 世界反應' + (scared ? '（怕）' : '（盼）'), [LEVEL_REACTIONS[7].t, ...levelBody(st, 7, scared)]);
   }
-  assert.equal(bad.length, 0, report('講到起飛的頁說得比等級表滿（哪一頁、說了什麼）', bad));
+  assert.equal(bad.length, 0, report('寫到起飛的頁寫得比等級表滿（哪一頁、寫了什麼）', bad));
 });
 
-test('S2b 起飛頁講 diff 的恰好一句，不說沒有人讀那份 diff', async () => {
+test('S2b 起飛頁寫到 diff 的恰好一句，那一句不寫沒有人讀', async () => {
   const bad = [];
   const said = sentencesOf(await takeoffPage());
   const diff = said.filter((one) => one.includes('diff'));
   if (diff.length !== 1) bad.push('起飛頁：讀 diff 那一句不是恰好一句：' + diff.join(' / '));
-  if (diff.some((one) => one.includes('沒有人'))) bad.push('起飛頁：說沒有人讀那份 diff，同一頁又說審的人是抽樣在審：' + diff[0]);
-  assert.equal(bad.length, 0, report('起飛頁講 diff 那一句跟同一頁講的不一致', bad));
+  if (diff.some((one) => one.includes('沒有人'))) bad.push('起飛頁：寫 diff 的那一句寫了「沒有人」，同一頁卻寫審的人是抽樣在審：' + diff[0]);
+  assert.equal(bad.length, 0, report('起飛頁寫 diff 那一句跟同一頁寫的不一致', bad));
 });
 
-test('S2c 發表會：選項名用「」說出的那個詞在講稿標題裡，時間線說同一個詞', async () => {
+test('S2c 發表會：選項名用「」寫出的那個詞在講稿標題裡，時間線寫同一個詞', async () => {
   const bad = [];
   /* 名副其實的那一局：按 1 站上台 */
   const launch = await makeState({ cap: 85, compute: 120, money: 5e8, turn: 34, align: 85 * 0.86, debt: 20, incidents: 1 });
@@ -165,12 +165,12 @@ test('S2c 發表會：選項名用「」說出的那個詞在講稿標題裡，�
   const label = shown.find((line) => line.includes('站上台')) || '';
   const quoted = /「(.+?)」/.exec(label);
   if (!headline.includes('最聰明')) bad.push('發表會：沒有畫到講稿標題那一行（不是名副其實的那一局？）：' + headline);
-  if (!quoted) bad.push('發表會：站上台那一項沒有用「」說出是哪兩個字：' + label);
-  else if (!headline.includes(quoted[1])) bad.push('發表會：選項名說的「' + quoted[1] + '」不在講稿標題裡：' + headline);
+  if (!quoted) bad.push('發表會：站上台那一項沒有用「」寫出是哪兩個字：' + label);
+  else if (!headline.includes(quoted[1])) bad.push('發表會：選項名寫的「' + quoted[1] + '」不在講稿標題裡：' + headline);
   const entry = launch.timeline.find((one) => one.kind === 'historic' && one.text.startsWith(ORACLE + ' 發表'));
   if (!entry) bad.push('發表會：時間線沒有名副其實那一筆');
-  else if (quoted && !entry.text.includes(quoted[1])) bad.push('發表會：時間線沒有說同一個詞：' + entry.text);
-  assert.equal(bad.length, 0, report('發表會的選項名、講稿標題與時間線講的不是同一個詞', bad));
+  else if (quoted && !entry.text.includes(quoted[1])) bad.push('發表會：時間線沒有寫同一個詞：' + entry.text);
+  assert.equal(bad.length, 0, report('發表會的選項名、講稿標題與時間線寫的不是同一個詞', bad));
 });
 
 /* 一句話裡相連的兩個漢字（S3 的「詞」）；U+4E00～U+9FFF */
@@ -309,7 +309,7 @@ test('S4b 共管批准程序的進場頁不寫批准案過了，花了幾季照�
     if (/批准案(已經)?(過了|通過)/.test(page)) bad.push('進場頁：寫批准案已經過了');
     if (!page.includes('花了' + word + '季才寫出來')) bad.push('進場頁：隔 ' + gap + ' 季，「花了幾季」那一句不是' + word + '季');
   }
-  assert.equal(bad.length, 0, report('批准程序的進場頁講的跟造的局對不上', bad));
+  assert.equal(bad.length, 0, report('批准程序的進場頁寫的跟造的局對不上', bad));
 });
 
 /* 推共管停滯那一季的第二行（灰字那一句）：領先曙光計畫太多（勢均力敵那一項是 0），換種子直到推不動 */

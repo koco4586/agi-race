@@ -22,7 +22,7 @@ const { C, NO_LINE_START, displayWidth, strip, wrap } = await import('../../src/
 const { REFS } = await import('../../src/refs.mjs');
 
 const ALNUM = /[A-Za-z0-9]/;
-/* 開源那一格的開局句（定稿逐字；它是開局選單說明的第一行，W1 在 origin-hangzhou-text.test.mjs 守） */
+/* 開源那一格的開局句（定稿逐字；它是開局選單說明的第一行，W1 在 origin-hangzhou-text.test.mjs 檢查） */
 const OPENING = '鎮上家教一小時，要她媽媽做半天工。你創業，是想讓她也用得起最好的 AI。';
 
 /*
@@ -75,7 +75,7 @@ describe('折行不切開英數', () => {
 
   /* 造句：前面墊 lead 個全形字，讓後面那一段英數與收尾標點依序落在每一個可能的行界上。
      最後兩個尾巴是連著兩個收尾標點；英數接標點的那一個，英數的最後兩個字要都是英文或數字：
-     alnumSplits 只認兩邊都是英數的斷點，「GPT-4」切在「-」後面它看不到 */
+     alnumSplits 只比對兩邊都是英數的斷點，「GPT-4」切在「-」後面它看不到 */
   const TAILS = ['最好的 AI。', '（2023）', '（Card）', '的 GPT-4。', '到 v1.5」', '也沒簽）、', '的 GPT-4o」。'];
   const built = (width) => {
     const out = [];

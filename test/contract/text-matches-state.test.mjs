@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
- * 字講的事 ＝ 遊戲記著的狀態。一題一條：
+ * 字寫的事 ＝ 遊戲存的狀態。一題一條：
  *
  *   紅隊演練  結算句的安全債印地板收完之後實際減掉的量，扣之前就是 0 印「沒找到新問題，但紅隊主管不敢說真的沒有」；行尾照舊是對齊那一段
  *   迴圈閉合  儀表板「迴圈閉合了」與季度小結「它正在讓自己變強」只在自己起飛過、而且現在在 L7 以上時印
- *   L7 樂觀   世界沒被嚇到的那一句講監督鬆一格，跟同一頁的「全球監管 -1」同一件事；COLS 46 與 98 不超寬
+ *   L7 樂觀   世界沒被嚇到的那一句寫監督鬆一格，跟同一頁的「全球監管 -1」同一件事；COLS 46 與 98 不超寬
  *   鄧巴數    第一百五十一個人是核心研究部門的，全員大會的回聲與初階職缺的回呼同一個單位；COLS 46 與 98 不超寬
  *   大量招募  抽到扣對手能力那一擲時寫這一批新人裡有幾個從那一家來，不寫挖走；四家全名在 COLS 46 與 98 不超寬
  *   推出產品  「這帶來」那一行的那一段跟選單同一個詞，選單上有推出產品那一項（L1 起）才印；估算是約數（寫「約」）
- *   軍事合約  Heliacal 第一級講你們推掉過一份合約的那一句，只在這一局拒絕過整份軍事合約（第 3 項）時印；沒有佔位、80 欄以內
+ *   軍事合約  Heliacal 第一級寫你們推掉過一份合約的那一句，只在這一局拒絕過整份軍事合約（第 3 項）時印；沒有佔位、80 欄以內
  *   長明      長明在審慎最高那一檔（care 1.80 以上）、能力比對齊高 5 以上時，對手頁不印「踩得比誰都深」、印 rivals.mjs 的
  *            CM_DEEP_LINE；差不到 5 照舊，別家照舊。量的是門檻兩邊（剛好 5、4），差得遠的那一邊在 rival-screen.test.mjs
  *   擴建      擴建算力叢集的短說明與「這帶來」那一行訓練那一格都是估的數，寫成約數（有「約」）
@@ -145,7 +145,7 @@ async function poachSeed() {
   return assert.fail('兩千個種子都找不到，這條測不出東西');
 }
 
-describe('字講的事 ＝ 遊戲記著的狀態', () => {
+describe('字寫的事 ＝ 遊戲存的狀態', () => {
   test('紅隊演練：安全債印實際減掉的量，扣之前就是 0 印「沒找到新問題，但紅隊主管不敢說真的沒有」；行尾照舊是對齊那一段', async () => {
     const redteam = ACTIONS.find((action) => action.id === 'redteam');
     for (const [debt, want, left] of [[50, '安全債 -32', 18], [10, '安全債 -10', 0], [0, '沒找到新問題，但紅隊主管不敢說真的沒有', 0]]) {
@@ -170,7 +170,7 @@ describe('字講的事 ＝ 遊戲記著的狀態', () => {
       const state = await makeState(over);
       const dash = header(state).map(strip).join('\n');
       const recap = recapLines(state).map(strip).join('\n');
-      /* 季度小結那一句只講它在讓自己變強，整行到那裡為止；成長率有一部分不再是你的，由儀表板那一行講 */
+      /* 季度小結那一句只寫它在讓自己變強，整行到那裡為止；成長率有一部分不再是你的，由儀表板那一行寫 */
       return [loopClosed(state), dash.includes('⚡ 迴圈閉合了 —— 成長率有一部分不再是你的，而且比例在上升'),
         recap.split('\n').some((line) => line.endsWith('⚡ 它正在讓自己變強。')), recap.includes('訓練一次')];
     };
@@ -248,7 +248,7 @@ describe('字講的事 ＝ 遊戲記著的狀態', () => {
     const below = await brings(9.99);
     assert.equal(below.deploy, false, '能力 9.99 選單上就有推出產品');
     assert.ok(!below.row.includes('推出產品') && !below.row.includes('部署') && below.row.includes('距 L1'),
-      '能力 9.99（選單上還沒有推出產品）「這帶來」那一行該只講距 L1、不提推出產品，實際是「' + below.row + '」');
+      '能力 9.99（選單上還沒有推出產品）「這帶來」那一行該只寫距 L1、不提推出產品，實際是「' + below.row + '」');
     const reached = await brings(10);
     assert.equal(reached.deploy, true, '能力 10 選單上沒有推出產品');
     /* 估算不含推出產品那一次的亂數（0.9～1.15），所以寫成約數 */
@@ -262,7 +262,7 @@ describe('字講的事 ＝ 遊戲記著的狀態', () => {
     }
   });
 
-  test('軍事合約：Heliacal 第一級講你們推掉過一份合約的那一句，只在拒絕過整份軍事合約（第 3 項）的局印', async () => {
+  test('軍事合約：Heliacal 第一級寫你們推掉過一份合約的那一句，只在拒絕過整份軍事合約（第 3 項）的局印', async () => {
     const hel1 = RIVAL_EVENTS.find((event) => event.id === 'hel_l1');
     const state = await makeState({});
     const linesOf = (pick) => bodyOf(hel1, { ...state, chose: pick === undefined ? {} : { defense_order: pick } });
@@ -277,7 +277,7 @@ describe('字講的事 ＝ 遊戲記著的狀態', () => {
 
   test('長明：最高那一檔、落差 5 以上不印「踩得比誰都深」，落差不到照舊', async () => {
     /* 量門檻的兩邊：長明（與 Heliacal 對照）在最高那一檔，落差剛好 5 換句、落差 4 照舊；Heliacal 落差 5 照舊。
-       落差遠大於門檻（12）那一邊 rival-screen.test.mjs 已經在守，這裡不再量 */
+       落差遠大於門檻（12）那一邊 rival-screen.test.mjs 已經在檢查，這裡不再量 */
     const state = await makeState({ cap: 40 });
     const top = new Set(['changming', 'helion']);
     for (const rival of state.rivals) Object.assign(rival, { alive: true, care: top.has(rival.key) ? 1.85 : 0.6 });

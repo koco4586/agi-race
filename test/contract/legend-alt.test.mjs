@@ -9,18 +9,18 @@ import { fixTerm, makeState } from '../helpers.mjs';
  *        state 逐位元相同、之後的亂數流相同；回傳的行數相同、字不同、每一行 ≤ 80 欄，數跟著施加（Halvorsen 的有效算力、
  *        能力與資金那一段，Asante 量帳那一段，跟原本那一份同一句）；grantLegend 收下那一頁的效果行是 alt 那幾行、不是原本那幾行
  *        （探針在揭露頁之後，效果行照原樣比；揭露頁之前收下那一頁不印「每季安全債」那一段，
- *        是 debt-before-reveal.test.mjs 的 DR2 守的，那一道閘壞了這一條不跟著紅）
+ *        是 debt-before-reveal.test.mjs 的 DR2 檢查的，那一道閘壞了這一條不跟著紅）
  *   LA2  考據行：台北局的抉擇頁、結果頁、婉拒頁印 alt 的 ref（Halvorsen、Asante 的台北版都帶自己的，跟原本那一條不同），
  *        車庫與開源那一格照原本的
  *   LA3  Halvorsen 還在名冊上的局（state.staff 有她），Dean 到來那一頁內文裡 swap.from 那一句換成 swap.to
  *        （legends.mjs 的 swapPage）、Okafor 讀 halvorsenLine（roster.mjs 的 lineOf；印在招募選單與主動來信），
- *        收下過、已經離職的局（state.legends 還記著）與沒收下過的局讀原本那一句；swap.from 跟 Dean 內文那一句逐字相同；
+ *        收下過、已經離職的局（state.legends 還存著）與沒收下過的局讀原本那一句；swap.from 跟 Dean 內文那一句逐字相同；
  *        換上的兩句各 ≤ 80 欄（Dean 那一句是內文一個元素，Okafor 那一句連「」）。
- *        同一條規矩落在兩處程式（Dean 那一頁、Okafor 那一句），一條守，紅的訊息講是哪一處。
+ *        同一條規矩落在兩處程式（Dean 那一頁、Okafor 那一句），一條檢查，紅的訊息印出是哪一處。
  *        招募選單與主動來信都只比 Okafor 那一項說明的第一行：那一句是第一行，後面的行是效果
- *        （安全債那一段等揭露頁，debt-before-reveal.test.mjs 守），那幾行多一行少一行，這一條不跟著紅
+ *        （安全債那一段等揭露頁，debt-before-reveal.test.mjs 檢查），那幾行多一行少一行，這一條不跟著紅
  *
- * 換上的兩句的字是設計定的，這一檔守機制、讀法與寬，不守字面：Dean 那一句的 to 換成探針字串再畫，
+ * 換上的兩句的字是設計定的，這一檔檢查機制、讀法與寬，不檢查字面：Dean 那一句的 to 換成探針字串再畫，
  * 哪一局讀哪一句，跟 swap.to 寫的是什麼字無關。
  * 這一檔不能 enableAuto()：要收畫面，也要從外面在抉擇頁按數字鍵。
  */

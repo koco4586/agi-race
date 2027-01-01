@@ -5,13 +5,13 @@ import path from 'node:path';
 import { SRC_DIR, makeState, srcFiles } from '../helpers.mjs';
 
 /*
- * 公約要你夠強才推得動、推不動的時候說卡在哪一樣，以及玩家自己訓練曲線的中段加成。
+ * 公約要你夠強才推得動、推不動的時候印出卡在哪一樣，以及玩家自己訓練曲線的中段加成。
  *
- * 守的是：
+ * 檢查的是：
  *   R1 門檻    推動全球共管協議的 unlock 要能力等級 ≥ 4（能力 40）：揭露、公信力 38、共管 99 的局，能力 39.9 不開、
  *               40 開；公信力 37 的局能力 40 也不開。揭露頁第一份印「新的行動」那一行跟 unlock 一致
  *   R2 缺什麼  第一份簡報共管推不動時是一行，行動名接缺什麼：公信力不夠是「行動名：」、門檻一句、原來那一句收尾
- *               （不印數字；能力夠不夠都一樣）；公信力夠、能力沒到 L4 是另一句（不空、不是原句、不講公信力、
+ *               （不印數字；能力夠不夠都一樣）；公信力夠、能力沒到 L4 是另一句（不空、不是原句、不寫公信力、
  *               數字只有能力等級 L4）；能力到了、共管 100 推不動的局跟公信力不夠同一行。只讀 state、不抽亂數
  *   R3 加成    trainBoost 在能力 20～60 多一段梯形 +0.35（20～30 爬升、30～50 持平、50～60 收掉），其餘照舊；
  *               只讀 state.cap
@@ -25,13 +25,13 @@ import { SRC_DIR, makeState, srcFiles } from '../helpers.mjs';
  *   R7 不抽亂數 同一個狀態跑兩次，印的一樣、亂數流停在同一個位置（領先太多那一支整季只抽擲骰那一顆，
  *               其餘幾支多 fail 池那一顆）
  *   R8 寬度    每一格的每一版都在 80 欄以內
- *   情境句本身（差距太大、你領先的那一支讀哪一句）由 narrator-neutral.test.mjs 的 Z2 守。
+ *   情境句本身（差距太大、你領先的那一支讀哪一句）由 narrator-neutral.test.mjs 的 Z2 檢查。
  *
  * R5～R7 的探針跑的時候把四格暫時換成各自的記號（跑完換回），所以四格的字一樣也分得出印的是哪一格、哪一版；
- * 四格的字不逐字守是設計定的。
+ * 四格的字不逐字檢查是設計定的。
  * 這幾條只讀 state.log、不畫畫面，這一支不設終端大小。
  *
- * 長明三級門檻與自己來的四位砍半（真人也砍）由既有測試照新值守：rival-upgrades.test.mjs 的門檻、people-cap.test.mjs 的
+ * 長明三級門檻與自己來的四位砍半（真人也砍）由既有測試照新值檢查：rival-upgrades.test.mjs 的門檻、people-cap.test.mjs 的
  * C1、C2。
  */
 
@@ -95,7 +95,7 @@ describe('R2 揭露頁共管推不動那一行寫缺什麼', () => {
     const need = rows[0].slice(ACCORD.length);
     assert.ok(rows[0].startsWith(ACCORD) && need.length > 0, '缺能力的局沒有在行動名後面接缺什麼：' + rows[0]);
     assert.ok(!need.includes(STALLED), '缺能力的局印了原句：' + rows[0]);
-    assert.ok(!need.includes('公信力'), '缺能力的那一句講了公信力：' + rows[0]);
+    assert.ok(!need.includes('公信力'), '缺能力的那一句寫了公信力：' + rows[0]);
     assert.ok(!/[0-9０-９]/.test(need.split('L4').join('')), '缺能力的那一句印了能力等級以外的數字：' + rows[0]);
     for (const cap of [20, 30, 39.9]) {
       assert.deepEqual(accordRows(await revealed(cap, 76)), rows, `能力 ${cap}：同一種局印的不是同一句`);
@@ -194,7 +194,7 @@ async function stallSeed(key, over, dawnCap) {
   return seed;
 }
 
-describe('推動共管停滯那一季：情境句下面一行說卡在哪一樣', () => {
+describe('推動共管停滯那一季：情境句下面一行印出卡在哪一樣', () => {
   test('R5 四項各自除以上限、離上限最遠的那一項印它那一格：四種局與兩項都不夠的局各印各的', async () => {
     assert.deepEqual(STALL_WHY.map((one) => one.key), ['cred', 'parity', 'reg', 'stage'], 'STALL_WHY 的四格不是成功率那四項的順序');
     await tagged(async () => {
@@ -222,7 +222,7 @@ describe('推動共管停滯那一季：情境句下面一行說卡在哪一樣'
       }
       return out;
     });
-    assert.equal(said[0], tag('reg', 0), '探針沒挑到監管那一格（挑格由 R5 守）：第一次印的是 ' + said[0]);
+    assert.equal(said[0], tag('reg', 0), '探針沒挑到監管那一格（挑格由 R5 檢查）：第一次印的是 ' + said[0]);
     assert.deepEqual(said, [tag('reg', 0), tag('reg', 1), tag('reg', 0)], '監管那一格同一局連著印，不是兩版輪著：' + said.join('、'));
   });
 

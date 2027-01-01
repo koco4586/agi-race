@@ -12,16 +12,16 @@
  * （遊戲自己的 displayWidth 量的），與那一局開局、難度在遊戲裡的名字。欄數與列數由這一支給子行程，模擬玩家的開關不帶。
  *
  * 節錄（SECTIONS 的順序）：標題線、資金與能力那兩行、四家對手、這一季的問題、選單的前五項（游標那一項連它的說明），
- * 每一段之間空一行。每一段照字找、不照行號：儀表板多一行或少一行，找到的還是那幾行；找不到的那一段產不出來，講是哪一段。
+ * 每一段之間空一行。每一段照字找、不照行號：儀表板多一行或少一行，找到的還是那幾行；找不到的那一段產不出來，印出是哪一段。
  *
  * 圖：每一個字照遊戲的格子定位（x ＝ 左邊界 ＋ 欄 × 一格寬），不看讀者的字型。放在程式碼區塊裡的純文字，
  * 中文在網頁的等寬字型裡不是剛好兩格寬，欄會歪；這一張圖的位置寫死在座標上。顏色照遊戲印的色碼，
  * RGB 用 Windows Terminal 預設的那一套（色碼本身不帶 RGB，配色由終端機決定）。─ ╌ █ ░ 一段連續的同一個字拉成
  * 剛好 n 格寬（textLength），字型的字寬不同也不留縫；每一行裁在自己那一列（有的字型 ░ 比行高還高）。
- * 不抽亂數、不讀時間與機器：同一棵樹在哪一台機器上產出來都逐位元相同。認不得的色碼不猜，產不出來、講是哪一個。
+ * 不抽亂數、不讀時間與機器：同一棵樹在哪一台機器上產出來都逐位元相同。讀不出的色碼不猜，產不出來、印出是哪一個。
  * 替代文字（圖檔裡的標題與 README 圖那一行的是同一句）裡對手幾家、游標停在哪一項，照那一幀填。
  *
- * README 圖底下那一句是手寫的（作者讀過的字），這一支不產它：sentenceGaps 照那一句的寫法找出它講的每一個數與引的字
+ * README 圖底下那一句是手寫的（作者讀過的字），這一支不產它：sentenceGaps 照那一句的寫法找出它寫的每一個數與引的字
  * （開局與難度的名字、你的能力、對手幾家與從幾到幾、訓練的價錢與效果、情報那一項比訓練便宜、它標的效果與後面那幾個字），
  * 跟節錄讀到的對（factsOf）。對不上的每一處回一句「寫「…」，那一幀現在是 …」，一鍵檢查照印、這一項不過。
  */
@@ -92,7 +92,7 @@ function drawFrame() {
   return got;
 }
 
-/* 一段找的是哪幾行：回傳那幾行在這一幀的序號；找不到或找到的不對就丟錯，講是哪一段 */
+/* 一段找的是哪幾行：回傳那幾行在這一幀的序號；找不到或找到的不對就丟錯，印出是哪一段 */
 const ITEM = /^ {2}[❯ ] {2}\S\. /;
 const SECTIONS = [
   ['標題線', (plain) => one(plain, (line) => line.startsWith('── '))],
@@ -161,7 +161,7 @@ function cellsOf(row, where) {
         else if (p === 39) fg = null;
         else if ((p >= 30 && p <= 37) || (p >= 90 && p <= 97)) fg = PALETTE[p];
         else if (p === 38 && params[k + 1] === 5 && Number.isInteger(params[k + 2])) { fg = color256(params[k + 2]); k += 2; }
-        else throw new Error(where + '用了認不得的色碼 ' + p + '（tools/first-quarter.mjs 的 cellsOf 要先認它）');
+        else throw new Error(where + '用了讀不出的色碼 ' + p + '（要先在 tools/first-quarter.mjs 的 cellsOf 加上它）');
       }
       i = j + 1;
       continue;
@@ -207,7 +207,7 @@ const millions = (price) => Number(price.slice(1).replace(/[KMB]$/, '')) * ({ K:
 
 /*
  * 照節錄的字讀：能力那一行的數、每一家對手那一行最後的數、選單每一項的名字／價錢／效果（兩格以上的空白分欄，
- * 價錢那一欄可以沒有）與游標在哪一項。讀不到就丟錯，講是哪一樣
+ * 價錢那一欄可以沒有）與游標在哪一項。讀不到就丟錯，印出是哪一樣
  */
 function factsOf(lines, setup) {
   const plain = lines.map((line) => line.plain);
@@ -224,7 +224,7 @@ function factsOf(lines, setup) {
   return { origin: setup.origin, diff: setup.diff, cap: cap[1], rivals, items };
 }
 
-/* 替代文字：講畫面上有什麼，不轉抄畫面上的字（字在 README 收起來的「畫面的文字」）；對手幾家、游標在哪一項照那一幀 */
+/* 替代文字：寫畫面上有什麼，不把畫面上的字再寫一次（字在 README 收起來的「畫面的文字」）；對手幾家、游標在哪一項照那一幀 */
 function altOf(facts) {
   const at = facts.items.findIndex((item) => item.cursor);
   return '奇點競賽第一季的終端機畫面：上半是儀表板（資金、算力、人才、董事會與能力長條）和'
@@ -241,7 +241,7 @@ export function sentenceGaps(sentence, facts) {
   const gaps = [];
   const find = (re, what) => {
     const m = re.exec(sentence);
-    if (!m) gaps.push('找不到講' + what + '的那一段（那一句改寫了的話，tools/first-quarter.mjs 的 sentenceGaps 跟著改）');
+    if (!m) gaps.push('找不到寫' + what + '的那一段（那一句改寫了的話，tools/first-quarter.mjs 的 sentenceGaps 跟著改）');
     return m;
   };
   const same = (m, now) => {
@@ -257,7 +257,7 @@ export function sentenceGaps(sentence, facts) {
   same(find(/對手從 [0-9.]+ 到 ([0-9.]+)/, '對手最高的'), order[order.length - 1]);
   const trains = facts.items.filter((item) => item.name.includes('訓練'));
   const train = trains.length === 1 ? trains[0] : null;
-  if (!train) gaps.push('那一幀選單的前幾項裡名字帶「訓練」的有 ' + trains.length + ' 項（現在是 ' + names + '），講訓練的那幾段核不了');
+  if (!train) gaps.push('那一幀選單的前幾項裡名字帶「訓練」的有 ' + trains.length + ' 項（現在是 ' + names + '），寫訓練的那幾段核不了');
   const price = find(/訓練一次要 (\$[0-9.]+[KMB]?)/, '訓練的價錢');
   const effect = find(/效果標的是「([^」]+)」/, '訓練的效果');
   if (train) {
@@ -351,7 +351,7 @@ function svgOf(lines, alt) {
 /*
  * 畫那一幀、節錄、排成圖：回傳 { text, svg, image, facts }。text 是節錄的每一行（去色碼，README 那一塊一行一行放進圍欄），
  * svg 是整份 docs/first-quarter.svg 的字，image 是 README 圖的那一行（替代文字跟圖檔裡的標題同一句），
- * facts 是那一幀上讀得到的數與字（給 sentenceGaps）。畫不出來、找不到那幾行、色碼認不得、數讀不到，丟錯並講是哪一樣
+ * facts 是那一幀上讀得到的數與字（給 sentenceGaps）。畫不出來、找不到那幾行、色碼讀不出、數讀不到，丟錯並印出是哪一樣
  */
 export function firstQuarter() {
   const frame = drawFrame();

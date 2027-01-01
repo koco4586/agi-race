@@ -21,7 +21,7 @@
  *   對手頁長明那一格的對齊效率那一行  前面是對齊效率的百分比，取百分比後面冒號之後那一段（CM_EFF_NOTE）
  *   台北證明之前的招募頁 人的那幾項的提示  前面是灰字的價碼，取價碼後面那一段（頭銜）
  * 長明第三級那一則第 1 項的提示前面一段綠字、後面一段灰字，只取灰字那一段（挑定的是灰字那一段）。
- * 結局頁的評語是一整句，字一長會折成好幾行：取的時候把折開的幾行接回來（折行處被吃掉的那一個半形空白接不回來）。
+ * 結局頁的評語是一整句，字一長會折成好幾行：取的時候把折開的幾行接回來（折行處被刪掉的那一個半形空白接不回來）。
  */
 import { fixTerm, makeState } from '../helpers.mjs';
 
@@ -395,7 +395,7 @@ export const CELLS = [
   ['里程碑 L5 公告第一頁是四個名字那一關 內文第 16 行', () => nth(MILESTONES.find((one) => one.key === 'swarm').good.body, 16)],
   ['歷史級事件 燒成炭的圖書館 效果行第 2 行', async () => strip(nth(find(HISTORICS_EXTRA, 'herculaneum').fx(await makeState()), 2))],
 
-  /* 通用版那幾句：車庫那一格畫的（開源那一格與台北讀自己那一版，讀法由 origin-words.test.mjs 守） */
+  /* 通用版那幾句：車庫那一格畫的（開源那一格與台北讀自己那一版，讀法由 origin-words.test.mjs 檢查） */
   ['里程碑 能力 38 說服那一關 好的那一版 內文第 8 行', async () =>
     nth(milestonePage(await makeState(), MILESTONES.find((one) => one.key === 'persuasion'), false).body, 8)],
   ['連鎖事件 公關公司的試算表外流那一則 內文第 6 行', async () => nth(page(CHAIN_FOLLOWUPS.town_deal_leaks, await makeState()), 6)],

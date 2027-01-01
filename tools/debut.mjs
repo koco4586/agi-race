@@ -4,7 +4,7 @@
  *   一鍵檢查完整那一次的「慢的區塊」那一項跑它（--json），量到的交給 tools/doc-blocks.mjs，
  *   產 ADDING-CONTENT.md『行動與說明梯子』那一張表（gen:debut）。不帶旗標印給人看。約 15 秒。
  *
- * 能力軸上的說明梯子從它登場的那一級寫起（第一層 = 登場的那一級，content.test.mjs 守）。這一支量登場那一刻
+ * 能力軸上的說明梯子從它登場的那一級寫起（第一層 = 登場的那一級，content.test.mjs 檢查）。這一支量登場那一刻
  * 玩家的能力，給判第一層該落在哪一級的人看：第一層取中位數落在的那一級，p10 落在更低一級的照 p10。
  * 量的是 ACTIONS 裡說明梯子掛在能力軸上的每一項（tag.axis 是 cap）：
  *
@@ -18,8 +18,8 @@
  *                   第一次簽成那一刻的能力）。
  *   分位數          線性內插、取兩位。
  *
- * 量不到就不印表：stderr 一行講為什麼、結束碼 1。量不到是這幾種：
- *   src/loop.mjs 裡 ANCHOR 那一行不是恰好一次（那一行改了一個字也算）：講是哪一行、出現幾次
+ * 量不到就不印表：stderr 一行寫為什麼、結束碼 1。量不到是這幾種：
+ *   src/loop.mjs 裡 ANCHOR 那一行不是恰好一次（那一行改了一個字也算）：印出是哪一行、出現幾次
  *   第二種形狀那 900 場一場都沒簽成：插的那一段沒生效
  *   子行程跑的種子跟該跑的對不上、結束碼不是 0、或印的不是那一份 JSON
  * 分四個子行程同時跑（這一支叫自己帶 --part）：插那一段的掛鉤要在載入 src/ 之前掛，跟包 unlock 的不能同一個行程；
@@ -63,7 +63,7 @@ const three = (values) => (values.length ? [0.1, 0.5, 0.9].map((p) => quantile(v
 /* 條件的字：箭頭函式的本體，(state) => 拿掉 */
 const whenText = (fn) => String(fn).replace(/^\(?\s*state\s*\)?\s*=>\s*/, '').replace(/\s+/g, ' ').trim();
 
-/* 第二種形狀那幾個子行程：載入 src/loop.mjs 時在 ANCHOR 之後插 ADD；ANCHOR 不是恰好一次就丟錯，講是哪一行 */
+/* 第二種形狀那幾個子行程：載入 src/loop.mjs 時在 ANCHOR 之後插 ADD；ANCHOR 不是恰好一次就丟錯，印出是哪一行 */
 function hookLoop() {
   registerHooks({
     load(url, context, nextLoad) {
@@ -73,7 +73,7 @@ function hookLoop() {
       const n = src.split(ANCHOR).length - 1;
       if (n !== 1) {
         throw new Error('src/loop.mjs 裡 autoChoice 的這一行出現 ' + n + ' 次（該恰好 1 次），量不到第二種形狀：'
-          + ANCHOR.trim() + '（tools/debut.mjs 的 ANCHOR 認的就是這一行的字：那一行改了，ANCHOR 跟著改）');
+          + ANCHOR.trim() + '（tools/debut.mjs 的 ANCHOR 比對的就是這一行的字：那一行改了，ANCHOR 跟著改）');
       }
       return { ...r, source: src.replace(ANCHOR, () => ANCHOR + ADD), shortCircuit: true };
     },

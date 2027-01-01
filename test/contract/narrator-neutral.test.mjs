@@ -6,13 +6,13 @@ import { makeState, report } from '../helpers.mjs';
  * 曙光線與公約線的旁白只述說、寫成中性（不帶政治色彩與立場），角色台詞的通用版一字不動；只改旁白這一點是設計定的。
  *
  * 照 state 讀的旁白：
- *   Z1  公開呼籲頁的紅字，曙光揭露之前與簽約之後讀同一句（不點名任何國家或計畫、不寫家數），
+ *   Z1  公開呼籲頁的紅字，曙光揭露之前與簽約之後讀同一句（不寫任何國家或計畫的名字、不寫家數），
  *       揭露了、還沒簽約讀另一句，兩句都不是原句、66 欄以內
- *   Z2  推動共管停滯、差距太大那一句：你領先讀另一句、點名曙光計畫、80 欄以內，落後照原句，兩支抽的亂數一樣多
+ *   Z2  推動共管停滯、差距太大那一句：你領先讀另一句、寫出曙光計畫的名字、80 欄以內，落後照原句，兩支抽的亂數一樣多
  *   Z3  二級文明在 2045 年、沒有任何一方抵達讀另一版本文（中段換掉、前後照舊），有人抵達照原本文，
  *       兩版在 46 與 98 欄都不超寬
- *   Z4  公約那一則（對方設施的回水溫度）第三項的結算句，帳後面那一句照原句（帳本身由 hand-ledger.test.mjs 的 H4 守）
- *   Z5  看不懂的方案整份公開、沒有活著的對手那一句效果行，揭露之後點名、揭露之前不點名（有對手那一支本來就分兩句）
+ *   Z4  公約那一則（對方設施的回水溫度）第三項的結算句，帳後面那一句照原句（帳本身由 hand-ledger.test.mjs 的 H4 檢查）
+ *   Z5  看不懂的方案整份公開、沒有活著的對手那一句效果行，揭露之後寫名字、揭露之前不寫名字（有對手那一支本來就分兩句）
  * 只換旁白、台詞不動：
  *   Z6  台詞逐字等於這一支寫死的原文：批准程序的戰略學者、對方首席科學家的部門、退出那一家的引文、視察員那一頁她說的
  *       與法務的三條路、外交顧問念的那一段與封面上的八個字、人權研究員
@@ -21,9 +21,9 @@ import { makeState, report } from '../helpers.mjs';
  *   Z9  修正案不寫死年數
  *
  * 換上的字逐字等於快照（picked-words.test.mjs 的 PW1）；Z5 那一句、Z8 首席科學家那一項的名字、修正案 pactAmend
- * 內文的 b[0]、b[5] 兩句不逐字守是設計定的，Z9 只核整份內文沒有寫死年數。這一檔核畫面在哪一種局讀換上的那一格、
+ * 內文的 b[0]、b[5] 兩句不逐字檢查是設計定的，Z9 只核整份內文沒有寫死年數。這一檔核畫面在哪一種局讀換上的那一格、
  * 哪一種局讀原句，原來那幾句寫死在這一檔拿來比；Z6 的台詞與 Z7 第 41 條那一版的開頭也寫死在這一檔、逐字比。
- * 揭露頁共管推不動那一行（能力沒到 L4 併成一行）由 accord-gate.test.mjs 的 R2 守。
+ * 揭露頁共管推不動那一行（能力沒到 L4 併成一行）由 accord-gate.test.mjs 的 R2 檢查。
  */
 
 const U = await import('../../src/core/util.mjs');
@@ -84,7 +84,7 @@ const NAMED = ['曙光', '國家', '政權', '中東', '計畫'];
 const COUNTED = /[0-9一二三四五六七八九十兩]家/;
 
 describe('照 state 讀的旁白', () => {
-  test('Z1 公開呼籲頁的紅字：揭露之前與簽約之後同一句、不點名不寫家數，揭露了另一句', async () => {
+  test('Z1 公開呼籲頁的紅字：揭露之前與簽約之後同一句、不寫名字與家數，揭露了另一句', async () => {
     /* 公開呼籲頁說明的第二行（紅字） */
     const warnOf = async (revealed, united) => {
       const state = await makeState();
@@ -100,7 +100,7 @@ describe('照 state 讀的旁白', () => {
     assert.equal(signed.text, before.text, '簽約之後讀的不是揭露之前那一句');
     assert.notEqual(named.text, before.text, '揭露之後跟揭露之前同一句');
     for (const word of [...NAMED, before.name].filter(Boolean)) {
-      assert.ok(!before.text.includes(word), '揭露之前那一句點了名（' + word + '）：' + before.text);
+      assert.ok(!before.text.includes(word), '揭露之前那一句寫了名字（' + word + '）：' + before.text);
     }
     assert.ok(!COUNTED.test(before.text), '揭露之前那一句寫死了家數：' + before.text);
     for (const one of [before, named]) {
@@ -109,7 +109,7 @@ describe('照 state 讀的旁白', () => {
     }
   });
 
-  test('Z2 推動共管停滯、差距太大那一句：你領先讀另一句、點名曙光計畫，落後照原句', async () => {
+  test('Z2 推動共管停滯、差距太大那一句：你領先讀另一句、寫出曙光計畫的名字，落後照原句', async () => {
     /* 推動共管沒擲中、跟曙光計畫差距太大：領先與落後同一個種子、同一個機率（對齊、信任寫死），只差誰在前面 */
     const stallOf = async (cap, dawnCap, seed) => {
       const state = await makeState({ cap, align: 40, accord: 30 });
@@ -133,7 +133,7 @@ describe('照 state 讀的旁白', () => {
       stalled++;
       assert.equal(behind.log[back + 1], OLD_STALL, '落後那一支不是原句');
       assert.ok(lead.log[at + 1] && lead.log[at + 1] !== OLD_STALL, '領先那一支還是原句：' + lead.log[at + 1]);
-      assert.ok(lead.log[at + 1].includes(lead.name), '領先太多那一句沒有點名曙光計畫：' + lead.log[at + 1]);
+      assert.ok(lead.log[at + 1].includes(lead.name), '領先太多那一句沒有寫出曙光計畫的名字：' + lead.log[at + 1]);
       assert.ok(displayWidth(lead.log[at + 1]) <= 80, '種子 ' + seed + '：' + ACTION_ACCORD.id + ' 停滯、你領先那一句 '
         + displayWidth(lead.log[at + 1]) + ' 欄（上限 80）');
     }
@@ -169,7 +169,7 @@ describe('照 state 讀的旁白', () => {
   });
 
   test('Z4 公約那一則（對方設施的回水溫度）第三項的結算句，帳後面那一句照原句', async () => {
-    /* 第三項「記錄存檔」：帳是 hand-ledger.test.mjs 的 H4 守的；這裡只核帳後面那一句 */
+    /* 第三項「記錄存檔」：帳是 hand-ledger.test.mjs 的 H4 檢查的；這裡只核帳後面那一句 */
     const site = PACT_EVENTS.find((one) => one.id === 'pactTheirSite');
     const shelve = site.opts[2];
     for (const pact of [50, 10]) {
@@ -179,7 +179,7 @@ describe('照 state 讀的旁白', () => {
     }
   });
 
-  test('Z5 看不懂的方案整份公開那一句效果行：揭露之後點名、揭露之前不點名', async () => {
+  test('Z5 看不懂的方案整份公開那一句效果行：揭露之後寫名字、揭露之前不寫名字', async () => {
     /* 四家對手都不在了：效果行「所有人都拿到了它」那一句，揭露前後各演一局 */
     const allGot = async (revealed) => {
       for (let seed = 1; seed <= 300; seed++) {
@@ -199,10 +199,10 @@ describe('照 state 讀的旁白', () => {
     };
     const hidden = await allGot(false);
     const shown = await allGot(true);
-    assert.ok(shown.line.includes(shown.name), '揭露之後沒有點名：' + shown.line);
+    assert.ok(shown.line.includes(shown.name), '揭露之後沒有寫名字：' + shown.line);
     assert.ok(!shown.line.includes('不需要對任何人解釋'), '揭露之後還印揭露之前的代稱：' + shown.line);
     for (const word of [...NAMED, hidden.name]) {
-      assert.ok(!hidden.line.includes(word), '揭露之前那一句點了名（' + word + '）：' + hidden.line);
+      assert.ok(!hidden.line.includes(word), '揭露之前那一句寫了名字（' + word + '）：' + hidden.line);
     }
   });
 });

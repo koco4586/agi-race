@@ -11,7 +11,7 @@
 export const AGG_MAX = 1.60;
 /*
  * pushAgg 往下推的下限，取的是現在遊戲整場最低的那個值：共管不簽、協定、維持協定疊起來，
- * 也不會把一家壓得比它更低。agg *= 的寫入不經過 pushAgg，不受它管。
+ * 也不會把一家壓得比它更低。agg *= 的寫入不經過 pushAgg，沒有這個下限。
  */
 export const AGG_FLOOR = 0.45;
 /*

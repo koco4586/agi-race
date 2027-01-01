@@ -177,7 +177,7 @@ async function choicePages(fn) {
 const choiceFrame = async (state, event) => (await drive(() => choiceEvent(state, event, null, 'minor'),
   (frame) => numberOf(frame, event.opts[0].label))).frames[0];
 
-/* 去掉所有空白：折行的斷點會吃掉半形空白，比對一段字要兩邊都去掉 */
+/* 去掉所有空白：折行會刪掉斷點上的半形空白，比對一段字要兩邊都去掉 */
 const squash = (text) => text.replace(/\s+/g, '');
 
 /* 離職：coverups 推到 2，sinceCoverups 0 的 loyal 那幾位這一季走 */
@@ -619,10 +619,10 @@ describe('A6 顧問結束合作的離職頁不寫離開與去向，抽亂數與�
     assert.ok(!lines.some((line) => line.includes('Jeff Dean 三週後')), '兩種都有：顧問也印了去向：' + text);
     assert.ok(squash(text).includes(squash(ADVISOR_WORDS.alsoLeft('Jeff Dean'))), '兩種都有：沒有顧問另一行：' + text);
     /* 紅字那一行留「現在在對手手上」、不用代名詞（走一個人、幾個人、男女都成立）；
-       那一行其餘的字不逐字守是設計定的，這裡不寫死 */
+       那一行其餘的字不逐字檢查是設計定的，這裡不寫死 */
     const taken = lines.findIndex((line) => line.includes('現在在對手手上'));
     assert.ok(taken >= 0 && !/[他她]/.test(lines[taken]), '紅字那一行沒有留「現在在對手手上」、或用了代名詞：' + text);
-    /* 那一行只講離開的研究員：緊接在研究員的去向後面，顧問的名字與常駐效果那一行都在它之後 */
+    /* 那一行只寫離開的研究員：緊接在研究員的去向後面，顧問的名字與常駐效果那一行都在它之後 */
     assert.equal(taken, lines.findLastIndex((line) => line.includes('三週後出現在 ')) + 1, '紅字那一行沒有緊接在研究員的去向後面：' + text);
     assert.ok(lines.findIndex((line) => line.includes('Jeff Dean')) > taken, '顧問的名字排在紅字那一行之前：' + text);
     assert.ok(lines.findIndex((line) => line.includes('今天一起沒有了')) > taken, '顧問的常駐效果那一行排在紅字那一行之前：' + text);

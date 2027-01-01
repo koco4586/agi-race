@@ -152,7 +152,7 @@ const accordShort = (state) => (credibility(state) >= 38 && levelOf(state.cap) <
 const accordCredShut = (state) => state.dawn.revealed && credibility(state) < 38 && state.accord < 100
   && !state.accordRefused && levelOf(state.cap) >= 4;
 
-/* 公信力把共管關在門外的那一頁（eventScreen 吃的物件）。只讀、不抽亂數；credDoorsEvent、--audit、--preview 共用 */
+/* 公信力把共管關在門外的那一頁（傳給 eventScreen 的物件）。只讀、不抽亂數；credDoorsEvent、--audit、--preview 共用 */
 export function credDoorsPage() {
   return {
     kicker: '公信力 · 三通沒有回的電話',
@@ -186,14 +186,14 @@ export async function credDoorsEvent(state) {
 }
 
 /*
- * 第 lvl 份簡報的整頁（eventScreen 吃的那個物件）。只讀 state、不抽亂數，
+ * 第 lvl 份簡報的整頁（傳給 eventScreen 的那個物件）。只讀 state、不抽亂數，
  * dawnReport 與 --audit / --preview 都走這一支，量到的才是遊戲裡那一頁。
  *
  * 第一份是歷史級的深紅框，名字在標題裡，kicker 不帶名字、不掛考據行。
  * 內文有一行整行 C.red，色碼寫在字串裡，折行交給 wrap()。內文不寫效果行的五個詞
  * （全球監管對它無效、新的行動、推動全球共管協議、聲音不會被聽見、還不夠強）——
  * info-pages.test.mjs 用它們數效果行。
- * 效果行講揭露那一季解鎖的兩個行動
+ * 效果行寫揭露那一季解鎖的兩個行動
  * （takeoff.mjs 的出口管制、accord.mjs 的共管協議；名字由 info-pages.test.mjs 對著兩個 label 查）。
  * 出口管制那一行讀 ACTION_EXPORT.barred：這個開局查得到（那一項在選單上是灰項）就不印。
  * 共管還推不動的時候（accordOpen 為假）印 accordShort 一行：行動名接缺什麼（能力還沒到門檻、或公信力不夠），

@@ -3,7 +3,7 @@
  *
  * 掛了 unlock 的行動，條件不成立的時候整項不出現在選單上 —— 玩家看不到它，
  * 也讀不到它的 lockReason。那表示「它出現的那一刻」是玩家唯一會注意到的時機，
- * 而如果那一刻沒有人跟他說一句話，選單就只是自己長出了一項，
+ * 而如果那一刻畫面上沒有印一句話，選單就只是自己長出了一項，
  * 像個 bug 而不像一件事情發生了。
  *
  * 但通知不准多花一個畫面。兩位試玩者的同一句抱怨是「一個決定要按四到八次
@@ -34,17 +34,17 @@ async function wideOpen() {
   return state;
 }
 
-describe('每一個會整項消失的行動，都說得出話', () => {
+describe('每一個會整項消失的行動，都寫了 lockReason 與 unlockNews', () => {
   test('有 unlock 就要有 lockReason —— 那個門檻唯一的文字說明', () => {
     const bad = LOCKED.filter((a) => typeof a.lockReason !== 'string' || !a.lockReason.trim());
     assert.deepEqual(bad.map((a) => a.id), [],
       '這些行動會整項消失，卻沒有寫為什麼：' + bad.map((a) => a.label).join('、'));
   });
 
-  test('有 unlock 就要有 unlockNews —— 出現的那一刻要跟玩家說一句', () => {
+  test('有 unlock 就要有 unlockNews —— 出現的那一刻畫面上要印一句', () => {
     const bad = LOCKED.filter((a) => typeof a.unlockNews !== 'string' || !a.unlockNews.trim());
     assert.deepEqual(bad.map((a) => a.id), [],
-      '這些行動會自己長出來，而且不會有任何人提到：' + bad.map((a) => a.label).join('、'));
+      '這些行動會自己長出來，畫面上卻一句都不會印：' + bad.map((a) => a.label).join('、'));
   });
 
   test('至少有兩個行動是會被鎖起來的 —— 不然上面兩條是空的', () => {
@@ -70,7 +70,7 @@ describe('unlockTick 的行為', () => {
       '第一次應該一項一條：' + state.news.map(strip).join(' / '));
     for (const a of LOCKED) {
       assert.ok(state.news.some((n) => strip(n).includes(a.label)),
-        `「${a.label}」解鎖了卻沒有人提到它`);
+        `「${a.label}」解鎖了，通知裡卻沒有它`);
     }
 
     state.news = [];
@@ -87,7 +87,7 @@ describe('unlockTick 的行為', () => {
       'unlockTick 寫進了 state.log —— 那會讓「這一季的後續」在只有解鎖的季度多出一頁');
   });
 
-  test('通知說得出那一項現在按得到了', async () => {
+  test('通知寫著那一項現在按得到了', async () => {
     const state = await wideOpen();
     state.news = [];
     unlockTick(state);

@@ -6,8 +6,8 @@ import { gameDate } from './derive.mjs';
 /* ═══════════ 這一局，你是哪一種人 ═══════════
  * 這個模組回答一個問題：玩家做過的每一個選擇，後面還讀得到嗎。
  *
- * 只記得「這個事件出過」（state.seen[id]）是不夠的：不記得你選了哪一個，
- * 每一個選項都是說完就消失，每一頁敘事不管你是聖人還是屠夫，
+ * 只存「這個事件出過」（state.seen[id]）是不夠的：不存你選了哪一個，
+ * 每一個選項都是印完就消失，每一頁敘事不管你是聖人還是屠夫，
  * 讀起來一個字都不會不一樣。
  *
  * 這裡蓋的是中間那一層，三個東西：
@@ -38,7 +38,7 @@ const TRAITS = [
 export const TRAIT_N = Object.fromEntries(TRAITS.map((trait) => [trait.key, trait.n]));
 
 /* ── 從原始碼讀出這個選項到底做了什麼 ──
- * 內容裡實際出現過的四種寫法都要吃得下：
+ * 內容裡實際出現過的四種寫法都要讀得出來：
  *   state.trust += 6        state.trust -= 7
  *   state.debt = Math.max(0, state.debt - 9)
  *   state.mood = clamp(state.mood + 7, 0, 100)
@@ -154,7 +154,7 @@ export function weighOutcome(state, opt, prof, before) {
   const NM = { trust: '公眾信任', board: '董事會信心', talent: '人才', debt: '安全債' };
   /*
    * 印的是 clampAll 收完之後落地的差，不是放大的名目值：安全債 3.65 減到 0 再放大，落地的還是 -3.65。
-   * 放大整個被定義域吃掉（落地的差跟 oldAndNewShift.d 印出來一樣）就不印這一行 —— 回 null，也不往下一支判，
+   * 放大整個被定義域截掉（落地的差跟 oldAndNewShift.d 印出來一樣）就不印這一行 —— 回 null，也不往下一支判，
    * state 跟印的時候一樣（bend 已經寫回去，clampAll 照收）。
    */
   const said = (key, oldAndNewShift, why) => {
@@ -214,7 +214,7 @@ export function weighOutcome(state, opt, prof, before) {
  * const 綁定在模組求值之前處於 TDZ，所以只要載入順序讓 actions.mjs 先跑，
  * 就會是 ReferenceError: Cannot access 'says' before initialization。
  * 從 agi-race.mjs 進來的順序剛好躲過，從 memory.mjs 自己進來就會炸 ——
- * test/contract/modules.test.mjs 的「單獨當進入點」那條就是在守這件事。
+ * test/contract/modules.test.mjs 的「單獨當進入點」那條就是在檢查這件事。
  *
  * function 宣告在模組「實例化」階段就綁好了，早於任何模組本體執行，所以免疫。
  */
@@ -229,13 +229,13 @@ export const MARK_FLOOR = 26;
  * 量 200 場，公開呼籲 55% 的季數會被側寫蓋掉、紅隊 53%、產品 47%、
  * 募資 41%、情報 37%，這五條的 L8＋L9 一場只剩 0.27~0.45 季；
  * 沒掛側寫的業界協定與出口管制是 9.96 季。
- * 兩份字都是對的（一份講這一級的世界，一份講你已經是什麼樣的人），所以抽。
+ * 兩份字都是對的（一份寫這一級的世界，一份寫你已經是什麼樣的人），所以抽。
  *
  * **抽要抽得決定性，兩個理由都是硬的：**
- *   · chance() 會吃掉亂數流的一格。tag 每季每項都問一次，整場的種子會跟著
+ *   · chance() 會用掉亂數流的一格。tag 每季每項都呼叫一次，整場的種子會跟著
  *     位移，平衡的十個數字全部會變 —— 而這是純顯示的改動，它不該動到任何數字
- *   · 同一季同一條梯子，每次問都要給同一個答案。選單的 items 一季只算一次，
- *     但 --audit、--preview 與契約測試各自還會再問，答案漂掉就對不了帳
+ *   · 同一季同一條梯子，每次呼叫都要回傳同一段字。選單的 items 一季只算一次，
+ *     但 --audit、--preview 與契約測試各自還會再呼叫，回傳的字變了就對不了帳
  * 所以拿 (state.turn, 這條梯子) 去雜湊，不碰 rand()。
  *
  * **FNV-1a 的高位對「只有結尾一個字元不同」幾乎沒有反應**，而 / 2^32 取的正是高位。
@@ -271,11 +271,11 @@ export function says(tiers, marks) {
     }
     return rung();
   };
-  /* 梯子自己記得它掛在哪一條進度條上 —— 測試要照那一條掃，不是照能力掃 */
+  /* 梯子自己存著它掛在哪一條進度條上 —— 測試要照那一條掃，不是照能力掃 */
   fn.axis = 'cap';
   fn.tiers = tiers.map(([at]) => at);
   /*
-   * 側寫那幾句探針掃不到（要抽中才回得來），所以直接掛出來讓測試點名。
+   * 側寫那幾句探針掃不到（要抽中才回得來），所以直接掛出來給測試讀。
    * 文案是函式的那一層掛次數剛好到門檻的那一份兩行字（測試與 --audit 照字讀）；鹽只讀 tiers，這一層不進鹽。
    */
   fn.marks = (marks || []).map((mark) => (typeof mark[2] === 'function'
@@ -334,7 +334,7 @@ export const didChoose = (state, id, idx) => chose(state, id) === idx;
 export const markCount = (state, k) => (state.marks && state.marks[k]) || 0;
 export const actCount = (state, id) => (state.acts && state.acts[id]) || 0;
 
-/* 紅隊演練做過 times 次以上（state.acts.redteam，行動選單按下去才算）。講到「你們的紅隊」的字照它印哪一句。只讀。 */
+/* 紅隊演練做過 times 次以上（state.acts.redteam，行動選單按下去才算）。寫到「你們的紅隊」的字照它印哪一句。只讀。 */
 export const rtDone = (state, times = 1) => actCount(state, 'redteam') >= times;
 
 /* 魯莽玩家的旗標從這個 state.turn 起算（結算頁的「第 N 季」是 turn + 1）。兩家對手最早讀這個旗標的格
@@ -407,7 +407,7 @@ export const DID = Object.assign(Object.create(null), {
 /* 玩家做過 key 那件事沒有（DID 那一列）。查不到的鍵丟錯：打錯字要紅，安靜地回假的話那一句就再也印不出來 */
 export function did(state, key) {
   const read = DID[key];
-  if (!read) throw new Error('did() 不認得這件事：' + key);
+  if (!read) throw new Error('did() 沒有列這件事：' + key);
   return read(state);
 }
 

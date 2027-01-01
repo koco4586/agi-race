@@ -9,7 +9,7 @@ import { fixTerm, makeState } from '../helpers.mjs';
  *   WL1  tempoAt 在能力 16～26 之間一個能力點一步：每一步都往下、掉不到一成五（跨進 L2 那一段不再一季掉一截）
  *   WL2  人與法律那一類的十一則（LEGAL_OPTS 的選項八則、LEGAL_FOLLOWUPS 的後續三則）掛 wage: true，扣的是基準 × wageInflation：
  *        選項看選單那一支（optionItems 印的價）與結算那一支（repriceRun，第四個參數是 optionCurve），
- *        後續看 runPending（它只在自動結算那一支讀 wage，所以那三則要是自動結算的）；同一句規矩落在這幾處，紅的訊息講是哪一處
+ *        後續看 runPending（它只在自動結算那一支讀 wage，所以那三則要是自動結算的）；同一句規矩落在這幾處，紅的訊息印出是哪一處
  *   WL3  帶 wage 的後續恰好是薪資那一則（salary_spiral）與律師費、和解那三則，都是自動結算的那一種
  *        （決定型、帶 opts 或 arrive 的不走 runPending 讀 wage 的那一支）；新加一則就加進那張表
  *   WL4  集體訴訟那一頁（lawsuit）和解與公開全部資料來源兩項掛同一條曲線，能力 5～95 都差同一個倍數（兩項基準價的比，1.5 倍），
@@ -69,7 +69,7 @@ for (const pool of pools) {
     }
   }
 }
-/* 名單上的選項（WL2 量它們，WL5 跳過它們）；事件 id 拿來查 LEGAL_OPTS 先問 Object.hasOwn，查不到原型上的東西 */
+/* 名單上的選項（WL2 量它們，WL5 跳過它們）；事件 id 拿來查 LEGAL_OPTS 先呼叫 Object.hasOwn，查不到原型上的東西 */
 const LISTED = new Set(OPTIONS.filter((one) => Object.hasOwn(LEGAL_OPTS, one.id) && LEGAL_OPTS[one.id].includes(one.o.label))
   .map((one) => one.o));
 

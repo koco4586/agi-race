@@ -10,7 +10,7 @@ import { fixTerm } from '../helpers.mjs';
  * 畫的跟沒滾的一樣。ASCII 相容模式照樣滾，開著它用窄終端玩的人一樣要讀得完：換符號是輸出那一刻整串換的，
  * 先切再換的話，整個詞一起換的 Χρησμός 被切成半截就換不成 ASCII，換完多出來的一欄又讓那一列變寬，
  * 所以游標那一項先換再量、再切；沒開相容模式時一個字都不換。
- * 規則寫在 MAINTENANCE『版面規則』。這一支守 select 什麼時候重畫、什麼時候停、相容模式下送出去的字；
+ * 規則寫在 MAINTENANCE『版面規則』。這一支檢查 select 什麼時候重畫、什麼時候停、相容模式下送出去的字；
  * 一幀畫什麼在 test/unit/menu-scroll-frame.test.mjs。
  * 時刻都從畫面量：推自己的時鐘，看收到的幀變了沒有（畫出來一樣的重畫不算動）。
  *
@@ -23,7 +23,7 @@ import { fixTerm } from '../helpers.mjs';
  *   MS3d        從內文回來從頭算
  *   MS4a、MS4b  --audit／--preview、不是終端、正在收畫面時不滾
  *   MS5         終端寬度中途變了從頭算
- *   MS6         真的計時器不擋行程結束
+ *   MS6         真的計時器還掛著，行程照樣結束
  *   MS7a        相容模式下也滾
  *   MS7b        相容模式下 Χρησμός 被切到也是換好的字，那一列寬度不變
  *   MS7c        相容模式下滾到尾巴，看得到最後一個字
@@ -34,7 +34,7 @@ import { fixTerm } from '../helpers.mjs';
  * MS4b、MS6 與 MS7a 的後半量的是真的時鐘，換的是全域的 setTimeout；輸入輸出是不是終端由這幾條自己標（withStdio），
  * 不靠測試框架的子行程輸出剛好不是終端——直接 node 這一支檔、在真的終端跑也一樣。
  * MS7b、MS7c 量的是送到終端的字（換 process.stdout.write、不在收畫面）：相容模式換符號在輸出那一刻才做，收畫面收到的是還沒換的。
- * 換掉 process.stdout.write 的那幾段（MS3c、MS4b、MS6、MS7a、MS7b、MS7c）不能 await：換著的時候測試框架自己的輸出也會被吞掉，
+ * 換掉 process.stdout.write 的那幾段（MS3c、MS4b、MS6、MS7a、MS7b、MS7c）不能 await：換著的時候測試框架自己的輸出也不會印出來，
  * 少一條結果、不報錯。
  */
 
@@ -80,7 +80,7 @@ function fakeClock() {
   };
   return clock;
 }
-/* 還掛著的計時器各在幾毫秒後到期；講成一句 */
+/* 還掛著的計時器各在幾毫秒後到期；寫成一句 */
 const dues = (clock) => clock.queue.map((job) => job.due - clock.now);
 const pending = (clock) => (clock.queue.length
   ? '掛著 ' + clock.queue.length + ' 個計時器：' + dues(clock).map((ms) => (ms === Infinity ? '永遠不到期' : ms + ' 毫秒後到期')).join('、')
@@ -122,7 +122,7 @@ function differ(got, want) {
   const show = (line) => (plain ? strip(line ?? '').trimEnd() : JSON.stringify(line));
   return '「' + show(got) + '」，該是「' + show(want) + '」';
 }
-/* 兩幀第一個不一樣的地方講成一句；一樣回空字串 */
+/* 兩幀第一個不一樣的地方寫成一句；一樣回空字串 */
 function frameDiff(got, want) {
   if (got.length !== want.length) return got.length + ' 行，該是 ' + want.length + ' 行';
   const n = got.findIndex((line, row) => line !== want[row]);
@@ -163,7 +163,7 @@ function withStdio(tty, sink, fn) {
 const asTerminal = (fn) => withStdio(true, () => true, fn);
 /* 拿掉跟前一幀一模一樣的重畫（畫出來一樣的不算動） */
 const changed = (frames) => frames.filter((frame, n) => n === 0 || frameDiff(frame, frames[n - 1]) !== '');
-/* 一串不對的地方講成一句：列前五處，多的講共幾處 */
+/* 一串不對的地方寫成一句：列前五處，多的印共幾處 */
 const listed = (bad) => bad.slice(0, 5).join('；') + (bad.length > 5 ? '；……共 ' + bad.length + ' 處' : '');
 
 /* 送到終端的一幀切成一行一行看得見的字：拿掉游標歸位、清行、色碼這些控制序列 */
@@ -466,7 +466,7 @@ describe('MS5 終端寬度中途變了', () => {
 });
 
 describe('MS6 真的計時器', () => {
-  test('MS6 真的計時器不擋行程結束（unref）', () => {
+  test('MS6 真的計時器還掛著，行程照樣結束（unref）', () => {
     const real = globalThis.setTimeout;
     const handles = [];
     globalThis.setTimeout = (...args) => { const handle = real(...args); handles.push(handle); return handle; };

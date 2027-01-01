@@ -12,7 +12,7 @@ import { enableAuto, makeState } from '../helpers.mjs';
  *   D2 接上了       固定種子跑完整場（sim.mjs 的 playSeeded，跟 tools/balance.mjs 同一支）：前二十個種子裡至少一場
  *                  記了 seen.cred_doors —— 季末那一行真的在叫它
  *
- * 這一頁不進任何抽籤的池：進池會多消耗亂數、整場位移。D1 的「不抽亂數」守這一件。
+ * 這一頁不進任何抽籤的池：進池會多消耗亂數、整場位移。D1 的「不抽亂數」檢查這一件。
  * 這一檔要跑完整場，所以 enableAuto() 要在任何模組載入之前。
  */
 enableAuto();

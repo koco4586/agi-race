@@ -13,8 +13,8 @@ import { fixTerm, makeState } from '../helpers.mjs';
  *       情報 cover 那一層：還沒按過情報讀第一句、按過一次起讀原句，抽中的季相同；
  *       says() 收函式的那一層：fn.marks 掛的是兩行字（門檻那一次），對照表照樣讀得到對齊研究的每一層
  *
- * 第三支的兩行與情報那一層還沒按過的第一句逐字等於快照，由 picked-words.test.mjs 的 PW1 守；
- * 回頭補那一層的字不逐字守是設計定的；第一支第一行、第二支兩行與情報那一層其餘的句子寫死在這一檔、逐字比。
+ * 第三支的兩行與情報那一層還沒按過的第一句逐字等於快照，由 picked-words.test.mjs 的 PW1 檢查；
+ * 回頭補那一層的字不逐字檢查是設計定的；第一支第一行、第二支兩行與情報那一層其餘的句子寫死在這一檔、逐字比。
  */
 
 const U = await import('../../src/core/util.mjs');
@@ -108,7 +108,7 @@ describe('E2 回頭補不寫次數、情報第一次、says() 收函式的那一
     for (const i of spyHits) {
       assert.deepEqual(again[i].split('|'), ['這不是第一次。', '那份紀錄在某個人的抽屜裡，而他還沒有離職。']);
       const [first, second] = fresh[i].split('|');
-      assert.notEqual(first, '這不是第一次。', '還沒按過情報就說不是第一次');
+      assert.notEqual(first, '這不是第一次。', '還沒按過情報就寫不是第一次');
       assert.equal(second, '那份紀錄在某個人的抽屜裡，而他還沒有離職。');
     }
   });

@@ -5,7 +5,7 @@ import { enableAuto, makeState } from '../helpers.mjs';
 /*
  * 四家對手的關係軌（rivals.mjs）：分數怎麼算（relScore 與它的常數表、全面揭露過的扣分）、等級讀哪裡、
  * 走到第三級的家數（alliedTag）；長明的分數是這一刻的領先、跟著兩邊的能力當下就變；開源提案寫 osOpen。
- * 驅動器 rivalEvent 寫的 rel / relCd / relTrades / valTier 由 rival-driver.test.mjs 守。另外守
+ * 驅動器 rivalEvent 寫的 rel / relCd / relTrades / valTier 由 rival-driver.test.mjs 檢查。另外檢查
  * state.mjs 的 newRivals 給四家的起始 agg / care（agg 乘難度係數、care 不乘）。
  *
  * 開源提案那一條要無人值守模式替它按選項，所以 enableAuto() 要在任何模組載入之前。

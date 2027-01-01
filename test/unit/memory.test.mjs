@@ -1,11 +1,11 @@
 /*
- * memory.mjs 那幾支函式照它們說的做：說明照能力換一層、側寫夠了才跟層抽，記得玩家選過哪一個、按過幾次，
- * 回聲的條件不成立就不吐字，從選項的效果認得出它是哪一類，彎得太小的結果不彎。
+ * memory.mjs 那幾支函式照這裡寫的做：說明照能力換一層、側寫夠了才跟層抽，存下玩家選過哪一個、按過幾次，
+ * 回聲的條件不成立就不回傳字，從選項的效果讀得出它是哪一類，彎得太小的結果不彎。
  * 為什麼：敘事與選單讀得到玩家做過什麼，靠的就是這幾支；它們回錯一個值，畫面照畫、整場照跑，只是字不再跟著玩家變。
  *
- *   says          取不超過目前能力的最高一層、只往上跳；側寫次數夠、能力夠才跟層抽，同一季問幾次都同一個答案、
+ *   says          取不超過目前能力的最高一層、只往上跳；側寫次數夠、能力夠才跟層抽，同一季呼叫幾次都回傳同一段字、
  *                 不改到狀態；是 function 宣告（循環 import 下才不會 TDZ）
- *   選擇與計數    chose／didChoose 記得選了第幾個（第 0 個也算）、markCount／actCount 對空狀態是 0、rememberAction 會累加
+ *   選擇與計數    chose／didChoose 讀得出選了第幾個（第 0 個也算）、markCount／actCount 對空狀態是 0、rememberAction 會累加
  *   echo          條件成立才回傳那幾行，不成立回空陣列、展開進陣列不留空洞
  *   marksOf       從選項的效果反推它是哪一類；沒有 fx 的選項不爆
  *   weighOutcome  彎出來的差太小不彎、夠大一定彎、只動增幅不動方向
@@ -61,14 +61,14 @@ describe('says：說明隨能力改寫', () => {
       '側寫命中之後層還要回得來 —— 計數器只增不減，覆蓋等於永久關掉高層');
   });
 
-  test('同一季同一條梯子，問幾次都同一個答案', () => {
-    /* 選單重畫、--audit、--preview 與契約測試各自還會再問一次。
+  test('同一季同一條梯子，呼叫幾次都回傳同一段字', () => {
+    /* 選單重畫、--audit、--preview 與契約測試各自還會再呼叫一次。
        抽用的是 (梯子, turn) 的雜湊，不是 chance() —— 碰亂數流的話種子會位移。 */
     const fn = says(tiers, [['cover', 6, ['你掩蓋過', '這一次也一樣']]]);
     for (let turn = 1; turn <= 48; turn++) {
       const one = fn(st({ cap: 70, turn, marks: { cover: 6 } }));
       const two = fn(st({ cap: 70, turn, marks: { cover: 6 } }));
-      assert.deepEqual(one, two, `第 ${turn} 季問兩次答案不一樣`);
+      assert.deepEqual(one, two, `第 ${turn} 季呼叫兩次，回傳的字不一樣`);
     }
   });
 
@@ -107,7 +107,7 @@ describe('says：說明隨能力改寫', () => {
   test('says 是 function 宣告，不是 const —— 循環 import 下才不會 TDZ', () => {
     /* actions.mjs 在頂層就呼叫 says()。寫成 function 宣告，哪天 memory.mjs 捲進
        循環群組也不會 TDZ —— const 綁定會是 TDZ，function 宣告不會。
-       這條測試守的是寫法本身。 */
+       這條測試檢查的是寫法本身。 */
     assert.equal(typeof says, 'function');
     assert.ok(!/^\s*\(/.test(says.toString()), 'says 變成箭頭函式了 —— 會在特定載入順序下炸掉');
     assert.match(says.toString(), /^function\s/);
@@ -119,7 +119,7 @@ describe('選擇與計數', () => {
     assert.equal(chose(st(), 'never_happened'), -1);
   });
 
-  test('選過就記得選了第幾個', () => {
+  test('選過就存下選了第幾個', () => {
     const state = st({ chose: { quirk: 2 } });
     assert.equal(chose(state, 'quirk'), 2);
     assert.ok(didChoose(state, 'quirk', 2));
@@ -149,7 +149,7 @@ describe('選擇與計數', () => {
   });
 });
 
-describe('echo：條件成立才吐出那幾行', () => {
+describe('echo：條件成立才回傳那幾行', () => {
   test('條件成立就回傳全部行', () => {
     assert.deepEqual(echo(st(), true, '甲', '乙'), ['甲', '乙']);
   });
@@ -165,7 +165,7 @@ describe('echo：條件成立才吐出那幾行', () => {
 });
 
 describe('marksOf：從選項的效果反推它屬於哪一類', () => {
-  test('看得懂掩蓋型的選項', () => {
+  test('讀得出掩蓋型的選項', () => {
     const marks = marksOf({ fx: (state) => { state.coverups = (state.coverups || 0) + 1; } });
     assert.ok(Array.isArray(marks));
   });
@@ -181,7 +181,7 @@ describe('marksOf：從選項的效果反推它屬於哪一類', () => {
  * 彎出來的差 |d × 倍率 − d| 太小就不彎，否則結算句會多一行「+3 → +3.1」這種看不出差別的字。
  *
  * 五條規則共用同一個 bend，五條都掃。倍率先用一個一定彎得動的變化（100）量出來，再反推
- * 「彎出來的差剛好是多少」的 d —— 倍率改了這一段不用跟著改，抓得到的只有靜默地帶的寬度。
+ * 「彎出來的差剛好是多少」的 d —— 倍率改了這一段不用跟著改，檢查得到的只有靜默地帶的寬度。
  * 區間 0.3~1.2 是設計意圖，現值 0.6。
  */
 describe('weighOutcome：彎出來的差太小就不彎', () => {

@@ -110,7 +110,7 @@ function literalsOf(src) {
 const LITERALS = Object.create(null);
 for (const rel of srcFiles()) LITERALS[rel] = literalsOf(fs.readFileSync(path.join(SRC_DIR, rel), 'utf8'));
 
-/* 一個檔裡照正規式抓到的每一個數 */
+/* 一個檔裡照正規式讀到的每一個數 */
 const numbersIn = (rel, pattern) => (LITERALS[rel] || []).flatMap(({ text }) => [...text.matchAll(pattern)].map((m) => numberOf(m[1])));
 
 const { FLAVOR, PACK1_ORIGIN_WORDS } = await import('../../src/events/event-pack-1.mjs');
@@ -121,7 +121,7 @@ describe('41 只留在要緊的地方，換掉的幾處同一件事同一個數'
     for (const [name, places] of SAME) {
       const got = places.flatMap(([rel, pattern, n]) => {
         const nums = numbersIn(rel, pattern);
-        if (nums.length !== n) bad.push(name + '：' + rel + ' ' + pattern + ' 抓到 ' + nums.length + ' 處（要 ' + n + '）');
+        if (nums.length !== n) bad.push(name + '：' + rel + ' ' + pattern + ' 讀到 ' + nums.length + ' 處（要 ' + n + '）');
         return nums;
       });
       if (new Set(got).size !== 1) bad.push(name + '：幾處的數不同 ' + got.join('、'));
@@ -132,7 +132,7 @@ describe('41 只留在要緊的地方，換掉的幾處同一件事同一個數'
     const plain = numbersIn('events/event-pack-1.mjs', re('你們的叢集用掉全郡 ', '% 的電'));
     const taipei = power(PACK1_ORIGIN_WORDS.taipei && PACK1_ORIGIN_WORDS.taipei.townPower);
     const hangzhou = power(PACK1_ORIGIN_WORDS.hangzhou && PACK1_ORIGIN_WORDS.hangzhou.townPower);
-    if (plain.length !== 1) bad.push('叢集用掉的電：通用那一版抓到 ' + plain.length + ' 處（要 1）');
+    if (plain.length !== 1) bad.push('叢集用掉的電：通用那一版讀到 ' + plain.length + ' 處（要 1）');
     else {
       if (plain[0] === 41 || plain[0] === 31) bad.push('叢集用掉的電：通用那一版是 ' + plain[0]);
       if (taipei !== plain[0]) bad.push('叢集用掉的電：台北那一版 ' + taipei + '、通用那一版 ' + plain[0]);
@@ -144,7 +144,7 @@ describe('41 只留在要緊的地方，換掉的幾處同一件事同一個數'
   test('FO2 src/ 的「四十一」與獨立的 41 只落在留著的那一組，每一列的處數在上下限內', () => {
     const hits = (text) => [...text.matchAll(FORTY_ONE)].length;
     assert.deepEqual(['第 41 條', '41.2 萬', '417 筆', '1941 年', '0.41', '兩百四十一頁', '41% 的人'].map(hits), [1, 0, 0, 0, 0, 1, 1],
-      '掃描的正規式認錯了');
+      '掃描的正規式比對錯了');
 
     const bad = [];
     const used = KEEP.map(() => 0);
@@ -175,7 +175,7 @@ describe('41 只留在要緊的地方，換掉的幾處同一件事同一個數'
     const parts = (LITERALS['historics/historics-2.mjs'] || []).flatMap(({ text }) =>
       [...text.matchAll(result)].map((m) => m.slice(1, 5).map(numberOf)));
     const tail = numbersIn('historics/historics-2.mjs', re('那', '個裡面，有兩個是'));
-    if (parts.length !== 1) bad.push('重現計畫的結果那一句抓到 ' + parts.length + ' 處（要 1）');
+    if (parts.length !== 1) bad.push('重現計畫的結果那一句讀到 ' + parts.length + ' 處（要 1）');
     else {
       const [total, ok, half, none] = parts[0];
       if (ok + half + none !== total) bad.push('重現計畫：' + ok + '＋' + half + '＋' + none + ' 不等於 ' + total);

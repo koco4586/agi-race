@@ -24,6 +24,7 @@ import { clamp } from './util.mjs';
  * L6 用的是 AI 2027 的「超人類程式設計師」定義：實作上抵得過三十個最好的工程師、
  * 快三十倍，但不含出題與排優先序 —— 那一步跨過去才是 L7。
  */
+/** 能力等級表，索引就是等級 0～10（用 levelOf 換算）：n 是代號接名字，例如「L3  專業工作者」；d 是那一級的一句說明。 */
 export const LEVELS = [
   { n: 'L0  胡言亂語',      d: '會把句子接下去，但有一半是編的。' },
   { n: 'L1  很會唬爛的實習生', d: '口才極好，內容不能信，但已經有人開始用了。' },
@@ -37,7 +38,9 @@ export const LEVELS = [
   { n: 'L9  長程策略體',     d: '跨年度的真實世界目標。速率已經完全不是你的了。' },
   { n: 'L10 AGI',           d: '全面超越人類的通用智能。' },
 ];
+/** 能力換成等級 0～10：每 10 點一級，無條件捨去。回傳值就是 LEVELS 的索引。 */
 export const levelOf = (cap) => clamp(Math.floor(cap / 10), 0, 10);
 /** 還在的對手，照 state.rivals 的順序；解散的那幾家不算。 */
 export const aliveRivals = (state) => state.rivals.filter((rival) => rival.alive);
+/** 玩家與還在的對手裡，能力最高的那一家的能力。曙光計畫不算在內，要算進去就另外跟 state.dawn.cap 取大。 */
 export const worldCap = (state) => Math.max(state.cap, ...aliveRivals(state).map((rival) => rival.cap), 0);

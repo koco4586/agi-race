@@ -14,7 +14,9 @@ import { pick, screenW, syncW, termRows, wrapRows } from './util.mjs';
  */
 const NL = String.fromCharCode(10);
 const buf = [];
+/** 清空終端畫面與捲動紀錄，游標回到左上角。直接寫到終端，不經過 buf；無人值守時不做事。 */
 export function clear() { if (!AUTO) process.stdout.write('\x1b[2J\x1b[3J\x1b[H'); }
+/** 把一行字排進 buf，不給參數就是空行；排好之後呼叫 flush() 一次送出去。無人值守時不排。 */
 export function out(text = '') { if (!AUTO) buf.push(text); }
 /**
  * 東亞歧義寬度（East Asian Ambiguous）字元在不同終端可能算 1 欄或 2 欄。
@@ -65,7 +67,12 @@ let CAPTURE = null;
  * 外面就算拿得到也改不動它，能改的只有這兩支。
  */
 export function capBegin() { const prev = CAPTURE; CAPTURE = []; return prev; }
+/**
+ * 結束 capBegin() 開始的收集，回傳收到的每一行；out() 排了還沒 flush() 的行不在裡面。
+ * prev 傳 capBegin() 當時的回傳值：外面還有一層在收集，就接回那一層。不傳就停止收集。
+ */
 export function capEnd(prev) { const lines = CAPTURE; CAPTURE = prev === undefined ? null : prev; return lines; }
+/** 把 out() 排好的行一次送出去，清空 buf。正在收集時（capBegin() 之後）存進收集的那一份，其餘時候印到終端。 */
 export function flush() { if (CAPTURE) { CAPTURE.push(...buf); buf.length = 0; return; }
   if (!AUTO && buf.length) { emit(buf.join(NL) + NL); buf.length = 0; } }
 
@@ -84,12 +91,17 @@ function paint() {
   emit(ESC + '[H' + ls.map((line) => line + ESC + '[K').join(NL) + NL + ESC + '[J');
 }
 
+/**
+ * 開始讀鍵盤：stdin 每按一鍵發一個 keypress 事件；stdin 是終端就切成 raw mode，不必等 Enter。
+ * main() 在標題畫面之前呼叫一次；無人值守時不做事。
+ */
 export function initInput() {
   if (AUTO) return;
   readline.emitKeypressEvents(process.stdin);
   if (process.stdin.isTTY) process.stdin.setRawMode(true);
   process.stdin.resume();
 }
+/** 結束程式，exit code 是 code，呼叫之後不會返回。結束之前關掉 raw mode、把藏起來的游標顯示回來、還原顏色。 */
 export function bye(code = 0) {
   if (!AUTO && process.stdin.isTTY) process.stdin.setRawMode(false);
   process.stdout.write('\x1b[?25h' + C.reset + '\n');
@@ -428,6 +440,7 @@ export async function storySelect(top, story, menu) {
   return select({ ...menu, header: () => head, back: () => paged(top, story, Infinity) });
 }
 
+/** 為真時，「按 Enter 繼續」不等按鍵，paged() 把每一頁接著畫完；select() 照樣等玩家選。別的模組用 setNoPause() 改。 */
 export let NOPAUSE = false;
 /** --audit / --preview 要把所有暫停關掉 */
 export function setNoPause(enabled) { NOPAUSE = enabled; }
@@ -453,9 +466,17 @@ export function menuBodyH(itemCount, compact, tagRows) {
      選項後的空行 = 1、底部提示 = 1。 */
   return itemCount + 5 + tr;
 }
+/**
+ * 選單上方最多能放幾行：終端的列數減 2，再減掉選單本體的行數（menuBodyH，參數相同），最少回傳 5。
+ * 儀表板照這個數刪掉次要的行，時間線照這個數分頁。
+ */
 export const menuBudget = (itemCount, compact, tagRows) =>
   Math.max(5, termRows() - 2 - menuBodyH(itemCount, compact, tagRows));
 
+/**
+ * 畫選單的一幀，回傳每一行。opts 同 select()，idx 是游標停在 items 的第幾項；at 是 scrollAt() 算的滾動位置，
+ * 不給就畫沒有滾動的樣子。select()、--audit 與 --preview 都用這一支畫選單。
+ */
 export function menuLines(opts, items, idx, at) {
   syncW();
   const lines = [];
@@ -663,6 +684,10 @@ function rainbowText(text, off) {
   return built + C.reset;
 }
 
+/**
+ * 把幾行字畫進彩虹色的雙線框，回傳連框線在內的每一行。indent 是每一行前面的縮排，不給就是兩格空白。
+ * 事件頁的 e.rainbow 與時間線上 kind 是 'rainbow' 的那一筆用這種框。
+ */
 export function rainbowBox(lines, indent) {
   const ind = indent === undefined ? '  ' : indent;
   const width = Math.max(...lines.map((line) => displayWidth(line))) + 2;
@@ -696,6 +721,10 @@ function frame(lines, indent, tint) {
   return boxed;
 }
 
+/**
+ * 把幾行字畫進金色的雙線框，回傳連框線在內的每一行。indent 是每一行前面的縮排，不給就是三格空白。
+ * 事件頁的 e.gold、時間線上的大事件與傳奇用這種框。
+ */
 export function goldBox(lines, indent) {
   return frame(lines, indent, C.gold + C.bold);
 }

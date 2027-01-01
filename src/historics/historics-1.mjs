@@ -899,7 +899,8 @@ export async function opaquePlanEvent(state) {
   state.cap += fullPlanCapGain;
   const addC = randInt(6, 10);
   state.compute += addC;
-  const was = { money: state.money, board: state.board, debt: state.debt, trust: state.trust, sins: state.sins };
+  const beforeFullPlan = { money: state.money, board: state.board, debt: state.debt, trust: state.trust,
+    sins: state.sins };
   state.money += round0(120 * giftInflation(state)); state.board += 18; state.debt += 12;
   state.sins += 1; state.trust -= 8;
   state.seen.opaqueRun = true;
@@ -939,9 +940,10 @@ export async function opaquePlanEvent(state) {
       '這件事沒有出現在任何一份新聞稿裡。',
     ],
     fx: [
-      '能力 +' + round1(fullPlanCapGain) + '、算力 +' + addC + '、資金 +' + usd(state.money - was.money) + '、'
-        + measuredLedger(state, ['board'], was),
-      measuredLedger(state, ['debt', 'trust', 'sins'], was),
+      '能力 +' + round1(fullPlanCapGain) + '、算力 +' + addC
+        + '、資金 +' + usd(state.money - beforeFullPlan.money) + '、'
+        + measuredLedger(state, ['board'], beforeFullPlan),
+      measuredLedger(state, ['debt', 'trust', 'sins'], beforeFullPlan),
       C.Red + '長期效應：你們的模型有一部分的來歷，你們自己也說不清楚。' + C.reset,
     ],
     ref: 'AlphaGo 第二局第 37 手 (2016) 是「人類驗證不了但正確」最著名的案例 —— 職業棋手當下判定為錯著，數十手後才看出價值。可解釋性的立場之爭見 Doshi-Velez & Kim (2017) 與 Rudin (Nature Machine Intelligence, 2019)；形式化驗證的界線見 CompCert 與 seL4：機器檢查證明的是「符合規格」，不是「規格寫對了」。Goodhart 定律的機器學習版本見 Manheim & Garrabrant (2018)。',
@@ -1138,10 +1140,10 @@ export async function dawnContactEvent(state) {
 
   /* all */
   const fullSwapAlignGain = 10 * alignDecay(state);
-  const was = { accord: state.accord || 0, trust: state.trust, board: state.board, reg: state.reg, mood: state.mood,
-    sins: state.sins };
+  const beforeFullSwap = { accord: state.accord || 0, trust: state.trust, board: state.board, reg: state.reg,
+    mood: state.mood, sins: state.sins };
   state.align += fullSwapAlignGain;
-  const debtWas = state.debt;
+  const debtBeforeFullSwap = state.debt;
   state.debt = Math.max(0, state.debt - 10);
   nudgeAccord(state, 8);
   state.dawn.align += 9;
@@ -1152,7 +1154,7 @@ export async function dawnContactEvent(state) {
   later(state, 6, 'hist_dawn_leak', {});
   clampAll(state);
   tl(state, 'historic', '與曙光計畫全面交換安全研究', '幫了對手，可能救了所有人');
-  const debtPart = debtDropText(debtWas, state.debt, state);
+  const fullSwapDebtPart = debtDropText(debtBeforeFullSwap, state.debt, state);
   await eventScreen(state, {
     kicker: '歷史級抉擇 · 你把東西給了他們', gold: true,
     title: '如果他們先到，我希望他們是懂的',
@@ -1192,9 +1194,10 @@ export async function dawnContactEvent(state) {
       '但那是病毒。病毒不會幫任何一邊贏。',
     ],
     fx: [
-      ['對齊 +' + round1(fullSwapAlignGain) + (debtPart ? '、' + debtPart : ''), measuredLedger(state, ['accord'], was)]
+      ['對齊 +' + round1(fullSwapAlignGain) + (fullSwapDebtPart ? '、' + fullSwapDebtPart : ''),
+        measuredLedger(state, ['accord'], beforeFullSwap)]
         .filter(Boolean).join('、'),
-      measuredLedger(state, ['trust', 'board', 'reg', 'mood', 'sins'], was),
+      measuredLedger(state, ['trust', 'board', 'reg', 'mood', 'sins'], beforeFullSwap),
       C.Yel + '曙光計畫的安全水準明顯上升 —— 他們的推進速度也上升了。' + C.reset,
       C.gray + '（沒有任何一份文件上有你的名字。這件事不會一直是這樣。）' + C.reset,
     ],

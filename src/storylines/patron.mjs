@@ -134,7 +134,7 @@ export async function patronEvent(state) {
   // 頁上那一句寫簽約金是「現在」幾次完整訓練：價碼跟著算力漲，所以用加完這一筆算力之後的價碼算
   const runs = sign / trainCost(state);
   state.money += acct(state, '磐石', sign);   // 走 acct() 記一筆，不然現金流表上看不見這筆錢
-  const was = { board: state.board, trust: state.trust, mood: state.mood, reg: state.reg };
+  const beforeSigning = { board: state.board, trust: state.trust, mood: state.mood, reg: state.reg };
   state.board += 24;
   state.trust += 6;
   state.mood -= 4;
@@ -162,12 +162,13 @@ export async function patronEvent(state) {
       '從這一季開始，你的公司不再需要為了下一輪融資，做出你會後悔的決定。',
     ],
     fx: [
-      '算力 +' + addC + '、資金 +' + usd(sign) + '、' + measuredLedger(state, ['board', 'trust'], was),
+      '算力 +' + addC + '、資金 +' + usd(sign) + '、' + measuredLedger(state, ['board', 'trust'], beforeSigning),
       C.gold + '長期後盾：每一季自動 +' + usd(patronQuarter(state)) +
         ' 與持續增建的算力，且董事會壓力永久降低。' + C.reset,
       C.gray + '（簽約金是你現在 ' + runs.toFixed(1) + ' 次完整訓練的跑道。' +
         '那是她的資產負債表，不是一筆獎金。）' + C.reset,
-      C.gray + '（有評論擔心這是權力的集中。' + measuredLedger(state, ['mood', 'reg'], was) + '。）' + C.reset,
+      C.gray + '（有評論擔心這是權力的集中。' + measuredLedger(state, ['mood', 'reg'], beforeSigning) + '。）'
+        + C.reset,
     ],
     ref: '大型雲端與半導體業者對前沿實驗室的鉅額投資與算力合約，是目前這個產業真實的資本結構；相關的治理疑慮見 Sastry et al.《Computing Power and the Governance of AI》(2024) 對算力集中與可治理性的討論。',
     color: C.gold,

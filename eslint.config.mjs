@@ -91,8 +91,9 @@ export default [
       'no-restricted-syntax': ['error', ...RESTRICTED],
       /* R3 單字元的名字只准白名單那六個：i j k 計數、e 例外、f 檔案、C 色碼表；屬性名不算 */
       'id-length': ['error', { min: 2, exceptions: ['i', 'j', 'k', 'e', 'f', 'C'], properties: 'never' }],
-      /* R7 內層的名字不准蓋掉外層同名的，import 進來的與外層的區域名字都算 */
-      'no-shadow': 'error',
+      /* R7 內層的名字不准蓋掉外層同名的，import 進來的與外層的區域名字都算。hoist 設成 all，外層宣告在後面的也報；
+         預設的 functions 只在後面那一個是 function 宣告時才報 */
+      'no-shadow': ['error', { hoist: 'all' }],
       /* R12 一個函式的判斷點不超過 40：ESLint 從 1 起算，所以 max 是 41；巢狀的函式各算各的 */
       complexity: ['error', { max: 41 }],
       /* R18 import 的路徑與大括號內的名字都照字母排、不分大小寫，node: 與 src/ 的模組之間空一行。用外掛的預設、

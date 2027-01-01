@@ -493,7 +493,7 @@ export const inPool = (state, e) => !state.seen[e.id] && (!e.when || e.when(stat
 export async function minorEvent(state) {
   if (state.minorCd > 0) { state.minorCd--; return; }
   if (!chance(0.44)) return;
-  const pool = MINOR.filter((e) => inPool(state, e));
+  const pool = MINOR.filter((event) => inPool(state, event));
   if (!pool.length) return;
   const e = weighted(pool, evWeight(state));
   state.seen[e.id] = true;
@@ -522,7 +522,7 @@ export async function forcedChains(state) {
 export async function chainEvent(state) {
   if (state.chainCd > 0) { state.chainCd--; return; }
   if (!chance(0.30)) return;
-  const pool = CHAINS.filter((e) => inPool(state, e));
+  const pool = CHAINS.filter((event) => inPool(state, event));
   if (!pool.length) return;
   const e = weighted(pool, evWeight(state));
   state.seen[e.id] = true;

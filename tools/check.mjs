@@ -253,6 +253,12 @@ const PROBES = [
     '  const inner = () => { const bb = 2; return bb; };',
     '  return bb + inner();',
     '}']],
+  ['R7 內層的名字蓋掉外層同名的，外層宣告在後面', [
+    'export function deeper(cc) {',
+    '  const inner = () => { const dd = 2; return dd; };',
+    '  const dd = cc + inner();',
+    '  return dd;',
+    '}']],
   ['R12 一個函式的判斷點超過 40（41 個 &&）', [
     'export function busy(aa) {',
     '  return ' + Array(42).fill('aa').join(' && ') + ';',

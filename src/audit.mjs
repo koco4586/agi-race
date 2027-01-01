@@ -461,9 +461,9 @@ function personSweep(sampleGame, check) {
   const reid = { kicker: REID.kicker, gold: true, title: REID.title, body: REID.body, ref: REID.ref, color: C.Grn };
   personPages(sampleGame, check, '人物 reid', reid, { body: REID.after }, REID);
   const sanjay = DEAN_FOLLOWUPS.dean_sanjay;
-  const ask = { kicker: sanjay.kicker, gold: sanjay.gold, title: sanjay.t, body: sanjay.b, real: sanjay.real,
+  const sanjayAsk = { kicker: sanjay.kicker, gold: sanjay.gold, title: sanjay.t, body: sanjay.b, real: sanjay.real,
     ref: sanjay.ref, color: EC[sanjay.color] };
-  personPages(sampleGame, check, '人物 sanjay', ask,
+  personPages(sampleGame, check, '人物 sanjay', sanjayAsk,
     { kicker: followupKicker(sampleGame, sanjay), body: sanjay.after }, sanjay);
 }
 

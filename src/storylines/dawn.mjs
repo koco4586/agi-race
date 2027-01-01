@@ -225,14 +225,14 @@ export function dawnReportPage(state, lvl, ledger) {
       crimson: true,
     };
   }
-  const line = ledger === undefined ? dawnLedger(state, lvl) : ledger;
+  const ledgerLine = ledger === undefined ? dawnLedger(state, lvl) : ledger;
   return {
     kicker: '國家計畫 · ' + st.name + '　能力 ' + round1(st.cap) + '（' + LEVELS[levelOf(st.cap)].n + '）',
     title: reportTitle(state, report),
     body: report.b,
     fx: lvl === 2
-      ? [line + '（各國的審議，第一次把「有一方不受管」寫進了反對意見）']
-      : [line],
+      ? [ledgerLine + '（各國的審議，第一次把「有一方不受管」寫進了反對意見）']
+      : [ledgerLine],
     color: C.Red,
   };
 }

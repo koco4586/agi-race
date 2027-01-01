@@ -93,8 +93,8 @@ export async function stargateOffer(state) {
   state.buildQ = 9; state.buildPer = 2.2;          // 其餘算力分九季陸續上線
   const grant = acct(state, '星際之門', round0(85 * giftInflation(state)));
   state.money += grant;
-  const was = { talent: state.talent, board: state.board, trust: state.trust, mood: state.mood, reg: state.reg,
-    debt: state.debt };
+  const beforeSigning = { talent: state.talent, board: state.board, trust: state.trust, mood: state.mood,
+    reg: state.reg, debt: state.debt };
   state.debt += 10;
   state.board += 22;
   state.trust -= 6; state.mood -= 9; state.reg += 6;
@@ -123,8 +123,8 @@ export async function stargateOffer(state) {
     ],
     fx: [
       '算力 +' + add + '（另有約 +20 會在未來九季陸續上線）、資金 +' + usd(grant) +
-      '、' + measuredLedger(state, ['talent', 'board'], was),
-      measuredLedger(state, ['trust', 'mood', 'reg', 'debt'], was),
+      '、' + measuredLedger(state, ['talent', 'board'], beforeSigning),
+      measuredLedger(state, ['trust', 'mood', 'reg', 'debt'], beforeSigning),
       C.Yel + '每季維運成本大幅上升。這座機器不會等你。' + C.reset,
     ],
     ref: 'Stargate（OpenAI、Oracle、SoftBank、MGX，2025 年 1 月宣布）：初期 1,000 億美元、四年內規模上看 5,000 億美元，首座園區位於德州 Abilene。資料中心用電與用水的爭議可參考 IEA《Energy and AI》(2025) 對資料中心電力需求的推估。',
@@ -167,7 +167,7 @@ export async function stargatePhase2(state) {
   state.buildQ = 11; state.buildPer = 3.0;         // 兆元級要蓋更久
   const grant2 = acct(state, '星際之門', round0(180 * giftInflation(state)));
   state.money += grant2;
-  const was = { board: state.board, trust: state.trust, mood: state.mood, reg: state.reg, debt: state.debt };
+  const beforePhase2 = { board: state.board, trust: state.trust, mood: state.mood, reg: state.reg, debt: state.debt };
   state.debt += 16;
   state.board += 18;
   state.trust -= 8; state.mood -= 12; state.reg += 9;
@@ -190,8 +190,8 @@ export async function stargatePhase2(state) {
       '「為了讓我們只需要做對一次。」',
     ],
     fx: ['算力 +' + add + '（另有約 +33 會在未來十一季陸續上線）、資金 +' + usd(grant2) +
-         '、' + measuredLedger(state, ['board'], was),
-         measuredLedger(state, ['trust', 'mood', 'reg', 'debt'], was)],
+         '、' + measuredLedger(state, ['board'], beforePhase2),
+         measuredLedger(state, ['trust', 'mood', 'reg', 'debt'], beforePhase2)],
     ref: 'Stargate 的公開規劃即以四年 5,000 億美元為目標；業界對兆元級 AI 基礎建設的討論可參考各大雲端業者 2025 年後的資本支出指引，以及 IEA 對資料中心電力需求的推估。',
     color: C.gold,
   });

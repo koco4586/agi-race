@@ -283,7 +283,7 @@ export function publicTitle(state, entry) {
 export async function publicEvent(state) {
   if (state.peCooldown > 0) { state.peCooldown--; return; }
   if (!chance(0.24)) return;
-  const pool = PUBLIC_EVENTS.filter((e) => state.mood >= e.band[0] && state.mood <= e.band[1]);
+  const pool = PUBLIC_EVENTS.filter((event) => state.mood >= event.band[0] && state.mood <= event.band[1]);
   if (!pool.length) return;
   const e = pick(pool);
   state.peCooldown = 2;

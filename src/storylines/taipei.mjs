@@ -174,12 +174,12 @@ async function firstPhase(state) {
   const add = randInt(8, 12);
   state.compute += add;
   state.buildQ = 9; state.buildPer = 2.2;          // 其餘算力分九季陸續上線
-  const was = { talent: state.talent, trust: state.trust, mood: state.mood };
+  const beforeAccepting = { talent: state.talent, trust: state.trust, mood: state.mood };
   state.trust += 5; state.mood += 5; state.talent += 8;
   state.taipeiPhase = 1;
   clampAll(state);
   /* 時間線那一筆讀金框那一頁的標題 */
-  const page = taipeiGoldPage(state, 1, add, was);
+  const page = taipeiGoldPage(state, 1, add, beforeAccepting);
   tl(state, 'historic', page.title, '算力 +' + add);
   await eventScreen(state, page);
 }

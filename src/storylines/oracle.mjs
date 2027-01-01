@@ -193,9 +193,10 @@ export async function oracleEvent(state) {
   }
 
   /* 名副其實的那一場 */
-  const grant = round0(230 * giftInflation(state));
-  const was = { trust: state.trust, mood: state.mood, talent: state.talent, board: state.board, reg: state.reg };
-  state.money += grant; state.board += 20; state.trust += 20; state.mood += 16;
+  const earnedLaunchMoney = round0(230 * giftInflation(state));
+  const beforeEarnedLaunch = { trust: state.trust, mood: state.mood, talent: state.talent, board: state.board,
+    reg: state.reg };
+  state.money += earnedLaunchMoney; state.board += 20; state.trust += 20; state.mood += 16;
   state.talent += 12; state.reg = clamp(state.reg - 4, 0, 100);
   state.align += 5 * alignDecay(state);
   state.oracleEarned = true;
@@ -256,8 +257,9 @@ export async function oracleEvent(state) {
       '其中十一家問的是同一件事：那二十九天可不可以砍掉。',
     ],
     fx: [
-      '資金 +' + usd(grant) + '、' + measuredLedger(state, ['trust', 'mood', 'talent', 'board'], was),
-      measuredLedger(state, ['reg'], was) + '（世界第一次覺得，也許這件事真的做得好）',
+      '資金 +' + usd(earnedLaunchMoney) + '、'
+        + measuredLedger(state, ['trust', 'mood', 'talent', 'board'], beforeEarnedLaunch),
+      measuredLedger(state, ['reg'], beforeEarnedLaunch) + '（世界第一次覺得，也許這件事真的做得好）',
       C.Yel + '沒有進到數字裡的那一項：從這一季開始，「等一個人簽名」' +
         '變成一筆要被解釋的成本。' + C.reset,
       C.gold + '從今天起，你的模型有名字了。' + C.reset,

@@ -916,7 +916,7 @@ export async function talkEvent(state) {
   }
   if (state.talkCd > 0) { state.talkCd--; return; }
   if (!chance(0.50)) return;
-  const pool = TALK_EVENTS.filter((e) => !state.seen[e.id] && state.accord >= e.at);
+  const pool = TALK_EVENTS.filter((event) => !state.seen[event.id] && state.accord >= event.at);
   if (!pool.length) return;
   const e = weighted(pool);
   state.seen[e.id] = true;
@@ -2177,7 +2177,7 @@ export async function pactEvent(state) {
   if (!state.united) return;
   if (state.pactCd > 0) { state.pactCd--; return; }
   if (!chance(0.60)) return;
-  const pool = PACT_EVENTS.filter((e) => !state.seen[e.id] && (!e.when || e.when(state)));
+  const pool = PACT_EVENTS.filter((event) => !state.seen[event.id] && (!event.when || event.when(state)));
   if (!pool.length) return;
   const e = weighted(pool);
   state.seen[e.id] = true;

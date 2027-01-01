@@ -409,11 +409,11 @@ export async function osBeatEvent(state) {
   if (!beats) return;
   const at = beats.findIndex((beat) => !state.seen[beat.id]);
   if (at < 0 || (state.osCount || 0) < at + 1) return;
-  const beat = beats[at];
-  state.seen[beat.id] = true;
+  const dueBeat = beats[at];
+  state.seen[dueBeat.id] = true;
   await eventScreen(state, osBeatPage(state, at + 1));
-  osBeatNews(state, beat.news);
-  tl(state, 'public', beat.title);
+  osBeatNews(state, dueBeat.news);
+  tl(state, 'public', dueBeat.title);
   return true;
 }
 
@@ -524,7 +524,7 @@ export async function communityEvent(state, busy) {
 export async function secretEvent(state) {
   if (!SECRETS.length) return;
   if (state.secretCd > 0) { state.secretCd--; return; }
-  const pool = SECRETS.filter((e) => !state.seen[e.id] && (!e.cond || e.cond(state)));
+  const pool = SECRETS.filter((event) => !state.seen[event.id] && (!event.cond || event.cond(state)));
   if (!pool.length) return;
   const e = pick(pool);
   if (!chance(e.p || 0.25)) return;

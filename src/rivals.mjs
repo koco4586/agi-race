@@ -477,7 +477,7 @@ export function rivalPages(state) {
  */
 export async function rivalScreen(state) {
   if (AUTO || NOPAUSE) {
-    for (const page of rivalPages(state)) page.forEach((line) => out(line));
+    for (const pageLines of rivalPages(state)) pageLines.forEach((line) => out(line));
     flush();
     return;
   }

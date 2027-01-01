@@ -651,19 +651,19 @@ export async function paged(headLines, bodyLines, from = 0) {
     return;
   }
 
-  let pg = from;
+  let currentPage = from;
   for (;;) {
     syncW();                                   // 終端可能被拉大拉小，每次重算
     const per = Math.max(6, termRows() - headLines.length - 4);
     const total = Math.max(1, Math.ceil(body.length / per));
-    if (pg > total - 1) pg = total - 1;
-    if (pg < 0) pg = 0;
-    draw(pg, per);
+    if (currentPage > total - 1) currentPage = total - 1;
+    if (currentPage < 0) currentPage = 0;
+    draw(currentPage, per);
     if (total === 1) { await pause(); return; }
-    const direction = await pageKey(pg, total);
-    if (direction === 'prev') pg = Math.max(0, pg - 1);
-    else if (pg >= total - 1) return;
-    else pg = direction === 'next' ? pg + 1 : Infinity;
+    const direction = await pageKey(currentPage, total);
+    if (direction === 'prev') currentPage = Math.max(0, currentPage - 1);
+    else if (currentPage >= total - 1) return;
+    else currentPage = direction === 'next' ? currentPage + 1 : Infinity;
   }
 }
 

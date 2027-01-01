@@ -2,7 +2,7 @@
 /*
  * 文件裡產的區塊： node tools/doc-blocks.mjs [--write]
  *   一鍵檢查（tools/check.mjs）叫的就是這一支：「快的區塊與衝突記號」那一項比快的區塊（npm run check -- --fast 也跑），
- *   「慢的區塊」那一項在完整那一次比慢的區塊；--write 把比換成寫。單獨跑這一支只比快的區塊與整份產的檔，結束碼 0／1，旗標打錯 2。
+ *   「慢的區塊」那一項在完整那一次比慢的區塊；--write 把比換成寫。單獨跑這一支只比快的區塊與整份產的檔，exit code 0／1，旗標打錯 2。
  *
  * 文件裡數得出來、量得出來的數，手寫的會鏽：加了一支檔、多了一則內容、多了一條測試、動了模擬，沒有人記得回去改那一句。
  * 這種數由這一支產，整段寫進文件。區塊前後各一行 HTML 註解，畫出來看不到，記號各自一行：
@@ -18,8 +18,8 @@
  *         小事件與金框畫出來的版面、傳奇人物頁幾行幾字、--audit 取樣的業界動態幾則幾行），載入 src/ 的模組去數，
  *         在另開的子行程裡數（下面「內容的個數」那一段）；
  *         README「玩法」那一節的一幀第一季的畫面，tools/first-quarter.mjs 在它自己另開的子行程裡畫
- *   慢的  要跑過三層測試或模擬才量得到（三層條數、棘輪的實測、44 欄超寬的行、平衡三段、說明梯子的登場 cap）：只在完整那一次比。
- *         量的是一鍵檢查：測試那一項跑三層時順便收條數、棘輪與平衡三段（balance.test.mjs 跑的那三段），慢的區塊那一項跑
+ *   慢的  要跑過三層測試或模擬才量得到（三層條數、44 欄超寬的行、平衡三段、說明梯子的登場 cap）：只在完整那一次比。
+ *         量的是一鍵檢查：測試那一項跑三層時順便收條數與平衡三段（balance.test.mjs 跑的那三段），慢的區塊那一項跑
  *         tools/debut.mjs 與 --audit --cols 46，量到的交給 docBlocks({ slow })。這一支自己不跑模擬、不跑測試
  *
  * 整份產的檔在 FILES：不能夾記號、整份由這一支產的。那一幀第一季的畫面的圖（docs/first-quarter.svg）是快的；平衡的區間
@@ -146,7 +146,7 @@ export function testNames(src) {
  *   規矩「名」：這一支是家，整支都檢查它。
  *   規矩「名」：家在 debt-before-reveal.test.mjs，這一支檢查它的是 B2（為什麼在這裡，一句）。
  * 程式只比對得到這三種，照規矩名聚成一張表；括號裡是給人讀的說明，照抄進表。「整支都檢查它」是家裡每一條都檢查這一條規矩、
- * 不一條一條點代號（棘輪不編號，點不到），表上寫「整支」。每一頁都要符合的性質（寬度、行數）沒有家，不寫這一行。
+ * 不一條一條列代號，表上寫「整支」。每一頁都要符合的性質（寬度、行數）沒有家，不寫這一行。
  * 註解裡一行的開頭是「規矩「」就要是這三種之一：形狀不對、寫在檔頭以外（第一個 test( 或 describe( 之後）、
  * 點的代號在那一支的測試名裡找不到、寫「整支都檢查它」的那一支一條測試都沒有、家那一支不在或沒寫它是家、
  * 一條規矩兩個家，這一塊都不產，訊息印出是哪一支第幾行。
@@ -281,7 +281,7 @@ function rules() {
  *   三、src/ 底下每一個模組都載入，數 count（換字的表、帶 decide／until／after 的、考據、氛圍新聞分格、版面、人物頁、業界動態取樣）
  * src/ 有一個模組載不起來（語法錯、import 的名字不見了、頂層丟錯），內容的個數全部不比：缺了那一個，別的數也可能是殘的。
  * 一列數不出來（匯出的名字不見了、形狀不對、數到的不是數），那一列所在的那一塊不比。兩種都印出是哪一個模組或哪一列。
- * 子行程印的只准是那一份 JSON：多印了字、結束碼不是 0、超過 COUNT_TIMEOUT，內容的個數全部不比。
+ * 子行程印的只准是那一份 JSON：多印了字、exit code 不是 0、超過 COUNT_TIMEOUT，內容的個數全部不比。
  */
 
 /* 讀一個匯出：沒有這個名字、或形狀不對，丟錯並印出是哪一個模組的哪一個名字 */
@@ -701,7 +701,7 @@ function contentCounts() {
   const first = (text) => text.trim().split(LF)[0].slice(0, 120);
   const fail = (text) => ({ rows: Object.create(null), loads: [text] });
   if (r.error) return fail('數內容的子行程沒跑完（' + COUNT_TIMEOUT / 1000 + ' 秒內）：' + r.error.message);
-  if (r.status !== 0) return fail('數內容的子行程結束碼 ' + r.status + '：' + first(stderr || stdout));
+  if (r.status !== 0) return fail('數內容的子行程 exit code ' + r.status + '：' + first(stderr || stdout));
   if (stderr) return fail('載入 src/ 的時候印了東西到 stderr：「' + first(stderr) + '」（載入不准印東西）');
   try {
     return JSON.parse(stdout);
@@ -750,23 +750,6 @@ function testCounts(counts) {
     '|---|---:|',
     ...LAYERS.map((layer) => '| ' + code('test/' + layer + '/') + ' | ' + counts[layer] + ' |'),
     '| 合計（`npm test`） | ' + total + ' |',
-  ];
-}
-
-/* style.test.mjs 的兩條棘輪：各用 t.diagnostic 印「棘輪「超過 120 欄的程式碼行」上限 N 實測 N」，測試那一項從 tap 收，
-   鍵是引號裡的名字。棘輪不編號，名字寫的就是它數什麼，跟那兩條印的一字不差。
-   這裡列的就是該收到的那幾個：少了一個（diagnostic 被拿掉或改了字）就不產，免得那一列安靜地消失 */
-const RATCHETS = ['沒有緊鄰說明的頂層匯出', '超過 120 欄的程式碼行'];
-function ratchets(seen) {
-  const miss = RATCHETS.filter((name) => !Object.hasOwn(seen, name));
-  if (miss.length) {
-    throw new Error('test/contract/style.test.mjs 沒印' + miss.map((name) => '「' + name + '」').join('、')
-      + '的實測（t.diagnostic 印的「棘輪「' + miss[0] + '」上限 N 實測 N」那一行；字改了也算沒印）');
-  }
-  return [
-    '| 棘輪（`style.test.mjs`） | 上限（`BASE`） | 實測 |',
-    '|---|---:|---:|',
-    ...RATCHETS.map((name) => '| ' + name + ' | ' + seen[name].base + ' | ' + seen[name].now + ' |'),
   ];
 }
 
@@ -914,7 +897,6 @@ const BLOCKS = {
   'first-quarter': { doc: 'README.md', what: '玩法那一幀第一季的畫面的文字版，tools/first-quarter.mjs 畫的', against: '遊戲畫的',
     make: (ctx) => ['```', ...ctx.frame().text, '```'] },
   tests:{ doc: 'MAINTENANCE.md', slow: 'tests', what: '三層各幾條', make: testCounts },
-  ratchets: { doc: 'MAINTENANCE.md', slow: 'ratchets', what: 'style.test.mjs 棘輪的上限與實測', make: ratchets },
   audit46: { doc: 'MAINTENANCE.md', slow: 'audit46', what: '44 欄 --audit 第一行的超寬行數', make: audit46 },
   balance: { doc: 'MAINTENANCE.md', slow: 'balance', what: '平衡三段的十個數字、合併與離界', make: balance },
   debut: { doc: 'ADDING-CONTENT.md', slow: 'debut', what: '說明梯子的登場 cap，tools/debut.mjs 量的', make: debutTable },
@@ -965,7 +947,7 @@ function parse(doc, text) {
 /*
  * 比對或寫回：回傳 { ok, note, detail }，跟一鍵檢查每一項同一個形狀。
  * 不帶 slow：只處理快的區塊、快的整份產的檔與核數的句子（慢的照樣核記號，內容不比）；內容的個數與那一幀第一季的畫面在這時候各開一個子行程。
- * 帶 slow（{ tests, ratchets, audit46, balance, debut, bands, why }，量不到的那一份是 null，why 寫為什麼）：只處理慢的區塊與慢的整份產的檔；
+ * 帶 slow（{ tests, audit46, balance, debut, bands, why }，量不到的那一份是 null，why 寫為什麼）：只處理慢的區塊與慢的整份產的檔；
  * 量不到的那一塊不比、不寫，ok 為假。
  * write 為真：記號都對、名字都在 BLOCKS 裡，就把不一樣的區塊整段換掉、寫回那一份文件
  */

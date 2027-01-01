@@ -60,7 +60,7 @@ describe('--sim 與 playBatch 是同一批場次', () => {
   test('tools/balance.mjs --json 印的十個數字，等於 playBatch 跑同一批種子算出來的', async () => {
     const r = spawnSync(process.execPath, ['tools/balance.mjs', '--json', '--n', '3', '--seed', '5'],
       { cwd: fileURLToPath(ROOT), encoding: 'utf8' });
-    assert.equal(r.status, 0, `tools/balance.mjs 的結束碼該是 0，實際是 ${r.status}：${r.stderr}`);
+    assert.equal(r.status, 0, `tools/balance.mjs 的 exit code 該是 0，實際是 ${r.status}：${r.stderr}`);
     assert.deepEqual(JSON.parse(r.stdout), tenNumbers(await playBatch(3, 5), 5),
       '種子 5～7 那三場，tools/balance.mjs 印的跟 playBatch 算的不一樣');
   });

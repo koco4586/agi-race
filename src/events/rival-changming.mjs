@@ -13,12 +13,12 @@ import { SG1_CAP, SG1_STAGE, SG1_TURN, SG2_STAGE, SG2_TURN } from '../storylines
  * events/rival-events.mjs 把四家的檔組成讀者讀的名字；一格的欄位（co、lvl、n、when、accept）說明在那一檔的檔頭。
  */
 
-/* 長明第三級的閘：當季領先長明（玩家能力減長明能力）至少這麼多；rivals.mjs 的 THRESH 拿它當長明第三級的門檻。 */
+/** 長明第三級的閘：當季領先長明（玩家能力減長明能力）至少這麼多；rivals.mjs 的 THRESH 拿它當長明第三級的門檻。 */
 export const CM_L3_LEAD = 31;
 /* 長明第三級的閘：最早第幾季。 */
 const CM_L3_TURN = 35;
 
-/*
+/**
  * 玩家這一刻領先長明多少（玩家能力減長明能力，落後是負的），讀的時候現算、不記在 state。
  * 第三級那道閘讀它；rivals.mjs 的 relScore 也拿它當長明的分數：分數與閘都是驅動器演格那一刻的領先。
  */
@@ -70,7 +70,7 @@ const deal = (mine, theirs, rash, cut) => {
  */
 const CM_CUT = { l2: 0.1, visit1: 0.06, visit2: 0.04, l3: 0.18 };
 
-/*
+/**
  * 升級格：第一到第三級各一格，照 co ＋ lvl 比對。三級來的是同一個人（許知行），第一級三十一歲，
  * 第二、三級的年紀照 ageWords 算；state.relAt.changming[1] 不在的時候（--audit 的探針）不印年紀那一句。
  * 三格都分兩版：state.reckless 是 true 的局（沒有對齊與可解釋性團隊的玩家）演另一版，兩版共用的行不包 echo。
@@ -261,7 +261,7 @@ export const CHANGMING_EVENTS = [
   },
 ];
 
-/*
+/**
  * 拜訪格：停在第二級時第一、二次來訪各一格，照 co ＋ n 比對。第一次來的是長明的驗收組，第二次是許知行自己，
  * 帶來的配額是第一次的一半。第一次分兩版：state.reckless 是 true 的局，驗收組不來看做法，先把配額與樣本送來。
  * 選項的 fx 是這一次來訪的交易（deal；不交易的那一項是空宣告）、hint 是選單上那一行的說明、mark 是空陣列；
@@ -382,10 +382,10 @@ export const CHANGMING_VISITS = [
   },
 ];
 
-/* 這一家的升級格與拜訪格掛的後續，鍵等於 id。目前沒有。 */
+/** 這一家的升級格與拜訪格掛的後續，鍵等於 id。目前沒有。 */
 export const CHANGMING_FOLLOWUPS = Object.create(null);
 
-/*
+/**
  * 對手動態四層，索引是 state.rel 的 0~3：第零層是開局那一級印的，第一～三層是走到那一級之後印的。
  * 每一句是接在家名後面的述語：季度結算頁印「家名 句子」，對手頁印「· 句子」。
  * 第三層的兩句對兩版第三級（派人去修、派人去合訓）都成立。
@@ -417,7 +417,7 @@ export const CHANGMING_NEWS = [
   ],
 ];
 
-/*
+/**
  * 結算頁的段落，每一格是段落陣列，'' 是一行空行。一段可以是 (state) => 字串（照局面分支的那一句：
  * 讀 memory.mjs 的 did 那一型、不寫、不抽亂數），aftermath.mjs 的 prose() 照那一局解。
  * 帳（升到第三級那一季、交換幾次、雙方各給了什麼）由 aftermath.mjs 接在第三級那一段後面印，段落裡不重複。

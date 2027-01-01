@@ -10,6 +10,7 @@ import { ACTION_EXPORT } from './takeoff.mjs';
  * 全球監管管得到轄區裡的公司，管不到不在監管裡的國家級計畫。
  * 你們踩煞車，它就加速 —— 這是「把監管開到底」這條路的代價。
  */
+/** 回傳曙光計畫在開局時的狀態，newGame 放進 state.dawn。diff 是 DIFFS 裡的一種難度，推進速度 base 乘上它的 agg。 */
 export function newDawn(diff) {
   return {
     name: '曙光計畫',
@@ -20,7 +21,7 @@ export function newDawn(diff) {
   };
 }
 
-/*
+/**
  * 揭露之後的業界動態，每一句接在名字後面。any 不看等級；tiers 照它自己的能力等級（levelOf）分三層：
  * L4～5、L6～7、L8 以上。抽的時候該層併在 any 後面一次抽一句，L4 以下只有 any。
  */
@@ -53,6 +54,10 @@ export const DAWN_NEWS = {
   ],
 };
 
+/**
+ * 曙光計畫的這一季，gameLoop 每季呼叫一次：加能力與對齊；能力超過 20 或全球監管超過 48，就記成揭露了。
+ * 揭露之後每季抽一次，22% 抽中：全球監管減 1～4、民意減 2；第一份簡報演過、而且還有沒念過的句子，就再推一則它的新聞。
+ */
 export function tickDawn(state) {
   const st = state.dawn;
   // 它不受國際監管拘束；監管越緊，被綁住的那幾家越慢，它挖到的人與晶片就越多
@@ -79,7 +84,7 @@ export function tickDawn(state) {
   }
 }
 
-/*
+/**
  * 三份簡報裡跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 另有只有台北寫了的 statePlan。
  *   hearing   第三份簡報內文第一句（你們在哪裡被問的問題變了）
@@ -152,7 +157,7 @@ const accordShort = (state) => (credibility(state) >= 38 && levelOf(state.cap) <
 const accordCredShut = (state) => state.dawn.revealed && credibility(state) < 38 && state.accord < 100
   && !state.accordRefused && levelOf(state.cap) >= 4;
 
-/* 公信力把共管關在門外的那一頁（傳給 eventScreen 的物件）。只讀、不抽亂數；credDoorsEvent、--audit、--preview 共用 */
+/** 公信力把共管關在門外的那一頁（傳給 eventScreen 的物件）。只讀、不抽亂數；credDoorsEvent、--audit、--preview 共用 */
 export function credDoorsPage() {
   return {
     kicker: '公信力 · 三通沒有回的電話',
@@ -173,7 +178,7 @@ export function credDoorsPage() {
   };
 }
 
-/*
+/**
  * 季末的掛鉤（loop.mjs 在這一季結算完、夾過值之後叫）：accordCredShut 成立、state.seen.cred_doors 還沒記，
  * 就記下來、演那一頁 —— 一場一次。選單上的共管原本在、這一季消失，或者揭露與 L4 都到了卻一直沒出現，都是這一刻。
  * 只寫 state.seen.cred_doors；不抽亂數、不推新聞、不寫時間線。演了回 true，沒演回 false（loop.mjs 不讀，測試讀）。
@@ -185,7 +190,7 @@ export async function credDoorsEvent(state) {
   return true;
 }
 
-/*
+/**
  * 第 lvl 份簡報的整頁（傳給 eventScreen 的那個物件）。只讀 state、不抽亂數，
  * dawnReport 與 --audit / --preview 都走這一支，量到的才是遊戲裡那一頁。
  *
@@ -220,14 +225,14 @@ export function dawnReportPage(state, lvl, ledger) {
       crimson: true,
     };
   }
-  const line = ledger === undefined ? dawnLedger(state, lvl) : ledger;
+  const ledgerLine = ledger === undefined ? dawnLedger(state, lvl) : ledger;
   return {
     kicker: '國家計畫 · ' + st.name + '　能力 ' + round1(st.cap) + '（' + LEVELS[levelOf(st.cap)].n + '）',
     title: reportTitle(state, report),
     body: report.b,
     fx: lvl === 2
-      ? [line + '（各國的審議，第一次把「有一方不受管」寫進了反對意見）']
-      : [line],
+      ? [ledgerLine + '（各國的審議，第一次把「有一方不受管」寫進了反對意見）']
+      : [ledgerLine],
     color: C.Red,
   };
 }
@@ -246,6 +251,10 @@ function dawnLedger(state, lvl) {
   return measuredLedger(after, dawnKeys(lvl), state);
 }
 
+/**
+ * 曙光計畫的簡報頁，gameLoop 每季呼叫一次：揭露之後一份，它的能力超過 34、超過 62 再各一份，每份一局演一次。
+ * 演第二份時民意與全球監管下降，演第三份時全球監管與董事會信心下降。
+ */
 export async function dawnReport(state) {
   const st = state.dawn;
   if (!st.revealed) return;
@@ -260,6 +269,11 @@ export async function dawnReport(state) {
   clampAll(state);
 }
 
+/**
+ * 曙光計畫先抵達 AGI 的那個結局：標題、顏色與本文，registry.mjs 放進 ENDINGS.AUTHORITARIAN。
+ * 第 41 條送了曙光計畫的通報、通報是真的而玩家沒有授權暫停（state.dawn.pendingDoom），也走到這個結局，
+ * 這時 showEnding 改印 heldBody。
+ */
 export const ENDING_AUTHORITARIAN = {
   title: '曙光',
   color: C.Red,

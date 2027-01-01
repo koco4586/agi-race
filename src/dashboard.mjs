@@ -34,11 +34,12 @@ function moneyRow(state) {
          (state.money < trainPrice(state) ? C.Red : C.Grn) + padL(usdDown(state.money), 7) + C.reset +
          C.gray + '   算力 ' + C.reset + padL(round0(state.compute), 3) +
          C.gray + '   人才 ' + C.reset + padL(round0(state.talent), 3) +
-         C.gray + '   董事會 ' + C.reset + (state.board < 30 ? C.Red : state.board < 55 ? C.Yel : C.Grn) + padL(round0(state.board), 3) + C.reset +
+         C.gray + '   董事會 ' + C.reset +
+         (state.board < 30 ? C.Red : state.board < 55 ? C.Yel : C.Grn) + padL(round0(state.board), 3) + C.reset +
          (state.patron ? C.gold + '   ◈ 磐石' + C.reset : '');
 }
 
-/*
+/**
  * 儀表板第二行營收那一欄：名字與印的數一起挑（照它真正算的東西叫）。economy.mjs 的 revQ 是
  * 最近四季全部營收（授權收入加推出產品的一次性進帳）的平均；名字寫平均的印 revQ 本身（REV_TIMES 1，一季的量），
  * 寫近四季的印 revQ 乘四（REV_TIMES 4，近四季合計）。只動畫面。估值不讀 revQ：它的營收那一塊是另一個近四季平均
@@ -123,7 +124,7 @@ function trustRow(state) {
          (state.coverups > 0 ? C.gray + '    未爆彈 ' + C.Red + state.coverups + C.reset : '');
 }
 
-/*
+/**
  * 團隊道德壓力（derive.mjs 的 strainOf）落在第幾檔：0 是 1.6 以下（穩定）、1 是 3 以下（有人在私下討論）、2 是以上
  * （隨時會有人遞辭呈）。儀表板團隊那一行與名冊頁（roster.mjs 的 rosterScreen）讀同一支，同一個壓力兩處印同一檔；
  * 離職的骰子第 1 檔起才擲（roster.mjs 的 checkDefection）—— 玩家在選單上看得到警告，才會有人走
@@ -178,7 +179,7 @@ function compactRivals(state) {
   return '  ' + C.gray + '對手 ' + C.reset + fit(parts.join(C.gray + ' · ' + C.reset), screenW - 8);
 }
 
-/*
+/**
  * 一家對手的能力長條、能力值、對齊值與落差（能力減對齊，跟你自己那一格一樣夾 0、照 gapTint 上色、數字補到 4 欄），
  * 最寬 shortBarWidth() + 27 欄（落差到三位數再多一欄）。儀表板的對手清單與 rivals.mjs 的對手頁共用。
  * 對齊與落差跟你自己那一格同一套閘：對齊等它的解說頁（alignShown）、落差等 L2（riskShown），
@@ -191,7 +192,7 @@ export function rivalGauge(rival, state) {
          (riskShown(state) ? C.gray + '  落差 ' + gapTint(gap) + padL(round1(gap), 4) : '') + C.reset;
 }
 
-/*
+/**
  * 聯合監測那一格：簽約中、那一家還活著，印「監測 」接它風險等級的字，字帶等級的顏色（derive.mjs 的 riskWord，
  * 跟玩家自己的風險那一格同一套），不印數字；沒簽約或解散回空字串。儀表板的對手清單與 rivals.mjs 的對手頁共用。
  */
@@ -201,7 +202,7 @@ export function monitorCell(state, rival) {
   return C.gray + '監測 ' + C.reset + tint + word + C.reset;
 }
 
-/*
+/**
  * 曙光計畫的能力長條、能力值，後面接 cell（聯合監測那一格，dawnCell）；cell 是空字串接「不受國際監管拘束」。
  * 最寬 shortBarWidth() + 24 欄。儀表板與 rivals.mjs 的對手頁共用。
  */
@@ -210,7 +211,7 @@ export function dawnGauge(dawn, cell = '') {
          C.gray + '  ' + (cell || C.Red + '不受國際監管拘束') + C.reset;
 }
 
-/*
+/**
  * 曙光計畫的聯合監測那一格：在監測裡（derive.mjs 的 dawnWatched）印「監測 」接 dawnRisk 等級的字，字帶等級的顏色
  * （跟 monitorCell 同一套），不印數字；不在監測裡回空字串。儀表板的對手清單與 rivals.mjs 的對手頁共用。
  */
@@ -244,7 +245,7 @@ function rivalRows(state) {
   return rows;
 }
 
-/*
+/**
  * 三行狀態條：事件頁、名冊、子選單用這個，把垂直空間留給內容。
  * 風險那一個字讀畫的這一刻現算的（derive.mjs 的 riskOf），跟同一條上的能力、對齊、就緒同一刻；state.risk 是這一季
  * 某幾步記下的（loop.mjs 叫 recomputeRisk），之後的事件與里程碑改了落差或安全債，它要到下一次記才跟上。
@@ -295,7 +296,7 @@ export function statusStrip(state) {
     rule()];
 }
 
-/*
+/**
  * 完整儀表板。budget 是可用行數：超過時會依優先序由低到高丟掉次要資訊，
  * 確保最重要的（能力／對齊／即時回饋）永遠留在畫面上。
  */

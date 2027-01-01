@@ -43,7 +43,7 @@ async function titleScreen() {
   return picked;
 }
 
-/*
+/**
  * 難度選單的四個選項：label 是難度名、value 是 DIFFS 的 key，
  * hint 照那個難度的 tone 上色（見 state.mjs 的 DIFFS）。
  * tone 是空字串的那一句以 C.reset 開頭 —— 不帶碼的話，select() 會把它染成外層的灰或青。
@@ -56,7 +56,7 @@ export function difficultyItems() {
   }));
 }
 
-/*
+/**
  * 開局選單的四個選項：label、tag 照 COMPANIES，value 是索引。帶 hint 的格（開源那一格、台北與國防部）照它的 tone 上色，
  * 跟 difficultyItems() 同一型；沒有 hint 的格名字右邊空著。--audit 的開局選單讀同一份。
  */
@@ -143,7 +143,8 @@ async function displaySettings() {
           hint: C.gray + (SAFE ? '你的終端似乎沒問題' : '如果上面有折行或沒切齊，選這個') + C.reset,
           tag: 'ASCII 相容模式會把畫線與圖示換成必定佔一欄的符號，犧牲一點美觀換取正確對齊。',
           value: 'toggle' },
-        { label: '就這樣，返回', value: 'back' },
+        { label: '就這樣，返回',
+          value: 'back' },
       ],
     });
     if (picked === 'toggle') setSafe(!SAFE);
@@ -151,6 +152,7 @@ async function displaySettings() {
   }
 }
 
+/** 遊戲的進入點，由 agi-race.mjs 呼叫。有 --sim 就只跑模擬；沒有就從標題畫面開始，一局接一局，直到玩家選離開。 */
 export async function main() {
   if (AUTO) return runSims();
   initInput();

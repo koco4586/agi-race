@@ -16,7 +16,7 @@ import { tl } from '../timeline.mjs';
 /* 她在會議室裡說的那一句：名冊上的台詞，也是請她來之後那一頁的最後一行 */
 const REID_LINE = '「我不是回來幫你們跑得更快的。我是回來確保有人在終點等著。」';
 
-/* 瑞德：名冊上的那一筆（收下時整份推進 state.staff）與她那一頁的字 */
+/** 瑞德：名冊上的那一筆（收下時整份推進 state.staff）與她那一頁的字 */
 export const REID = {
   id: 'reid', name: '艾芙琳·瑞德', honor: '這個領域的奠基者之一',
   tier: 5, ethic: 3, cap: 0.20, align: 0.26, debtCut: 6, voice: 0.40, talent: 15,
@@ -87,7 +87,7 @@ export const reidReady = (state) => !(state.cap < 28)
   && !((state.lostStaff || []).length > 0)
   && !(virtueScore(state) < 12);
 
-/*
+/**
  * 每季一開頭記條件成立（名額滿、turn 16 之前照記，結局頁讀），然後才是來過沒有、季數、名額與機率。
  * 機率過了先演抉擇頁（personAsk），不請她就記時間線、演婉拒頁，什麼數字都不動；請她來才入隊、跑能力與對齊那一段。
  */

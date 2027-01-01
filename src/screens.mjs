@@ -5,7 +5,7 @@ import { bodyRows, C, refRows, round0, screenW, syncW, termRows, wrap, wrapRows 
 import { statusStrip } from './dashboard.mjs';
 import { gameDate, readiness } from './derive.mjs';
 
-/*
+/**
  * 業界動態的一則 → 渲染好的行。
  *
  * 前綴「   · 」佔 5 欄，右邊留白跟其他敘事對齊（最右一欄是 screenW - 3），
@@ -22,7 +22,7 @@ export function newsRows(newsItem, width) {
   return [('   ' + C.gray + '· ' + C.reset + ls[0])].concat(ls.slice(1).map((line) => '     ' + line));
 }
 
-/*
+/**
  * 結算那幾行一定要走這裡折。`out('   ' + line)` 直接印是不折行的，out() 也不會
  * 幫你折 —— 實測最寬的一條 141 欄，80 欄終端上有 35 條會被終端硬折；
  * 每多一行，paint() 就從**最上面**砍一行，先消失的是儀表板。
@@ -33,7 +33,7 @@ export function logRows(line, width) {
   return [('   ' + ls[0])].concat(ls.slice(1).map((rest) => '     ' + rest));
 }
 
-/*
+/**
  * 虛構聲明的那一行：三格縮排，預設白字。整頁的畫面畫到真實人物的虛構情節或台詞時印白字 ——
  * 事件頁（eventLines 與 events.mjs 的 choiceEvent）、名冊頁的顧問段（roster.mjs）、結局頁念到真人那一段（missed.mjs）；
  * 季報的業界動態有帶 real 的新聞時，第一則帶 real 的那一則前面印灰字（reportScreen）。
@@ -41,7 +41,7 @@ export function logRows(line, width) {
 export const fictionRow = (tint = C.Wht) => '   ' + tint + FICTION_LINE + C.reset;
 
 /* ═══════════ 畫面：事件 / 結算 ═══════════ */
-/*
+/**
  * 一則事件的敘事段落可以是一個陣列，也可以是 `(state, data) => 陣列` ——
  * 寫成函式的那些會依「玩家之前選過什麼」改寫自己（memory.mjs 的 echo）。
  *
@@ -57,7 +57,7 @@ export const fictionRow = (tint = C.Wht) => '   ' + tint + FICTION_LINE + C.rese
 export const bodyOf = (body, state, data) =>
   (typeof body === 'function' ? body(state, data) : body) || [];
 
-/*
+/**
  * 一則事件的敘事行。抽出來是因為有第二個呼叫端：事故要把敘事掛在
  * 「你要怎麼處理？」那個選單的上面，而不是自己再畫一頁。
  * 版面只有這一份 —— 兩邊各寫一次就會漂開。
@@ -100,11 +100,15 @@ export function eventLines(e, state, data, infoPage) {
   return lines;
 }
 
+/**
+ * 畫一頁沒有選項的事件，上面接狀態條，等玩家翻完。e 是那一頁的資料：kicker、title、body、fx、ref、color 等；
+ * body 是函式的話，data 會當第二個參數傳進去。
+ */
 export async function eventScreen(state, e, data) {
   await paged(statusStrip(state), eventLines(e, state, data, true));
 }
 
-/*
+/**
  * 人物抉擇頁的兩個選項，說明文字（tag）折成多行、整句印出來：menuLines 每一行說明 fit 在 screenW - 8，
  * 所以照這個寬度 wrap 就一個字都不截。兩項都只有一行就原樣回傳（tag 照舊是字串）。
  * menuLines 把多行說明的最後一行當「翻轉」那一行加粗，這一頁的說明沒有翻轉：折成陣列的時候兩項最後各補
@@ -116,7 +120,7 @@ export function askItems(items) {
   return items.map((item, i) => ({ ...item, tag: [...rows[i], ''] }));
 }
 
-/*
+/**
  * 人物到來的抉擇頁（legends.mjs 的 personAsk 叫它）：e 是傳給 eventLines 的物件、不帶 fx，items 先過 askItems。
  * 照 storylines/accord.mjs 的 jointHaltEvent 畫：狀態列接內文，整頁放不下就先翻內文，選單上方只留 kicker 與框；
  * 放不放得下把說明文字的行數算進去（menuBodyH）。選單沒有 policy、沒有 good，選項頁按 ← 回內文。
@@ -155,6 +159,10 @@ function repriceTakeoffWarn(state) {
   state.news[at] = line.slice(0, from + READY_AT.length) + round0(readiness(state) * 100) + line.slice(to);
 }
 
+/**
+ * 畫結算頁：先印 state.log，再印業界動態 state.news，然後把兩個都清空；兩個本來就是空的，就不畫這一頁。
+ * title 不給就印「2026 年 Q1 季度結算」這一種標題。
+ */
 export async function reportScreen(state, title) {
   if (!state.log.length && !state.news.length) return;
   repriceTakeoffWarn(state);

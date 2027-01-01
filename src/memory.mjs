@@ -35,6 +35,7 @@ const TRAITS = [
   { key: 'quiet',  n: '按兵不動',   d: '什麼都沒做。那也是一個決定' },
 ];
 
+/** 側寫的鍵 → 印在畫面上的名字，例如 open 是「攤開來講」。 */
 export const TRAIT_N = Object.fromEntries(TRAITS.map((trait) => [trait.key, trait.n]));
 
 /* ── 從原始碼讀出這個選項到底做了什麼 ──
@@ -63,7 +64,7 @@ function signOf(decl, k) {
 
 const CACHE = new WeakMap();
 
-/*
+/**
  * 九條規則只寫一次，上下方向從哪裡來才是分岔的地方：
  *
  *   effect() 的宣告   直接讀 fx.decl —— 側寫本來就該從宣告讀
@@ -106,7 +107,8 @@ export function marksOf(opt) {
   return marks;
 }
 
-/* ── 記下來 ──
+/**
+ * ── 記下來 ──
  * choiceEvent 會對每一個有選擇的事件呼叫這個，所以走 opts 的選項自動全覆蓋。
  * 用 select 自己做抉擇的大場面（磐石、Χρησμός、星際之門、兩個抉擇型金框…）
  * 在決定的那一行手動補一次。
@@ -132,10 +134,16 @@ export function remember(state, kind, id, idx, opt, title) {
  * 否則當下這一個選擇會把自己算進去。
  */
 const SNAP = ['trust', 'board', 'talent', 'debt'];
+/** 記下信任、董事會信心、人才與安全債現在的值。跑選項的效果之前先記一份，weighOutcome 拿它算這個選項改了多少。 */
 export const snapshot = (state) => { const copy = {}; for (const k of SNAP) copy[k] = state[k]; return copy; };
 /* 那四欄在 clampAll 的定義域：bend 推出界的值，choiceEvent 隨後的那一次 clampAll 會收回這裡 */
 const DOMAIN = { trust: [0, 100], board: [0, 100], talent: [0, 100], debt: [0, Infinity] };
 
+/**
+ * 照玩家以前的側寫，放大或縮小這個選項剛造成的變化，直接改 state。例如「蓋起來」累積到五次之後，
+ * 「攤開來講」的選項加的信任會變少。prof 是選之前的側寫次數，before 是 snapshot() 記的那一份。
+ * 有話要印就回傳 { fx, why }：改了多少、為什麼；沒有就回傳 null。
+ */
 export function weighOutcome(state, opt, prof, before) {
   if (!opt || !before) return null;
   const marks = marksOf(opt);
@@ -154,13 +162,13 @@ export function weighOutcome(state, opt, prof, before) {
   const NM = { trust: '公眾信任', board: '董事會信心', talent: '人才', debt: '安全債' };
   /*
    * 印的是 clampAll 收完之後落地的差，不是放大的名目值：安全債 3.65 減到 0 再放大，落地的還是 -3.65。
-   * 放大整個被定義域截掉（落地的差跟 oldAndNewShift.d 印出來一樣）就不印這一行 —— 回 null，也不往下一支判，
+   * 放大整個被定義域截掉（落地的差跟 bendResult.d 印出來一樣）就不印這一行 —— 回 null，也不往下一支判，
    * state 跟印的時候一樣（bend 已經寫回去，clampAll 照收）。
    */
-  const said = (key, oldAndNewShift, why) => {
-    const nd = Math.min(DOMAIN[key][1], Math.max(DOMAIN[key][0], before[key] + oldAndNewShift.nd)) - before[key];
-    if (round1(nd) === round1(oldAndNewShift.d)) return null;
-    const fx = NM[key] + ' ' + (oldAndNewShift.d > 0 ? '+' : '') + round1(oldAndNewShift.d) +
+  const said = (key, bendResult, why) => {
+    const nd = Math.min(DOMAIN[key][1], Math.max(DOMAIN[key][0], before[key] + bendResult.nd)) - before[key];
+    if (round1(nd) === round1(bendResult.d)) return null;
+    const fx = NM[key] + ' ' + (bendResult.d > 0 ? '+' : '') + round1(bendResult.d) +
       ' → ' + (nd > 0 ? '+' : '') + round1(nd);
     return { fx, why };
   };
@@ -218,8 +226,10 @@ export function weighOutcome(state, opt, prof, before) {
  *
  * function 宣告在模組「實例化」階段就綁好了，早於任何模組本體執行，所以免疫。
  */
-/* 側寫要蓋掉能力分層之前的地板：太早的時候次數還沒累積，每個人看起來都一樣。
-   整個專案在 cap 軸上的七個切點之一（`--levels` 印得出來）。 */
+/**
+ * 側寫要蓋掉能力分層之前的地板：太早的時候次數還沒累積，每個人看起來都一樣。
+ * 整個專案在 cap 軸上的七個切點之一（`--levels` 印得出來）。
+ */
 export const MARK_FLOOR = 26;
 
 /*
@@ -254,6 +264,11 @@ function mixHash(text) {
   return (hash >>> 0) / 4294967296;
 }
 
+/**
+ * 做出一支函式，給行動選單上一項的說明（tag）用：傳 state 進去，照能力（state.cap）回傳 tiers 裡對應的那一層文案。
+ * 給了 marks，能力到 MARK_FLOOR、側寫的次數也夠的時候，大約一半的季改成回傳 marks 的文案。
+ * 同一季重複呼叫，回傳的都一樣。
+ */
 export function says(tiers, marks) {
   /* 每條梯子自己的鹽：同一季的十三項不會整排一起翻面。 */
   const salt = tiers.map(([, txt]) => txt[0]).join('');
@@ -283,7 +298,7 @@ export function says(tiers, marks) {
   return fn;
 }
 
-/*
+/**
  * says 的姊妹：照另一條進度條選層，不是照能力。
  *
  * 全球共管的說明本來就是一條談判的敘事弧（後渠道 → 框架草案 → 查核附件
@@ -305,12 +320,14 @@ export function saysOn(key, tiers) {
   return fn;
 }
 
+/** 記下玩家按了一次行動 id：state.acts[id] 加 1。讀回來用 actCount。 */
 export function rememberAction(state, id) {
   if (!state.acts) state.acts = {};
   state.acts[id] = (state.acts[id] || 0) + 1;
 }
 
 /* ── 讀回來 ── */
+/** 玩家在事件 id 那一頁選了第幾項，從 0 算起；沒碰過那一則就是 -1。 */
 export const chose = (state, id) => (state.chose && id in state.chose) ? state.chose[id] : -1;
 /*
  * 回聲裡的「那一次」離現在多久：ids 是那一則（或那幾則）事件的 id，讀 state.ledger 裡最近的那一筆。
@@ -318,6 +335,10 @@ export const chose = (state, id) => (state.chose && id in state.chose) ? state.c
  * 查不到那一筆回 fallback（原字）。只讀 state。
  */
 const AGO_NUM = ['', '', '兩', '三', '四', '五', '六', '七', '八', '九', '十'];
+/**
+ * 玩家最近一次碰到 ids 這幾則事件是多久以前，回傳「上一季」「去年」這種字；沒碰過就回傳 fallback。
+ * ids 是一個事件 id，或 id 的陣列。
+ */
 export function agoOf(state, ids, fallback) {
   const list = [].concat(ids);
   const hit = (state.ledger || []).filter((one) => list.includes(one.id)).pop();
@@ -328,34 +349,42 @@ export function agoOf(state, ids, fallback) {
   const years = state.year - hit.y;
   return years <= 1 ? '去年' : (AGO_NUM[years] || '十幾') + '年前';
 }
-/* 一句字裡的 word（預設「去年」）換成 agoOf 那一段；表裡寫死的開局版也走它 */
+/** 一句字裡的 word（預設「去年」）換成 agoOf 那一段；表裡寫死的開局版也走它 */
 export const agoIn = (state, ids, text, word = '去年') => text.split(word).join(agoOf(state, ids, word));
+/** 事件 id 那一次，玩家選的是不是第 idx 個選項（從 0 算起）。沒碰過那一則就是 false。 */
 export const didChoose = (state, id, idx) => chose(state, id) === idx;
+/** 側寫 k 累積了幾次，沒有就是 0。k 是 TRAITS 的 key，例如 'cover'。 */
 export const markCount = (state, k) => (state.marks && state.marks[k]) || 0;
+/** 行動 id 這一局按過幾次，沒按過就是 0。 */
 export const actCount = (state, id) => (state.acts && state.acts[id]) || 0;
 
-/* 紅隊演練做過 times 次以上（state.acts.redteam，行動選單按下去才算）。寫到「你們的紅隊」的字照它印哪一句。只讀。 */
+/** 紅隊演練做過 times 次以上（state.acts.redteam，行動選單按下去才算）。寫到「你們的紅隊」的字照它印哪一句。只讀。 */
 export const rtDone = (state, times = 1) => actCount(state, 'redteam') >= times;
 
-/* 魯莽玩家的旗標從這個 state.turn 起算（結算頁的「第 N 季」是 turn + 1）。兩家對手最早讀這個旗標的格
-   演在 state.turn 13（三段 900 場量的），取前一個 turn；改對手的閘或內容池要重量。 */
+/**
+ * 魯莽玩家的旗標從這個 state.turn 起算（結算頁的「第 N 季」是 turn + 1）。兩家對手最早讀這個旗標的格
+ * 演在 state.turn 13（三段 900 場量的），取前一個 turn；改對手的閘或內容池要重量。
+ */
 export const RECKLESS_FROM = 12;
 
-/* 重算 state.reckless：state.turn 到了 RECKLESS_FROM、「對齊與可解釋性研究」一次都沒按過（state.acts.align）
-   就是 true。只寫這一個欄位、不抽亂數；loop.mjs 每季在行動結算之後呼叫，
-   events/rival-changming.mjs 與 rival-aurelian.mjs 的五格讀它。 */
+/**
+ * 重算 state.reckless：state.turn 到了 RECKLESS_FROM、「對齊與可解釋性研究」一次都沒按過（state.acts.align）
+ * 就是 true。只寫這一個欄位、不抽亂數；loop.mjs 每季在行動結算之後呼叫，
+ * events/rival-changming.mjs 與 rival-aurelian.mjs 的五格讀它。
+ */
 export function recomputeReckless(state) {
   state.reckless = state.turn >= RECKLESS_FROM && actCount(state, 'align') === 0;
 }
 
-/* 你最像哪幾種人。回傳 [{key, n, v}]，由多到少 */
+/** 你最像哪幾種人。回傳 [{key, n, v}]，由多到少 */
 export function leaning(state, maxTraits) {
   const rows = TRAITS.map((trait) => ({ key: trait.key, n: trait.n, d: trait.d, v: markCount(state, trait.key) }))
     .filter((trait) => trait.v > 0).sort((left, right) => right.v - left.v);
   return maxTraits ? rows.slice(0, maxTraits) : rows;
 }
 
-/* 在敘事裡插一段「因為你當初那樣選」的條件段落。
+/**
+ * 在敘事裡插一段「因為你當初那樣選」的條件段落。
  *   b: (state) => ['第一段', ...echo(state, chose(state, 'night_logs') === 0, '你上次徹查過…')]
  *
  * 注意：JS 的參數是先求值再傳進來的，所以 ...lines 裡的運算式**不管條件成不成立都會跑**。
@@ -369,7 +398,7 @@ export const echo = (state, cond, ...lines) => {
   return lines;
 };
 
-/*
+/**
  * 玩家做過的事，一件一個鍵、一行讀 state（只讀、不寫、不抽亂數）。寫「你做過什麼」的句子要讀得到那件事：
  *   ...echo(state, did(state, 'haltUsed'), '…')　或　(state) => (did(state, 'lentName') ? '…' : '…')
  * 每一個鍵在開局的 state 是假、在做過那件事的 state 是真，讀的欄位是遊戲裡真的有人寫的那一個
@@ -404,16 +433,18 @@ export const DID = Object.assign(Object.create(null), {
   opposedFreeDriver: (state) => chose(state, 'hist2_free_driver') === 2,
 });
 
-/* 玩家做過 key 那件事沒有（DID 那一列）。查不到的鍵丟錯：打錯字要紅，安靜地回假的話那一句就再也印不出來 */
+/** 玩家做過 key 那件事沒有（DID 那一列）。查不到的鍵丟錯：打錯字要紅，安靜地回假的話那一句就再也印不出來 */
 export function did(state, key) {
   const read = DID[key];
   if (!read) throw new Error('did() 沒有列這件事：' + key);
   return read(state);
 }
 
-/* 結局要念出來的那幾次。
+/**
+ * 結局要念出來的那幾次。
  * 不是挑最戲劇化的，是挑最像你的 —— 帶著你主要性格的那些選擇，
- * 而且刻意攤在整條時間軸上，讓它讀起來是一條線，不是三件擠在一起的事。 */
+ * 而且刻意攤在整條時間軸上，讓它讀起來是一條線，不是三件擠在一起的事。
+ */
 export function recall(state, maxEntries) {
   const led = state.ledger || [];
   if (!led.length) return [];
@@ -432,6 +463,7 @@ export function recall(state, maxEntries) {
 
 
 /* ═══════════ 畫面：你做過的事 ═══════════ */
+/** 「你做過的事」那一頁：上面是每一種側寫幾次，下面列出每一次選擇，新的在前、可以翻頁。玩家選「返回」才結束。 */
 export async function memoryScreen(state) {
   syncW();
   const rows = (state.ledger || []).slice().reverse();

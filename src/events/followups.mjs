@@ -23,7 +23,7 @@ import { chainAgo, chainDate } from './event-pack-1.mjs';
  */
 const paidOf = (data) => (data && data.paid > 0 ? usd(data.paid) : '');
 
-/*
+/**
  * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部，另有只有台北寫了的
  * siteKicker、siteOffshore。選項的說明換字不在這裡，在那一項的 tagBy（town_deal_leaks 第 1 項；只有開源那一格，台北讀通用版）。
@@ -69,7 +69,7 @@ export const FOLLOWUP_ORIGIN_WORDS = Object.assign(Object.create(null), {
 /* FOLLOWUP_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。只讀 state.origin。 */
 const followupWord = (state, key) => (FOLLOWUP_ORIGIN_WORDS[state.origin] || {})[key];
 
-/*
+/**
  * 沒有選項的後續那一頁的 kicker（events.mjs 的 runPending 組頁時讀它，--audit 照同一個組法）：town_votes_yes 那一則
  * 照開局換成 votesKicker、offshore_site 那一則換成 siteKicker（只有台北），查不到讀原字；其餘讀那一則自己的 kicker。只讀 state.origin。
  */
@@ -78,6 +78,10 @@ export function followupKicker(state, entry) {
     || (entry === CHAIN_FOLLOWUPS.offshore_site && followupWord(state, 'siteKicker')) || entry.kicker;
 }
 
+/**
+ * 到期的後續要演的那一頁，鍵是排程時給的 id，runPending 用它查；查不到的 id 不演，也不報錯。
+ * 故事線、大事件、Jeff Dean 與對手的後續寫在各自的檔，由 registry.mjs 併進來。
+ */
 export const CHAIN_FOLLOWUPS = {
 
   /* ── 來自 lawsuit ─────────────────────────── */

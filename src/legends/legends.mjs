@@ -2,6 +2,7 @@ import { aff, C, chance, clamp, ramp, rand, randFloat, randInt, usd } from '../c
 import { accordPart, clampAll, credibility, debtShown, repriceRun, staffIncome } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
 import { askPage, eventScreen } from '../screens.mjs';
+import { nudgeAccord } from '../storylines/accord.mjs';
 import { tl } from '../timeline.mjs';
 
 /* ═══════════ 其他傳奇：不同的打法，會召來不同的人 ═══════════
@@ -20,6 +21,10 @@ import { tl } from '../timeline.mjs';
  * ref（三頁的考據行）與 fx（收下跑的效果：施加照抄原本那一份、只換回傳的字），沒帶就讀原本的。
  * 那一位也可以帶 swap（{ when, from, to }）：when(state) 成立的局，抉擇頁內文裡等於 from 的那一句換成 to（swapPage）。
  * 來過的（state.legendMet 記過，收或不收）這一局不再來，也不佔名額。
+ */
+/**
+ * 傳奇研究員，一位一個物件：m 是進名冊的那一筆；needs、want、p 決定他會不會來（帶 always 的讀 cond）；
+ * body 與 after 是到來那兩頁的內文；fx 是收下之後的效果。LEGENDS_EXTRA 與 REAL_LEGENDS 由 registry.mjs 接在後面。
  */
 export const LEGENDS = [
   {
@@ -40,7 +45,7 @@ export const LEGENDS = [
       const was = { accord: state.accord, trust: state.trust, reg: state.reg };
       state.dawn.base *= 0.68;
       state.cap += randFloat(0.9, 1.5); state.align += randFloat(10, 15);
-      state.accord = Math.max(state.accord, Math.min(96, state.accord + 12));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+      nudgeAccord(state, 12);
       state.trust += 8; state.reg += 4;
       return ['曙光計畫的推進速度下降約 32%、' + measuredLedger(state, Object.keys(was), was),
               '能力與對齊同步提升；你第一次知道對面真正的數字'];
@@ -249,7 +254,7 @@ export const LEGENDS = [
                          ramp(state.accord, 20, 90, 0.15)),
     p: 0.34,
     fx: (state) => {
-      state.accord = Math.max(state.accord, Math.min(96, state.accord + 10));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+      nudgeAccord(state, 10);
       const was = { trust: state.trust, reg: state.reg, mood: state.mood };
       state.reg += 6; state.trust += 10; state.mood += 5;
       return [accordPart(state, 10) + measuredLedger(state, Object.keys(was), was),
@@ -295,11 +300,11 @@ export const LEGENDS = [
   },
 ];
 
-/* always 級（彩虹）不計入上限 */
+/** always 級（彩虹）不計入上限 */
 export const legendCount = (state) =>
   Object.keys(state.legends).filter((k) => k !== 'jdean').length + (state.reid ? 1 : 0);
 
-/*
+/**
  * 從 member 現算出來的常駐效果 —— 目前只有每季津貼一項，因為只有它是金額。
  *
  * 它不能寫在 fx 的字串裡：fx 的回傳值會被 repriceRun 用 giftInflation 再乘一次，
@@ -373,7 +378,7 @@ export async function personPass(state, kind, name, e, who) {
   await eventScreen(state, passPage(e, who));
 }
 
-/*
+/**
  * 那一版帶 ahead（Halvorsen 台北版）、證明那一季領先一截的局（state.taipeiAhead）：內文與收下之後的第一句、
  * 收下那一項的說明換成 ahead 那三句，其餘照那一版。沒帶 ahead 或沒有領先一截回原本那一版。只讀 state
  */
@@ -382,7 +387,7 @@ export const aheadPage = (state, page) => (page.ahead && state.taipeiAhead
     take: { ...page.take, tag: page.ahead.tag } }
   : page);
 
-/*
+/**
  * 那一版帶 swap、而且 swap.when(state) 成立的局（Dean：Halvorsen 還在名冊上的局）：內文裡等於 swap.from
  * 的那一句換成 swap.to，其餘照那一版。沒帶 swap 或不成立回原本那一版。只讀 state；grantLegend 與 --audit 走它
  */
@@ -440,6 +445,11 @@ export async function grantLegend(state, legend) {
   });
 }
 
+/**
+ * 每季呼叫一次，最多來一位這一局還沒來過的傳奇。帶 always 的，條件成立就一定來；
+ * 其餘的要 state.turn 超過 8、收下的人數（legendCount）還不到 legendCap，再照 p 與 want 抽。
+ * Reid 不在 LEGENDS 裡，由 reid.mjs 的 checkLegend 處理。
+ */
 export async function checkOtherLegends(state) {
   noteReady(state);
   // 彩虹級：條件一成立就必定觸發，不受上限與機率影響；婉拒過（legendMet 記過）的這一局不再來

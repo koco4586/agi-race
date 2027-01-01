@@ -36,7 +36,7 @@ import { ACCORD_STAGES, PACT_EVENTS } from './storylines/accord.mjs';
 /** 第 i 場用的種子。 */
 export const simSeed = (i) => SIM_SEED + i;
 
-/*
+/**
  * 跑一場可重現的完整遊戲。
  *
  * `--sim` 與 test/helpers.mjs 的 playBatch() 共用這一支。兩邊各寫一份 play
@@ -71,7 +71,7 @@ const sumValues = (counts) => Object.values(counts).reduce((sum, count) => sum +
 const sumBy = (games, field) => games.reduce((sum, game) => sum + game[field], 0);
 const averageBy = (games, field) => sumBy(games, field) / games.length;
 
-/*
+/**
  * 分歧度：兩份分佈的總變異距離，0（一模一樣）到 100（完全不重疊）。
  *
  * 為什麼量這個而不是勝率：贏不了的遊戲不好玩，所以難度要做的事不是把你打死，
@@ -135,6 +135,7 @@ function traitShare(diag) {
     .map((k) => ({ k, n: TRAIT_N[k] || k, pct: marks[k] / tot * 100 }));
 }
 
+/** --sim 的進入點：--diff 選的每一個難度各跑 SIM_N 場，把統計印到終端。超過一個難度時，最後多印一張難度對照表。 */
 export async function runSims() {
   const keys = diffKeys(SIM_DIFF);
   if (SIM_DIFF && SIM_DIFF !== 'all' && !DIFFS[SIM_DIFF]) {
@@ -203,7 +204,7 @@ function reportDiffs(runs) {
   }
 }
 
-/*
+/**
  * 跑一批場次，回傳每一場的診斷資料。種子固定：第 i 場是 simSeed(i)。
  * 報表那一層讀的就是這一份，所以 `--sim` 的每一個數字都可以重跑出來。
  */
@@ -219,13 +220,23 @@ export async function simGames(dkey, gameCount) {
                 uTurn: state.unitedTurn || 0, halts: state.haltCount || 0,
                 pev: PACT_EVENTS.filter((e) => state.seen[e.id]).length,
                 astg: ACCORD_STAGES.filter((stage) => state.seen['accSt' + stage.at]).length,
-                lvAct: state.lvAct, acct: state.acct, qT: state.qTotal || 1, qTight: state.qTight || 0, qBroke: state.qBroke || 0, hist: HISTORICS.filter((historic) => state.seen[historic.id]).length,
+                lvAct: state.lvAct, acct: state.acct,
+                qT: state.qTotal || 1, qTight: state.qTight || 0, qBroke: state.qBroke || 0,
+                hist: HISTORICS.filter((historic) => state.seen[historic.id]).length,
                 opaque: !!state.seen.opaquePlan, dawn: !!state.seen.dawnContact,
                 sanjay: state.staff.some((member) => member.id === 'sanjay'),
                 lvQ: state.lvQ || {}, lvT: state.lvT || {},
                 dturn: state.deanJoinTurn || 0,
                 deanStay: state.staff.some((member) => member.id === 'jdean'),
-                grace: state.grace || 0, gdone: Object.keys(state.graceDone || {}).length, shield: state.graceShield, os: state.osCount || 0, jdean: !!state.legends.jdean, realLeg: state.staff.filter((member) => ['jdean','hinton','bengio','hassabis'].includes(member.id)).length, gift: state.cancerGift, patron: state.patron, legends: Object.keys(state.legends).length + (state.reid ? 1 : 0), endKey: key, endTurn: state.turn, oracle: state.oracle ? (state.oracleEarned ? 2 : 1) : 0, lv: state.myLevelAt, cap: state.cap, align: state.align, rival: Math.max(...state.rivals.map((rival) => rival.cap)),
+                grace: state.grace || 0, gdone: Object.keys(state.graceDone || {}).length, shield: state.graceShield,
+                os: state.osCount || 0, jdean: !!state.legends.jdean,
+                realLeg: state.staff
+                  .filter((member) => ['jdean','hinton','bengio','hassabis'].includes(member.id)).length,
+                gift: state.cancerGift, patron: state.patron,
+                legends: Object.keys(state.legends).length + (state.reid ? 1 : 0),
+                endKey: key, endTurn: state.turn, oracle: state.oracle ? (state.oracleEarned ? 2 : 1) : 0,
+                lv: state.myLevelAt, cap: state.cap, align: state.align,
+                rival: Math.max(...state.rivals.map((rival) => rival.cap)),
                 reg: state.reg, mood: state.mood, money: state.money,
                 val: valuation(state), board: state.board, inc: state.incidents,
                 /* 選擇的痕跡：marks 是九種傾向的側寫，acts 是每個行動按了幾次，

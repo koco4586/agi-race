@@ -18,7 +18,7 @@ import { C, displayWidth, fit, screenW, syncW, titleRule, wrapRows } from './cor
  * 人物頁照 REFS 的順序。排序只在畫的時候做，REFS 本身的順序不動。
  */
 
-/*
+/**
  * 現實的事一題一句正本：考據行、本文與這一頁的 d 寫同一件事的，都讀這裡。鍵是題目，值是那一句；
  * 有長短兩版的題目值是 { long, short }（long 接在考據行裡；short 是本文那一句，WHO 那一題是頭銜）。
  * 會變的事寫「至某日止」。內容裡用 fact(題目, 版本) 接，查不到就丟錯。這一張只檢查兩處不打架，考據行對不對是查證員的事；
@@ -47,7 +47,7 @@ export const FACTS = Object.assign(Object.create(null), {
   'lr-schedule': '它在訓練中途把學習率往上抬 —— 這種排程有人做過，但這一份沒有人看得懂。',
 });
 
-/* FACTS 那一題的正本：part 是長短兩版的 long 或 short（只有一版的題目不帶）；題目或版本查不到就丟錯 */
+/** FACTS 那一題的正本：part 是長短兩版的 long 或 short（只有一版的題目不帶）；題目或版本查不到就丟錯 */
 export function fact(key, part) {
   const one = FACTS[key];
   if (one === undefined) throw new Error('refs.mjs 的 FACTS 沒有這一題：' + key);
@@ -57,7 +57,7 @@ export function fact(key, part) {
   return one[part];
 }
 
-/* 考據頁的條目：一組一個分類，排法與兩層選單見本檔開頭那一段（FACTS 夾在中間，REFS 的 d 也讀它） */
+/** 考據頁的條目：一組一個分類，排法與兩層選單見本檔開頭那一段（FACTS 夾在中間，REFS 的 d 也讀它） */
 export const REFS = [
   { g: '起點', note: '所有東西都是從這幾篇長出來的。', items: [
     { t: 'Attention Is All You Need', by: 'Ashish Vaswani et al.', at: '2017 · NeurIPS', url: 'https://arxiv.org/abs/1706.03762', d: '提出 Transformer，拿掉了遞迴與卷積，只留下注意力機制。你的模型、對手的模型、那個國家計畫的模型，全部長在這篇上面。' },
@@ -354,7 +354,7 @@ export const REFS = [
   ]},
 ];
 
-/* 主題選單第一層的大類，照這個順序畫 */
+/** 主題選單第一層的大類，照這個順序畫 */
 export const SHELVES = [
   { name: '基礎與能力', note: '能力怎麼長出來，長到了哪裡。' },
   { name: '安全與對齊', note: '它做的是不是人要的，怎麼確認。' },
@@ -400,6 +400,7 @@ function refItems(grp) {
   return isPeople(grp) ? items : items.sort((one, other) => (yearOf(one) - yearOf(other)) || 0);
 }
 
+/** 「研究考據」的畫面：玩家選一個主題，列出那一組文獻，看完回到選單。在第一層選「返回」或按 q 才結束。 */
 export async function refsScreen() {
   syncW();
   let shelf = null;   // null 是第一層，否則是正在看的那個大類

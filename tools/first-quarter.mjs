@@ -78,7 +78,7 @@ function drawFrame() {
   });
   const first = (text) => String(text || '').trim().split(LF)[0].slice(0, 120);
   if (r.error) throw new Error('畫那一幀的子行程沒跑完（' + FRAME_TIMEOUT / 1000 + ' 秒內）：' + r.error.message);
-  if (r.status !== 0) throw new Error('畫那一幀的子行程結束碼 ' + r.status + '：' + first(r.stderr || r.stdout));
+  if (r.status !== 0) throw new Error('畫那一幀的子行程 exit code ' + r.status + '：' + first(r.stderr || r.stdout));
   if (String(r.stderr || '').trim()) throw new Error('畫那一幀的時候印了東西到 stderr：「' + first(r.stderr) + '」');
   let got;
   try {

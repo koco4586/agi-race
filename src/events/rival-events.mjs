@@ -34,17 +34,17 @@ import { HELION_GONE3, HELION_NEWS, HELION_VISITS } from './rival-helion.mjs';
  * 改對手數值的選項走 raw:，agg 一律經過 core/agg.mjs 的 pushAgg，care 經過只收加法的 pushCare。
  */
 
-/* 升級格十二格：四家各三格，照 helion、aurelian、covenant、changming 接起來；test/contract/rival-pools.test.mjs 鎖著 id 的順序。 */
+/** 升級格十二格：四家各三格，照 helion、aurelian、covenant、changming 接起來；test/contract/rival-pools.test.mjs 鎖著 id 的順序。 */
 export const RIVAL_EVENTS = [...HELION_EVENTS, ...AURELIAN_EVENTS, ...COVENANT_EVENTS, ...CHANGMING_EVENTS];
 
-/* 拜訪格八格：四家各兩格，家序同 RIVAL_EVENTS。 */
+/** 拜訪格八格：四家各兩格，家序同 RIVAL_EVENTS。 */
 export const RIVAL_VISITS = [...HELION_VISITS, ...AURELIAN_VISITS, ...COVENANT_VISITS, ...CHANGMING_VISITS];
 
-/* 升級格與拜訪格掛的後續，鍵等於 id；四家的表併成一張。 */
+/** 升級格與拜訪格掛的後續，鍵等於 id；四家的表併成一張。 */
 export const RIVAL_FOLLOWUPS = Object.assign(Object.create(null),
   HELION_FOLLOWUPS, AURELIAN_FOLLOWUPS, COVENANT_FOLLOWUPS, CHANGMING_FOLLOWUPS);
 
-/*
+/**
  * 對手動態，鍵是家的 key，值是那一家的四層（索引是 state.rel 的 0~3）。
  * 第零層的每一句只在一家名下，也不跟任何一家第一～三層的句子重複，test/contract/rival-pools.test.mjs 鎖著；
  * 沒有一則是四家都能講的 —— 那樣等於池子其實只有一個，test/unit/news-repeat.test.mjs 鎖著這一條。
@@ -59,20 +59,22 @@ export const RIVAL_NEWS = Object.assign(Object.create(null), {
   covenant: COVENANT_NEWS,
 });
 
-/* 持有第三級的那一家解散那一季推的一句，鍵是家的 key。長明不解散，沒有這一句。表用 Object.create(null)，理由同 RIVAL_NEWS。 */
+/** 持有第三級的那一家解散那一季推的一句，鍵是家的 key。長明不解散，沒有這一句。表用 Object.create(null)，理由同 RIVAL_NEWS。 */
 export const RIVAL_GONE3 = Object.assign(Object.create(null), {
   helion: HELION_GONE3,
   aurelian: AURELIAN_GONE3,
   covenant: COVENANT_GONE3,
 });
 
-/* 選完整開源的那一季推的回應，鍵是家的 key，值是三格的陣列；目前只有 Antecessor。表用 Object.create(null)，理由同 RIVAL_NEWS。 */
+/** 選完整開源的那一季推的回應，鍵是家的 key，值是三格的陣列；目前只有 Antecessor。表用 Object.create(null)，理由同 RIVAL_NEWS。 */
 export const RIVAL_OS_REPLY = Object.assign(Object.create(null), {
   aurelian: AURELIAN_OS_REPLY,
 });
 
-/* 結算頁的段落，鍵是家的 key，值是那一家的 l3 四段與 l2 三段；層由 aftermath.mjs 的 ENDING_TIER 從結局查。
-   鍵序同 RIVAL_NEWS，--audit 的結算頁掃描照這個順序走。 */
+/**
+ * 結算頁的段落，鍵是家的 key，值是那一家的 l3 四段與 l2 三段；層由 aftermath.mjs 的 ENDING_TIER 從結局查。
+ * 鍵序同 RIVAL_NEWS，--audit 的結算頁掃描照這個順序走。
+ */
 export const RIVAL_AFTERMATH = Object.assign(Object.create(null), {
   helion: HELION_AFTERMATH,
   changming: CHANGMING_AFTERMATH,
@@ -80,8 +82,10 @@ export const RIVAL_AFTERMATH = Object.assign(Object.create(null), {
   covenant: COVENANT_AFTERMATH,
 });
 
-/* 對手頁按家客製的 agg / care 句子，只收有帶表的家；目前只有 Antecessor 帶。鍵是家的 key，值是 { agg: 四句, care: 四句 }，
-   第 i 句對應通用表（rivals.mjs 的 AGG_WORDS / CARE_WORDS）的第 i 格，門檻照通用表。表用 Object.create(null)，理由同 RIVAL_NEWS。 */
+/**
+ * 對手頁按家客製的 agg / care 句子，只收有帶表的家；目前只有 Antecessor 帶。鍵是家的 key，值是 { agg: 四句, care: 四句 }，
+ * 第 i 句對應通用表（rivals.mjs 的 AGG_WORDS / CARE_WORDS）的第 i 格，門檻照通用表。表用 Object.create(null)，理由同 RIVAL_NEWS。
+ */
 export const RIVAL_WORDS = Object.assign(Object.create(null), {
   aurelian: AURELIAN_WORDS,
 });

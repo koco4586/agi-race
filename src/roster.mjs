@@ -19,7 +19,7 @@ import { tl } from './timeline.mjs';
  * 那幾句在 ADVISOR_WORDS。
  */
 
-/*
+/**
  * 真實人物以顧問身分出現在名冊頁與離職頁上的字（名字由呼叫端接；title 與 alsoLeft 多位用「、」接起來，
  * timeline 一次一位）：
  *   section 名冊頁顧問那一段的段名 · ended 顧問那一段結束合作的那一位那一行（不寫去向，20 欄內）·
@@ -61,6 +61,10 @@ function resignLine(state, loyal) {
   for (const one of RESIGN_BY) if (parts[one[0]] > parts[best[0]]) best = one;
   return best[1];
 }
+/**
+ * 招募得到的研究員，都是虛構的人物。stage 與 cred 是公司地位、公信力要到多少，這個人才會出現在名單上；cost 是基準價；
+ * cap、align、money、voice、debtCut 是這個人在名冊上時的常駐效果。
+ */
 export const ROSTER = [
   { id: 'lin', name: '林韻如', honor: '分散式訓練架構', tier: 1, cost: 22,
     stage: 1, cred: 20, ethic: 1, cap: 0.07, talent: 6,
@@ -97,7 +101,7 @@ export const ROSTER = [
     line: '「我只寫了一封信給你：如果你們是認真的，我就來。我不想在旁邊看著這件事發生。」' },
 ];
 
-/*
+/**
  * 畫面上的頭銜。頭銜以「 · 」分段，獎項那一段寫成「獎名 年份」（年份是 2026 以上的遊戲年）：
  * 拿掉以四位數年份結尾、而年份大於 state.year 的段，其餘照順序接回；沒有年份的段一律留著
  * （真人的頭銜段裡沒有年份，照印）。名冊頁、招募選單、主動來信、時間線、人才虹吸與結局頁的銘牌都走它。
@@ -109,7 +113,7 @@ export function honorOf(state, member) {
   }).join(' · ');
 }
 
-/*
+/**
  * 名冊上那一位說的那一句（招募選單、主動來信的選單與加入那一頁、加入時那一行）：Halvorsen 還在名冊上的局
  * （state.staff 有她；收下過、已經離職的不算），帶 halvorsenLine 的那幾位讀那一句 —— 她量過的是等記憶體那一段，
  * 後到的人講自己量的那一段（1-23）；其餘讀 line。只讀 state
@@ -117,7 +121,7 @@ export function honorOf(state, member) {
 export const lineOf = (state, member) => (member.halvorsenLine && state.staff.some((one) => one.id === 'halvorsen')
   ? member.halvorsenLine : member.line);
 
-/*
+/**
  * 台北那一格「證明」之前：開局是台北、還沒接受也沒拒絕過第一期（storylines/taipei.mjs 寫那兩個欄位）。
  * 證明條件成立、第一期那一頁還沒演的那一段仍是 true —— 換名單跟那一頁同一刻。
  * 招募研究員的說明（actions.mjs）、招募選單（hirePage、hireMenu）與主動來信（recruitOffer）讀它。
@@ -141,7 +145,7 @@ export function candidates(state) {
 /* 招募選單與主動來信那一頁名單上方的第二行（desc 第二格）：招募價怎麼算。四個開局、台北證明前後都是這一句 */
 const HIRE_PRICE_NOTE = '價碼是總帳：把人留住的那些年，加在一起。';
 
-/*
+/**
  * 招募選單那一頁的 title、desc、allowQuit 與 items（hireMenu 的 select 再加頁首的狀態條；--audit 也畫它）：
  * 第一項是大量招募，接著是 candidates 依 tier 由高到低的前四位（頭銜走 honorOf），最後一項是這季先不招人。
  * 台北那一格證明之前（taipeiPreProof）名單只從 TAIPEI_ROSTER 來，名單上方那一句與大量招募的說明換台北那一組（TAIPEI_HIRE），
@@ -187,6 +191,7 @@ export function hirePage(state) {
   };
 }
 
+/** 按下「招募研究員」之後的選單：玩家挑一個人加進名冊，或大量招募一般研究員加人才，當場扣錢；也可以誰都不招。 */
 export async function hireMenu(state) {
   const pre = taipeiPreProof(state);
   const picked = await select({ header: () => statusStrip(state), ...hirePage(state) });
@@ -216,8 +221,10 @@ export async function hireMenu(state) {
   say(state, '  ' + lineOf(state, candidate), C.gray);
 }
 
-/* 主動來信那一頁的 title、desc、allowQuit、confirm 與 items（recruitOffer 的 select 再加頁首的狀態條；--audit 也畫它），頭銜走 honorOf；
-   收人是一次不可逆的決定，只有數字鍵能選 */
+/**
+ * 主動來信那一頁的 title、desc、allowQuit、confirm 與 items（recruitOffer 的 select 再加頁首的狀態條；--audit 也畫它），頭銜走 honorOf；
+ * 收人是一次不可逆的決定，只有數字鍵能選
+ */
 export function recruitPage(state, member) {
   const ask = hireCost(state, member, 0.8);
   return {
@@ -228,12 +235,13 @@ export function recruitPage(state, member) {
     items: [
       { label: '收下這個人', value: 'yes', hint: C.gray + usd(ask) + C.reset,
         tag: lineOf(state, member), disabled: state.money < ask, reason: '資金不足' },
-      { label: '婉拒', value: 'no', tag: '你現在有更急的事要做。' },
+      { label: '婉拒', value: 'no',
+        tag: '你現在有更急的事要做。' },
     ],
   };
 }
 
-/* 自發的招募機會：地位到了，人自己會來 */
+/** 自發的招募機會：地位到了，人自己會來 */
 export async function recruitOffer(state) {
   if (state.turn < 5 || chance(0.86)) return;
   const pre = taipeiPreProof(state);
@@ -270,6 +278,10 @@ export async function recruitOffer(state) {
  */
 const PROTECT_Q = 4;
 
+/**
+ * 決定這一季名冊上有沒有人離開，有就移出名冊、畫離職頁。團隊道德壓力偏高時才可能有人走；
+ * 帶 loyal 的人不看壓力，加入之後玩家又隱瞞兩次（state.coverups）就走。gameLoop 每季呼叫一次。
+ */
 export async function checkDefection(state) {
   if (!state.staff.length) return;
   /*
@@ -454,7 +466,7 @@ function lostRows(state) {
   return lost.length ? ['', '  ' + C.gray + '已離職' + C.reset, ...lost.map((member) => goneRow(state, member))] : [];
 }
 
-/*
+/**
  * 名冊頁：研究員清單（只列研究員），底下一行說明研究員是虛構的人物（有沒有研究員都印，放不下這一頁的寬度就折行）；
  * 然後是顧問那一段、已離職（只有研究員）與團隊的道德壓力。
  */
@@ -498,6 +510,7 @@ export async function rosterScreen(state) {
 /* ═══════════ 更多研究員 ═══════════
  * 由 registry 併進 ROSTER。
  */
+/** 另一批研究員，欄位跟 ROSTER 一樣。registry.mjs 載入時併進 ROSTER，招募讀的是併好的 ROSTER。 */
 export const ROSTER_EXTRA = [
   { id: 'priya', name: 'Priya Raghunathan', honor: '評測集建構與資料品質', tier: 1, cost: 21,
     stage: 1, cred: 25, ethic: 2, align: 0.05, talent: 6,
@@ -527,7 +540,7 @@ export const ROSTER_EXTRA = [
     line: '「我可以告訴你下一個數量級會發生什麼。我不能告訴你那之後會發生什麼 —— 沒有人可以。」' },
 ];
 
-/*
+/**
  * 台北那一格自己的三位本土研究員：人選的第 1 級（tier，不是能力等級）、沒有地位與公信力門檻，一開局就在；這幾點是設計定的。
  * 三位的 cost 比一般名單的人低很多，證明前後都是這個價；cost 是作者定的數，證明之後不調回這一點是設計定的。
  * 證明之前招募選單與主動來信只出這三位；證明之後還沒招的跟一般的人一起在名單上（candidates），

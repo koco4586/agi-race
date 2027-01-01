@@ -3,7 +3,7 @@
  * 機械關： node tools/break-check.mjs <清單.json> [--work <資料夾>]
  *
  * 一條測試的名字寫它檢查哪一件事，就交一筆「把哪一處改壞、哪幾條該紅」。這一支真的改壞、只跑清單列的那幾支測試檔、
- * 核對該紅的紅了沒有，印紅的那一條訊息的第一行。清單寫會紅、其實沒紅的那一筆，結束碼 1、點到是哪一筆。
+ * 核對該紅的紅了沒有，印紅的那一條訊息的第一行。清單寫會紅、其實沒紅的那一筆，exit code 1、點到是哪一筆。
  * 清單的寫法與怎麼讀它印的，在 MAINTENANCE 的『檢查與測試』測試那一段。
  *
  * 清單是一個 JSON 陣列，一筆一個物件：
@@ -14,7 +14,7 @@
  * 改壞的永遠是副本。這一棵（這一支所在的倉庫）一個位元組都不寫：
  *   每一筆另開一份這一棵的副本（不帶 .git、node_modules/ 與 .gitignore 整個忽略的頂層資料夾，修改時間照抄），
  *   改那一份、跑那一份、跑完刪掉；
- *   副本開在 --work 給的資料夾底下，沒給就是作業系統的暫存資料夾。那個資料夾在這一棵裡面，一筆都不跑、結束碼 2：
+ *   副本開在 --work 給的資料夾底下，沒給就是作業系統的暫存資料夾。那個資料夾在這一棵裡面，一筆都不跑、exit code 2：
  *   副本會被抄進自己，中途停下來的話改壞的檔就留在工作區；
  *   清單裡的路徑不准是絕對路徑、不准帶 ..，寫檔之前再核一次落點在副本裡；跑完核清單列出的檔在這一棵裡一個位元組都沒變。
  *
@@ -25,7 +25,7 @@
  * mutate-anchors.test.mjs 檢查 tools/mutate.mjs 每一筆 from 的那一條。測試一個套件都不用，副本不必裝。
  * 清單列了被跳過的測試，那一筆改壞之前就算被跳過、不跑，算沒照清單。一支檔跑超過 RUN_TIMEOUT 判不出紅沒紅，算沒過。
  *
- * 結束碼：每一筆都照清單紅了是 0；有一筆沒照清單（沒紅、對不到那一條、改壞之前就紅、from 不是恰好一次、跑不完）是 1；
+ * exit code：每一筆都照清單紅了是 0；有一筆沒照清單（沒紅、對不到那一條、改壞之前就紅、from 不是恰好一次、跑不完）是 1；
  * 參數、清單的形狀或副本的位置不對，一筆都不跑，是 2；跑到一半它自己出錯（抄檔、刪檔失敗這一類），判不出來，也是 2。零相依。
  */
 import { spawnSync } from 'node:child_process';
@@ -37,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LF = String.fromCharCode(10);
-/* 跑到一半它自己出錯（讀不到 .gitignore、抄檔或刪檔失敗）：不是哪一筆沒照清單，是判不出來，結束碼跟「沒照清單」分開 */
+/* 跑到一半它自己出錯（讀不到 .gitignore、抄檔或刪檔失敗）：不是哪一筆沒照清單，是判不出來，exit code 跟「沒照清單」分開 */
 process.on('uncaughtException', (err) => {
   console.log('✗ 判不出來：它自己出錯了（' + String(err && err.message ? err.message : err).split(LF)[0] + '）；'
     + '這一次的結果不算，暫存資料夾裡 break-check- 開頭的副本若還在可以刪');
@@ -204,7 +204,7 @@ function runFile(dest, file) {
   if (whole >= 0 || (r.status !== 0 && !tests.length)) {
     if (whole >= 0) tests.splice(whole, 1);
     const why = lines.map((line) => line.replace(/^#\s?/, '')).find((line) => /Error\b/.test(line))
-      || String(r.stderr || '').trim().split(LF).find(Boolean) || '結束碼 ' + r.status;
+      || String(r.stderr || '').trim().split(LF).find(Boolean) || 'exit code ' + r.status;
     return { sec, tests, error: '這一支載不起來：' + why.trim() };
   }
   return { sec, tests, error: '' };

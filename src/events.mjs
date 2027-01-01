@@ -28,12 +28,14 @@ import { tl } from './timeline.mjs';
  * 它落在這裡而不是自己一個模組，是因為它要用的函式散在 derive / accord /
  * grace / event-pack-1 上，而 accord 與 event-pack-1 跟這裡同在一個
  * 4 個模組的循環群組裡；新開一個模組的話，內容檔 import 它就會把它一起捲進去。
- *
- * derive.mjs 拆成兩行 import：併成一行會超過 120 欄，
- * 而跨行的 import 會讓檔頭偵測停在半路。
  */
+/** 色名 → 色碼；事件資料的 color 欄寫的就是這裡的色名。事件沒寫 color 就查不到，由呼叫的地方給預設色。 */
 export const EC = { red: C.Red, yellow: C.Yel, green: C.Grn, cyan: C.Cyn, gold: C.gold, gray: C.gray, magenta: C.Mag };
 
+/**
+ * 事件沒有寫 color 時，照 kicker（標題上面那一行小字）裡的詞挑顏色，回傳色碼：
+ * 例如有「事故」是黃色、有「社群」是綠色，沒有對到任何一個詞就是青色。
+ */
 export function autoColor(k) {
   const text = k || '';
   if (text.indexOf('事故') >= 0 || text.indexOf('基建') >= 0 || text.indexOf('訴訟') >= 0) return C.Yel;
@@ -43,6 +45,7 @@ export function autoColor(k) {
   return C.Cyn;
 }
 
+/** 從 pool 照權重抽一則。權重讀 wf(e)；沒給 wf 就讀 e.w，沒寫 w 算 1。pool 是空的就回傳 undefined。 */
 export function weighted(pool, wf) {
   const weightOf = wf || ((e) => e.w || 1);
   const tot = pool.reduce((total, e) => total + weightOf(e), 0);
@@ -77,7 +80,7 @@ const optionK = (state, opt) => {
   return opt.wage ? wageInflation(state) : smallSpendInflation(state);
 };
 
-/* 選項扣款走哪一條曲線，就是 repriceRun 的第四個參數：掛 wage: true 的是 'wage'（人的曲線），其餘是 true（零花錢）。 */
+/** 選項扣款走哪一條曲線，就是 repriceRun 的第四個參數：掛 wage: true 的是 'wage'（人的曲線），其餘是 true（零花錢）。 */
 export const optionCurve = (opt) => (opt.wage ? 'wage' : true);
 
 /*
@@ -87,13 +90,13 @@ export const optionCurve = (opt) => (opt.wage ? 'wage' : true);
 const labelOf = (state, opt) => (opt.labelBy && opt.labelBy[state.origin]) || opt.label;
 const tagOf = (state, opt) => (opt.tagBy && opt.tagBy[state.origin]) || opt.tag;
 
-/*
+/**
  * 事件的考據照開局換字：refBy 是以 state.origin 為鍵的表（沒有原型，形狀同 labelBy，值是一段字），查得到讀它，
  * 查不到讀 e.ref（ref 本身照舊是一段字）。只讀 state.origin；畫頁的那一刻才叫（choiceEvent、--audit 的 cellLines）。
  */
 export const refOf = (state, e) => (e.refBy && e.refBy[state.origin]) || e.ref;
 
-/*
+/**
  * 一頁抉擇的選單項目。**只有這一份** —— choiceEvent 與合約測試都走它，
  * 同一段邏輯在測試裡再寫一次，兩份就會漂開。
  *
@@ -131,7 +134,7 @@ export function optionItems(state, e) {
   return items;
 }
 
-/* 排程一個 turns 季之後回來找你的後續事件 */
+/** 排程一個 turns 季之後回來找你的後續事件 */
 export function later(state, turns, id, data) {
   state.pending.push({ at: state.turn + turns, id, data: data || {} });
 }
@@ -168,7 +171,7 @@ export function later(state, turns, id, data) {
  * 讀表全部發生在 fx 真的被跑的那一刻，那時候所有模組都已經求值完畢。
  */
 
-/*
+/**
  * 效果宣告可以寫的全部欄位，一欄四件事：
  *   label       摘要裡叫什麼
  *   min / max   定義域：有界的那幾欄讀 derive.mjs 的 BOUNDS（clampAll 讀同一份）；沒有上界的不寫 max
@@ -248,13 +251,13 @@ function amountText(key, delta) {
   return FIELDS[key].unit === 'base' ? sign + '$' + size + 'M' : sign + size;
 }
 
-/*
+/**
  * 宣告了、但那一欄已經在頂或在底，差是 0 的時候接在「欄名 」後面的那一句；那一句的字是設計定的。
  * top 給被往上推、停在上界的欄；floor 給被往下推、停在 0 的欄。
  */
 export const LEDGER_ZERO = { top: '+0（已滿）', floor: '−0（已是 0）' };
 
-/*
+/**
  * choiceEvent 那一行結算句後面接 weighOutcome 那一段：用「；」接；左邊以「。」結尾（揭露前那一句，derive.mjs 的
  * debtQuiet）就先拿掉那個「。」，不印成「。；」。帳本身的字不動；左邊是空字串就只回右邊。
  */
@@ -332,7 +335,7 @@ function ledgerOf(state, keys, before, decl) {
   return quiet ? (line ? line + '。' : '') + quiet : line;
 }
 
-/*
+/**
  * 手寫 fx 的結算句：跟 effect() 同一套帳（ledgerOf），給施加寫成 state.trust -= 3 的那幾處用。
  *
  *   fx: (state) => { const was = { ...state };
@@ -373,7 +376,7 @@ function applyEffect(state, decl, data) {
   return undefined;
 }
 
-/*
+/**
  * 把一份效果宣告變成一個 fx 函式。呼叫端完全不必改寫法 ——
  * 拿到的東西跟手寫的 fx 一樣是 `(state, data) => 摘要`，
  * 所以 repriceRun(state, () => opt.fx(state, data), …) 那十幾處一行都不用動。
@@ -412,7 +415,7 @@ const safePolicy = (e) => (!process.env.SAFE ? undefined : (ok) => {
   return ok.reduce((top, one) => (score(one) > score(top) ? one : top));
 });
 
-/*
+/**
  * 一頁敘事 + 數個有代價的選項。
  * e.real（或回傳真的函式，讀這一刻的 state）：寫到真實人物的頁，考據行上面一行白字聲明，
  * 畫法同 screens.mjs 的 eventLines。
@@ -475,7 +478,7 @@ export async function choiceEvent(state, e, data, kind) {
   return fx;
 }
 
-/*
+/**
  * 小事件與連鎖起始頁進池的條件：這一場還沒演過、when 成立、能力還沒到 until。
  * until 是能力的上限，掛在小公司規模的故事上：能力 ≥ until 的那一季不進池；沒掛的沒有上限。
  * 跟 when 一樣每一季照當下的狀態判。
@@ -483,10 +486,14 @@ export async function choiceEvent(state, e, data, kind) {
 export const inPool = (state, e) => !state.seen[e.id] && (!e.when || e.when(state)) &&
   (e.until === undefined || state.cap < e.until);
 
+/**
+ * 小事件，每季呼叫一次。不在冷卻的時候有 44% 的機率，從 MINOR 抽一則進得了池的（inPool），畫成一頁抉擇；
+ * 抽到之後冷卻一季。
+ */
 export async function minorEvent(state) {
   if (state.minorCd > 0) { state.minorCd--; return; }
   if (!chance(0.44)) return;
-  const pool = MINOR.filter((e) => inPool(state, e));
+  const pool = MINOR.filter((event) => inPool(state, event));
   if (!pool.length) return;
   const e = weighted(pool, evWeight(state));
   state.seen[e.id] = true;
@@ -494,7 +501,7 @@ export async function minorEvent(state) {
   await choiceEvent(state, e, null, 'minor');
 }
 
-/* 有後續掛在上面的關鍵事件，不能因為機率抽不到就不演 */
+/** 有後續掛在上面的關鍵事件，不能因為機率抽不到就不演 */
 export async function forcedChains(state) {
   const must = [{ id: 'paed_onc', at: 12, ok: () => state.cap >= 34 && state.stage >= 2 }];
   for (const forced of must) {
@@ -508,10 +515,14 @@ export async function forcedChains(state) {
   }
 }
 
+/**
+ * 連鎖事件的第一頁，每季呼叫一次。不在冷卻的時候有 30% 的機率，從 CHAINS 抽一則進得了池的（inPool），畫成一頁抉擇；
+ * 抽到之後冷卻兩季。
+ */
 export async function chainEvent(state) {
   if (state.chainCd > 0) { state.chainCd--; return; }
   if (!chance(0.30)) return;
-  const pool = CHAINS.filter((e) => inPool(state, e));
+  const pool = CHAINS.filter((event) => inPool(state, event));
   if (!pool.length) return;
   const e = weighted(pool, evWeight(state));
   state.seen[e.id] = true;
@@ -519,7 +530,7 @@ export async function chainEvent(state) {
   await choiceEvent(state, e, null, 'chain');
 }
 
-/* 到期的後續事件：你三年前的那個決定回來了 */
+/** 到期的後續事件：你三年前的那個決定回來了 */
 export async function runPending(state) {
   if (!state.pending.length) return;
   const due = state.pending.filter((queued) => queued.at <= state.turn);
@@ -597,13 +608,13 @@ function decideHead(state, e, data, how) {
     title: typeof e.t === 'function' ? e.t(state, data) : e.t, color: EC[e.color] || C.Yel };
 }
 
-/* 抉擇頁的內文那一段（eventLines，跟其他抉擇頁同一支）：頁頭、內文、真實人物那一行；考據在結果頁。只讀 */
+/** 抉擇頁的內文那一段（eventLines，跟其他抉擇頁同一支）：頁頭、內文、真實人物那一行；考據在結果頁。只讀 */
 export function decideStory(state, e, data, how) {
   const body = how === '金框' ? e.body : e.b;
   return eventLines({ ...decideHead(state, e, data, how), body, real: !!e.real }, state, data);
 }
 
-/*
+/**
  * 選單：每一項一個名字、錢那一欄、兩行說明（第二行翻轉第一行）。錢那一欄跟事件選項的提示同一個寫法：
  * 扣錢的印 cost 換成當期價碼（曲線照那一則的入口：後續 smallSpendInflation、金框 giftInflation，
  * 就是結果頁效果行印的那一筆），不扣的印「無成本」。不灰掉 —— 第一項永遠按得到。只讀
@@ -616,7 +627,7 @@ export function decideItems(state, e, how) {
   });
 }
 
-/*
+/**
  * 金框那一筆時間線的兩句：第一句預設是那一頁的標題，帶 tlOwn 的讀自己那一句（tl[0]）；第二句是 tl 剩下的那一句
  * （tlOwn 的 tl[1]，其餘的 tl[0]）。decideApply、historics-1.mjs 的 checkHistorics 與 --audit 的金框探針都讀這一支，
  * same-page.test.mjs 的 S3 檢查。只讀
@@ -625,7 +636,7 @@ export function frameTl(e) {
   return e.tlOwn ? [e.tl[0], e.tl[1]] : [e.title, e.tl[0]];
 }
 
-/*
+/**
  * 選了第 i 項：記下來、施加，回傳結果頁（傳給 eventLines 的物件：頁頭、那一項的 after、效果行、考據）。
  * 施加的路跟改前一行一行相同 —— 後續：repriceRun 走 smallSpendInflation、緊急融資、clampAll、時間線一筆（標題、效果）；
  * 金框：repriceRun 走 giftInflation、clampAll、時間線一筆（frameTl 那兩句）。
@@ -649,7 +660,7 @@ export function decideApply(state, e, data, how, i) {
   return { ...head, body: opt.after, fx: fx ? fx.split('　／　') : [], ref: e.ref, real: !!e.real };
 }
 
-/*
+/**
  * 決定型抉擇：狀態列接內文，整頁放不下就先翻內文，選單上方只留頁頭（金框三行、標題一行，照 choiceEvent）；
  * 選項頁按 ← 回內文（畫法照 core/term.mjs 的 storySelect）。選了之後演結果頁。how 是 '後續' 或 '金框'。
  */

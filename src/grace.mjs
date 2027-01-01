@@ -8,13 +8,14 @@ import { tl } from './timeline.mjs';
  * 每一個「明明可以不做」的選擇都會被記下來。
  * 累積到一定程度，那些人會回來 —— 而且會記得是為了什麼。
  */
+/** 記一件善行：state.grace 加 1。deed 是一句話寫做了什麼，連同年季存進 state.goodDeeds；不給就只加次數。 */
 export function grace(state, deed) {
   state.grace = (state.grace || 0) + 1;
   state.goodDeeds = state.goodDeeds || [];
   if (deed) state.goodDeeds.push({ y: state.year, q: state.q, deed });
 }
 
-/*
+/**
  * 善意回報那幾頁跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版，兩版用同一組短鍵。
  *   g2Hearing   回報 g2 內文第 1 個元素（聽證會上誰手上有三份不利的報告）
@@ -36,7 +37,7 @@ function lastDistinct(deeds, maxDeeds) {
   return out;
 }
 
-/* 善意累積到 at 時演的那三頁（g1～g3，一次一頁，checkGrace 畫；--audit 也畫） */
+/** 善意累積到 at 時演的那三頁（g1～g3，一次一頁，checkGrace 畫；--audit 也畫） */
 export const GRACE_CHAIN = [
   {
     at: 3, key: 'g1',
@@ -116,6 +117,10 @@ export const GRACE_CHAIN = [
   },
 ];
 
+/**
+ * 善意（state.grace）累積到門檻時，畫 GRACE_CHAIN 裡的下一頁、套用效果。一次最多一頁，每一頁一局只出現一次。
+ * measure 傳 events.mjs 的 measuredLedger，結算句用它寫出實際改了多少。
+ */
 export async function checkGrace(state, measure) {
   const goodwill = state.grace || 0;
   for (const st of GRACE_CHAIN) {

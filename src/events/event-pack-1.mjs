@@ -16,6 +16,10 @@ import { actCount, agoIn, chose, did, echo, markCount, rtDone, saysOn } from '..
  * 分類標籤：內部 / 媒體 / 客戶 / 基建 / 政治 / 技術 / 社群
  */
 
+/**
+ * 小事件池，一則一個物件：一頁內文（b）加幾個選項（opts），欄位見 ADDING-CONTENT 的『小事件的資料形狀』。
+ * 擴充包 II～IV 由 registry.mjs 接在後面；minorEvent 每季最多從這裡抽一則。
+ */
 export const MINOR = [
 
   /* ───────────── 內部與員工 ───────────── */
@@ -1106,7 +1110,8 @@ export const MINOR = [
         tag: '放出去之後，你再也收不回來。',
         fx: (state) => {
           const was = { trust: state.trust, mood: state.mood, talent: state.talent, reg: state.reg, debt: state.debt };
-          state.trust += 9; state.mood += 4; state.talent += 5; state.reg += 4; state.debt += 6; state.dawn.base *= 1.04;
+          state.trust += 9; state.mood += 4; state.talent += 5; state.reg += 4; state.debt += 6;
+          state.dawn.base *= 1.04;
           for (const rival of state.rivals) if (rival.alive) rival.cap += 0.6;
           return measuredLedger(state, Object.keys(was), was) + '（所有人都變強了）';
         } },
@@ -1580,9 +1585,11 @@ function hangzhouBad(state) { return hangzhouOnly(state) && (state.mood <= 45 ||
 function taipeiBefore(state) { return state.origin === 'taipei' && !state.taipeiPhase && !state.taipeiDeclined; }
 function taipeiAfter(state) { return state.origin === 'taipei' && !taipeiBefore(state); }
 /* 兩家都還在：四家之間那四則業界動態的 when（寫的是現在式，任一家解散就不寫；長明不解散） */
-function bothAlive(state, firstKey, secondKey) { return [firstKey, secondKey].every((key) => state.rivals.some((rival) => rival.key === key && rival.alive)); }
+function bothAlive(state, firstKey, secondKey) {
+  return [firstKey, secondKey].every((key) => state.rivals.some((rival) => rival.key === key && rival.alive));
+}
 
-/*
+/**
  * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部（catchupShare 讀通用版，
  * 寫 SAME），另有只有台北寫了的 townSlide、heatNews、siteDoc、siteLeakQ、curtailReserve。
@@ -1684,7 +1691,7 @@ export const PACK1_ORIGIN_WORDS = Object.assign(Object.create(null), {
 /* PACK1_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。只讀 state.origin。 */
 const pack1Word = (state, key) => (PACK1_ORIGIN_WORDS[state.origin] || {})[key];
 
-/*
+/**
  * lv: [早, 晚] 是這一則講得通的能力等級區間，比對 levelOf(worldCap(state))。
  * 沒有這道門檻的時候，量到 51.8% 的抽取落在 L5 以上、20.2% 落在 L8 以上，
  * 而池子裡寫的全是 L1~L4 的事 —— 已經在跑科學引擎的公司會讀到
@@ -1822,10 +1829,14 @@ export const FLAVOR = [
    * 四家兩兩之間各一則：寫的是兩家之間發生了什麼，寫現在式，所以 when 要兩家都還在。不讀開局，四個開局都抽得到。
    */
 
-  { lv: [2, 8], when: (state) => bothAlive(state, 'aurelian', 'changming'), t: '長明發表新模型，技術報告寫明起點是 Antecessor 公開的權重，接著練了四個月。' },
-  { lv: [2, 8], when: (state) => bothAlive(state, 'covenant', 'helion'), t: 'Heliacal 的離職面談表多了一個選項「去 Signatory」，這一季整組十四人都勾了它。' },
-  { lv: [2, 8], when: (state) => bothAlive(state, 'helion', 'aurelian'), t: 'Heliacal 買下 Antecessor 一座資料中心的長約，交接清單第一項是冷卻用水的取水權。' },
-  { lv: [2, 8], when: (state) => bothAlive(state, 'changming', 'covenant'), t: '一份採購調查顯示，Signatory 的前二十大客戶裡，有七家也在試用長明的出口版本。' },
+  { lv: [2, 8], when: (state) => bothAlive(state, 'aurelian', 'changming'),
+    t: '長明發表新模型，技術報告寫明起點是 Antecessor 公開的權重，接著練了四個月。' },
+  { lv: [2, 8], when: (state) => bothAlive(state, 'covenant', 'helion'),
+    t: 'Heliacal 的離職面談表多了一個選項「去 Signatory」，這一季整組十四人都勾了它。' },
+  { lv: [2, 8], when: (state) => bothAlive(state, 'helion', 'aurelian'),
+    t: 'Heliacal 買下 Antecessor 一座資料中心的長約，交接清單第一項是冷卻用水的取水權。' },
+  { lv: [2, 8], when: (state) => bothAlive(state, 'changming', 'covenant'),
+    t: '一份採購調查顯示，Signatory 的前二十大客戶裡，有七家也在試用長明的出口版本。' },
 
   /* ───────────── 台北那一組（讀開局，18 則）─────────────
    * 九對，一對兩則：證明之前（L0~L3）、證明之後（含拒絕過第一期，L2~L8）。另外三格一則都抽不到。
@@ -1906,7 +1917,7 @@ export const FLAVOR = [
 
 ];
 
-/*
+/**
  * 抽一則氛圍新聞。呼叫端是 opinion.mjs 的 publicTick。
  *
  * 兩道篩子：等級門檻（跟得上玩家走到哪）與 state.newsSeen（抽過的不再抽）。
@@ -1929,7 +1940,7 @@ export function flavorNews(state, lvl) {
   return flavorText(state, FLAVOR[hit]);
 }
 
-/*
+/**
  * 業界動態一則畫出來的字：t 是函式就照 state 叫它；t 是字串而且帶 word 的，照開局換成 PACK1_ORIGIN_WORDS 那一句
  * （查不到讀原字）。只讀 state.origin、不抽亂數。flavorNews 抽完之後走它，--audit 與測試畫業界動態也走它。
  */
@@ -1943,18 +1954,26 @@ export function flavorText(state, entry) {
  * CHAINS：起始場景，某些選項會排程 3~5 季之後的後續（後續在 followups.mjs 的 CHAIN_FOLLOWUPS）。
  */
 
-/* 時間感：寫出這件事是什麼時候種下的 */
+/** 時間感：寫出這件事是什麼時候種下的 */
 export const chainDate = (data) => (data && data.y ? data.y + ' 年 Q' + data.q : '那一季');
+/**
+ * 離玩家做那個決定過了幾季，寫成「3 個季度以前」，最少寫 1。
+ * data 是排程時存下來的資料（chainMark 蓋的時間戳）；裡面沒有 t0 就寫 4 個季度。
+ */
 export const chainAgo = (state, data) => {
   const turns = (data && typeof data.t0 === 'number') ? Math.max(1, state.turn - data.t0) : 4;
   return turns + ' 個季度以前';
 };
-/*
+/**
  * 蓋在後續事件 data 上的時間戳。金額（paid）不在這裡 ——
  * 這一刻 money 還是基準幣值，要等 repriceRun 換算完才蓋得上去。
  */
 export const chainMark = (state) => ({ t0: state.turn, y: state.year, q: state.q });
 
+/**
+ * 連鎖事件的第一頁，一則一個物件，欄位同 MINOR。有的選項會排程幾季之後的後續，後續那一頁在 CHAIN_FOLLOWUPS。
+ * 兒童癌症聯盟與饋贈那幾則由 registry.mjs 接在後面；chainEvent 每季最多從這裡抽一則。
+ */
 export const CHAINS = [
 
   /* ── 1. 集體訴訟 ───────────────────────────── */

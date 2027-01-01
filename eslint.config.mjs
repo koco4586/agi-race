@@ -5,13 +5,13 @@
  *
  * 分兩塊：
  *   一、四區（src/、test/、tools/、agi-race.mjs）都開：寫錯了不一定會當掉的那一類（打錯的全域、重複的鍵、
- *       沒有人讀的名字、永遠成立的條件……）。現在都是 0 處；以後多一處，這一項就失敗。
+ *       沒有人讀的名字、永遠成立的條件……）。
  *   二、只掃 src/：風格規則裡 ESLint 檢查得了的那幾條，範圍跟留在 style.test.mjs 的手寫規則一樣。
  * R 開頭的是風格規則的編號；哪一條在這裡、哪一條留在手寫，對照在 MAINTENANCE.md。
  *
- * 每一條規則都是一處都不准有：任何一個檔多一處，結束碼 1。eslint-suppressions.json 是記數檔
- * （每個檔、每條規則一個數），現在是空的；它記的比實際多，結束碼 2，
- * 照 ESLint 印的那一句跑 npm run lint -- --prune-suppressions。規則一律是 error：記數檔只記 error。
+ * 每一條規則都是一處都不准有：任何一個檔有一處，exit code 就是 1。規則一律是 error，寫成 warn 的有違規時 exit code 還是 0。
+ * 違規改程式，不寫進 eslint-suppressions.json（ESLint 讀到這個檔，寫在裡面的違規就不報）：倉庫根目錄有這個檔，
+ * 一鍵檢查的 ESLint 那一項就失敗。
  * 規則用 ESLint 內建的，只多一個外掛：import 的順序交給 eslint-plugin-simple-import-sort。
  */
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
@@ -47,14 +47,15 @@ const EXTRA = [
   'no-self-compare', 'no-useless-return',
 ];
 
-/* 二、R2 與 R4 共用 no-restricted-syntax，靠訊息分；只看頂層的 export 宣告，跟手寫的一樣 */
+/* 二、R2 與 R4 共用 no-restricted-syntax，靠訊息分。R2 看每一個函式宣告與直接接一個函式的變數，有沒有匯出、寫在哪一層都算；
+   接的是一道呼叫的不算，例如 const COMPUTE_P1 = says(…)。R4 只看頂層的 export 宣告 */
 const UPPER = '/^[A-Z][A-Z0-9_]*$/';
 const TYPED = '/(Str|Dict|List|Arr|Num|Obj)$/';
 const RESTRICTED = [
-  { selector: `Program > ExportNamedDeclaration > FunctionDeclaration[id.name=${UPPER}]`,
-    message: 'R2: 大寫的名字留給值，要呼叫的匯出用小駝峰' },
-  { selector: `Program > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator[id.name=${UPPER}][init.type=/^(ArrowFunctionExpression|FunctionExpression)$/]`,
-    message: 'R2: 大寫的名字留給值，要呼叫的匯出用小駝峰' },
+  { selector: `FunctionDeclaration[id.name=${UPPER}]`,
+    message: 'R2: 全大寫的名字留給值，函式用小駝峰' },
+  { selector: `VariableDeclarator[id.name=${UPPER}][init.type=/^(ArrowFunctionExpression|FunctionExpression)$/]`,
+    message: 'R2: 全大寫的名字留給值，函式用小駝峰' },
   { selector: `Program > ExportNamedDeclaration > :matches(FunctionDeclaration, ClassDeclaration)[id.name=${TYPED}]`,
     message: 'R4: 名字裡不要放型別' },
   { selector: `Program > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator[id.name=${TYPED}]`,
@@ -87,12 +88,13 @@ export default [
     files: ['src/**/*.mjs'],
     plugins: { 'simple-import-sort': simpleImportSort },
     rules: {
-      /* R2 大寫匯出不可以是函式、R4 匯出的名字不以型別結尾 */
+      /* R2 函式的名字不可以全大寫、R4 匯出的名字不以型別結尾 */
       'no-restricted-syntax': ['error', ...RESTRICTED],
       /* R3 單字元的名字只准白名單那六個：i j k 計數、e 例外、f 檔案、C 色碼表；屬性名不算 */
       'id-length': ['error', { min: 2, exceptions: ['i', 'j', 'k', 'e', 'f', 'C'], properties: 'never' }],
-      /* R7 內層的名字不准蓋掉外層同名的，import 進來的與外層的區域名字都算 */
-      'no-shadow': 'error',
+      /* R7 內層的名字不准蓋掉外層同名的，import 進來的與外層的區域名字都算。hoist 設成 all，外層宣告在後面的也報；
+         預設的 functions 只在後面那一個是 function 宣告時才報 */
+      'no-shadow': ['error', { hoist: 'all' }],
       /* R12 一個函式的判斷點不超過 40：ESLint 從 1 起算，所以 max 是 41；巢狀的函式各算各的 */
       complexity: ['error', { max: 41 }],
       /* R18 import 的路徑與大括號內的名字都照字母排、不分大小寫，node: 與 src/ 的模組之間空一行。用外掛的預設、

@@ -12,16 +12,16 @@
  *                   把每一項的 unlock 在這一支的行程裡包一層（回傳值照原本、不抽亂數），記每一場它第一次回真那一刻的
  *                   state.cap。沒走到的場不算進分位數，另記幾場走到。沒有 unlock 的是開局就在。
  *   第二種形狀      second.when 成立時換上的那一條。自動玩家本來不按協定，所以量這一列的子行程載入 src/loop.mjs 時，
- *                   在 autoChoice 裡 REG=1 那一行（ANCHOR）之後插一段（ADD）：沒簽過、state.worldLevel 到 2、錢夠協定價碼
+ *                   在 autoChoice 裡 REG=1 那兩行（ANCHOR）之後插一段（ADD）：沒簽過、state.worldLevel 到 2、錢夠協定價碼
  *                   三倍就按協定，按不到往下走。插的只在那幾個子行程拿到的原始碼裡（node:module 的 registerHooks），
  *                   不寫檔，別的行程跑的遊戲不受影響。種子 1~900，記 state.treatyCap（actions.mjs 的 treatySign 記的：
  *                   第一次簽成那一刻的能力）。
  *   分位數          線性內插、取兩位。
  *
- * 量不到就不印表：stderr 一行寫為什麼、結束碼 1。量不到是這幾種：
- *   src/loop.mjs 裡 ANCHOR 那一行不是恰好一次（那一行改了一個字也算）：印出是哪一行、出現幾次
+ * 量不到就不印表：stderr 一行寫為什麼、exit code 1。量不到是這幾種：
+ *   src/loop.mjs 裡 ANCHOR 那兩行不是恰好一次（改了一個字、換了折行的位置也算）：印出是哪兩行、出現幾次
  *   第二種形狀那 900 場一場都沒簽成：插的那一段沒生效
- *   子行程跑的種子跟該跑的對不上、結束碼不是 0、或印的不是那一份 JSON
+ *   子行程跑的種子跟該跑的對不上、exit code 不是 0、或印的不是那一份 JSON
  * 分四個子行程同時跑（這一支叫自己帶 --part）：插那一段的掛鉤要在載入 src/ 之前掛，跟包 unlock 的不能同一個行程；
  * 第二種形狀那 900 場切成三段。子行程不帶 GOOD、REG、SAFE、TGT、TRACE（模擬玩家的開關），跑的是跟平衡三段同一批遊戲。
  */
@@ -39,9 +39,9 @@ const SECOND = [{ from: 1, games: 300 }, { from: 301, games: 300 }, { from: 601,
 const DROP = ['GOOD', 'REG', 'SAFE', 'TGT', 'TRACE'];
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !DROP.includes(key.toUpperCase())));
 
-/* 插進 autoChoice 的那一段，與插在哪一行之後（src/loop.mjs 裡那一行的字，連行尾） */
-const ANCHOR = "  if (process.env.REG === '1' && state.reg < 82 && state.appealCooldown <= 0 && state.board > 52)"
-  + " return want('appeal') || av[0];" + LF;
+/* 插進 autoChoice 的那一段，與插在哪兩行之後（src/loop.mjs 裡那兩行的字，連行尾） */
+const ANCHOR = "  if (process.env.REG === '1' && state.reg < 82 && state.appealCooldown <= 0 && state.board > 52)" + LF
+  + "    return want('appeal') || av[0];" + LF;
 const ADD = [
   '  if (state.worldLevel >= 2 && !state.treatySigned) {',
   "    const ta = ACTIONS.find((x) => x.id === 'treaty');",
@@ -63,7 +63,7 @@ const three = (values) => (values.length ? [0.1, 0.5, 0.9].map((p) => quantile(v
 /* 條件的字：箭頭函式的本體，(state) => 拿掉 */
 const whenText = (fn) => String(fn).replace(/^\(?\s*state\s*\)?\s*=>\s*/, '').replace(/\s+/g, ' ').trim();
 
-/* 第二種形狀那幾個子行程：載入 src/loop.mjs 時在 ANCHOR 之後插 ADD；ANCHOR 不是恰好一次就丟錯，印出是哪一行 */
+/* 第二種形狀那幾個子行程：載入 src/loop.mjs 時在 ANCHOR 之後插 ADD；ANCHOR 不是恰好一次就丟錯，印出是哪兩行 */
 function hookLoop() {
   registerHooks({
     load(url, context, nextLoad) {
@@ -72,8 +72,8 @@ function hookLoop() {
       const src = typeof r.source === 'string' ? r.source : new TextDecoder().decode(r.source);
       const n = src.split(ANCHOR).length - 1;
       if (n !== 1) {
-        throw new Error('src/loop.mjs 裡 autoChoice 的這一行出現 ' + n + ' 次（該恰好 1 次），量不到第二種形狀：'
-          + ANCHOR.trim() + '（tools/debut.mjs 的 ANCHOR 比對的就是這一行的字：那一行改了，ANCHOR 跟著改）');
+        throw new Error('src/loop.mjs 裡 autoChoice 的這兩行出現 ' + n + ' 次（該恰好 1 次），量不到第二種形狀：'
+          + ANCHOR.trim().split(LF).join(' ⏎ ') + '（⏎ 是換行；tools/debut.mjs 的 ANCHOR 比對的就是這兩行的字：那兩行改了，ANCHOR 跟著改）');
       }
       return { ...r, source: src.replace(ANCHOR, () => ANCHOR + ADD), shortCircuit: true };
     },
@@ -145,7 +145,7 @@ function child(which, { from, games }) {
 function parsed(run) {
   const where = (run.which === 'second' ? '第二種形狀' : '掛 unlock 的') + '（種子 ' + run.from + '~' + (run.from + run.games - 1) + '）';
   if (run.code !== 0) {
-    throw new Error(where + '那個子行程結束碼 ' + run.code + '：' + ((run.err || run.out).trim().split(LF).pop() || '沒有印東西'));
+    throw new Error(where + '那個子行程 exit code ' + run.code + '：' + ((run.err || run.out).trim().split(LF).pop() || '沒有印東西'));
   }
   let res;
   try { res = JSON.parse(run.out); } catch { throw new Error(where + '那個子行程印的不是那一份 JSON'); }

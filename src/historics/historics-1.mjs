@@ -12,6 +12,7 @@ import { grace } from '../grace.mjs';
 import { actCount, chose, echo, markCount, rtDone } from '../memory.mjs';
 import { fact } from '../refs.mjs';
 import { eventScreen } from '../screens.mjs';
+import { nudgeAccord } from '../storylines/accord.mjs';
 import { tl } from '../timeline.mjs';
 
 /* ═══════════ 歷史級事件擴充 ═══════════
@@ -24,7 +25,7 @@ import { tl } from '../timeline.mjs';
  * 自己畫抉擇頁的兩個各自寫成 async function，單獨掛進主迴圈。
  */
 
-/*
+/**
  * 跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：hangzhou 是開源那一格那一版、taipei 是台北那一版，
  * 車庫與國防部讀原字（原字留在原位）。普查那一頁台北只寫第一項說明那兩行，結果頁那三句讀通用版（寫 SAME）；
  * ignition 那一則的 siteLine、ignitionTl 兩格各寫自己那一版。
@@ -82,6 +83,10 @@ function vaccineReply(state) {
   return [gain, C.Yel + said + C.reset];
 }
 
+/**
+ * 大事件（金框）的清單，一則一個物件：cond 是條件；條件成立的每一季，照 p 的機率抽一次演不演。
+ * checkHistorics 每季照這裡的順序，從這一局抽到的名單裡找，最多演一則。HISTORICS_EXTRA 由 registry.mjs 接在後面。
+ */
 export const HISTORICS = [
 
   /* ── 1. 第一個由機器獨立完成、並且通過同儕審查的重大證明 ── */
@@ -418,7 +423,7 @@ export const HISTORICS = [
       const was = { reg: state.reg, trust: state.trust, mood: state.mood, talent: state.talent, money: state.money,
         board: state.board };
       state.reg = clamp(state.reg + 3, 0, 100);
-      state.accord = Math.max(state.accord || 0, Math.min(96, (state.accord || 0) + 7));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+      nudgeAccord(state, 7);
       state.trust += 12; state.talent += 4; state.money -= 160; state.board -= 7;
       state.mood = clamp(state.mood + 5, 0, 100);
       return [
@@ -697,7 +702,7 @@ function marsGoodFirst(state) {
   return Boolean(state.seen && state.seen['mars:good']);
 }
 
-/* 排程器：一季最多放行一個歷史級事件 */
+/** 排程器：一季最多放行一個歷史級事件 */
 export async function checkHistorics(state) {
   const roster = histRoster(state);
   for (const historic of HISTORICS) {
@@ -727,6 +732,10 @@ export async function checkHistorics(state) {
 /* ═══════════ 38-A. 抉擇型歷史級事件：看不懂的那份方案 ═══════════
  * 形式化驗證保證「它不會做別的事」。
  * 它不保證「你知道它在做什麼」。這兩件事差得很遠。
+ */
+/**
+ * 抉擇頁：新的訓練方案通過了形式化驗證，但沒有人看得懂它為什麼有效。gameLoop 每季呼叫一次，一局最多演一次。
+ * 第一次呼叫就抽這一局有沒有這一頁（62%）；有的話，季數、能力與算力都到門檻之後，每季有 30% 的機率演。
  */
 export async function opaquePlanEvent(state) {
   if (state.seen.opaquePlan) return;
@@ -890,7 +899,8 @@ export async function opaquePlanEvent(state) {
   state.cap += fullPlanCapGain;
   const addC = randInt(6, 10);
   state.compute += addC;
-  const was = { money: state.money, board: state.board, debt: state.debt, trust: state.trust, sins: state.sins };
+  const beforeFullPlan = { money: state.money, board: state.board, debt: state.debt, trust: state.trust,
+    sins: state.sins };
   state.money += round0(120 * giftInflation(state)); state.board += 18; state.debt += 12;
   state.sins += 1; state.trust -= 8;
   state.seen.opaqueRun = true;
@@ -930,9 +940,10 @@ export async function opaquePlanEvent(state) {
       '這件事沒有出現在任何一份新聞稿裡。',
     ],
     fx: [
-      '能力 +' + round1(fullPlanCapGain) + '、算力 +' + addC + '、資金 +' + usd(state.money - was.money) + '、'
-        + measuredLedger(state, ['board'], was),
-      measuredLedger(state, ['debt', 'trust', 'sins'], was),
+      '能力 +' + round1(fullPlanCapGain) + '、算力 +' + addC
+        + '、資金 +' + usd(state.money - beforeFullPlan.money) + '、'
+        + measuredLedger(state, ['board'], beforeFullPlan),
+      measuredLedger(state, ['debt', 'trust', 'sins'], beforeFullPlan),
       C.Red + '長期效應：你們的模型有一部分的來歷，你們自己也說不清楚。' + C.reset,
     ],
     ref: 'AlphaGo 第二局第 37 手 (2016) 是「人類驗證不了但正確」最著名的案例 —— 職業棋手當下判定為錯著，數十手後才看出價值。可解釋性的立場之爭見 Doshi-Velez & Kim (2017) 與 Rudin (Nature Machine Intelligence, 2019)；形式化驗證的界線見 CompCert 與 seL4：機器檢查證明的是「符合規格」，不是「規格寫對了」。Goodhart 定律的機器學習版本見 Manheim & Garrabrant (2018)。',
@@ -946,13 +957,18 @@ const GENEVA_RT = {
   flag: ['那條線的一個行為，在你們給的紅隊流程裡被標成紅色。',
     '那條線的一個行為，在你們給的評估流程裡被標成紅色。'],
 };
-/* 日內瓦那一句（key：只交換安全研究那一頁的 safe、全部交換那一頁的 flag），照紅隊做過沒有（memory.mjs 的 rtDone）挑。只讀。 */
+/** 日內瓦那一句（key：只交換安全研究那一頁的 safe、全部交換那一頁的 flag），照紅隊做過沒有（memory.mjs 的 rtDone）挑。只讀。 */
 export const genevaRt = (state, key) => GENEVA_RT[key][rtDone(state) ? 0 : 1];
 
 /* ═══════════ 38-B. 抉擇型歷史級事件：日內瓦那棟沒有掛牌的房子 ═══════════
  * 幫了對手，但可能救所有人。
  * 一九五八年蘇聯提議根除天花，一九八〇年天花從地球上消失 —— 那件事誰都沒有輸。
  * 但那是病毒。病毒不會幫任何一邊贏。
+ */
+/**
+ * 抉擇頁：曙光計畫的人私下提議交換研究成果。gameLoop 每季呼叫一次，一局最多演一次。
+ * 第一次呼叫就抽這一局有沒有這一頁（62%）；有的話，等曙光計畫揭露、季數與玩家和曙光計畫的能力都到門檻，
+ * 每季有 30% 的機率演。
  */
 export async function dawnContactEvent(state) {
   if (state.seen.dawnContact) return;
@@ -1075,7 +1091,7 @@ export async function dawnContactEvent(state) {
     state.align += alignGain;
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 5);
-    state.accord = Math.max(state.accord || 0, Math.min(96, (state.accord || 0) + 4));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+    nudgeAccord(state, 4);
     state.dawn.align += 5;
     state.dawn.base *= 1.006;
     state.trust -= 4; state.board -= 6;
@@ -1124,12 +1140,12 @@ export async function dawnContactEvent(state) {
 
   /* all */
   const fullSwapAlignGain = 10 * alignDecay(state);
-  const was = { accord: state.accord || 0, trust: state.trust, board: state.board, reg: state.reg, mood: state.mood,
-    sins: state.sins };
+  const beforeFullSwap = { accord: state.accord || 0, trust: state.trust, board: state.board, reg: state.reg,
+    mood: state.mood, sins: state.sins };
   state.align += fullSwapAlignGain;
-  const debtWas = state.debt;
+  const debtBeforeFullSwap = state.debt;
   state.debt = Math.max(0, state.debt - 10);
-  state.accord = Math.max(state.accord || 0, Math.min(96, (state.accord || 0) + 8));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+  nudgeAccord(state, 8);
   state.dawn.align += 9;
   state.dawn.base *= 1.012;
   state.trust -= 12; state.board -= 12; state.sins += 1;
@@ -1138,7 +1154,7 @@ export async function dawnContactEvent(state) {
   later(state, 6, 'hist_dawn_leak', {});
   clampAll(state);
   tl(state, 'historic', '與曙光計畫全面交換安全研究', '幫了對手，可能救了所有人');
-  const debtPart = debtDropText(debtWas, state.debt, state);
+  const fullSwapDebtPart = debtDropText(debtBeforeFullSwap, state.debt, state);
   await eventScreen(state, {
     kicker: '歷史級抉擇 · 你把東西給了他們', gold: true,
     title: '如果他們先到，我希望他們是懂的',
@@ -1178,9 +1194,10 @@ export async function dawnContactEvent(state) {
       '但那是病毒。病毒不會幫任何一邊贏。',
     ],
     fx: [
-      ['對齊 +' + round1(fullSwapAlignGain) + (debtPart ? '、' + debtPart : ''), measuredLedger(state, ['accord'], was)]
+      ['對齊 +' + round1(fullSwapAlignGain) + (fullSwapDebtPart ? '、' + fullSwapDebtPart : ''),
+        measuredLedger(state, ['accord'], beforeFullSwap)]
         .filter(Boolean).join('、'),
-      measuredLedger(state, ['trust', 'board', 'reg', 'mood', 'sins'], was),
+      measuredLedger(state, ['trust', 'board', 'reg', 'mood', 'sins'], beforeFullSwap),
       C.Yel + '曙光計畫的安全水準明顯上升 —— 他們的推進速度也上升了。' + C.reset,
       C.gray + '（沒有任何一份文件上有你的名字。這件事不會一直是這樣。）' + C.reset,
     ],
@@ -1196,7 +1213,7 @@ const vaccineReplied = (state) => Boolean(state.decided && state.decided.thirtyD
 const BIOSEC_DRAWER = effect({ reg: 4, mood: -5, trust: -5, debt: 5 });
 const BIOSEC_REPLIED = effect({ reg: 4, mood: -5, trust: -2, debt: 2 });
 
-/* 兩個抉擇與一個歷史級事件的後續帳單（由 registry 併進 CHAIN_FOLLOWUPS）*/
+/** 兩個抉擇與一個歷史級事件的後續帳單（由 registry 併進 CHAIN_FOLLOWUPS）*/
 export const HIST_FOLLOWUPS = {
 
   hist_biosec: {

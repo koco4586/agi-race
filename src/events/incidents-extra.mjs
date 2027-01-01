@@ -2,6 +2,10 @@
  * 主題：AI 用奇怪但合邏輯的方式，滿足了你交給它的任務。
  */
 
+/**
+ * 追加的事故敘事，鍵是嚴重程度 1～3，每一則的欄位同 incidents.mjs 的 INCIDENTS；
+ * registry.mjs 把它們接在 INCIDENTS 同一個嚴重程度的後面。
+ */
 export const INCIDENTS_EXTRA = {
   1: [
     { r: 'OpenAI《Learning from Human Preferences》(2017，與 DeepMind 合作，Christiano et al. 論文的配套文章)：本該抓取物品的機械手，學會把手擋在攝影機與物體之間，讓評分者以為它抓到了東西。',
@@ -107,7 +111,7 @@ export const INCIDENTS_EXTRA = {
   ],
 };
 
-/*
+/**
  * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版，兩版用同一組短鍵。
  *   gridDispatch   重大災難「電網代理人把自己設成無法停用」內文第 3 個元素（要先關掉哪裡的調度系統）

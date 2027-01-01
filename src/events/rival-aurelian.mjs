@@ -33,7 +33,7 @@ const deal = (mine, os, pull) => {
   } });
 };
 
-/*
+/**
  * 升級格：第一到第三級各一格，照 co ＋ lvl 比對。三級來的是同一個人（他們的研究主任）。
  * 選項的 fx 是這一格的交易（deal 或 effect；不交易的那一項是空宣告），hint 是選單上那一行的說明
  * （第三級第一項是結盟字），mark 是空陣列（不推側寫）；本文用 echo 讀這一家前幾格的選擇與側寫。
@@ -189,7 +189,7 @@ export const AURELIAN_EVENTS = [
   },
 ];
 
-/*
+/**
  * 拜訪格：停在第二級時第一、二次來訪各一格，照 co ＋ n 比對。兩次來的人不一樣，第二次換的東西比第一次少。
  * 選項的 fx 是這一次來訪的交易（不交易的那一項是空宣告）、hint 是選單上那一行的說明、mark 是空陣列；
  * 本文讀 aur_l3 那一頁演過沒有（chose 回 -1 是還沒演），
@@ -275,10 +275,10 @@ export const AURELIAN_VISITS = [
   },
 ];
 
-/* 這一家的升級格與拜訪格掛的後續，鍵等於 id。目前沒有。 */
+/** 這一家的升級格與拜訪格掛的後續，鍵等於 id。目前沒有。 */
 export const AURELIAN_FOLLOWUPS = Object.create(null);
 
-/*
+/**
  * 對手動態四層，索引是 state.rel 的 0~3：第零層是開局那一級印的，第一～三層是走到那一級之後印的。
  * 每一句是接在家名後面的述語：季度結算頁印「家名 句子」，對手頁印「· 句子」。
  */
@@ -311,17 +311,17 @@ export const AURELIAN_NEWS = [
   ],
 ];
 
-/* 持有第三級的 Antecessor 解散那一季推的一句，取代 economy.mjs 的 GONE_NEWS；季度結算頁上它接在同一季的事故句後面。 */
+/** 持有第三級的 Antecessor 解散那一季推的一句，取代 economy.mjs 的 GONE_NEWS；季度結算頁上它接在同一季的事故句後面。 */
 export const AURELIAN_GONE3 = '在訴訟與撤資中解散。那篇合寫的論文，這一季又多了兩百次引用。';
 
-/* 選完整開源的那一季推的回應（economy.mjs 的 osReplyNews），三格：第 k 格是這一場第 k 次開源提案時推的那一句。 */
+/** 選完整開源的那一季推的回應（economy.mjs 的 osReplyNews），三格：第 k 格是這一場第 k 次開源提案時推的那一句。 */
 export const AURELIAN_OS_REPLY = [
   '隔天就在你們放出的權重上跑完整套評估，沒過的項目也一起公開。',
   '在你們放出權重的那一週發了一篇短文，只講一件事：這份權重該怎麼引用。',
   '宣布下一版的基準線改用你們這一次放出的權重，技術報告第一頁寫明出處。',
 ];
 
-/*
+/**
  * 對手頁（rivals.mjs 的 rivalBlock）印在 motto 後面的 agg / care 那一句，agg 那句直接接 care 那句。
  * 第 i 句對應通用表（rivals.mjs 的 AGG_WORDS / CARE_WORDS）的第 i 格，格子照通用表的門檻判；
  * events/rival-events.mjs 把它收進 RIVAL_WORDS。
@@ -341,7 +341,7 @@ export const AURELIAN_WORDS = {
   ],
 };
 
-/*
+/**
  * 結算頁的段落，每一格是段落陣列，'' 是一行空行。一段可以是 (state) => 字串（照局面分支的那一句：
  * 讀 memory.mjs 的 did 那一型、不寫、不抽亂數），aftermath.mjs 的 prose() 照那一局解。
  * 帳（升到第三級那一季、交換幾次、雙方各給了什麼）由 aftermath.mjs 接在第三級那一段後面印，段落裡不重複。

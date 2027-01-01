@@ -44,7 +44,7 @@ function proven(state) {
   return state.cap >= Math.max(0, ...pair.map((rival) => rival.cap));
 }
 
-/*
+/**
  * 第 phase 期（1 或 2）那一頁抉擇的 title、desc、allowQuit、confirm 與 items（taipeiLine 的 select 再加頁首的狀態條；
  * --audit、--preview 也畫它）。一次不可逆的決定只有數字鍵能選（confirm: 'number'）。第一項接受、第二項拒絕，
  * 沒有 policy：無人值守照 select 的預設選。只讀，不抽亂數。
@@ -67,7 +67,7 @@ export function taipeiAskPage(state, phase) {
   };
 }
 
-/*
+/**
  * 接受第 phase 期之後那一頁（傳給 eventScreen 的物件，金框）；add 是當季到的算力，其餘分季陸續上線
  * （第一期九季每季 2.2、第二期十一季每季 3.0）。只讀，不抽亂數。第一期的人才、信任、民意量帳：
  * was 是 firstPhase 施加之前記的那三欄；--audit、--preview 與測試只組頁、沒有施加，照第一期的名目倒推一份。
@@ -124,7 +124,7 @@ export function taipeiGoldPage(state, phase, add, was) {
   };
 }
 
-/*
+/**
  * 拒絕第一期之後那一頁（傳給 eventScreen 的物件）。rival 是被推的那一家（還活著的對手裡 agg 最高的；沒有就是 null）。
  * 內文不寫那一批貨送去了誰那裡（被推的可能是四家裡任何一家）。只讀，不抽亂數。結算句量帳：was 是 firstPhase
  * 施加之前記的那三欄；--audit、--preview 與測試只組頁、沒有施加，照拒絕那一支的名目倒推一份。
@@ -174,12 +174,12 @@ async function firstPhase(state) {
   const add = randInt(8, 12);
   state.compute += add;
   state.buildQ = 9; state.buildPer = 2.2;          // 其餘算力分九季陸續上線
-  const was = { talent: state.talent, trust: state.trust, mood: state.mood };
+  const beforeAccepting = { talent: state.talent, trust: state.trust, mood: state.mood };
   state.trust += 5; state.mood += 5; state.talent += 8;
   state.taipeiPhase = 1;
   clampAll(state);
   /* 時間線那一筆讀金框那一頁的標題 */
-  const page = taipeiGoldPage(state, 1, add, was);
+  const page = taipeiGoldPage(state, 1, add, beforeAccepting);
   tl(state, 'historic', page.title, '算力 +' + add);
   await eventScreen(state, page);
 }
@@ -212,7 +212,7 @@ async function secondPhase(state) {
   await eventScreen(state, page);
 }
 
-/*
+/**
  * 台北那一條線，loop.mjs 每季在 stargatePhase2 之後叫一次；台北以外的開局、拒絕過的局第一行就返回。
  * 還沒接受過：證明成立就演第一期。接受過第一期：公司地位到第五階就演第二期。
  * 一次呼叫最多演一期 —— 第五階早於第一期的局，第二期等下一季。

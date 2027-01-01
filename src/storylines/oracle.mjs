@@ -12,21 +12,23 @@ import { tl } from '../timeline.mjs';
  * 希臘文的「神諭」。神諭從不下令，只回答被問到的問題。
  * 只有當你同時是世界上最強、而且真的最對齊的那一個，這場發表會才配得上這個名字。
  */
+/** 下一代模型發表之後的名字。發表時寫進 state.modelName，儀表板「現在的它」那一行從那時候起印它。 */
 export const ORACLE = 'Χρησμός';
 
-/*
+/**
  * 神諭三頁（照實說、照樣說、名副其實）各多一段跟開局背景有關的內文，鍵是 state.origin（沒有原型）；查不到的開局不多。
  * 那一段放在命名那一段（「你們給它取名 …」）之前、後面空一行；三頁共用同一段，字要在三種發表會底下都成立。
  */
 export const ORACLE_ORIGIN_PARA = Object.assign(Object.create(null), {
   hangzhou: ['那一晚，最早拿你們權重做東西的那一批人，有一大半在同一個聊天群組裡看直播。',
     '董事會那幾位老合夥人，在老公司的會議室裡看，投影打在當年看報表的那面牆上。'],
-  taipei: ['那一晚，島上幾所大學的系館都沒有熄燈，直播投在教室的白板上。', '第一個投資人沒有到場。他傳來一則訊息，只有兩個字：到了。'],
+  taipei: ['那一晚，島上幾所大學的系館都沒有熄燈，直播投在教室的白板上。',
+    '第一個投資人沒有到場。他傳來一則訊息，只有兩個字：到了。'],
 });
 /* 那一段加一個空行（查不到的開局是空陣列），接在三頁的命名那一段前面 */
 const originPara = (state) => (ORACLE_ORIGIN_PARA[state.origin] ? [...ORACLE_ORIGIN_PARA[state.origin], ''] : []);
 
-/*
+/**
  * 按住發表會那一支結算頁的第二句（不帶縮排），照第幾次按住（state.oracleHeld）讀：第一次、第二次、第三次以後。
  * 一次紅隊演練都沒做過的局（memory.mjs 的 rtDone）讀 bare 那一組。--audit 也印它
  */
@@ -44,6 +46,10 @@ export function heldLine(state) {
   return said[Math.min(state.oracleHeld, said.length) - 1];
 }
 
+/**
+ * 發表下一代模型的抉擇頁，gameLoop 每季呼叫一次：能力到 55、而且能力最高的是玩家才演。
+ * 就緒度、安全債與事故數決定給哪一組選項。選延後，冷卻 3 季再問；選發表，state.oracle 記成 true，這一局不再演。
+ */
 export async function oracleEvent(state) {
   if (state.oracle) return;
   if (state.oracleCd > 0) { state.oracleCd--; return; }
@@ -187,9 +193,10 @@ export async function oracleEvent(state) {
   }
 
   /* 名副其實的那一場 */
-  const grant = round0(230 * giftInflation(state));
-  const was = { trust: state.trust, mood: state.mood, talent: state.talent, board: state.board, reg: state.reg };
-  state.money += grant; state.board += 20; state.trust += 20; state.mood += 16;
+  const earnedLaunchMoney = round0(230 * giftInflation(state));
+  const beforeEarnedLaunch = { trust: state.trust, mood: state.mood, talent: state.talent, board: state.board,
+    reg: state.reg };
+  state.money += earnedLaunchMoney; state.board += 20; state.trust += 20; state.mood += 16;
   state.talent += 12; state.reg = clamp(state.reg - 4, 0, 100);
   state.align += 5 * alignDecay(state);
   state.oracleEarned = true;
@@ -250,8 +257,9 @@ export async function oracleEvent(state) {
       '其中十一家問的是同一件事：那二十九天可不可以砍掉。',
     ],
     fx: [
-      '資金 +' + usd(grant) + '、' + measuredLedger(state, ['trust', 'mood', 'talent', 'board'], was),
-      measuredLedger(state, ['reg'], was) + '（世界第一次覺得，也許這件事真的做得好）',
+      '資金 +' + usd(earnedLaunchMoney) + '、'
+        + measuredLedger(state, ['trust', 'mood', 'talent', 'board'], beforeEarnedLaunch),
+      measuredLedger(state, ['reg'], beforeEarnedLaunch) + '（世界第一次覺得，也許這件事真的做得好）',
       C.Yel + '沒有進到數字裡的那一項：從這一季開始，「等一個人簽名」' +
         '變成一筆要被解釋的成本。' + C.reset,
       C.gold + '從今天起，你的模型有名字了。' + C.reset,
@@ -261,7 +269,7 @@ export async function oracleEvent(state) {
   });
 }
 
-/* 那半句話的後續 */
+/** 那半句話的後續 */
 export const CHAIN_FOLLOWUPS_EXTRA = {
   oracle_unmasked: {
     kicker: '連鎖事件 · 那句話回來了',

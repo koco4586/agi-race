@@ -1,7 +1,9 @@
 import { ACT_TAG_ROWS, ACTIONS, appealPage, paperLine, testifyLine, TREATY_BREAKS } from './actions.mjs';
 import { aftermathLines, ENDING_TIER } from './aftermath.mjs';
 import { accordPhase, moodWord, stageName, stageOpened, STAGES, TL_STYLE } from './core/tables.mjs';
-import { capBegin, capEnd, goldBox, link, menuBodyH, menuBudget, menuLines, NOPAUSE, setNoPause } from './core/term.mjs';
+import {
+  capBegin, capEnd, goldBox, link, menuBodyH, menuBudget, menuLines, NOPAUSE, setNoPause
+} from './core/term.mjs';
 import { ARGV, bodyRows, C, displayWidth, fit, pad, refRows, screenW } from './core/util.mjs';
 import { seedRng, strip, syncW, termRows, unseedRng, wrapRows } from './core/util.mjs';
 import { header, statusStrip } from './dashboard.mjs';
@@ -159,7 +161,7 @@ function endingProbe() {
 }
 
 /** 一個結局的整頁渲染。--audit 與合約測試共用這一支。 */
-/* 把 key 那一個結局頁整頁讀下來；tweak 改 endingProbe() 那一局（量讀 state 的評語變體用） */
+/** 把 key 那一個結局頁整頁讀下來；tweak 改 endingProbe() 那一局（量讀 state 的評語變體用） */
 export async function collectEnding(key, tweak = (probe) => probe) {
   const wasNoPause = NOPAUSE;
   setNoPause(true);
@@ -187,7 +189,7 @@ function didProbe(probe) {
   probe.haltCount = Math.max(1, probe.haltCount || 0);
 }
 
-/*
+/**
  * 結算頁的一局，以 endingProbe() 為底：holder 那一家走到第三級、帶著 Heliacal 的那一份帳與日期，
  * Heliacal 換成 holder 原本那一份；halted 決定 haltWho 裡有沒有 holder。shape 另外四種局面：
  *   'l2'    沒有任何一家走到第三級，四家都停在第二級
@@ -219,14 +221,14 @@ export function aftermathProbe(holder, halted, shape = '', done = false) {
   return probe;
 }
 
-/* 結算頁的一份渲染：aftermathProbe 那一局照 key 那個結局畫出來的每一行。--audit 與合約測試共用這一支。 */
+/** 結算頁的一份渲染：aftermathProbe 那一局照 key 那個結局畫出來的每一行。--audit 與合約測試共用這一支。 */
 export const collectAftermath = (key, holder, halted, shape, done) =>
   aftermathLines(aftermathProbe(holder, halted, shape, done), key);
 
 /* 一份渲染去色碼、去掉所有空白之後接成一串：段落折行時斷點上的半形空白會被丟掉，比對段落要兩邊都去掉。 */
 const squash = (lines) => lines.map((line) => strip(line)).join('').replace(/\s+/g, '');
 
-/*
+/**
  * 結算頁的掃描：44 與 96 欄 × 每一個結局 × 四家輪流當第三級那一家 × 按與沒按 × 五種局面 × 做過與沒做過
  * （didProbe），每一份交給 check(行, 哪一份)。回傳 RIVAL_AFTERMATH 的段落格數（total）、沒有在任何一頁上出現的格
  * （missing）與給 --audit 印的一句（note）—— 沒掃到的段落，「超寬的行：0」證明不了它。
@@ -459,9 +461,9 @@ function personSweep(sampleGame, check) {
   const reid = { kicker: REID.kicker, gold: true, title: REID.title, body: REID.body, ref: REID.ref, color: C.Grn };
   personPages(sampleGame, check, '人物 reid', reid, { body: REID.after }, REID);
   const sanjay = DEAN_FOLLOWUPS.dean_sanjay;
-  const ask = { kicker: sanjay.kicker, gold: sanjay.gold, title: sanjay.t, body: sanjay.b, real: sanjay.real,
+  const sanjayAsk = { kicker: sanjay.kicker, gold: sanjay.gold, title: sanjay.t, body: sanjay.b, real: sanjay.real,
     ref: sanjay.ref, color: EC[sanjay.color] };
-  personPages(sampleGame, check, '人物 sanjay', ask,
+  personPages(sampleGame, check, '人物 sanjay', sanjayAsk,
     { kicker: followupKicker(sampleGame, sanjay), body: sanjay.after }, sanjay);
 }
 
@@ -490,7 +492,7 @@ const osHeight = (probes, nth) => Math.max(...probes.map((probe) => {
   return statusStrip(probe).length + page.story.length + page.items.length + 6;
 }));
 
-/*
+/**
  * --audit 的回聲探針要當成「選過」的全部 id：小事件、連鎖、共管事件、金框、對手升級格與拜訪格。
  * 池子在呼叫的那一刻才讀，因為 registry.mjs 是在載入之後才把擴充包併進 MINOR、CHAINS 與 HISTORICS。
  * 加一個本文會讀 chose() 的池，要加在這裡。
@@ -666,9 +668,11 @@ function hangzhouRegional(hz, menuAt, check) {
   const choice = { title: '你要怎麼做？', confirm: 'number', allowQuit: false, back: noBack };
   const acted = { ...hz, acts: { ...hz.acts, lobby: 2 } };
   const echoes = [
-    { ...acted, chose: { ...hz.chose, senator_visit: 0, ratepayer: 2, town_water: 0, api_distill: 1, grid_curtail: 1,
-      neighbor_hum: 2, robocall: 0, deepfake_ceo: 1 } },
-    { ...acted, chose: { ...hz.chose, town_water: 2, robocall: 2, deepfake_ceo: 2 } },
+    { ...acted,
+      chose: { ...hz.chose, senator_visit: 0, ratepayer: 2, town_water: 0, api_distill: 1, grid_curtail: 1,
+        neighbor_hum: 2, robocall: 0, deepfake_ceo: 1 } },
+    { ...acted,
+      chose: { ...hz.chose, town_water: 2, robocall: 2, deepfake_ceo: 2 } },
   ];
   /** @type {[any[], string, number][]} */
   const pages = [[MINOR, 'senator_visit', 0], [MINOR, 'town_water', 0], [MINOR, 'state_vs_fed', 0],
@@ -728,7 +732,8 @@ async function hangzhouSweep(hz, menuAt, check) {
       check(eventLines(dawnReportPage(hz, 1), hz, {}, true), '開源那一家的曙光第一份簡報@' + screenW);
       for (const legend of legends) {
         check(goldBox(['★  ' + legend.alt.hangzhou.title], '  '), '開源那一家的傳奇標題@' + screenW);
-        check([...bodyRows(legend.alt.hangzhou.body), ...refRows(legend.ref)], '開源那一家的傳奇 ' + legend.id + '@' + screenW);
+        check([...bodyRows(legend.alt.hangzhou.body), ...refRows(legend.ref)],
+          '開源那一家的傳奇 ' + legend.id + '@' + screenW);
       }
       for (let pick = 0; pick < origins.items.length; pick++) {
         check(menuLines(origins, origins.items, pick), '開局選單@' + screenW);
@@ -742,7 +747,7 @@ async function hangzhouSweep(hz, menuAt, check) {
   return { items, at };
 }
 
-/*
+/**
  * 台北那一格的行動選單（tp 是 runAudit 那個中局狀態換成這一格，錢給夠）：擴建算力叢集的四條（證明之前、接受第一期、
  * 接受第二期、拒絕第一期）能力 0、10、…、90 各畫一次、游標停在擴建；能力 0、10 游標各停在訓練、募資、招募
  * （招募的短說明證明之前換一句）；偷情報與出口管制兩個灰項照各自 barred.taipei 的 tiers，每一層的能力各畫一次、
@@ -822,7 +827,10 @@ async function taipeiHireSweep(tp, menuAt, check) {
  * 每一個游標位置的選單）；九份指引那一則：電費帳單三種選擇各畫一次整頁（讀電費帳單的兩支回聲）。只畫、不抽亂數。
  */
 async function taipeiWordSweep(tp, check) {
-  const sides = [{ ...tp, taipeiPhase: 0, taipeiDeclined: 0, mood: 90, align: tp.cap }, { ...tp, taipeiPhase: 1, mood: 20 }];
+  const sides = [
+    { ...tp, taipeiPhase: 0, taipeiDeclined: 0, mood: 90, align: tp.cap },
+    { ...tp, taipeiPhase: 1, mood: 20 }
+  ];
   const onlyHere = (entry, st) => !!(entry.when && entry.when(st) && !entry.when({ ...st, origin: 'garage' }));
   const drawn = new Set();
   for (const cols of [46, 98]) {
@@ -1195,13 +1203,16 @@ function midgameState() {
     .map((member) => ({ ...member }));
   sampleGame.dawn.revealed = true; sampleGame.dawn.cap = 55.2;
   sampleGame.timeline = [
-    { y: 2031, q: 2, kind: 'minor', text: MINOR[0].t, note: MINOR[0].opts[0].label + '　→　' + '資金 -$12M、安全債 -9、公眾信任 +3、董事會信心 -4' },
+    { y: 2031, q: 2, kind: 'minor', text: MINOR[0].t,
+      note: MINOR[0].opts[0].label + '　→　' + '資金 -$12M、安全債 -9、公眾信任 +3、董事會信心 -4' },
     { y: 2032, q: 1, kind: 'chain', text: typeof CHAINS[0].t === 'function' ? CHAINS[0].t(sampleGame) : CHAINS[0].t,
       note: CHAINS[0].opts[2].label + '　→　' + '資金 -$30M、公眾信任 +9、全球監管 +5' },
     { y: 2032, q: 3, kind: 'crimson', text: dawnReportPage(sampleGame, 1).title,
       note: sampleGame.dawn.name + ' 能力 21.3' },
-    { y: 2033, q: 1, kind: 'historic', text: ORACLE + ' 發表：最聰明，而且最有把握', note: '就緒度 83%　這一次那句話有數字當證據' },
-    { y: 2033, q: 2, kind: 'crimson', text: '沒有簽署全球共管協議', note: '公信力拿去綁住了對手' },
+    { y: 2033, q: 1, kind: 'historic', text: ORACLE + ' 發表：最聰明，而且最有把握',
+      note: '就緒度 83%　這一次那句話有數字當證據' },
+    { y: 2033, q: 2, kind: 'crimson', text: '沒有簽署全球共管協議',
+      note: '公信力拿去綁住了對手' },
   ];
   recomputeRisk(sampleGame);
   return sampleGame;
@@ -1220,7 +1231,8 @@ function echoProbes(sampleGame) {
   const PROBES = [0, 1, 2].map((k) => {
     const picks = {}; for (const id of ALL_IDS) picks[id] = k;
     const acts = {}; for (const action of ACTIONS) acts[action.id] = 4;
-    const marks = {}; for (const key of ['open', 'cover', 'pay', 'mend', 'defer', 'people', 'spend', 'invite', 'quiet']) marks[key] = 8;
+    const marks = {};
+    for (const key of ['open', 'cover', 'pay', 'mend', 'defer', 'people', 'spend', 'invite', 'quiet']) marks[key] = 8;
     return { ...sampleGame, chose: picks, acts, marks };
   });
   /* 第六組是第一組換成一次紅隊演練都沒做過的局、第七組是上一季剛做過：寫到「你們的紅隊」的句子讀狀態換字
@@ -1486,8 +1498,11 @@ function explainerSweep(sampleGame, check) {
 
 /* 公信力把共管關在門外的那一頁，與善意回報第三頁（那封信：完整開源那一句兩種名次各一筆、另一件事一筆），最窄與最寬各量一次 */
 async function credibilityAndGraceSweep(sampleGame, check) {
-  const deeds = { ...sampleGame, goodDeeds: [{ y: 2031, q: 4, deed: fullDeed(2, '第二強') }, { y: 2033, q: 2, deed: fullDeed(6, '第六強') },
-    { y: 2034, q: 1, deed: '把包括自己在內的內部評估報告，全部交給了記者' }] };
+  const deeds = { ...sampleGame, goodDeeds: [
+    { y: 2031, q: 4, deed: fullDeed(2, '第二強') },
+    { y: 2033, q: 2, deed: fullDeed(6, '第六強') },
+    { y: 2034, q: 1, deed: '把包括自己在內的內部評估報告，全部交給了記者' }
+  ] };
   for (const cols of [46, 98]) {
     await atCols(cols, () => {
       check(eventLines(credDoorsPage(), sampleGame, {}, true), '公信力那一頁@' + screenW);
@@ -1770,7 +1785,8 @@ const openSourceHeights = (probes) => [1, 2, 3].map((nth) => ['開源提案第 '
 
 /* 印每一格高度，帶「@N列」的那幾格判放不放得下 */
 function printHeights(heights) {
-  const PAGED = ['團隊名冊', '對手頁', '結算頁', '規則說明', '曙光第一份簡報', '共管簽署決定頁', '共管不簽頁', '小事件(最高)', '連鎖(最高)', '共管事件(最高)', '後續(最高)', '里程碑(最高)', '結局(最高)',
+  const PAGED = ['團隊名冊', '對手頁', '結算頁', '規則說明', '曙光第一份簡報', '共管簽署決定頁', '共管不簽頁',
+    '小事件(最高)', '連鎖(最高)', '共管事件(最高)', '後續(最高)', '里程碑(最高)', '結局(最高)',
     '開源提案第 1 次', '開源提案第 2 次', '開源提案第 3 次'];
   /* 「@N列」那幾格的標準是 N − 1 行：paint() 只留 termRows() - 1 行，多的從上面砍 */
   for (const [k, rowCount] of heights) {
@@ -1794,7 +1810,7 @@ function printTooWide(bad) {
   }
 }
 
-/*
+/**
  * --audit：先跑名字以 Sweep 結尾的那幾支，把頁面畫出來，超過版面寬度的行收進 bad；再印超寬的行數、時間線分頁、
  * 核心狀態、各畫面高度，最後印超寬的是哪幾行。check(行, 哪一份) 量寬度，cap(哪一份, 畫面) 把整支畫面跑起來再量，
  * menuAt(局, 項目, 游標停在第幾項) 畫行動選單。

@@ -22,7 +22,9 @@ import { checkDefection, recruitOffer, rosterScreen } from './roster.mjs';
 import { rulesScreen } from './rules.mjs';
 import { checkAlignUnlock, checkRedteamUnlock, checkRiskReveal, checkSafetyChain } from './safety.mjs';
 import { reportScreen } from './screens.mjs';
-import { accordSign, accordStageEvent, accordTick, jointHaltEvent, pactEvent, talkEvent } from './storylines/accord.mjs';
+import {
+  accordSign, accordStageEvent, accordTick, jointHaltEvent, pactEvent, talkEvent
+} from './storylines/accord.mjs';
 import { selfHaltEvent } from './storylines/accord.mjs';
 import { credDoorsEvent, dawnReport, tickDawn } from './storylines/dawn.mjs';
 import { communityEvent, openSourceEvent, osBeatEvent, secretEvent } from './storylines/opensource.mjs';
@@ -43,7 +45,7 @@ import { timelineScreen } from './timeline.mjs';
  * 按鍵直接送出、Enter 不送出（core/term.mjs 的 select：項目帶 hotkey 的選單）。
  */
 const ACTION_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'backspace'];
-/*
+/**
  * 行動選單的那一份項目。抽出來是因為遊戲之外還有讀者：`--audit`、`--preview`
  * 與測試都要量玩家看到的那一份。
  * 同一段邏輯在稽核裡再寫一次，兩份就會漂開 —— 自己組的那一份會一律
@@ -80,7 +82,8 @@ export function actionItems(state) {
       hotkey: ACTION_KEYS[ACTIONS.indexOf(action)],
     };
   });
-  items.push({ label: '查看資訊', hint: padL('', 5) + '  ' + C.gray + '對手 · 團隊 · 時間線 · 說明 · 考據（不消耗時間）' + C.reset,
+  items.push({ label: '查看資訊',
+    hint: padL('', 5) + '  ' + C.gray + '對手 · 團隊 · 時間線 · 說明 · 考據（不消耗時間）' + C.reset,
     value: 'info', hotkey: 'h' });
   return items;
 }
@@ -160,8 +163,12 @@ function autoChoice(state, av) {
     if (state.debt < 26 && chance(0.55)) return want('deploy') || want('raise') || av[0];
     return want('raise') || want('deploy') || av[0];
   }
-  /* tools/debut.mjs 比對這一行的字（ANCHOR），量的時候在它後面插一段讓自動玩家按協定：改這一行要照改那一支的 ANCHOR */
-  if (process.env.REG === '1' && state.reg < 82 && state.appealCooldown <= 0 && state.board > 52) return want('appeal') || av[0];
+  /*
+   * tools/debut.mjs 比對下面這兩行的字（ANCHOR，連換行），量的時候在這兩行後面插一段讓自動玩家按協定。
+   * 改這兩行，要照改 tools/debut.mjs 的 ANCHOR。
+   */
+  if (process.env.REG === '1' && state.reg < 82 && state.appealCooldown <= 0 && state.board > 52)
+    return want('appeal') || av[0];
   if (!state.accordRefused && state.accord > 0 && state.accord < 100 && state.money > tc * 2 && chance(0.55))
     return want('accord') || av[0];
   if (!state.accordRefused && state.dawn.revealed && state.accord === 0 && state.money > tc * 2.2)
@@ -174,6 +181,7 @@ function autoChoice(state, av) {
   return want('deploy') || av[0];
 }
 
+/** 畫這一季的行動選單，等玩家選。回傳行動的 id；選「查看資訊」回傳 'info'，按 q 回傳 '__QUIT__'。 */
 export function actionMenu(state) {
   const items = actionItems(state);
   const [mc, mw] = moodWord(state.mood);
@@ -200,9 +208,7 @@ async function infoMenu(state) {
       title: '查看資訊　' + C.gray + '（不消耗時間）' + C.reset,
       allowQuit: false,
       items: [
-        { label: '對手', value: 'rivals',
-          hint: C.gray + aliveRivals(state).length + ' 家' +
-                alliedTag(state) + C.reset,
+        { label: '對手', value: 'rivals', hint: C.gray + aliveRivals(state).length + ' 家' + alliedTag(state) + C.reset,
           tag: '他們是誰、他們現在怎麼看你，以及你在他們眼裡累積了什麼。' },
         { label: '團隊名冊', hint: C.gray + researchers(state).length + ' 位具名研究員' + C.reset, value: 'roster' },
         { label: '發展時間線', hint: C.gray + state.timeline.length + ' 項紀錄' + C.reset, value: 'timeline' },
@@ -223,7 +229,7 @@ async function infoMenu(state) {
   }
 }
 
-/*
+/**
  * 解鎖通知：一個行動第一次出現在選單上的時候，印一句話。
  *
  * 掛了 unlock 的行動在條件不成立時整項消失 —— 玩家看不到它，也讀不到它的
@@ -253,6 +259,7 @@ export function unlockTick(state) {
   }
 }
 
+/** 從 state 現在的這一季開始，一季一季跑到這一局結束。回傳值的形狀跟 checkEnd 一樣；玩家中途離開回傳 ['__QUIT__']。 */
 export async function gameLoop(state) {
   for (;;) {
     state.lastCapGain = 0; state.lastRevenue = 0; state.log = []; state.news = [];

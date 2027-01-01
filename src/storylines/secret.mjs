@@ -6,6 +6,10 @@ import { rtDone } from '../memory.mjs';
 /* ═══════════ 隱藏事件 ═══════════
  * 條件不會顯示在任何地方。只有走過特定路線的玩家會看到。
  */
+/**
+ * 隱藏事件，一則一個物件，條件是 cond。opensource.mjs 的 secretEvent 每季從條件成立的裡面隨機挑一則，
+ * 再照那一則的 p 抽要不要演。
+ */
 export const SECRETS = [
 
   /* ① 正面 —— 沒有人教過它的那句話 */
@@ -388,7 +392,7 @@ export const SECRETS = [
   },
 ];
 
-/*
+/**
  * 開源那一格自己那一版的字，鍵是 state.origin（沒有原型）；hangzhou 與 taipei，另外兩格讀原字
  * （原字留在原位）。「00_開始」那一份早期文件（first_document）不寫創業的人數，第一頁的使命宣言接回開局那一句：
  *   founders   「那是公司成立的第一週，…寫的東西」那一句

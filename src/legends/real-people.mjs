@@ -1,6 +1,7 @@
 import { aff, C, ramp, randFloat, randInt, round1 } from '../core/util.mjs';
 import { accordPart, credibility, debtDropText, leader, pickDeanQuip } from '../derive.mjs';
 import { EC, later, measuredLedger } from '../events.mjs';
+import { nudgeAccord } from '../storylines/accord.mjs';
 import { legendCap, personAsk, personPass } from './legends.mjs';
 
 /* ═══════════ 真實人物 ═══════════
@@ -32,7 +33,7 @@ const capWith = (state, here) => legendCap({ ...state, legends: { ...state.legen
 /* 兒童腫瘤那封信選了無償 */
 const gaveFree = (state) => state.cancerGift >= 2;
 
-/* 四位真實人物的傳奇格；registry.mjs 把它們推進 LEGENDS */
+/** 四位真實人物的傳奇格；registry.mjs 把它們推進 LEGENDS */
 export const REAL_LEGENDS = [
   {
     id: 'jdean',
@@ -190,7 +191,8 @@ export const REAL_LEGENDS = [
     },
     kicker: '？？？',
     title: '領先的那個人，自己踩了煞車',
-    miss: (state) => '他只找跑在最前面、而且在領先的時候要求加強管自己的人。這一局你公開呼籲過 ' + (state.hardAppeals || 0) + ' 次。',
+    miss: (state) => '他只找跑在最前面、而且在領先的時候要求加強管自己的人。這一局你公開呼籲過 '
+      + (state.hardAppeals || 0) + ' 次。',
     body: [
       'Geoffrey Hinton 是反向傳播演算法的共同作者，AlexNet 的共同作者，',
       '2018 年圖靈獎得主，2024 年諾貝爾物理獎得主。',
@@ -244,7 +246,7 @@ export const REAL_LEGENDS = [
     p: 0.34,
     fx: (state) => {
       state.align += randFloat(6, 10);
-      state.accord = Math.max(state.accord, Math.min(96, state.accord + 10));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+      nudgeAccord(state, 10);
       const was = { trust: state.trust, reg: state.reg };
       state.trust += 10; state.reg += 4;
       return ['對齊提升、' + accordPart(state, 10) + measuredLedger(state, Object.keys(was), was),
@@ -351,7 +353,7 @@ export const REAL_LEGENDS = [
   },
 ];
 
-/* 純事實的人物考據頁 */
+/** 純事實的人物考據頁 */
 export const REF_PEOPLE = {
   g: '這個領域的人',
   note: '遊戲裡出現的真實人物，以及這條路上繞不開的名字。以下全部是公開可查證的事實。',
@@ -373,7 +375,8 @@ export const REF_PEOPLE = {
     { t: 'Chris Olah', at: 'Distill · 電路研究 · 稀疏自編碼器', url: 'https://en.wikipedia.org/wiki/Chris_Olah', d: '可解釋性研究的推動者：Distill 期刊、電路（circuits）研究、稀疏自編碼器特徵抽取的系列工作。' },
   ],};
 
-/* ── Jeff Dean 的後續：他來的時候不是一個人 ──────────────────────
+/**
+ * ── Jeff Dean 的後續：他來的時候不是一個人 ──────────────────────
  * 由 registry 併進 CHAIN_FOLLOWUPS；Dean 那一頁的 fx 用 later() 排程。
  */
 export const DEAN_FOLLOWUPS = {

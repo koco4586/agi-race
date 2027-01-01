@@ -40,21 +40,13 @@ function readCount(k) {
   return n;
 }
 
-/*
- * 刻意留著、還沒有人讀的欄位（棘輪，只准變短）。
- *
- * 現在是空的。要再往裡面加一筆之前先想清楚：這張名單是「還沒決定要怎麼辦」，
- * 不是「決定不辦」。
- */
-const KNOWN_UNREAD = [];
-
 describe('狀態欄位不能是死的', () => {
   test('newGame() 宣告的每個欄位都要有人讀', () => {
     const state = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
     const keys = Object.keys(state);
     assert.ok(keys.length > 80, `只看到 ${keys.length} 個欄位，state.mjs 可能沒載對`);
 
-    const dead = keys.filter((k) => readCount(k) === 0 && !KNOWN_UNREAD.includes(k));
+    const dead = keys.filter((k) => readCount(k) === 0);
     assert.deepEqual(dead, [],
       '這些欄位全 repo 沒有人讀，留著只會誤導下一個人：\n  ' + dead.join('\n  '));
   });
@@ -73,7 +65,7 @@ describe('狀態欄位不能是死的', () => {
     }
     assert.ok(written.size > 40, `只掃到 ${written.size} 個被賦值的欄位，掃描器壞了`);
 
-    const dead = [...written].filter((k) => readCount(k) === 0 && !KNOWN_UNREAD.includes(k)).sort();
+    const dead = [...written].filter((k) => readCount(k) === 0).sort();
     assert.deepEqual(dead, [],
       '這些欄位只被寫、從來沒被讀：\n  ' + dead.join('\n  '));
   });

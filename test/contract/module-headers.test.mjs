@@ -26,6 +26,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { classify } from '../../tools/classify.mjs';
 import { srcFiles, SRC_DIR } from '../helpers.mjs';
 
 const LF = String.fromCharCode(10);
@@ -43,8 +44,12 @@ const NUMBERED = /^\d+[a-z]?\.\s/;
  *
  * 從第一行往下走，跳過空行與 import，收集註解，遇到第一行可執行程式碼就停。
  * 停在那裡是重點：模組中段還有別的 `═══` 分隔線，那些是內部分節，不是檔頭。
+ *
+ * 一道 import 寫成幾行都整道跳過：從 import 開頭的那一行，到寫著模組路徑的那一行（骨架上的第一個引號）。
  */
-function headerComments(raw) {
+function headerComments(src) {
+  const raw = src.split(LF);
+  const codeLines = classify(src).code.split(LF);
   const out = [];
   let inBlock = false;
   for (let i = 0; i < raw.length; i++) {
@@ -54,7 +59,11 @@ function headerComments(raw) {
       if (t.includes('*/')) inBlock = false;
       continue;
     }
-    if (!t || /^import\s/.test(t)) continue;
+    if (!t) continue;
+    if (/^import\s/.test(t)) {
+      while (i < raw.length - 1 && !/['"]/.test(codeLines[i])) i++;
+      continue;
+    }
     if (t.startsWith('//')) { out.push({ n: i + 1, t }); continue; }
     if (t.startsWith('/*')) {
       out.push({ n: i + 1, t });
@@ -68,8 +77,7 @@ function headerComments(raw) {
 
 /** 檔頭裡的橫幅行，一個檔案可能有零到多個。 */
 function headerBanners(f) {
-  const raw = fs.readFileSync(path.join(SRC_DIR, f), 'utf8').split(LF);
-  return headerComments(raw)
+  return headerComments(fs.readFileSync(path.join(SRC_DIR, f), 'utf8'))
     .map(({ n, t }) => ({ n, t, m: t.startsWith('/*') ? BANNER.exec(t) : null }))
     .filter(({ m }) => m)
     .map(({ n, t, m }) => ({ n, line: t, title: m[1] }));

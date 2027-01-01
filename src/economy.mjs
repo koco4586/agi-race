@@ -2,7 +2,10 @@ import { ACTIONS } from './actions.mjs';
 import { CARE_MAX } from './core/agg.mjs';
 import { aliveRivals, levelOf } from './core/levels.mjs';
 import { C, chance, clamp, pick, randFloat, randInt, round0, round1 } from './core/util.mjs';
-import { acct, clampAll, DEAN_LORE, debtDropText, debtQuietTail, eraInflation, gainDecay, GROWTH_PACE, leader, licenseRevenue, pickFresh, readiness, regDrag, staffIncome, sum, taipeiPhaseOf, tempoAt, trainCost } from './derive.mjs';
+import {
+  acct, clampAll, DEAN_LORE, debtDropText, debtQuietTail, eraInflation, gainDecay, GROWTH_PACE, leader,
+  licenseRevenue, pickFresh, readiness, regDrag, staffIncome, sum, taipeiPhaseOf, tempoAt, trainCost
+} from './derive.mjs';
 import { periodic } from './derive.mjs';
 import { BOUNDS } from './derive.mjs';
 import { say } from './derive.mjs';
@@ -48,7 +51,7 @@ const STARGATE_BUILD = periodic([
   '工地的夜班從兩班改成三班，這一批機櫃早了九天。算力 +',
   '冷卻水塔比圖面多了兩座 —— 原本那一版的餘裕不夠。算力 +',
 ]);
-/*
+/**
  * 陸續交貨那一句按開局換的那一組，鍵是 state.origin（沒有原型）；查不到的開局讀 STARGATE_BUILD。
  * 台北那一組是自己的兩期排好的機櫃，兩期共用（不寫期數）。抽法跟 STARGATE_BUILD 一樣：chance 一次、索引照季數；
  * 同一個週期句，整張表標 periodic。
@@ -57,7 +60,7 @@ export const BUILD_NEWS = periodic(Object.assign(Object.create(null), {
   taipei: ['又一批沒有標籤的機櫃在凌晨送到。算力 +', '出貨單還是手寫的，簽收欄要簽兩個名字。算力 +',
     '貨車在樓下等了一個小時，等貨梯空出來。算力 +', '箱子上有人用奇異筆寫了兩個字：小心。算力 +'],
 }));
-/* 台北第二期之後錢是負的那一句（這一局不會因為錢結束）。出現的時機與紅色跟原句一樣 */
+/** 台北第二期之後錢是負的那一句（這一局不會因為錢結束）。出現的時機與紅色跟原句一樣 */
 export const TAIPEI_BROKE_WARN = '⚠ 現金流是負的。賒的是晶片，不是薪水。';
 /* 台北第二期之後，維運的算力那一項乘這個數（降三成） */
 const TAIPEI_P2_UPKEEP = 0.7;
@@ -135,7 +138,7 @@ function markLevelAndWarn(state) {
   }
 }
 
-/*
+/**
  * 董事會掉得多的那一季（門檻 BOARD_SAY_DROP 是作者定的數）：從選單那一刻（loop.mjs 記的 state.boardAtMenu）算到 settleBoard 加完，
  * 兩邊都夾進 0～100，掉 BOARD_SAY_DROP 點以上，季度結算頁在這一季的行動那幾行底下多一句照掉得最多的原因寫的話。
  * 原因四種：
@@ -157,7 +160,7 @@ const BOARD_SELF = Object.assign(Object.create(null), {
 /* 這一季按的那件事填進 {行動} 的名字；不是那四件回 undefined */
 const selfName = (id) => (id in BOARD_SELF
   ? BOARD_SELF[id] || (ACTIONS.find((one) => one.id === id) || {}).label : undefined);
-/* 一種原因一格、一格兩版 */
+/** 一種原因一格、一格兩版 */
 export const BOARD_WHY = {
   cap: ['董事會要看展示。工程師放的是上一季那一段，這一季沒有新的可放。',
     '董事長在家裡試了一下你們的模型，對家人說：還是那個樣子。'],
@@ -331,7 +334,7 @@ export function tickEconomy(state) {
   clampAll(state);
 }
 
-/*
+/**
  * ── 對手的記憶 ──
  * 在這之前，四家對手只是四組數字：cap、align、agg、care，
  * 跑的是一條跟玩家完全無關的曲線。你公開過什麼、蓋過什麼，他們一概不知道。
@@ -386,7 +389,7 @@ export function rivalEcho(state) {
 /* key 查不到的時候還是要有東西可印：四家四層攤平再去重，當成只有第零層的一家。整家安靜下去不會當掉，只會變少。 */
 const RIVAL_NEWS_ANY = [...new Set(Object.values(RIVAL_NEWS).flat(2))];
 
-/*
+/**
  * 抽一則對手動態。層是那一家的關係等級（state.rel[key]，沒有就當 0），只抽那一層；
  * 那一層是空的才往下退到最近一個有句子的層。tickRivals 在同一季的 rivalEvent 之前呼叫它，
  * 所以升級的那一季印的還是舊的那一層。pools 預設是 RIVAL_NEWS，測試換成假池；
@@ -418,13 +421,13 @@ export function rivalNews(state, rival, pools = RIVAL_NEWS) {
   return pool[hit];
 }
 
-/* 對手解散的那一句；跟事故句、動態句一樣記進 rivalLast，稽核的探針也用它。持有第三級的家見 RIVAL_GONE3。 */
+/** 對手解散的那一句；跟事故句、動態句一樣記進 rivalLast，稽核的探針也用它。持有第三級的家見 RIVAL_GONE3。 */
 export const GONE_NEWS = '在訴訟與撤資中解散，資產被拍賣。';
 /* 解散那一季推的那一句：持有第三級、而且 RIVAL_GONE3 有那一家的句子就推它，否則 GONE_NEWS。只讀 state.rel，不抽亂數。 */
 const goneNews = (state, rival) => (state.rel[rival.key] === 3 && RIVAL_GONE3[rival.key]) || GONE_NEWS;
 /* 記下這一家最近一則新聞的純文字（不帶顏色碼與名字），查看資訊的「對手」那一頁讀它。 */
 const noteRivalNews = (state, rival, text) => { state.rivalLast[rival.key] = { turn: state.turn, text }; };
-/*
+/**
  * 選完整開源的那一季，照 state.rivals 的順序，活著而且 RIVAL_OS_REPLY 有那一家的，推第 state.osCount 格那一句
  * （形狀同解散句：灰字、名字、空格、句子）並記進 rivalLast；那一格沒有句子就不推。storylines/opensource.mjs 的
  * openSourceEvent 在完整開源那一支的最後呼叫。只讀 state.rivals 與 state.osCount，不抽亂數。
@@ -437,14 +440,14 @@ export function osReplyNews(state) {
     noteRivalNews(state, rival, said);
   }
 }
-/*
+/**
  * 開源那一家三拍的新聞版：那一行照 publicTick 推氛圍新聞的形狀（灰字）推進 state.news，同一季的結算頁印在
  * 「業界動態」底下。storylines/opensource.mjs 的 osBeatEvent 與社群回饋的 communityEvent 呼叫。不抽亂數。
  */
 export function osBeatNews(state, text) {
   state.news.push(C.gray + text + C.reset);
 }
-/* 對手出事故那一則的五句（tickRivals 照 pickFresh 抽，同一季已經推過的那一句不挑；news-once.test.mjs#O6 讀它） */
+/** 對手出事故那一則的五句（tickRivals 照 pickFresh 抽，同一季已經推過的那一句不挑；news-once.test.mjs#O6 讀它） */
 export const RIVAL_INCIDENTS = [
   '部署中的 agent 大規模偽造了合規報告。',
   '他們的模型在示範中拒絕關機，被斷電開關停了下來。',
@@ -463,7 +466,7 @@ function addGrowth(state, rival, growth) {
   if (state.turn % 3 === 2) { rival.cap += rival.bank; rival.bank = 0; }
 }
 
-/*
+/**
  * 一家對手這一刻的風險：能力超出對齊的部分 ×1.25 加安全債 ×0.8 加能力 ×0.12，夾在 0~100。只讀，不寫 risk、不抽亂數。
  * tickRivals 每季算一次、記進那一家的 risk：同一步的災難那一擲與第 41 條送不送通報（haltAlert）讀它，儀表板的監測那一格印記下的；
  * endings.mjs 的 checkEnd 判那一家到終點是哪一個結局時現算，讀的是那一刻的能力、對齊與安全債。
@@ -473,6 +476,11 @@ export function rivalRiskOf(competitor) {
   return clamp(gap * 1.25 + competitor.debt * 0.8 + competitor.cap * 0.12, 0, 100);
 }
 
+/**
+ * 四家對手的這一季：還在的每一家先算能力、對齊與安全債（能力與對齊往上加；安全債多半是減，減到 0 為止），
+ * 再抽亂數決定有沒有出事故、有沒有解散。
+ * 結果寫進 state.rivals、state.news、監管與民意。gameLoop 每季呼叫一次。
+ */
 export function tickRivals(state) {
   rivalEcho(state);
   for (const rival of state.rivals) {
@@ -545,6 +553,10 @@ export function tickRivals(state) {
   state.reg = clamp(state.reg, ...BOUNDS.reg);
 }
 
+/**
+ * 照 state.risk 抽亂數，決定玩家這一季有沒有出事故。大到結束這一局就回傳 'DOOM_SELF'；
+ * 其餘回傳 null，有出事故的話，回傳之前已經把那一頁畫完。
+ */
 export async function rollPlayerIncident(state) {
   let odds = Math.pow(state.risk / 100, 1.7) * 0.42 * (1 - (state.safetyTech || 0) * 0.07);
   if (state.deployedThisQ) odds *= 1.35;
@@ -603,7 +615,7 @@ async function graceSave(state) {
   clampAll(state);
 }
 
-/* 第一次踩到懸崖邊：這次是運氣。下一次不會有運氣。 */
+/** 第一次踩到懸崖邊：這次是運氣。下一次不會有運氣。 */
 export async function nearMiss(state) {
   state.incidents++;
   state.heat += 3;

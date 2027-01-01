@@ -10,6 +10,10 @@ import { tl } from './timeline.mjs';
  * good 可以多帶 again: { when, title, body }：同類突破已經演過（when 讀 state.seen）時，
  * 標題與內文換成 again 的，考據、效果、顏色與 kicker 照 good 的。
  */
+/**
+ * 能力里程碑的資料，能力到 at 就出現一頁。good 與 bad 是好壞兩個版本，各有標題、內文、效果與考據，
+ * 畫哪一版由 checkMilestones 決定。有 flag 的，出現的時候把 state 裡那個名字的欄位設成 true。
+ */
 export const MILESTONES = [
 
   /* ── L1 · 長脈絡記憶與陪伴 ─────────────────────── */
@@ -821,7 +825,7 @@ export const MILESTONES = [
   },
 ];
 
-/*
+/**
  * 跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：hangzhou 是開源那一格那一版、taipei 是台北那一版，
  * 車庫與國防部讀原字（原字留在原位）。值是 { 短鍵: 字 }，短鍵換的是哪一個里程碑、哪一版、內文第幾個元素寫在 MILESTONE_WORD_AT。
  *   persuasionElder   L3 談判與說服好的那一版，內文「有位…說：…」那一句（換成這一格的基層職稱）
@@ -863,7 +867,7 @@ function yearsWord(years) {
   return head + (!rest ? '' : rest < 10 ? '零' + HUNG_DIGITS[rest] : tens(rest));
 }
 
-/*
+/**
  * 這一個里程碑（MILESTONES 的一格）這一次畫的那一頁的 { title, body }：好結局而同類突破已經演過（again.when），
  * 換成 again 的；內文照開局換字（MILESTONE_ORIGIN_WORDS 查得到的那幾句換掉同一個位置的元素），
  * swarm 那一格的 {N} 換成懸了幾年（yearsWord），
@@ -893,7 +897,7 @@ export function milestonePage(state, milestone, bad) {
   return { title: page.title, body: lines };
 }
 
-/*
+/**
  * 里程碑判好壞的落差地板：落差（能力減對齊）超過「地板與能力 × 0.30 取大的那一個，加 -2～4 的亂數」
  * 就是壞的那一版（風險與安全債那兩條另外判）。能力不到 地板 ÷ 0.30 時能力 × 0.30 比地板小，
  * 所以用到地板的只有開頭三格 memory、assistant、multimodal，其餘各格照能力 × 0.30 判。
@@ -902,6 +906,7 @@ export function milestonePage(state, milestone, bad) {
  */
 export const MILESTONE_GAP_FLOOR = 7;
 
+/** 能力到了、還沒出現過的里程碑，一頁一頁畫完。落差、風險或安全債太高，畫的是壞的那一版。gameLoop 每季呼叫一次。 */
 export async function checkMilestones(state) {
   for (const milestone of MILESTONES) {
     if (state.cap < milestone.at || state.milestones[milestone.key]) continue;

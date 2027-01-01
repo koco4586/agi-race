@@ -97,7 +97,7 @@ export function capLevels() {
   }));
 }
 
-/*
+/**
  * 七種切法之間的對帳。
  *
  * 這裡**只報告，不修**。七份資料各自都說得通，所以「衝突」不是任何一份寫錯了，
@@ -154,12 +154,16 @@ export function capIssues() {
 
 /** 對帳的四種發現，各自一句話解釋為什麼它值得看。 */
 export const CAP_ISSUE_KINDS = [
-  ['empty', '跨進去什麼都不會發生的等級 —— 升級那一頁之外沒有任何內容，' +
-            '而行動選單上印的還是上一級那兩句'],
-  ['pinned', '釘在同一個能力值上的切點 —— 這是隱性合約：' +
-             '沒有任何一個檔案 import 另一個的切點，所以只動一邊不會有人抗議'],
-  ['adjacent', '差一點點就對齊的切點 —— 玩家會在同一季連看兩頁，而兩邊都沒有讀對方的切點'],
-  ['tempo', '節奏曲線的急轉彎 —— 它決定「每一級停留多久」，轉彎落在哪一級要對得上'],
+  ['empty',
+    '跨進去什麼都不會發生的等級 —— 升級那一頁之外沒有任何內容，' +
+    '而行動選單上印的還是上一級那兩句'],
+  ['pinned',
+    '釘在同一個能力值上的切點 —— 這是隱性合約：' +
+    '沒有任何一個檔案 import 另一個的切點，所以只動一邊不會有人抗議'],
+  ['adjacent',
+    '差一點點就對齊的切點 —— 玩家會在同一季連看兩頁，而兩邊都沒有讀對方的切點'],
+  ['tempo',
+    '節奏曲線的急轉彎 —— 它決定「每一級停留多久」，轉彎落在哪一級要對得上'],
 ];
 
 /* ── 輸出格式之一：印成一張表 ─────────────────────────────── */
@@ -175,10 +179,16 @@ const COLW = { says: 5, tempo: 6, ms: 12 };
 function rowLine(row) {
   const of = (k) => row.marks.filter((mark) => mark.col === k);
   const cells = [
-    [C.Cyn, of('says').map((mark) => '梯' + mark.text.replace(/[^0-9]/g, '')).join(''), COLW.says],
-    [C.gray, of('tempo').map((mark) => mark.text).join(''), COLW.tempo],
-    [of('ms').length ? C.Grn : C.Yel, [...of('ms').map((mark) => pad(mark.text, COLW.ms) + mark.title),
-      ...of('other').map((mark) => mark.text)].join('；'), 0],
+    [C.Cyn,
+      of('says').map((mark) => '梯' + mark.text.replace(/[^0-9]/g, '')).join(''),
+      COLW.says],
+    [C.gray,
+      of('tempo').map((mark) => mark.text).join(''),
+      COLW.tempo],
+    [of('ms').length ? C.Grn : C.Yel,
+      [...of('ms').map((mark) => pad(mark.text, COLW.ms) + mark.title),
+        ...of('other').map((mark) => mark.text)].join('；'),
+      0],
   ];
   if (cells.every(([, text]) => !text)) return null;
   let last = cells.length - 1;

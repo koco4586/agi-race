@@ -6,7 +6,7 @@
  * 推進去的那個 1 被當成場數的時候，不帶數字只跑一場（三種玩法各一場），✓ 照樣印，沒有人看得出來。
  *
  * 量法：子行程跑它到結束，讀第一行印的場數（check-echoes 預設那一次約五秒、check-legends 三種玩法各 120 場約十秒）。
- * 退出碼不看：場數少的時候那幾項有可能不過，那不是這一條要檢查的。
+ * exit code 不看：場數少的時候那幾項有可能不過，那不是這一條要檢查的。
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

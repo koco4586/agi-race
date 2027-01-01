@@ -14,15 +14,17 @@ import { pick, screenW, syncW, termRows, wrapRows } from './util.mjs';
  */
 const NL = String.fromCharCode(10);
 const buf = [];
+/** 清空終端畫面與捲動紀錄，游標回到左上角。直接寫到終端，不經過 buf；無人值守時不做事。 */
 export function clear() { if (!AUTO) process.stdout.write('\x1b[2J\x1b[3J\x1b[H'); }
+/** 把一行字排進 buf，不給參數就是空行；排好之後呼叫 flush() 一次送出去。無人值守時不排。 */
 export function out(text = '') { if (!AUTO) buf.push(text); }
-/*
+/**
  * 東亞歧義寬度（East Asian Ambiguous）字元在不同終端可能算 1 欄或 2 欄。
  * 一旦終端把它們當 2 欄，畫線與長條圖就會超寬換行，整個版面塌掉。
  * 相容模式在輸出前把它們逐一換成寬度必定為 1 的 ASCII。
  */
 export let SAFE = ARGV.includes('--ascii');
-/* 版面設定畫面在另一個模組，所以切換要走函式 */
+/** 版面設定畫面在另一個模組，所以切換要走函式 */
 export function setSafe(enabled) { SAFE = enabled; }
 const SAFE_PAIRS = [
   ['Χρησμός', 'Chresmos'],
@@ -42,7 +44,7 @@ function safeText(text) {
 }
 const emit = (text) => process.stdout.write(SAFE ? safeText(text) : text);
 
-/*
+/**
  * 可點的超連結（OSC 8）。支援的終端（Windows Terminal、iTerm2、VS Code、
  * WezTerm、GNOME Terminal…）會把 text 變成連結；不支援的會忽略整段序列，
  * 只看到 text，不會看到亂碼。
@@ -58,14 +60,19 @@ export const link = (url, text) => (!url || SAFE ? text
   : ESC + ']8;;' + url + '\x07' + text + ESC + ']8;;\x07');
 
 let CAPTURE = null;
-/*
+/**
  * 畫面收集器。out() 寫出來的行在收集狀態下不會送到終端，而是存進 CAPTURE，
  * 交給 paged() 分頁。它是可以巢狀的 —— capBegin() 回傳上一層，capEnd() 要還回去。
  * 拆成函式是因為 ESM 不允許跨模組對 let 賦值，所以 CAPTURE 自己不 export：
  * 外面就算拿得到也改不動它，能改的只有這兩支。
  */
 export function capBegin() { const prev = CAPTURE; CAPTURE = []; return prev; }
+/**
+ * 結束 capBegin() 開始的收集，回傳收到的每一行；out() 排了還沒 flush() 的行不在裡面。
+ * prev 傳 capBegin() 當時的回傳值：外面還有一層在收集，就接回那一層。不傳就停止收集。
+ */
 export function capEnd(prev) { const lines = CAPTURE; CAPTURE = prev === undefined ? null : prev; return lines; }
+/** 把 out() 排好的行一次送出去，清空 buf。正在收集時（capBegin() 之後）存進收集的那一份，其餘時候印到終端。 */
 export function flush() { if (CAPTURE) { CAPTURE.push(...buf); buf.length = 0; return; }
   if (!AUTO && buf.length) { emit(buf.join(NL) + NL); buf.length = 0; } }
 
@@ -84,25 +91,30 @@ function paint() {
   emit(ESC + '[H' + ls.map((line) => line + ESC + '[K').join(NL) + NL + ESC + '[J');
 }
 
+/**
+ * 開始讀鍵盤：stdin 每按一鍵發一個 keypress 事件；stdin 是終端就切成 raw mode，不必等 Enter。
+ * main() 在標題畫面之前呼叫一次；無人值守時不做事。
+ */
 export function initInput() {
   if (AUTO) return;
   readline.emitKeypressEvents(process.stdin);
   if (process.stdin.isTTY) process.stdin.setRawMode(true);
   process.stdin.resume();
 }
+/** 結束程式，exit code 是 code，呼叫之後不會返回。結束之前關掉 raw mode、把藏起來的游標顯示回來、還原顏色。 */
 export function bye(code = 0) {
   if (!AUTO && process.stdin.isTTY) process.stdin.setRawMode(false);
   process.stdout.write('\x1b[?25h' + C.reset + '\n');
   process.exit(code);
 }
 
-/* 一項一鍵的選單（項目帶 hotkey，見 select）底下那一行提示：玩家挑的那一句，40 欄以內、不提 Enter */
+/** 一項一鍵的選單（項目帶 hotkey，見 select）底下那一行提示：玩家挑的那一句，40 欄以內、不提 Enter */
 export const KEY_HINT = '按左欄那一鍵就選 · ↑/↓ 看說明 · h 資訊';
-/* 一項一鍵的選單編號欄上，Backspace 那一項印的字（兩欄以內；舊主控台與 ASCII 相容模式換成 KEY_BS_ASCII，見 keyCol） */
+/** 一項一鍵的選單編號欄上，Backspace 那一項印的字（兩欄以內；舊主控台與 ASCII 相容模式換成 KEY_BS_ASCII，見 keyCol） */
 export const KEY_BS = '⌫';
 /* 字型沒有 KEY_BS 那個字的終端印的那一版 */
 const KEY_BS_ASCII = 'BS';
-/*
+/**
  * Backspace 那一項在這台終端印什麼：Windows 上沒有 WT_SESSION 的舊主控台（conhost、cmd 視窗那種，
  * 字型沒有 KEY_BS 那個字）印 KEY_BS_ASCII，其餘印 KEY_BS。測試把 platform 與 env 傳進來。兩版都是兩欄。
  */
@@ -128,14 +140,14 @@ const keyCol = (hotkey) => {
  * 一停上去全部在第 0 欄（名字放不下的那一列是完整的名字接提示），停 SCROLL_DELAY_MS 再一格才第一次動，
  * 一格 SCROLL_STEP_MS，到尾巴停 SCROLL_HOLD_MS 跳回開頭；游標那一列先滾，說明一行一行接著滾，輪完從頭來。
  */
-/* 游標停住多久才開始滾（毫秒）：再過一格，畫面才第一次動 */
+/** 游標停住多久才開始滾（毫秒）：再過一格，畫面才第一次動 */
 export const SCROLL_DELAY_MS = 800;
-/* 滾一個顯示欄多久（毫秒） */
+/** 滾一個顯示欄多久（毫秒） */
 export const SCROLL_STEP_MS = 150;
-/* 滾到尾巴停多久再跳回開頭（毫秒）；要調只改這一個數 */
+/** 滾到尾巴停多久再跳回開頭（毫秒）；要調只改這一個數 */
 export const SCROLL_HOLD_MS = 1400;
 
-/*
+/**
  * text 從第 from 個顯示欄起取 width 欄，回傳剛好 width 欄（不夠長補空白，不加「…」）。
  * 色碼不佔欄，照原來的位置全部接上（起點之前的也接，切出來的字樣式才接得上）；哪一段算色碼，跟 fit 一樣：ESC 起到第一個英文字母。
  * 全形字被起點或終點切到一半，切到的那一半補空白。
@@ -192,7 +204,7 @@ function tagLine(text, off) {
   return typeof off === 'number' && off > 0 ? sliceCols(text, off, screenW - 8) : fit(text, screenW - 8);
 }
 
-/*
+/**
  * 游標停在 items[idx] 上時哪幾格放不下、各要滾幾欄。回 { size, white, tags }：
  *   size   版面寬 x 終端列數（menuPainter 看到它變了就從頭計時）
  *   white  游標那一列要滾幾欄：放得下是 null；名字放不下、接成一串放得下是 0（一停上去就是完整的名字，不輪）
@@ -214,7 +226,7 @@ export function scrollPlan(opts, items, idx) {
   return { size, white, tags };
 }
 
-/*
+/**
  * 照 scrollPlan 的計畫，游標停住 ms 毫秒時每一格在第幾欄。回 { white, tags, next }：
  * white、tags[k] 是 null 就照沒滾的樣子畫（放得下），是數字就是第幾欄（第 0 欄怎麼畫見 slidRow、tagLine）；
  * next 是下一次畫出來會變的時刻（從停住那一刻算，一定大於 ms；不會再變是 Infinity）。
@@ -263,7 +275,7 @@ const REAL_CLOCK = {
 };
 let scrollClock = REAL_CLOCK;
 let clockSwapped = false;
-/*
+/**
  * 測試把滾動的時鐘換成自己推的那一支 { now(), setTimeout(fn, ms), clearTimeout(handle) }；傳 null 換回真的。
  * 換上之後不看輸入輸出是不是終端、也不看正在不在收畫面（測試的 stdin 不是終端，畫面在 capBegin() 底下收），
  * 其餘不滾的條件照舊。
@@ -320,7 +332,7 @@ function menuPainter(opts, items, cursor) {
   return { draw: () => { stop(); size = ''; drawFrame(); }, stop };
 }
 
-/*
+/**
  * select({ header:()=>[lines], title, desc:[lines], items:[{label,hint,tag,disabled,reason,value,hotkey}] })
  * 回傳選中 item 的 value（沒給就回傳索引）；按 q 回傳 '__QUIT__'
  *
@@ -411,7 +423,7 @@ export function select(opts) {
   });
 }
 
-/*
+/**
  * 有內文的抉擇頁：top（狀態條）接 story（內文那一段的行陣列：第 0～5 行是空行、kicker、空行與金框三行），
  * 整頁放不下就先翻內文，選單上方只留 top 與 story 的前六行；選項頁按 ← 回內文。menu 是 select 其餘的參數。
  * 神諭、磐石、共管簽署、看不懂的方案、一場會面走這一支；第 41 條那兩頁（accord.mjs 的 askKey）、
@@ -428,12 +440,13 @@ export async function storySelect(top, story, menu) {
   return select({ ...menu, header: () => head, back: () => paged(top, story, Infinity) });
 }
 
+/** 為真時，「按 Enter 繼續」不等按鍵，paged() 把每一頁接著畫完；select() 照樣等玩家選。別的模組用 setNoPause() 改。 */
 export let NOPAUSE = false;
-/* --audit / --preview 要把所有暫停關掉 */
+/** --audit / --preview 要把所有暫停關掉 */
 export function setNoPause(enabled) { NOPAUSE = enabled; }
 /* 選單的畫面組成（select 與 --audit 共用同一份） */
 /* 選單本體佔幾行、以及能留給儀表板的預算 —— 稽核與實際邏輯共用同一份 */
-/*
+/**
  * compact 指的是 select 的 opts.compact：只有它為真、而且終端矮於 28 列的時候，
  * menuLines 才會把被選中那一項底下的 tag 行省掉（ultra）。一般選單永遠會畫那一行，
  * 所以不傳 compact 的時候要算進去 —— 少算一行的話，畫面會剛好超出一行，
@@ -453,9 +466,17 @@ export function menuBodyH(itemCount, compact, tagRows) {
      選項後的空行 = 1、底部提示 = 1。 */
   return itemCount + 5 + tr;
 }
+/**
+ * 選單上方最多能放幾行：終端的列數減 2，再減掉選單本體的行數（menuBodyH，參數相同），最少回傳 5。
+ * 儀表板照這個數刪掉次要的行，時間線照這個數分頁。
+ */
 export const menuBudget = (itemCount, compact, tagRows) =>
   Math.max(5, termRows() - 2 - menuBodyH(itemCount, compact, tagRows));
 
+/**
+ * 畫選單的一幀，回傳每一行。opts 同 select()，idx 是游標停在 items 的第幾項；at 是 scrollAt() 算的滾動位置，
+ * 不給就畫沒有滾動的樣子。select()、--audit 與 --preview 都用這一支畫選單。
+ */
 export function menuLines(opts, items, idx, at) {
   syncW();
   const lines = [];
@@ -607,8 +628,10 @@ function pageKey(pg, total) {
   });
 }
 
-/* 內容比終端高就分頁，不讓上半部被捲掉。from 是互動時從第幾頁（0 起）進來，Infinity 就是最後一頁。
-   q（與 Esc）跳到最後一頁，在最後一頁跟 Enter 一樣離開 */
+/**
+ * 內容比終端高就分頁，不讓上半部被捲掉。from 是互動時從第幾頁（0 起）進來，Infinity 就是最後一頁。
+ * q（與 Esc）跳到最後一頁，在最後一頁跟 Enter 一樣離開
+ */
 export async function paged(headLines, bodyLines, from = 0) {
   syncW();
   const body = bodyLines.length ? bodyLines : [''];
@@ -628,19 +651,19 @@ export async function paged(headLines, bodyLines, from = 0) {
     return;
   }
 
-  let pg = from;
+  let currentPage = from;
   for (;;) {
     syncW();                                   // 終端可能被拉大拉小，每次重算
     const per = Math.max(6, termRows() - headLines.length - 4);
     const total = Math.max(1, Math.ceil(body.length / per));
-    if (pg > total - 1) pg = total - 1;
-    if (pg < 0) pg = 0;
-    draw(pg, per);
+    if (currentPage > total - 1) currentPage = total - 1;
+    if (currentPage < 0) currentPage = 0;
+    draw(currentPage, per);
     if (total === 1) { await pause(); return; }
-    const direction = await pageKey(pg, total);
-    if (direction === 'prev') pg = Math.max(0, pg - 1);
-    else if (pg >= total - 1) return;
-    else pg = direction === 'next' ? pg + 1 : Infinity;
+    const direction = await pageKey(currentPage, total);
+    if (direction === 'prev') currentPage = Math.max(0, currentPage - 1);
+    else if (currentPage >= total - 1) return;
+    else currentPage = direction === 'next' ? currentPage + 1 : Infinity;
   }
 }
 
@@ -661,6 +684,10 @@ function rainbowText(text, off) {
   return built + C.reset;
 }
 
+/**
+ * 把幾行字畫進彩虹色的雙線框，回傳連框線在內的每一行。indent 是每一行前面的縮排，不給就是兩格空白。
+ * 事件頁的 e.rainbow 與時間線上 kind 是 'rainbow' 的那一筆用這種框。
+ */
 export function rainbowBox(lines, indent) {
   const ind = indent === undefined ? '  ' : indent;
   const width = Math.max(...lines.map((line) => displayWidth(line))) + 2;
@@ -688,16 +715,21 @@ function frame(lines, indent, tint) {
   const width = Math.max(...lines.map((line) => displayWidth(line))) + 2;
   const boxed = [];
   boxed.push(ind + tint + '╔' + '═'.repeat(width) + '╗' + C.reset);
-  for (const line of lines) boxed.push(ind + tint + '║ ' + C.reset + tint + pad(line, width - 2) + C.reset + tint + ' ║' + C.reset);
+  for (const line of lines)
+    boxed.push(ind + tint + '║ ' + C.reset + tint + pad(line, width - 2) + C.reset + tint + ' ║' + C.reset);
   boxed.push(ind + tint + '╚' + '═'.repeat(width) + '╝' + C.reset);
   return boxed;
 }
 
+/**
+ * 把幾行字畫進金色的雙線框，回傳連框線在內的每一行。indent 是每一行前面的縮排，不給就是三格空白。
+ * 事件頁的 e.gold、時間線上的大事件與傳奇用這種框。
+ */
 export function goldBox(lines, indent) {
   return frame(lines, indent, C.gold + C.bold);
 }
 
-/*
+/**
  * 深紅框：跟金框同形，色是暗紅 C.red、不加粗 —— 常見的終端會把「粗體＋31」畫成亮紅，
  * 那就跟事故用的 C.Red 分不開了。用它的頁：國家計畫的第一份簡報、共管不簽、第 41 條轉錯了與沒轉而通報是真的那兩頁
  * （被通報的是四家或曙光計畫都一樣）、按在你身上那一份你沒停而對方轉了的那一頁。

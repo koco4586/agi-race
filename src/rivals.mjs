@@ -35,14 +35,14 @@ import { DIFFS } from './state.mjs';
  * 曙光揭露之後多一個兩行的區塊，照最高那一塊的行數分頁。
  */
 
-/* 一場中位的次數（200 場量的），改內容池會動它，改了要重量。 */
+/** 一場中位的次數（200 場量的），改內容池會動它，改了要重量。 */
 export const MED = { open: 16, cover: 7, mend: 8, invite: 5, defer: 2, spend: 1 };
-/* 每一次值幾點，等於 30 ÷ MED 四捨五入：每一種標記在中位的一場裡貢獻 28~32 點。 */
+/** 每一次值幾點，等於 30 ÷ MED 四捨五入：每一種標記在中位的一場裡貢獻 28~32 點。 */
 export const PT = { open: 2, cover: 4, mend: 4, invite: 6, defer: 15, spend: 30 };
-/* 每一種標記最多算到中位的兩倍，超過的不再加：spend 那種標記多一次就翻倍，尾巴很長。 */
+/** 每一種標記最多算到中位的兩倍，超過的不再加：spend 那種標記多一次就翻倍，尾巴很長。 */
 export const CAPN = { open: 32, cover: 14, mend: 16, invite: 10, defer: 4, spend: 2 };
 
-/* 一種標記換成的點數：次數先夾在 CAPN，再乘 PT。 */
+/** 一種標記換成的點數：次數先夾在 CAPN，再乘 PT。 */
 export const pts = (state, k) => Math.min(markCount(state, k), CAPN[k]) * PT[k];
 
 /* 「對齊與可解釋性研究」按一次值幾點；這一項只有 Signatory 讀。對手頁那一行 SIG_NOTE 的字寫著它與 ALIGN_BASE。 */
@@ -54,7 +54,7 @@ const ALIGN_BASE = -30;
 /* Signatory 的對齊研究那一項：次數（state.acts.align）先夾在 ALIGN_CAPN，乘 ALIGN_PT，再加 ALIGN_BASE。 */
 const alignPts = (state) => ALIGN_PT * Math.min(actCount(state, 'align'), ALIGN_CAPN) + ALIGN_BASE;
 
-/*
+/**
  * 每一家三級的門檻分數：THRESH[key][n] 是第 n + 1 級的門檻。鍵是 newRivals() 給的 key。
  * 長明第三級的門檻跟 cm_l3 那道閘的當季領先是同一個數字，定在 events/rival-changming.mjs 的 CM_L3_LEAD。
  */
@@ -65,9 +65,9 @@ export const THRESH = Object.assign(Object.create(null), {
   changming: [20, 29, CM_L3_LEAD],
 });
 
-/* 估值的三階：valuation() 跨過 $2T / $20T / $80T。單位跟 valuation() 一樣是百萬美元。 */
+/** 估值的三階：valuation() 跨過 $2T / $20T / $80T。單位跟 valuation() 一樣是百萬美元。 */
 export const VAL_AT = [2e6, 20e6, 80e6];
-/* 估值走到第 n 階（state.valTier）時 Heliacal 那一條路的分數：三階各對 Heliacal 的一級門檻。 */
+/** 估值走到第 n 階（state.valTier）時 Heliacal 那一條路的分數：三階各對 Heliacal 的一級門檻。 */
 export const VAL_PTS = [0, 40, 60, 85];
 
 /* 四家各自的分數公式，鍵是 newRivals() 給的 key。Signatory 是側寫標記分加對齊研究那一項（alignPts）。 */
@@ -82,29 +82,29 @@ const SCORE = Object.assign(Object.create(null), {
   changming: (state) => cmLeadNow(state),
 });
 
-/*
+/**
  * 對手物件帶 hostile 的那一家，分數一次性扣這麼多。寫 true 的是 actions.mjs 的全面揭露（還活著的每一家）與
  * storylines/accord.mjs 的第 41 條轉了鑰匙（被轉的那一家）；寫回 false 的是業界安全協定簽成與維持協定（簽的那幾家）。
  */
 export const HOSTILE_PTS = 10;
 
-/*
+/**
  * 一家對手現在的關係分數：那一家的公式算完，帶 hostile 再扣 HOSTILE_PTS。key 是 newRivals() 給的 key。
  * 另一個讀 hostile 的是業界安全協定的簽署機率（actions.mjs 的 signOdds，treatyDraw 叫它）。
  */
 export const relScore = (state, key) =>
   SCORE[key](state) - (state.rivals.find((rival) => rival.key === key).hostile ? HOSTILE_PTS : 0);
 
-/* 一家對手現在的等級 0~3，直接讀 state.rel。 */
+/** 一家對手現在的等級 0~3，直接讀 state.rel。 */
 export const relLevel = (state, key) => state.rel[key];
 
 /* ── 驅動器 ──────────────────────────────────────────────── */
 
 /* 演完一格之後，那一家要隔幾季才輪得到下一格。 */
 const REL_COOLDOWN = 2;
-/* 一家停在第二級的時候最多來拜訪幾次（state.relTrades 數的是拜訪）。結算頁的帳拿它判斷拜訪到了上限沒有。 */
+/** 一家停在第二級的時候最多來拜訪幾次（state.relTrades 數的是拜訪）。結算頁的帳拿它判斷拜訪到了上限沒有。 */
 export const VISIT_MAX = 2;
-/*
+/**
  * 跟一家演過幾格：升級格與拜訪格都算（play 每演一格把 state.relPlays 那一家加一；沒演過是 0）。
  * 結算頁那一格（aftermath.mjs 的 PLAYS_LABEL）讀這一支：帳（relGave / relGot）記的也是這幾格，名字跟數寫同一件事。
  */
@@ -205,7 +205,7 @@ async function play(state, { e, key, up }) {
   }
 }
 
-/*
+/**
  * 對手事件的驅動器，gameLoop 每季呼叫一次（secretEvent 之後、minorEvent 之前）。
  * 一季最多演一格：升級格先看，沒有任何一家的升級格夠格才看拜訪格；多家夠格挑分數超出門檻最多的那一家。
  * 每一步都是確定性的判斷，一次亂數都不抽。pools 預設是 events/rival-events.mjs 的兩個池，測試換成假池。
@@ -224,9 +224,9 @@ export async function rivalEvent(state, pools = DEFAULT_POOLS) {
 
 /* 關係等級的字，索引是 state.rel 的 0~3。第二級是那一家的第二格演完就到（play 不看你按了哪一項）。 */
 const LEVEL_WORDS = ['他們知道你叫什麼', '通過電話', '談過兩次', '已結盟'];
-/* 對手頁標題底下那一行圖例（灰字）：好感那一行斜線後面的數是什麼。 */
+/** 對手頁標題底下那一行圖例（灰字）：好感那一行斜線後面的數是什麼。 */
 export const RIVAL_LEGEND = '好感 N / M：M 是升到下一級要的分數';
-/*
+/**
  * Signatory 好感那一行底下多一行（灰字）：它的分數有一項只看對齊研究按過幾次，沒按過是 ALIGN_BASE。
  * before 印在對齊研究上選單之前（alignOpen 為假），不提那一項的名字；after(state) 印在上選單之後，照按過的次數
  * 三句挑一句：還沒回到 0 那一句的數是那一項現在幾分（還欠幾分，不帶正負號）、
@@ -243,14 +243,14 @@ export const SIG_NOTE = {
     return '其中對齊研究 30：這一項到頂了';
   },
 };
-/* 長明好感那一行的標籤：它的分數是你這一刻領先它多少（cmLeadNow，畫這一頁的時候現算）。 */
+/** 長明好感那一行的標籤：它的分數是你這一刻領先它多少（cmLeadNow，畫這一頁的時候現算）。 */
 export const CM_LABEL = '領先';
 /* 對齊研究上選單了沒有：跟 actions.mjs 那一項的 unlock 同一個條件（能力 L1）。 */
 const alignOpen = (state) => levelOf(state.cap) >= 1;
-/* 解散的家印的字。結算頁（aftermath.mjs）印解散用的也是它。 */
+/** 解散的家印的字。結算頁（aftermath.mjs）印解散用的也是它。 */
 export const GONE_WORD = '已解散';
 
-/*
+/**
  * 查看資訊選單「對手」那一項接在家數後面的字（loop.mjs 的 infoMenu）：沒有一家走到第三級是空字串，
  * 一家接「 · 」與第三級的字，兩家以上再接「 ×」與家數。解散的家照算 —— 第三級不退。
  */
@@ -279,7 +279,7 @@ const CARE_WORDS = [
 ];
 /* 長明那一句換掉的門檻：它的落差（能力減對齊，對手頁能力那一行印的同一個數）到這個數以上 */
 const CM_DEEP_GAP = 5;
-/*
+/**
  * 長明在最高那一檔（CARE_WORDS 最後一格），而落差有 CM_DEEP_GAP 以上：care 那一句不印最後一格，印這一句
  * —— 投進安全的最多，對齊還是追不上能力。
  */
@@ -305,7 +305,8 @@ const tierAt = (tiers, value) => tiers.reduce((hit, [at], i) => (value >= at ? i
  * agg / care 那一句：格子照通用表 AGG_WORDS / CARE_WORDS 的下限判；那一家在 RIVAL_WORDS 有表就印表裡同一格的句子，
  * 沒有表就印通用表的句子。agg 先除掉這一局難度的係數（newRivals 乘進去的 DIFFS[state.diff].agg）再判：
  * 那一句寫的是這一家跑多快、不是這一局多難，同一家在四個難度的開局印同一句。
- * care 不乘難度，照原值判。檢查它的是 test/contract/rival-screen.test.mjs 的「步調那一句不看難度」。
+ * care 不乘難度，照原值判。檢查它的是 test/contract/rival-screen.test.mjs 的
+ * 「步調那一句除掉難度再挑，四個難度印同一句」那一組。
  */
 function aggCareLine(state, rival) {
   const own = RIVAL_WORDS[rival.key];
@@ -382,7 +383,7 @@ function mottoRows(rival, tint) {
 const sigRows = (state, rival) => (rival.key !== 'covenant' || state.rel.covenant === 3 ? []
   : grayRows(alignOpen(state) ? SIG_NOTE.after(state) : SIG_NOTE.before));
 
-/* 長明那一行接在「對齊效率 NN%」後面的字（灰字）。 */
+/** 長明那一行接在「對齊效率 NN%」後面的字（灰字）。 */
 export const CM_EFF_NOTE = '：你們做對齊的做法，長明有一份了；之後每一步對齊都打折';
 /*
  * 長明好感那一行底下那一行（灰字）：答應過長明的交易、對齊效率掉到 1 以下才印；數是 derive.mjs 的 alignEff，
@@ -460,7 +461,7 @@ function pageMenu(state, groups, page) {
   };
 }
 
-/* 對手頁的每一頁，照 select() 畫出來的樣子（游標停在 start 那一項）。rivalScreen 在 --audit / --preview 底下印的就是它。 */
+/** 對手頁的每一頁，照 select() 畫出來的樣子（游標停在 start 那一項）。rivalScreen 在 --audit / --preview 底下印的就是它。 */
 export function rivalPages(state) {
   syncW();
   const groups = rivalGroups(state);
@@ -470,14 +471,14 @@ export function rivalPages(state) {
   });
 }
 
-/*
+/**
  * 查看資訊的「對手」那一頁，loop.mjs 的 infoMenu 呼叫。
  * --sim / --audit / --preview 不互動：每一頁照順序畫完就返回。
  * 互動的時候每翻一頁重算一次分頁，終端可能被拉大拉小。
  */
 export async function rivalScreen(state) {
   if (AUTO || NOPAUSE) {
-    for (const page of rivalPages(state)) page.forEach((line) => out(line));
+    for (const pageLines of rivalPages(state)) pageLines.forEach((line) => out(line));
     flush();
     return;
   }

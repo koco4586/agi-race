@@ -8,6 +8,10 @@ import { newDawn } from './storylines/dawn.mjs';
  * 空字串是終端預設色；intro.mjs 的 difficultyItems() 照它上色。
  * 能力終點 AGI 是一個常數，放在 core/tables.mjs。
  */
+/**
+ * 四個難度，鍵就是 --diff 的值。money 是起始資金（百萬美元），agg 是對手成長速度的倍數，
+ * name 與 hint 是難度選單上印的名字與說明。
+ */
 export const DIFFS = {
   /* 種子輪。現實錨點：SSI 首輪 $1B、Thinking Machines 種子 $2B。 */
   easy:   { key: 'easy',   name: '穩健起步', money: 450, agg: 0.84, hint: '對手保守，資金充裕', tone: 'Grn' },
@@ -22,7 +26,7 @@ export const DIFFS = {
  */
 const TAIPEI_US_HEAD = 1.7;
 
-/*
+/**
  * 四個開局，順序就是開局選單的順序，sim.mjs 的 playSeeded 照索引抽。
  * key：hangzhou（開源那一家）· garage · taipei · defense，寫進 state.origin；以開局為鍵的表都用這四個字。
  * tag 是選單上那一格的說明：一行的字串，或兩行的陣列（第一行事實、第二行翻轉它，選單上第二行加粗）；
@@ -55,17 +59,17 @@ export const COMPANIES = [
     fx: (state) => { state.money += 68; state.trust -= 8; state.board += 4; } },
 ];
 
-/*
+/**
  * 按 key 查 COMPANIES，鍵就是 state.origin 存的那個字。
  * 表沒有原型：查 toString / constructor 得到 undefined，不是 Object.prototype 上的函式。
  */
 export const COMPANY_BY_KEY = Object.assign(Object.create(null),
   Object.fromEntries(COMPANIES.map((company) => [company.key, company])));
 
-/* 開場那一頁印的那一句：tag 是兩行的陣列時回第一行，一行的字串照回。intro.mjs 的開場那一頁與 audit.mjs 讀它。 */
+/** 開場那一頁印的那一句：tag 是兩行的陣列時回第一行，一行的字串照回。intro.mjs 的開場那一頁與 audit.mjs 讀它。 */
 export const openingLine = (company) => (Array.isArray(company.tag) ? company.tag[0] : company.tag);
 
-/*
+/**
  * 上一代模型的能力：最近一次大規模訓練之前的能力（state.lastGenCap，actions.mjs 的訓練那一支記），
  * 夾到現在的能力（訓練之後能力被扣回去、扣掉的比那一次訓練加上去的還多，上一代不比現在強）；
  * 還沒訓練過的局（0）照舊是能力減 11。兩種都至少 1。storylines/opensource.mjs 的 lastGenRank（開源提案三頁）與
@@ -74,7 +78,7 @@ export const openingLine = (company) => (Array.isArray(company.tag) ? company.ta
 export const lastGenOf = (state) => Math.max(1, state.lastGenCap
   ? Math.min(state.cap, state.lastGenCap) : state.cap - 11);
 
-/*
+/**
  * 四家對手的初始狀態。程式判斷是哪一家只看 key（RIVAL_NEWS、state.rivalNewsSeen、state.rel 的鍵）；
  * name 與 loc 只拿來顯示。motto 是兩行，每行不超過 46 顯示欄；資訊頁的對手那一頁在寬版面兩句各自起行，
  * 窄版面把兩句接成一段，都照版面寬度折行。
@@ -98,7 +102,7 @@ export function newRivals(agg) {
   ];
 }
 
-/*
+/**
  * 開局背景的 fx 在這一支裡套，不在呼叫端套：每一個造局的呼叫端（遊戲、--sim、--audit、
  * --preview、tools/）拿到的都是套過開局 fx 的 state，`tools/balance.mjs` 量的就是玩家玩到的那一個遊戲。
  * 檢查它的是 `test/contract/origin-fx.test.mjs`。

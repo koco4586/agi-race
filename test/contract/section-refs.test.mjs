@@ -1,14 +1,15 @@
 /*
  * 註解與文件裡的引用，只拿這一個倉庫的人照著找得到：指文件的章節寫標題、不寫編號，引到的標題在，
- * 叫人去倉庫外面查的寫法一處都不准有，用檔名指到的測試檔與代號都在。
+ * 倉庫外面才查得到的出處一處都不准寫，用檔名指到的測試檔與代號都在。
  * 為什麼：引用壞掉是沒有聲音的 —— 文件重排、標題改名、測試檔改名或換了代號，指的地方就空了或指到別處，
  * 畫面照畫、測試照過；指到倉庫外面的，這個倉庫的人本來就查不到。
  *
  *   RF1  不准引用章節編號（鎖 0）：編號只是序號，中間插一節就指到別的地方去；寫成「見 MAINTENANCE 的『版面規則』」
  *   RF2  引到的章節標題在三份文件裡找得到（可以只寫前綴）：標題被改掉，這裡就紅
- *   RF3  叫人去倉庫外查的寫法不准出現（鎖 0）：比對哪幾種寫法，列在下面的 OUTSIDE，一列一種、列首是它的名字；有一處就紅，
- *        命中的每一處一行寫哪一支檔、第幾行、哪一種；超過 10 處只列前 10 條，前面先寫歸成哪幾種、在哪幾支檔
+ *   RF3  倉庫外面才查得到的出處不准寫（鎖 0）：比對哪幾種寫法，列在同一個資料夾的 outside-refs.json，一列一種；有一處就紅，
+ *        命中的每一處一行寫哪一支檔、第幾行、哪一種、哪幾個字；超過 10 處只列前 10 條，前面先寫歸成哪幾種、在哪幾支檔
  *   RF4  用檔名指到的測試檔都在；檔名後面接著代號的（「#代號」、空一格或「的」再接代號），那一支裡有以那個代號開頭的測試（鎖 0）
+ *   RF5  outside-refs.json 每一列的例句：寫在「會中」的每一句，那一列都比對得到；寫在「不會中」的每一句，那一列都比對不到
  *
  * 規矩「註解與文件裡的引用照著找得到」：這一支是家，整支都檢查它。
  *
@@ -131,33 +132,109 @@ function headings() {
 }
 
 /*
- * 叫人去倉庫外查的寫法，一列一種、列首是它的名字（那邊的表兩列同名）。字樣只寫在正規表示式裡，不寫進註解：
- * 寫了會被自己掃到；這一支的字串也掃，所以每一種的名字也不寫字樣裡的字。有幾種字別處另有用法，字樣收窄到
- * 倉庫外那一種寫法，例如：改動的段號只算兩位數以上，與一個小寫字母可再接數字的（一位數的「第幾段」是內文的段落）；
- * 拿使用者或他指作者的那一種，「使用者」只算後面接定、裁、挑、選、准或「給的」（命令列的使用者給的參數不算），
- * 「他」只算後面接定、裁、挑、選、准再接「的」「過」「定」（「其他」不算）。收窄之後仍分不出來的：src/ 的字串
- * （遊戲的字）不掃，可是註解、測試名與 test/ 底下自己寫的字串裡寫到遊戲裡的人，「他」接那幾個字會紅，改寫成那個人的名字
+ * 倉庫外面才查得到的出處有哪幾種寫法，一列一種，連每一列的例句都寫在 OUTSIDE_FILE，每一欄怎麼讀寫在那一份的開頭。
+ * 詞與例句不寫在這一支：RF3 連這一支的註解與字串也掃，寫了就掃到自己。
+ * src/ 的字串（遊戲的字）不掃。註解、測試名與 test/ 底下自己寫的字串裡寫到遊戲裡的人，用代名詞寫他決定了什麼，RF3 也會失敗：
+ * 改寫成那個人的名字。
  */
-const OUTSIDE = [
-  ['裁定的列號', /第\s*\d+(?:\s*[、～~，,]\s*\d+)*\s*列|裁定\s*\d+/g],
-  ['不帶列號的裁定', /照裁定|裁定[：:]|裁過的/g],
-  ['改動的編號', /(?<![A-Za-z0-9])b\d+-\d+/g],
-  ['改動的代稱', /刀號|刀名|(?:文案|字|修正|收尾)刀/g],
-  ['改動的段號', /第\s*(?:\d{2,}|[a-z]\d*)\s*段/g],
-  ['修正的代號', /修正\s*[A-Z](?![A-Za-z0-9])/g],
-  ['那邊的表', /格位表/g],
-  ['那邊的頁與紀錄', /挑字/g],
-  ['那邊改檔的腳本', /補丁/g],
-  ['派工的那一版', /派工 HEAD/g],
-  ['文件倉庫的路徑', /(?:評估|工具|裁決紀錄|覆核紀錄|驗收紀錄|稽核紀錄|文案草稿|素材|分類器紀錄)\/|奇點競賽-[^\s]*\.md|交接(?:那一份|那份|文件)/g],
-  ['那邊的表', /(?<![代發圖報時課外列年])表[一二三四五六七八九十](?![次下個些點致樣起律行列格欄筆條張份])/g],
-  ['試玩的輪與組', /第\s*(?:\d+|[一二三四五六七八九十]+)\s*輪試玩(?:修正)?|試玩第\s*(?:\d+|[一二三四五六七八九十]+)\s*輪|試玩修正|(?:試玩|報告)[^，。；\n]{0,6}?[A-Z](?:[、，,]\s*[A-Z])*\s*組/g],
-  ['那邊的人', /主持人|寫手|起草員|規格員|試玩員/g],
-  ['拿使用者或他指作者', /使用者(?:[定裁挑選准]|給的(?!參數))|(?<!其)他[定裁挑選准](?:的|過|定)/g],
-  ['問作者的題', /那一批題|第\s*\d+\s*題|題號/g],
-  ['那邊的規格', /照規格|規格\s*[A-Z]+[0-9]+|規格的(?:鍵|字)|規格『|(?:段|母)規格/g],
-  ['改之前的值', /原本(?:是|為)?\s*[≤≥<>＜＞=]?\s*[-−+]?[0-9][0-9.]*/g],
-];
+const OUTSIDE_FILE = 'test/contract/outside-refs.json';
+const OUTSIDE = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, OUTSIDE_FILE), 'utf8')).表;
+const NEAR = '中間隔六個字以內也算';
+const BEFORE = '前面緊接這些字的不算';
+const AFTER = '後面緊接這些字的不算';
+const COLUMNS = ['名字', '正規表示式', '詞', NEAR, '不算', BEFORE, AFTER, '會中', '不會中'];
+
+/* 從 at 起略過空白（換行也算空白），回傳下一個不是空白的位置 */
+function pastBlank(text, at) {
+  let end = at;
+  while (end < text.length && !text[end].trim()) end++;
+  return end;
+}
+
+/* at 那裡是不是 mark 代表的字：「#」是一個數（前面可以帶比較的記號與正負號），「A」是一個大寫英文字母。
+   是就回傳那幾個字後面的位置，不是就回傳 -1 */
+function pastMark(text, at, mark) {
+  if (at >= text.length) return -1;
+  if (mark === 'A') return text[at] >= 'A' && text[at] <= 'Z' ? at + 1 : -1;
+  let start = '≤≥<>＜＞='.includes(text[at]) ? pastBlank(text, at + 1) : at;
+  if (start < text.length && '-−+'.includes(text[start])) start++;
+  let end = start;
+  while (end < text.length && text[end] >= '0' && text[end] <= '9') end++;
+  return end > start ? end : -1;
+}
+
+/* text 從 at 起是不是 word 這一個詞：是就回傳詞後面的位置，不是就回傳 -1 */
+function pastWord(text, at, word) {
+  let end = at;
+  for (let i = 0; i < word.length; i++) {
+    if (word[i] === ' ') end = pastBlank(text, end);
+    else if (word[i] !== '#' && word[i] !== 'A') {
+      if (text[end] !== word[i]) return -1;
+      end++;
+    } else {
+      end = pastMark(text, end, word[i]);
+      if (end < 0) return -1;
+      if (word[i + 1] !== '、' || word[i + 2] !== word[i]) continue;
+      /* 「#、#」「A、A」：隔開寫的兩個以上，一路比到沒有下一個為止 */
+      let count = 1;
+      for (let gap = pastBlank(text, end); gap < text.length && '、，,～~'.includes(text[gap]); gap = pastBlank(text, end)) {
+        const next = pastMark(text, pastBlank(text, gap + 1), word[i]);
+        if (next < 0) break;
+        end = next;
+        count++;
+      }
+      if (count < 2) return -1;
+      i += 2;
+    }
+  }
+  return end;
+}
+
+/* 一個詞在 text 裡的每一處，寫成 [從哪裡, 到哪裡]。先找詞的第一個字，所以第一個字要是照字面的字 */
+function spotsOf(text, word) {
+  const spots = [];
+  for (let at = text.indexOf(word[0]); at >= 0; at = text.indexOf(word[0], at + 1)) {
+    const end = pastWord(text, at, word);
+    if (end >= 0) spots.push([at, end]);
+  }
+  return spots;
+}
+
+/* 一組兩個詞，中間隔六個字以內的每一處；隔著的字裡有全形的逗號、句號或分號就不算 */
+function nearSpots(text, [first, second]) {
+  const spots = [];
+  for (const [from, to] of spotsOf(text, first)) {
+    for (let at = to; at <= to + 6; at++) {
+      const end = pastWord(text, at, second);
+      if (end >= 0) spots.push([from, end]);
+      if (end >= 0 || at >= text.length || '，。；'.includes(text[at])) break;
+    }
+  }
+  return spots;
+}
+
+/* 表上的一列在 text 裡中的每一處：從哪裡起、中的是哪幾個字。重疊的幾處併成一處 */
+function hitsOf(row, text) {
+  if (row.正規表示式) {
+    return [...text.matchAll(new RegExp(row.正規表示式, 'g'))].map((m) => ({ index: m.index, say: m[0] }));
+  }
+  const skip = (row.不算 || []).flatMap((word) => spotsOf(text, word));
+  const touches = (chars, at) => at >= 0 && at < text.length && (chars || '').includes(text[at]);
+  const spots = [
+    ...(row.詞 || []).flatMap((word) => spotsOf(text, word)),
+    ...(row[NEAR] || []).flatMap((pair) => nearSpots(text, pair)),
+  ]
+    .filter(([from, to]) => !skip.some(([start, end]) => start < to && from < end))
+    .filter(([from, to]) => !touches(row[BEFORE], from - 1) && !touches(row[AFTER], to))
+    .sort((one, other) => one[0] - other[0]);
+  const merged = [];
+  for (const [from, to] of spots) {
+    const last = merged.at(-1);
+    if (last && from < last[1]) last[1] = Math.max(last[1], to);
+    else merged.push([from, to]);
+  }
+  return merged.map(([from, to]) => ({ index: from, say: text.slice(from, to) }));
+}
 
 /* 檔名後面的代號：「#代號」，或空一格、「的」再接代號（一串用「、」接，一段寫成 DR1～DR6） */
 const CODE = '[A-Z]+[0-9]+[a-z]?';
@@ -200,13 +277,15 @@ describe('註解與文件互相引用', () => {
       + LF + '  ' + bad.join(LF + '  '));
   });
 
-  test('RF3 叫人去倉庫外查的寫法不准出現（鎖 0）', (t) => {
+  test('RF3 倉庫外面才查得到的出處不准寫（鎖 0）', (t) => {
     const hits = [];
     const seen = { 註解: 0, 文件: 0, 測試名: 0, 字串: 0 };
     const add = (file, text, where) => {
       seen[where]++;
-      for (const [what, re] of OUTSIDE) {
-        for (const m of text.matchAll(re)) hits.push({ file, line: lineOf(text, m.index), say: what + '：' + where + '裡「' + m[0] + '」' });
+      for (const row of OUTSIDE) {
+        for (const { index, say } of hitsOf(row, text)) {
+          hits.push({ file, line: lineOf(text, index), say: row.名字 + '：' + where + '裡「' + say + '」' });
+        }
       }
     };
     for (const { file, text } of TEXTS) add(file, text, MDS.includes(file) ? '文件' : '註解');
@@ -218,7 +297,7 @@ describe('註解與文件互相引用', () => {
       + '、測試名 ' + seen.測試名 + '、字串 ' + seen.字串 + '）：掃的範圍壞了');
     hits.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line));
     const bad = hits.map((one) => one.file + ':' + one.line + '：' + one.say);
-    assert.equal(bad.length, 0, report('RF3 叫人去倉庫外查的寫法（只讀這個倉庫的人照著找不到：拿掉，把為什麼用一句白話寫在原地；指作者的改寫成「作者」）', bad));
+    assert.equal(bad.length, 0, report('RF3 倉庫外面才查得到的出處（只讀這個倉庫的人照著找不到：拿掉，把為什麼用一句白話寫在原地；指作者的改寫成「作者」）', bad));
   });
 
   test('RF4 用檔名指到的測試檔與代號都在', (t) => {
@@ -249,5 +328,30 @@ describe('註解與文件互相引用', () => {
       + '、tools ' + seen.tools + '、三份文件 ' + seen.docs + '）：掃的範圍或樣式壞了');
     assert.deepEqual(broken, [], 'RF4 這些地方指到的測試檔或代號不在（檔改了名、那一條換了代號，或寫錯了）：'
       + LF + '  ' + broken.join(LF + '  '));
+  });
+
+  test('RF5 outside-refs.json 的例句：「會中」的都比對得到，「不會中」的都比對不到', () => {
+    const bad = [];
+    for (const [at, row] of OUTSIDE.entries()) {
+      const where = OUTSIDE_FILE + ' 的「' + row.名字 + '」：';
+      const words = [...(row.詞 || []), ...(row.不算 || []), ...(row[NEAR] || []).map(([first]) => first)];
+      const unknown = Object.keys(row).filter((key) => !COLUMNS.includes(key));
+      if (unknown.length) bad.push(where + '沒有這一欄：' + unknown.join('、'));
+      if (!row.正規表示式 === !row.詞) bad.push(where + '「詞」與「正規表示式」要恰好寫一欄');
+      if (OUTSIDE.findIndex((one) => one.名字 === row.名字) !== at) bad.push(where + '跟前面的一列同名，紅的時候分不出是哪一列');
+      for (const word of words.filter((one) => ' #A'.includes(one[0]))) {
+        bad.push(where + '詞的第一個字要照字面，不能是空白或記號：' + word);
+      }
+      for (const [key, want] of [['會中', true], ['不會中', false]]) {
+        const lines = row[key] || [];
+        if (lines.length < 2) bad.push(where + '「' + key + '」的例句不到兩句');
+        for (const line of lines) {
+          const got = hitsOf(row, line).map(({ say }) => '「' + say + '」');
+          if (want && !got.length) bad.push(where + '會中的例句比對不到：' + line);
+          if (!want && got.length) bad.push(where + '不會中的例句中了' + got.join('、') + '：' + line);
+        }
+      }
+    }
+    assert.equal(bad.length, 0, report('RF5 表上有一列跟它的例句對不上，或欄位寫錯了', bad));
   });
 });

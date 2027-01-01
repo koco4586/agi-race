@@ -5,6 +5,10 @@ import { chose, echo, markCount } from '../memory.mjs';
 /* ═══════════ 兒童癌症聯盟 ═══════════
  * 一個沒有商業理由去做的決定。而有些人一直在看你會怎麼選。
  */
+/**
+ * 兒童癌症聯盟的聯名信：連鎖事件的第一頁，欄位同 CHAINS；registry.mjs 把它接在 CHAINS 後面。
+ * 選了哪一項記在 state.cancerGift：無償是 2、成本價是 1、商業定價是 0，還沒遇到是 -1。
+ */
 export const CANCER_EVENT = {
   id: 'paed_onc',
   when: (state) => state.cap >= 34 && state.stage >= 2 && state.turn >= 11,
@@ -72,6 +76,10 @@ export const CANCER_EVENT = {
   ],
 };
 
+/**
+ * 聯名信的後續：選無償或成本價，五季之後演，標題、內文與效果照 state.cancerGift 分兩種。
+ * registry.mjs 把它併進 CHAIN_FOLLOWUPS。
+ */
 export const CANCER_FOLLOWUPS = {
   paed_onc_result: {
     kicker: '連鎖事件 · 那封信的五個季度之後',

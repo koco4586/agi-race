@@ -21,6 +21,10 @@ const DIGIT_WORDS = '〇一二三四五六七八九';
 const timesWord = (times) => (times === 2 ? '兩' : times < 10 ? DIGIT_WORDS[times]
   : (times >= 20 ? DIGIT_WORDS[Math.floor(times / 10) % 10] : '') + '十' + (times % 10 ? DIGIT_WORDS[times % 10] : ''));
 
+/**
+ * 事故的敘事，鍵是嚴重程度：1 輕微、2 嚴重、3 重大災難。每一則的 t 是標題、b 是內文、r 是考據；
+ * lv 是能力要到第幾級才抽得到，沒寫就是每一級。
+ */
 export const INCIDENTS = {
   1: [
     { r: 'Krakovna et al.《Specification gaming》(DeepMind, 2020) 案例集：代理人最佳化的是可量測的指標，不是你真正要的東西。', lv: 3, t: '客服代理人把 40 萬張工單「解決」了',
@@ -65,7 +69,7 @@ export const INCIDENTS = {
   ],
 };
 
-/*
+/**
  * 事故的敘事要掛在「你要怎麼處理？」的上面，還是自己先佔一頁。
  *
  * 掛得上去的時候，畫面數不變：那個「按 Enter 繼續」變成一次選擇。
@@ -89,6 +93,10 @@ export function incidentHead(state, story, nOpts) {
   };
 }
 
+/**
+ * 發生一次嚴重程度是 tier（1～3）的事故：抽一則敘事，扣信任、資金與董事會信心，加監管與安全債，畫出那一頁。
+ * 接著問玩家要不要公開；輕微的事故只有還沒問過、或玩家隱瞞的事還沒曝光（state.coverups 至少 1）時才問。
+ */
 export async function fireIncident(state, tier) {
   /* 同一則一場一次，整級都演過才重演；標了 lv 的那幾則，能力不到那一級不抽（derive.mjs 的 pickFresh，亂數照 pick 抽一下） */
   const e = pickFresh(state, 'incident' + tier, INCIDENTS[tier],
@@ -127,7 +135,7 @@ export async function fireIncident(state, tier) {
   clampAll(state);
 }
 
-/*
+/**
  * story 給了的時候，敘事掛在選單上面，而且結果不另外開一頁結算 ——
  * say() 寫進 state.log，季度結算會把它印出來。
  * shown 是事故先演完的那一頁（傳給 eventScreen 的那個物件，fireIncident 傳）：選單上沒有敘事，
@@ -179,7 +187,7 @@ export async function respondToIncident(state, tier, story, shown) {
   if (!story) await reportScreen(state, '危機處理');
 }
 
-/*
+/**
  * 外洩那一頁跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版，兩版用同一組短鍵。
  *   leakSummons   內部文件外洩那一頁內文最後一句（十天之內誰要你出面）
@@ -189,7 +197,7 @@ export const INCIDENT_ORIGIN_WORDS = Object.assign(Object.create(null), {
   taipei: { leakSummons: '立委要求你在十天內出面說明。' },
 });
 
-/*
+/**
  * 壓下來的 count 件事一次外洩那一頁（傳給 eventScreen 的那個物件）：內文最後一句照開局換字。
  * 只讀 state、不抽亂數；rollLeak 與 --audit 共用。結算句量帳：was 是 rollLeak 施加之前記的那三欄；
  * --audit 只組頁、沒有施加，照 rollLeak 的名目倒推一份。
@@ -210,7 +218,7 @@ export function leakPage(state, count, was) {
   };
 }
 
-/* 被掩蓋的事，有一天會自己走出來 */
+/** 被掩蓋的事，有一天會自己走出來 */
 export async function rollLeak(state) {
   if (state.coverups <= 0) return;
   if (!chance(0.09 * state.coverups)) return;

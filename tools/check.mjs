@@ -4,7 +4,7 @@
  *   npm run check 跑的就是它；快的那一組是 npm run check -- --fast，寫回文件裡的區塊加 --write。
  *
  * 改完跑這一支，就知道每一道把關過沒過；.github/workflows/ci.yml 跑的也是這一支，本機與設定檔是同一套。
- * 每一項各判各的、全部跑完才結束：有一項沒過，結束碼是 1，沒過的那一項把輸出印在它底下，
+ * 每一項各判各的、全部跑完才結束：有一項沒過，exit code 是 1，沒過的那一項把輸出印在它底下，
  * 最後一行列出是哪幾項。不帶旗標是完整的那一次；--fast 只跑快的那一組，改到一半先看一眼。
  * --write 是同一套流程把「比」換成「寫」：兩個區塊的項照樹把文件裡的區塊整段換掉，其餘各項照跑照判；
  * 可以跟 --fast 一起帶（那時候只換快的區塊）。
@@ -14,23 +14,23 @@
  *                           有 .git 的樹掃 git ls-files 印的檔，沒有 .git 的照 .gitignore 判
  *   快  快的區塊與衝突記號  tools/doc-blocks.mjs：文件裡產的快的區塊跟樹一致、記號成對、沒有合併衝突的記號
  *   快  畫面                agi-race.mjs --audit --cols 98 印的判定：超寬的行 0、各項 ✓、沒有 AUDIT ERROR
- *   快  ESLint              eslint .，跟 npm run lint 同一個指令；再餵一份故意寫錯的程式，設定檔裡的規則被拿掉或改鬆就不過。
- *                           npm test 不跑 ESLint，檢查這一塊的只有這一項
+ *   快  ESLint              eslint .，跟 npm run lint 同一個指令；再餵一份故意寫錯的程式，設定檔裡的規則被拿掉或改鬆就不過；
+ *                           倉庫根目錄有 eslint-suppressions.json 也不過。npm test 不跑 ESLint，檢查這一塊的只有這一項
  *   快  型別檢查            typescript 照 tsconfig.json 查 src/ 與進入點：忘了 import、import 了來源沒有的名字、
  *                           呼叫多給引數、對字串或陣列叫沒有的方法；再查幾段故意寫錯的程式，設定改鬆到有一段沒報就不過；
  *                           src/ 的檔或進入點寫了 @ts-nocheck 或 @ts-ignore 也不過
  *   快  沒有人用的匯出      knip 照 knip.jsonc 查 src/：沒有別的檔在用的匯出、沒有人載入的模組；再替每一個模組多加一個沒有人用的
  *                           匯出，有一個模組沒被報就不過，印是哪一支檔載入它的寫法 knip 讀不出
- *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數、style.test.mjs 印的棘輪實測與
- *                           balance.test.mjs 印的兩行：這一次判的界、三段各自的十個數字
- *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、棘輪實測、44 欄超寬的行、平衡三段、
+ *   慢  測試                三層各跑一次，條數讀 tap 的 # pass；順便收條數與 balance.test.mjs 印的兩行：
+ *                           這一次判的界、三段各自的十個數字
+ *   慢  慢的區塊            文件裡產的慢的區塊跟這一次量的一致：三層條數、44 欄超寬的行、平衡三段、
  *                           說明梯子的登場 cap（tools/debut.mjs）；平衡的區間記下來的界（balance-bands.json）跟這一次判的一致。
- *                           條數、棘輪、平衡三段與界用的是測試那一項收的，這一項不再跑一次模擬
+ *                           條數、平衡三段與界用的是測試那一項收的，這一項不再跑一次模擬
  *   慢  傳奇可達            tools/check-legends.mjs 每種玩法 200 場、定種子：一位傳奇三種玩法都出不來，這一項就失敗
  *   慢  啟動器              dash 照 POSIX sh 真的跑一次 play.sh --levels；有 .git 的樹上 play.sh 在索引裡是可執行的；
  *                           play.sh 找不到 node 時印的兩道安裝指令跟 README.md 那兩行逐字相同
  *
- * 子行程自己判得出過沒過的，看它的結束碼；--audit 的結束碼永遠是 0，那一項讀它印的每一列來判。
+ * 子行程自己判得出過沒過的，看它的 exit code；--audit 的 exit code 永遠是 0，那一項讀它印的每一列來判。
  * 過了也要讓人知道的事（換行那一項沒套用的 .gitignore 規則），一行一件印在那一項的摘要底下。
  * 兩個區塊的項不另開行程：tools/doc-blocks.mjs 只讀檔案系統，在這裡直接叫；慢的區塊要的數在這裡量好交給它。
  * 要用套件的那幾項用的是 npm ci 裝進 node_modules/ 的那一份，少一個就那一項不過、訊息寫著要跑 npm ci；其餘的零相依。
@@ -128,7 +128,7 @@ function ignoreRules() {
 /* 換行要掃的檔：樹根起的相對路徑、正斜線、照名字排。
    有 .git 的樹執行 git ls-files：追蹤的，加上沒追蹤也沒被忽略的；哪些算忽略照 git 判（.gitignore、.git/info/exclude、
    使用者自己的全域設定都算）。git 不經過殼層叫；-z 讓每一個路徑原樣、用 NUL 隔開，帶空白與中文的檔名不跳脫、不切開。
-   執行不了（叫不起 git、結束碼不是 0、這一棵不是 git 倉庫的根）就回 why，這一項不過：自己讀 .gitignore 判出來的
+   執行不了（叫不起 git、exit code 不是 0、這一棵不是 git 倉庫的根）就回 why，這一項不過：自己讀 .gitignore 判出來的
    是另一批檔，東西壞了以失敗結束，不安靜地換一條路。
    沒有 .git 的樹走檔案系統，不走 .git 與 .gitignore 忽略的檔與資料夾（node_modules/ 等） */
 function scanList() {
@@ -138,7 +138,7 @@ function scanList() {
       const r = run('git', args);
       if (r.status === 0) return { stdout: r.stdout };
       return { why: ['這一棵有 .git，要掃哪些檔照 git 印的，這一次執行 git 失敗：git ' + args.join(' ') + ' '
-        + (r.status === null ? '叫不起來，裝好 git、讓它在 PATH 上' : '的結束碼是 ' + r.status + '，照底下 git 印的修好')
+        + (r.status === null ? '叫不起來，裝好 git、讓它在 PATH 上' : '的 exit code 是 ' + r.status + '，照底下 git 印的修好')
         + '。要在沒有 git 的地方查換行，用 git archive 解開的副本（沒有 .git，照 .gitignore 判）',
       ...linesOf(r.out).slice(0, 5)] };
     };
@@ -203,13 +203,13 @@ function newlines() {
    同一支程式在這裡跑（不另開行程）；--write 時照樹寫回 */
 const blocks = () => docBlocks({ write });
 
-/* 畫面：--audit 把判定印給人看、結束碼永遠是 0，所以這裡讀它印的每一列。
+/* 畫面：--audit 把判定印給人看、exit code 永遠是 0，所以這裡讀它印的每一列。
    每一組都要讀到至少一列：讀不到表示輸出的形狀變了，照樣算沒過 */
 function audit() {
   const r = node(['agi-race.mjs', '--audit', '--cols', '98']);
   const lines = plain(r.out).split(LF);
   const bad = [];
-  if (r.status !== 0) bad.push('--audit 的結束碼是 ' + r.status + '，該是 0');
+  if (r.status !== 0) bad.push('--audit 的 exit code 是 ' + r.status + '，該是 0');
   const crash = lines.findIndex((line) => line.includes('AUDIT ERROR'));
   if (crash >= 0) bad.push(...lines.slice(crash, crash + 12));
   const wide = lines.map((line) => /超寬的行：(\d+)/.exec(line)).find(Boolean);
@@ -235,8 +235,8 @@ function audit() {
   return { ok: !bad.length, note, detail: bad };
 }
 
-/* 規則清單的體檢。eslint . 只看違規數等於記數檔：設定檔裡的一條規則被拿掉或改鬆，現在 0 處的那幾條拿掉之後
-   還是 0 處，它照樣過。所以把故意寫錯的程式用 --stdin 餵給 ESLint（不在樹裡放寫錯的檔：放了會被 eslint . 掃到），
+/* 規則清單的體檢。樹上一處違規都沒有，所以設定檔裡的一條規則被拿掉或改鬆，eslint . 照樣通過。
+   這裡把故意寫錯的程式用 --stdin 餵給 ESLint（不在樹裡放寫錯的檔：放了會被 eslint . 掃到），
    風格規則交給 ESLint 的每一條至少一段，每一段都要被報。
    檔名放在 src/ 底下一層的資料夾：那幾條只掃 src/，範圍被改窄成只看最上層也會不過。
    判的是那一段有沒有被報、不看是哪一條規則報的：換一條規則檢查同一件事，照樣過 */
@@ -244,6 +244,15 @@ const PROBE_FILE = 'src/core/eslint-probe.mjs';
 const PROBES = [
   ['R2 大寫的名字是函式（function 宣告）', ['export function SHOUT() { return 1; }']],
   ['R2 大寫的名字是函式（const 接箭頭）', ['export const YELL = () => 1;']],
+  /* 這兩段都呼叫了那支函式：沒有人呼叫的話，no-unused-vars 也會報，R2 改回只看匯出就看不出來 */
+  ['R2 大寫的名字是函式（function 宣告，沒有匯出）', [
+    'function BARK() { return 1; }',
+    'export const barked = BARK();']],
+  ['R2 大寫的名字是函式（const 接箭頭，寫在函式裡面）', [
+    'export function howls() {',
+    '  const HOWL = () => 1;',
+    '  return HOWL();',
+    '}']],
   ['R3 白名單以外的單字元名字', ['export const q = 1;']],
   ['R4 匯出的名字以型別結尾（變數）', ['export const countNum = 1;']],
   ['R4 匯出的名字以型別結尾（函式）', ['export function nameStr() { return 1; }']],
@@ -252,6 +261,12 @@ const PROBES = [
     '  const bb = aa;',
     '  const inner = () => { const bb = 2; return bb; };',
     '  return bb + inner();',
+    '}']],
+  ['R7 內層的名字蓋掉外層同名的，外層宣告在後面', [
+    'export function deeper(cc) {',
+    '  const inner = () => { const dd = 2; return dd; };',
+    '  const dd = cc + inner();',
+    '  return dd;',
     '}']],
   ['R12 一個函式的判斷點超過 40（41 個 &&）', [
     'export function busy(aa) {',
@@ -284,7 +299,7 @@ function eslintProbes(bin) {
   let report = null;
   try { report = JSON.parse(r.stdout); } catch { /* 不是 JSON：下面把 ESLint 印的照印出來 */ }
   if (!Array.isArray(report) || report.length !== 1) {
-    return ['規則清單的體檢：ESLint 沒有印出一份 JSON 報告（結束碼 ' + r.status + '）：', ...linesOf(r.out).slice(0, 20)];
+    return ['規則清單的體檢：ESLint 沒有印出一份 JSON 報告（exit code ' + r.status + '）：', ...linesOf(r.out).slice(0, 20)];
   }
   const messages = report[0].messages;
   const fatal = messages.filter((one) => one.fatal);
@@ -300,19 +315,23 @@ function eslintProbes(bin) {
   ...missed.map(({ what, first }) => '  ' + what + '：' + first)];
 }
 
-/* ESLint：跟 npm run lint 同一個指令掃一遍，再做規則清單的體檢 */
+/* ESLint：跟 npm run lint 同一個指令掃一遍，再做規則清單的體檢。ESLint 讀到倉庫根目錄的 SUPPRESSIONS，寫在裡面的違規就不報；
+   每一條規則都是一處都不准有，所以那個檔在，這一項就不過，裡面是空的也一樣 */
+const SUPPRESSIONS = 'eslint-suppressions.json';
 function eslint() {
   const gone = notInstalled(['eslint', 'eslint-plugin-simple-import-sort']);
   if (gone) return gone;
   const bin = path.join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js');
   const r = node([bin, '.']);
-  const meaning = {
-    1: '1 是有違規，或某個檔某條規則比 eslint-suppressions.json 記的多',
-    2: '2 是記數檔記的比實際多（照底下那一句跑 npm run lint -- --prune-suppressions），或設定檔本身寫壞了',
-  }[r.status];
+  const meaning = { 1: '1 是有違規', 2: '2 是設定檔寫壞了，或 ESLint 自己出錯' }[r.status];
+  const kept = fs.existsSync(path.join(ROOT, SUPPRESSIONS));
   const missed = eslintProbes(bin);
-  const detail = [...missed, ...(r.status === 0 ? [] : [meaning, ...linesOf(r.out)].filter(Boolean))];
-  return { ok: !detail.length && r.status === 0, note: '結束碼 ' + r.status
+  const detail = [
+    ...(kept ? ['倉庫根目錄有 ' + SUPPRESSIONS + '：寫在裡面的違規 ESLint 不報。把這個檔刪掉，再照 npm run lint 印的改程式'] : []),
+    ...missed,
+    ...(r.status === 0 ? [] : [meaning, ...linesOf(r.out)].filter(Boolean)),
+  ];
+  return { ok: !detail.length && r.status === 0, note: 'exit code ' + r.status + (kept ? '；有 ' + SUPPRESSIONS : '')
     + (missed.length ? '；規則清單的體檢沒過' : '；故意寫錯的 ' + PROBES.length + ' 段都報了'), detail };
 }
 
@@ -398,7 +417,7 @@ function types() {
       + (missed.length ? '；設定的體檢沒過' : '；故意寫錯的 ' + TYPE_PROBES.length + ' 段都報了') };
 }
 
-/* 給 knip 的旗標。--no-suppressions 是一處都不准有：knip 也有記帳的檔，不用它 */
+/* 給 knip 的旗標。knip 也可以把現有的違規寫進一個檔、之後不報；--no-suppressions 讓它不讀那個檔，一處都不准有 */
 const KNIP = ['--include', 'files,exports', '--no-suppressions', '--no-progress'];
 /* 在暫存資料夾 dir 跑一次 knip，回傳它報了哪幾個檔。--no-gitignore：暫存資料夾要是在別的 git 倉庫裡面，
    knip 會照那個倉庫的 .gitignore 少看檔 */
@@ -406,7 +425,7 @@ function knipReports(bin, dir) {
   const r = node([bin, ...KNIP, '--no-gitignore', '--reporter', 'json'], { cwd: dir });
   let report = null;
   try { report = JSON.parse(r.stdout); } catch { /* 不是 JSON：下面把 knip 印的照印出來 */ }
-  if (!report) throw new Error('knip 的體檢沒跑完，knip 的結束碼是 ' + r.status + '：' + LF + r.out);
+  if (!report) throw new Error('knip 的體檢沒跑完，knip 的 exit code 是 ' + r.status + '：' + LF + r.out);
   return new Set(report.issues.map((one) => one.file));
 }
 
@@ -476,12 +495,12 @@ function unused() {
   const r = node([bin, ...KNIP]);
   const lines = linesOf(plain(r.out));
   const passed = r.status === 0;
-  if (!passed && r.status !== 1) return { ok: false, note: 'knip 沒跑完，結束碼 ' + r.status, detail: lines };
+  if (!passed && r.status !== 1) return { ok: false, note: 'knip 沒跑完，exit code ' + r.status, detail: lines };
   const why = passed ? [] : ['Unused exports 是沒有別的檔在用的匯出：把 export 拿掉，自己的檔裡也沒在用就整個刪掉。'
     + 'Unused files 是沒有人載入的模組', ...lines];
   const probe = knipProbe(bin);
   return { ok: passed && !probe.lines.length, detail: [...probe.lines, ...why], info: passed ? lines : [],
-    note: (passed ? 'src/ 的匯出都有別的檔在用，每一個模組都有人載入' : '結束碼 ' + r.status)
+    note: (passed ? 'src/ 的匯出都有別的檔在用，每一個模組都有人載入' : 'exit code ' + r.status)
       + (probe.lines.length ? '；knip 的體檢沒過' : '；故意加的 ' + probe.count + ' 個都報了') };
 }
 
@@ -516,12 +535,9 @@ function failuresOf(tap) {
   return out;
 }
 
-/* 測試那一項順便收的數，給慢的區塊那一項：三層各幾條、平衡三段、測試用 t.diagnostic 印的棘輪
-   （「棘輪「超過 120 欄的程式碼行」上限 43 實測 43」這種一行，tap 裡是 # 開頭的一行）。鍵是引號裡的名字，
-   寫的就是它數什麼；慢的區塊照名字取它要的那幾個。測試沒過就不收：沒過的那一次數的不算數 */
-const measured = { tests: null, ratchets: null, bands: null, balance: null, why: {} };
-const RATCHET = /^\s*# 棘輪「([^「」]+)」上限 (-?[0-9]+) 實測 ([0-9]+)\s*$/gm;
-/* balance.test.mjs 的 BB1 過了才印的兩行：平衡的區間這一次判的界（名字 → [下界, 上界] 的 JSON）；
+/* 測試那一項順便收的數，給慢的區塊那一項：三層各幾條、平衡三段與這一次判的界。測試沒過就不收：沒過的那一次數的不算數 */
+const measured = { tests: null, bands: null, balance: null, why: {} };
+/* balance.test.mjs 的 BB1 過了才用 t.diagnostic 印的兩行（tap 裡是 # 開頭）：平衡的區間這一次判的界（名字 → [下界, 上界] 的 JSON）；
    三段各自的十個數字（種子 1、301、601 各 300 場，跟 tools/balance.mjs --json 印的同一個形狀，三份排成一個陣列）。
    三段九百場測試本來就要跑，這裡收它算的，一次一鍵檢查只跑這一次 */
 const BANDS = /^\s*# 平衡的區間 (\{.*\})\s*$/m;
@@ -532,7 +548,6 @@ function tests() {
   const bad = [];
   const parts = [];
   const counts = {};
-  const seen = Object.create(null);
   let judged = null;
   let played = null;
   let total = 0;
@@ -550,23 +565,21 @@ function tests() {
     const [pass, fail, cancelled] = [num('pass'), num('fail'), num('cancelled')];
     total += pass || 0;
     counts[layer] = pass;
-    for (const m of r.stdout.matchAll(RATCHET)) seen[m[1]] = { base: +m[2], now: +m[3] };
     judged = judged || BANDS.exec(r.stdout);
     played = played || SEGMENTS.exec(r.stdout);
     parts.push(layer + ' ' + pass + ' 條 ' + sec + ' 秒');
     if (r.status !== 0 || fail !== 0 || cancelled !== 0 || !pass) {
-      bad.push(layer + '：結束碼 ' + r.status + '，# pass ' + pass + '、# fail ' + fail + '、# cancelled ' + cancelled);
+      bad.push(layer + '：exit code ' + r.status + '，# pass ' + pass + '、# fail ' + fail + '、# cancelled ' + cancelled);
       bad.push(...failuresOf(r.stdout).map((line) => '  ' + line));
       if (pass === null) bad.push(...linesOf(r.out).slice(0, 10));
     }
   }
   if (bad.length) {
-    for (const key of ['tests', 'ratchets', 'bands', 'balance']) {
-      measured.why[key] = '測試那一項沒過：條數、棘輪實測、平衡三段與這一次判的界不收';
+    for (const key of ['tests', 'bands', 'balance']) {
+      measured.why[key] = '測試那一項沒過：條數、平衡三段與這一次判的界不收';
     }
   } else {
     measured.tests = counts;
-    measured.ratchets = seen;
     if (judged) measured.bands = JSON.parse(judged[1]);
     else measured.why.bands = 'balance.test.mjs 的 BB1 沒印「平衡的區間」那一行';
     if (played) measured.balance = JSON.parse(played[1]);
@@ -575,7 +588,7 @@ function tests() {
   return { ok: !bad.length, note: '共 ' + total + ' 條（' + parts.join('、') + '）', detail: bad };
 }
 
-/* 慢的區塊：說明梯子的登場 cap（tools/debut.mjs --json）與 44 欄的 --audit 在這裡量，條數、棘輪、平衡三段與這一次判的界
+/* 慢的區塊：說明梯子的登場 cap（tools/debut.mjs --json）與 44 欄的 --audit 在這裡量，條數、平衡三段與這一次判的界
    用測試那一項收的；量好交給 tools/doc-blocks.mjs 比或寫回。量不到的那一塊不比、不寫，這一項就不過 */
 function slowBlocks() {
   const bad = [];
@@ -583,17 +596,16 @@ function slowBlocks() {
   let debut = null;
   try { debut = JSON.parse(d.stdout); } catch { /* 不是 JSON：下面把它印的照印出來 */ }
   if (d.status !== 0 || !debut) {
-    bad.push('tools/debut.mjs --json 沒量完（結束碼 ' + d.status + '）：');
+    bad.push('tools/debut.mjs --json 沒量完（exit code ' + d.status + '）：');
     bad.push(...linesOf(d.out).slice(0, 10));
     measured.why.debut = 'tools/debut.mjs 沒量完';
     debut = null;
   }
   const a = node(['agi-race.mjs', '--audit', '--cols', '46']);
   const wide = plain(a.out).split(LF).map((line) => /超寬的行：(\d+)/.exec(line)).find(Boolean);
-  if (a.status !== 0 || !wide) measured.why.audit46 = '--audit --cols 46 的結束碼是 ' + a.status + (wide ? '' : '、找不到「超寬的行：N」');
+  if (a.status !== 0 || !wide) measured.why.audit46 = '--audit --cols 46 的 exit code 是 ' + a.status + (wide ? '' : '、找不到「超寬的行：N」');
   const res = docBlocks({ write, slow: {
     tests: measured.tests,
-    ratchets: measured.ratchets,
     audit46: a.status === 0 && wide ? +wide[1] : null,
     balance: measured.balance,
     bands: measured.bands,
@@ -729,7 +741,7 @@ function launcher() {
     const viaSh = run(dash, [path.join(ROOT, 'play.sh'), '--levels'], { cwd: os.tmpdir(), env });
     const direct = node(['agi-race.mjs', '--levels']);
     if (viaSh.status !== 0) {
-      bad.push('dash 跑 play.sh --levels 的結束碼是 ' + viaSh.status + '，該是 0：');
+      bad.push('dash 跑 play.sh --levels 的 exit code 是 ' + viaSh.status + '，該是 0：');
       bad.push(...linesOf(viaSh.out).slice(0, 10));
     } else if (viaSh.stdout !== direct.stdout || !direct.stdout) {
       bad.push('dash 跑 play.sh --levels 印的跟直接跑 node agi-race.mjs --levels 不一樣');

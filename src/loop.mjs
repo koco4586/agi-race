@@ -22,7 +22,9 @@ import { checkDefection, recruitOffer, rosterScreen } from './roster.mjs';
 import { rulesScreen } from './rules.mjs';
 import { checkAlignUnlock, checkRedteamUnlock, checkRiskReveal, checkSafetyChain } from './safety.mjs';
 import { reportScreen } from './screens.mjs';
-import { accordSign, accordStageEvent, accordTick, jointHaltEvent, pactEvent, talkEvent } from './storylines/accord.mjs';
+import {
+  accordSign, accordStageEvent, accordTick, jointHaltEvent, pactEvent, talkEvent
+} from './storylines/accord.mjs';
 import { selfHaltEvent } from './storylines/accord.mjs';
 import { credDoorsEvent, dawnReport, tickDawn } from './storylines/dawn.mjs';
 import { communityEvent, openSourceEvent, osBeatEvent, secretEvent } from './storylines/opensource.mjs';
@@ -80,7 +82,8 @@ export function actionItems(state) {
       hotkey: ACTION_KEYS[ACTIONS.indexOf(action)],
     };
   });
-  items.push({ label: '查看資訊', hint: padL('', 5) + '  ' + C.gray + '對手 · 團隊 · 時間線 · 說明 · 考據（不消耗時間）' + C.reset,
+  items.push({ label: '查看資訊',
+    hint: padL('', 5) + '  ' + C.gray + '對手 · 團隊 · 時間線 · 說明 · 考據（不消耗時間）' + C.reset,
     value: 'info', hotkey: 'h' });
   return items;
 }
@@ -160,8 +163,12 @@ function autoChoice(state, av) {
     if (state.debt < 26 && chance(0.55)) return want('deploy') || want('raise') || av[0];
     return want('raise') || want('deploy') || av[0];
   }
-  /* tools/debut.mjs 比對這一行的字（ANCHOR），量的時候在它後面插一段讓自動玩家按協定：改這一行要照改那一支的 ANCHOR */
-  if (process.env.REG === '1' && state.reg < 82 && state.appealCooldown <= 0 && state.board > 52) return want('appeal') || av[0];
+  /*
+   * tools/debut.mjs 比對下面這兩行的字（ANCHOR，連換行），量的時候在這兩行後面插一段讓自動玩家按協定。
+   * 改這兩行，要照改 tools/debut.mjs 的 ANCHOR。
+   */
+  if (process.env.REG === '1' && state.reg < 82 && state.appealCooldown <= 0 && state.board > 52)
+    return want('appeal') || av[0];
   if (!state.accordRefused && state.accord > 0 && state.accord < 100 && state.money > tc * 2 && chance(0.55))
     return want('accord') || av[0];
   if (!state.accordRefused && state.dawn.revealed && state.accord === 0 && state.money > tc * 2.2)

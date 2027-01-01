@@ -186,7 +186,8 @@ export const OS_EXTRA = Object.assign(Object.create(null), {
  */
 export function openSourcePage(state, nth) {
   const gen = lastGenRank(state);
-  const ordinal = ['', '最強', '第二強', '第三強', '第四強', '第五強', '第六強'][gen.rank] || ('第 ' + gen.rank + ' 強');
+  const ordinal = ['', '最強', '第二強', '第三強', '第四強', '第五強', '第六強'][gen.rank]
+    || ('第 ' + gen.rank + ' 強');
   const dominant = gen.lead > 4;
   const narrow = !dominant && gen.lead > 0;
 
@@ -231,7 +232,9 @@ export function openSourcePage(state, nth) {
   const paras = [...page.body(state, fact), ...(extra ? extra(state, fact, nth) : [])];
   story.push(...bodyRows(paras));
   story.push('');
-  story.push(...wrapRows('考據　開放權重的利弊是這個領域的真實爭論：Kapoor et al.《On the Societal Impact of Open Foundation Models》(2024) 系統性地拆解了邊際風險；Solaiman《The Gradient of Generative AI Release》(2023) 則把「開放」拆成六個層級。以數百名外部群眾工作者做紅隊、公開近四萬筆攻擊資料的實例，見 Ganguli et al.《Red Teaming Language Models to Reduce Harms》(Anthropic, 2022)。', screenW - 8, '   ', C.gray));
+  story.push(...wrapRows(
+    '考據　開放權重的利弊是這個領域的真實爭論：Kapoor et al.《On the Societal Impact of Open Foundation Models》(2024) 系統性地拆解了邊際風險；Solaiman《The Gradient of Generative AI Release》(2023) 則把「開放」拆成六個層級。以數百名外部群眾工作者做紅隊、公開近四萬筆攻擊資料的實例，見 Ganguli et al.《Red Teaming Language Models to Reduce Harms》(Anthropic, 2022)。',
+    screenW - 8, '   ', C.gray));
   return { title, story, items, fact, gen, ordinal, dominant, gated };
 }
 

@@ -1287,8 +1287,9 @@ export const MINOR_EXTRA2 = [
     t: '慈善委員會給了你三個選項',
     b: (state) => [
       /* 那筆預算就是三個選項各自捐出去的那 20，同一條換算才是同一個數字 */
-      repriceTxt('這一季的公益預算是 $20M，委員會篩到最後剩三個：本地的社區學院、一個獨立的模型評估機構、一座兒童醫院的新大樓。',
-                 smallSpendInflation(state)),
+      repriceTxt(
+        '這一季的公益預算是 $20M，委員會篩到最後剩三個：本地的社區學院、一個獨立的模型評估機構、一座兒童醫院的新大樓。',
+        smallSpendInflation(state)),
       '公關部門算過，第三個的照片最好看，第二個沒有照片。',
       '評估機構的申請書最後一句寫著：我們可能會發表對貴公司不利的研究。',
       ...echo(state, chose(state, 'paed_onc') === 0 && state.cancerPhotoTurn < 0,

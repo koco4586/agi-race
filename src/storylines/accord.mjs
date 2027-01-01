@@ -907,7 +907,8 @@ export async function talkEvent(state) {
 }
 
 /* ── 到 100 的那一刻：簽，或不簽 ─────────────────────────────── */
-const REF_LAST_STROKE = '「穿梭外交」一詞出自隨行的記者：1974 年一月與五月，美國國務卿季辛吉在中東各國首都之間以短程航班往返斡旋；一月那一趟用八天協助談成第一份脫離接觸協議，五月那一趟談了將近一個月，途中三度幾乎中止。美國國務院歷史辦公室《Shuttle Diplomacy and the Arab-Israeli Dispute, 1974–1975》。';
+const REF_LAST_STROKE =
+  '「穿梭外交」一詞出自隨行的記者：1974 年一月與五月，美國國務卿季辛吉在中東各國首都之間以短程航班往返斡旋；一月那一趟用八天協助談成第一份脫離接觸協議，五月那一趟談了將近一個月，途中三度幾乎中止。美國國務院歷史辦公室《Shuttle Diplomacy and the Arab-Israeli Dispute, 1974–1975》。';
 
 /* 不簽的時候，活著的每一家對手 agg 往下推多少 */
 const AGG_CUT = 0.18;
@@ -2125,7 +2126,8 @@ export const PACT_EVENTS = [
                          state.dawn.base *= 0.88; const debtPart = debtDropText(was.debt, state.debt, state);
                          return landedLine([['公約履約', state.pact - was.pact], '對齊大幅提升',
                            debtPart, ['公眾信任', clamp(state.trust, 0, 100) - was.trust],
-                           ['董事會信心', clamp(state.board, 0, 100) - was.board]]) + '　／　其他締約方的能力被拉近'; } },
+                           ['董事會信心', clamp(state.board, 0, 100) - was.board]])
+                           + '　／　其他締約方的能力被拉近'; } },
       { label: '放上一代',
         hint: C.gray + '　　　　' + C.reset + '履約 + · 象徵性的，而且所有人都看得出來',
         tag: '運行完成了，報告發布了，照片拍了。沒有人說什麼，但也沒有人再提第二次。',

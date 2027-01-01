@@ -1,7 +1,9 @@
 import { ACT_TAG_ROWS, ACTIONS, appealPage, paperLine, testifyLine, TREATY_BREAKS } from './actions.mjs';
 import { aftermathLines, ENDING_TIER } from './aftermath.mjs';
 import { accordPhase, moodWord, stageName, stageOpened, STAGES, TL_STYLE } from './core/tables.mjs';
-import { capBegin, capEnd, goldBox, link, menuBodyH, menuBudget, menuLines, NOPAUSE, setNoPause } from './core/term.mjs';
+import {
+  capBegin, capEnd, goldBox, link, menuBodyH, menuBudget, menuLines, NOPAUSE, setNoPause
+} from './core/term.mjs';
 import { ARGV, bodyRows, C, displayWidth, fit, pad, refRows, screenW } from './core/util.mjs';
 import { seedRng, strip, syncW, termRows, unseedRng, wrapRows } from './core/util.mjs';
 import { header, statusStrip } from './dashboard.mjs';
@@ -728,7 +730,8 @@ async function hangzhouSweep(hz, menuAt, check) {
       check(eventLines(dawnReportPage(hz, 1), hz, {}, true), '開源那一家的曙光第一份簡報@' + screenW);
       for (const legend of legends) {
         check(goldBox(['★  ' + legend.alt.hangzhou.title], '  '), '開源那一家的傳奇標題@' + screenW);
-        check([...bodyRows(legend.alt.hangzhou.body), ...refRows(legend.ref)], '開源那一家的傳奇 ' + legend.id + '@' + screenW);
+        check([...bodyRows(legend.alt.hangzhou.body), ...refRows(legend.ref)],
+          '開源那一家的傳奇 ' + legend.id + '@' + screenW);
       }
       for (let pick = 0; pick < origins.items.length; pick++) {
         check(menuLines(origins, origins.items, pick), '開局選單@' + screenW);
@@ -822,7 +825,10 @@ async function taipeiHireSweep(tp, menuAt, check) {
  * 每一個游標位置的選單）；九份指引那一則：電費帳單三種選擇各畫一次整頁（讀電費帳單的兩支回聲）。只畫、不抽亂數。
  */
 async function taipeiWordSweep(tp, check) {
-  const sides = [{ ...tp, taipeiPhase: 0, taipeiDeclined: 0, mood: 90, align: tp.cap }, { ...tp, taipeiPhase: 1, mood: 20 }];
+  const sides = [
+    { ...tp, taipeiPhase: 0, taipeiDeclined: 0, mood: 90, align: tp.cap },
+    { ...tp, taipeiPhase: 1, mood: 20 }
+  ];
   const onlyHere = (entry, st) => !!(entry.when && entry.when(st) && !entry.when({ ...st, origin: 'garage' }));
   const drawn = new Set();
   for (const cols of [46, 98]) {
@@ -1195,12 +1201,14 @@ function midgameState() {
     .map((member) => ({ ...member }));
   sampleGame.dawn.revealed = true; sampleGame.dawn.cap = 55.2;
   sampleGame.timeline = [
-    { y: 2031, q: 2, kind: 'minor', text: MINOR[0].t, note: MINOR[0].opts[0].label + '　→　' + '資金 -$12M、安全債 -9、公眾信任 +3、董事會信心 -4' },
+    { y: 2031, q: 2, kind: 'minor', text: MINOR[0].t,
+      note: MINOR[0].opts[0].label + '　→　' + '資金 -$12M、安全債 -9、公眾信任 +3、董事會信心 -4' },
     { y: 2032, q: 1, kind: 'chain', text: typeof CHAINS[0].t === 'function' ? CHAINS[0].t(sampleGame) : CHAINS[0].t,
       note: CHAINS[0].opts[2].label + '　→　' + '資金 -$30M、公眾信任 +9、全球監管 +5' },
     { y: 2032, q: 3, kind: 'crimson', text: dawnReportPage(sampleGame, 1).title,
       note: sampleGame.dawn.name + ' 能力 21.3' },
-    { y: 2033, q: 1, kind: 'historic', text: ORACLE + ' 發表：最聰明，而且最有把握', note: '就緒度 83%　這一次那句話有數字當證據' },
+    { y: 2033, q: 1, kind: 'historic', text: ORACLE + ' 發表：最聰明，而且最有把握',
+      note: '就緒度 83%　這一次那句話有數字當證據' },
     { y: 2033, q: 2, kind: 'crimson', text: '沒有簽署全球共管協議', note: '公信力拿去綁住了對手' },
   ];
   recomputeRisk(sampleGame);
@@ -1220,7 +1228,8 @@ function echoProbes(sampleGame) {
   const PROBES = [0, 1, 2].map((k) => {
     const picks = {}; for (const id of ALL_IDS) picks[id] = k;
     const acts = {}; for (const action of ACTIONS) acts[action.id] = 4;
-    const marks = {}; for (const key of ['open', 'cover', 'pay', 'mend', 'defer', 'people', 'spend', 'invite', 'quiet']) marks[key] = 8;
+    const marks = {};
+    for (const key of ['open', 'cover', 'pay', 'mend', 'defer', 'people', 'spend', 'invite', 'quiet']) marks[key] = 8;
     return { ...sampleGame, chose: picks, acts, marks };
   });
   /* 第六組是第一組換成一次紅隊演練都沒做過的局、第七組是上一季剛做過：寫到「你們的紅隊」的句子讀狀態換字
@@ -1486,8 +1495,11 @@ function explainerSweep(sampleGame, check) {
 
 /* 公信力把共管關在門外的那一頁，與善意回報第三頁（那封信：完整開源那一句兩種名次各一筆、另一件事一筆），最窄與最寬各量一次 */
 async function credibilityAndGraceSweep(sampleGame, check) {
-  const deeds = { ...sampleGame, goodDeeds: [{ y: 2031, q: 4, deed: fullDeed(2, '第二強') }, { y: 2033, q: 2, deed: fullDeed(6, '第六強') },
-    { y: 2034, q: 1, deed: '把包括自己在內的內部評估報告，全部交給了記者' }] };
+  const deeds = { ...sampleGame, goodDeeds: [
+    { y: 2031, q: 4, deed: fullDeed(2, '第二強') },
+    { y: 2033, q: 2, deed: fullDeed(6, '第六強') },
+    { y: 2034, q: 1, deed: '把包括自己在內的內部評估報告，全部交給了記者' }
+  ] };
   for (const cols of [46, 98]) {
     await atCols(cols, () => {
       check(eventLines(credDoorsPage(), sampleGame, {}, true), '公信力那一頁@' + screenW);
@@ -1770,7 +1782,8 @@ const openSourceHeights = (probes) => [1, 2, 3].map((nth) => ['開源提案第 '
 
 /* 印每一格高度，帶「@N列」的那幾格判放不放得下 */
 function printHeights(heights) {
-  const PAGED = ['團隊名冊', '對手頁', '結算頁', '規則說明', '曙光第一份簡報', '共管簽署決定頁', '共管不簽頁', '小事件(最高)', '連鎖(最高)', '共管事件(最高)', '後續(最高)', '里程碑(最高)', '結局(最高)',
+  const PAGED = ['團隊名冊', '對手頁', '結算頁', '規則說明', '曙光第一份簡報', '共管簽署決定頁', '共管不簽頁',
+    '小事件(最高)', '連鎖(最高)', '共管事件(最高)', '後續(最高)', '里程碑(最高)', '結局(最高)',
     '開源提案第 1 次', '開源提案第 2 次', '開源提案第 3 次'];
   /* 「@N列」那幾格的標準是 N − 1 行：paint() 只留 termRows() - 1 行，多的從上面砍 */
   for (const [k, rowCount] of heights) {

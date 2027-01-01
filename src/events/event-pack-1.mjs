@@ -1106,7 +1106,8 @@ export const MINOR = [
         tag: '放出去之後，你再也收不回來。',
         fx: (state) => {
           const was = { trust: state.trust, mood: state.mood, talent: state.talent, reg: state.reg, debt: state.debt };
-          state.trust += 9; state.mood += 4; state.talent += 5; state.reg += 4; state.debt += 6; state.dawn.base *= 1.04;
+          state.trust += 9; state.mood += 4; state.talent += 5; state.reg += 4; state.debt += 6;
+          state.dawn.base *= 1.04;
           for (const rival of state.rivals) if (rival.alive) rival.cap += 0.6;
           return measuredLedger(state, Object.keys(was), was) + '（所有人都變強了）';
         } },
@@ -1580,7 +1581,9 @@ function hangzhouBad(state) { return hangzhouOnly(state) && (state.mood <= 45 ||
 function taipeiBefore(state) { return state.origin === 'taipei' && !state.taipeiPhase && !state.taipeiDeclined; }
 function taipeiAfter(state) { return state.origin === 'taipei' && !taipeiBefore(state); }
 /* 兩家都還在：四家之間那四則業界動態的 when（寫的是現在式，任一家解散就不寫；長明不解散） */
-function bothAlive(state, firstKey, secondKey) { return [firstKey, secondKey].every((key) => state.rivals.some((rival) => rival.key === key && rival.alive)); }
+function bothAlive(state, firstKey, secondKey) {
+  return [firstKey, secondKey].every((key) => state.rivals.some((rival) => rival.key === key && rival.alive));
+}
 
 /*
  * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
@@ -1822,10 +1825,14 @@ export const FLAVOR = [
    * 四家兩兩之間各一則：寫的是兩家之間發生了什麼，寫現在式，所以 when 要兩家都還在。不讀開局，四個開局都抽得到。
    */
 
-  { lv: [2, 8], when: (state) => bothAlive(state, 'aurelian', 'changming'), t: '長明發表新模型，技術報告寫明起點是 Antecessor 公開的權重，接著練了四個月。' },
-  { lv: [2, 8], when: (state) => bothAlive(state, 'covenant', 'helion'), t: 'Heliacal 的離職面談表多了一個選項「去 Signatory」，這一季整組十四人都勾了它。' },
-  { lv: [2, 8], when: (state) => bothAlive(state, 'helion', 'aurelian'), t: 'Heliacal 買下 Antecessor 一座資料中心的長約，交接清單第一項是冷卻用水的取水權。' },
-  { lv: [2, 8], when: (state) => bothAlive(state, 'changming', 'covenant'), t: '一份採購調查顯示，Signatory 的前二十大客戶裡，有七家也在試用長明的出口版本。' },
+  { lv: [2, 8], when: (state) => bothAlive(state, 'aurelian', 'changming'),
+    t: '長明發表新模型，技術報告寫明起點是 Antecessor 公開的權重，接著練了四個月。' },
+  { lv: [2, 8], when: (state) => bothAlive(state, 'covenant', 'helion'),
+    t: 'Heliacal 的離職面談表多了一個選項「去 Signatory」，這一季整組十四人都勾了它。' },
+  { lv: [2, 8], when: (state) => bothAlive(state, 'helion', 'aurelian'),
+    t: 'Heliacal 買下 Antecessor 一座資料中心的長約，交接清單第一項是冷卻用水的取水權。' },
+  { lv: [2, 8], when: (state) => bothAlive(state, 'changming', 'covenant'),
+    t: '一份採購調查顯示，Signatory 的前二十大客戶裡，有七家也在試用長明的出口版本。' },
 
   /* ───────────── 台北那一組（讀開局，18 則）─────────────
    * 九對，一對兩則：證明之前（L0~L3）、證明之後（含拒絕過第一期，L2~L8）。另外三格一則都抽不到。

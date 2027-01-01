@@ -34,7 +34,8 @@ function moneyRow(state) {
          (state.money < trainPrice(state) ? C.Red : C.Grn) + padL(usdDown(state.money), 7) + C.reset +
          C.gray + '   算力 ' + C.reset + padL(round0(state.compute), 3) +
          C.gray + '   人才 ' + C.reset + padL(round0(state.talent), 3) +
-         C.gray + '   董事會 ' + C.reset + (state.board < 30 ? C.Red : state.board < 55 ? C.Yel : C.Grn) + padL(round0(state.board), 3) + C.reset +
+         C.gray + '   董事會 ' + C.reset +
+         (state.board < 30 ? C.Red : state.board < 55 ? C.Yel : C.Grn) + padL(round0(state.board), 3) + C.reset +
          (state.patron ? C.gold + '   ◈ 磐石' + C.reset : '');
 }
 

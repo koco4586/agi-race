@@ -3,8 +3,12 @@ import { aliveRivals, levelOf, worldCap } from './core/levels.mjs';
 import { select } from './core/term.mjs';
 import { C, chance, clamp, maxBy, randFloat, randInt, round0, round1, usd } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
-import { acct, credibility, gainDecay, gapOf, GROWTH_PACE, pay, price, regDrag, revenueInflation, say, tempoAt, trainBoost } from './derive.mjs';
-import { debtDropText, staffAlign, staffCap, sum, taipeiEarly, taipeiPhaseOf, talentMul, trainPrice } from './derive.mjs';
+import {
+  acct, credibility, gainDecay, gapOf, GROWTH_PACE, pay, price, regDrag, revenueInflation, say, tempoAt, trainBoost
+} from './derive.mjs';
+import {
+  debtDropText, staffAlign, staffCap, sum, taipeiEarly, taipeiPhaseOf, talentMul, trainPrice
+} from './derive.mjs';
 import { alignDecay, debtQuiet, debtShown } from './derive.mjs';
 import { periodic, pickFresh, riskOf } from './derive.mjs';
 import { measuredLedger } from './events.mjs';

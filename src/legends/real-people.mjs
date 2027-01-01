@@ -190,7 +190,8 @@ export const REAL_LEGENDS = [
     },
     kicker: '？？？',
     title: '領先的那個人，自己踩了煞車',
-    miss: (state) => '他只找跑在最前面、而且在領先的時候要求加強管自己的人。這一局你公開呼籲過 ' + (state.hardAppeals || 0) + ' 次。',
+    miss: (state) => '他只找跑在最前面、而且在領先的時候要求加強管自己的人。這一局你公開呼籲過 '
+      + (state.hardAppeals || 0) + ' 次。',
     body: [
       'Geoffrey Hinton 是反向傳播演算法的共同作者，AlexNet 的共同作者，',
       '2018 年圖靈獎得主，2024 年諾貝爾物理獎得主。',

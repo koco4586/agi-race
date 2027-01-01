@@ -688,7 +688,8 @@ function frame(lines, indent, tint) {
   const width = Math.max(...lines.map((line) => displayWidth(line))) + 2;
   const boxed = [];
   boxed.push(ind + tint + '╔' + '═'.repeat(width) + '╗' + C.reset);
-  for (const line of lines) boxed.push(ind + tint + '║ ' + C.reset + tint + pad(line, width - 2) + C.reset + tint + ' ║' + C.reset);
+  for (const line of lines)
+    boxed.push(ind + tint + '║ ' + C.reset + tint + pad(line, width - 2) + C.reset + tint + ' ║' + C.reset);
   boxed.push(ind + tint + '╚' + '═'.repeat(width) + '╝' + C.reset);
   return boxed;
 }

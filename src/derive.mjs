@@ -634,7 +634,9 @@ export function recapLines(state) {
   const nameBit = state.modelName ? C.gold + C.bold + state.modelName + C.reset + C.gray + ' · ' + C.reset : '';
   const lvBit = C.Mag + C.bold + LEVELS[lv].n + C.reset;
   const room = screenW - 11 - displayWidth(strip(nameBit)) - displayWidth(strip(lvBit)) - 2;
-  const desc = displayWidth(LEVELS[lv].d) > room ? LEVELS[lv].d.slice(0, Math.max(0, Math.floor(room / 2) - 1)) + '…' : LEVELS[lv].d;
+  const desc = displayWidth(LEVELS[lv].d) > room
+    ? LEVELS[lv].d.slice(0, Math.max(0, Math.floor(room / 2) - 1)) + '…'
+    : LEVELS[lv].d;
   lines.push('  ' + C.gray + '現在的它 ' + C.reset + nameBit + lvBit + C.gray + '  ' + desc + C.reset);
   /*
    * 自己的模型在 L7 以上、起飛已經開始才印這一句；能力掉回 L6 走訓練那一支。

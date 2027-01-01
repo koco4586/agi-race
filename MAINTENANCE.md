@@ -1023,7 +1023,7 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 
 | 是什麼 | 為什麼不修 | 踩到會怎樣 |
 |---|---|---|
-| **120 欄那一條棘輪與 R10（檔頭至少三行）互卡。** `src/core/term.mjs` 的 import 名單 127 欄 | R10 從檔案開頭逐行往下找檔頭註解，遇到不是 `import` 開頭的續行就停，所以跨行 import 會讓它判定這個檔沒有檔頭。兩條規則互卡，拆不掉，那一行只能留著超寬。往同一個模組多開一行 `import` 是可行的解（`events.mjs` 對 `derive.mjs` 就是三行），但中間不能夾註解 |
+| **檔頭寫在 import 後面的檔，兩道 import 之間只寫了一兩行註解，R10（檔頭至少三行）就失敗** | R10 從檔案開頭往下略過空行與 import，數遇到的第一段註解有幾行；先遇到兩道 import 之間的註解，就不會再往下數檔頭。一道 import 寫成幾行都整道略過，所以超過 120 欄的名單在大括號裡換行就好 | 失敗時印的是兩道 import 之間那一段註解的行數，後面的檔頭寫了幾行都不算。那一段註解寫滿三行，R10 會通過，檔頭一樣沒有數到。要說明某一道 import，把註解寫在那一道的行尾或大括號裡面，R10 會連註解一起略過 |
 | **稀有 × 稀有的回聲鏈在模擬裡判不出方向** | 兩邊都只有個位數百分比的出場率，取樣打不到 | 兩百多條鏈裡，`check-echoes 300` 每跑一次有個位數到二十出頭條列在「掛零但判不出來」（量過七次，每次的條數都不一樣），而且每次換一批，要靠 `--order` 的中位數人眼看。`safety_lead_quits ↔ exit_book`、`the_letter ↔ model_refuses` 雙向都寫了，四個事件在同一次 `--order` 裡各只有 3%~8% 的場次出現，兩個方向都會掛零，同一次跑兩邊一起掛零也有。`science_gift ↔ wiki_pause`、`redteam_burnout ↔ union_drive` 也是雙向都寫了 |
 | **`board_seat` 要 `board <= 58`，模擬 AI 幾乎不會讓董事會掉到那裡** | 那是『模擬 AI 的偏誤』寫的那一件，不是內容壞了 | 經過它的回聲鏈也落在「判不出來」那一欄 |
 | **內容檔偏大**：`event-pack-1.mjs`、`storylines/accord.mjs`、`event-pack-2.mjs`、`-3`、`historics/historics-1.mjs` 各一千多到兩千多行 | 幾乎是純資料，還讀得動 | 新的小事件進 `events/event-pack-4.mjs`（『目錄』的內容層那一段） |

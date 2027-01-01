@@ -28,9 +28,6 @@ import { tl } from './timeline.mjs';
  * 它落在這裡而不是自己一個模組，是因為它要用的函式散在 derive / accord /
  * grace / event-pack-1 上，而 accord 與 event-pack-1 跟這裡同在一個
  * 4 個模組的循環群組裡；新開一個模組的話，內容檔 import 它就會把它一起捲進去。
- *
- * derive.mjs 拆成兩行 import：併成一行會超過 120 欄，
- * 而跨行的 import 會讓檔頭偵測停在半路。
  */
 export const EC = { red: C.Red, yellow: C.Yel, green: C.Grn, cyan: C.Cyn, gold: C.gold, gray: C.gray, magenta: C.Mag };
 

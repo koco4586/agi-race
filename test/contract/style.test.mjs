@@ -87,6 +87,16 @@ function lineKinds(f) {
   });
 }
 
+/*
+ * 一道 import 的最後一行，也就是寫著模組路徑的那一行。大括號裡的名單可以跨好幾行，
+ * 所以從 import 開頭的那一行往下，找到第一個引號為止。傳進來的是骨架：名單裡的註解在骨架上是空白，註解裡寫了引號也不算。
+ */
+function importEnd(codeLines, start) {
+  let end = start;
+  while (end < codeLines.length - 1 && !/['"]/.test(codeLines[end])) end++;
+  return end;
+}
+
 /* 顯示寬度：全形字佔兩欄。版面預算是硬的，用 .length 量會少算一半。 */
 const isWide = (cp) => (cp >= 0x1100 && (cp <= 0x115f
   || (cp >= 0x2e80 && cp <= 0xa4cf && cp !== 0x303f)
@@ -167,14 +177,18 @@ describe('R10 模組要有一段說明它是什麼', () => {
   /*
    * 章節橫幅（/* ═══ 季度結算 ═══ *\/ 那一行）不算說明 ——
    * 它只寫了標題。要求是 import 之後的第一個註解區塊至少三行，
-   * 寫清楚「這個檔案是什麼、誰會用它」。
+   * 寫清楚「這個檔案是什麼、誰會用它」。一道 import 寫成幾行都整道略過。
    */
   test('每個模組的檔頭至少三行（鎖 0）', () => {
     const thin = [];
     for (const f of FILES) {
       const { raw, codeLines, kindLines } = SRC[f];
       let i = 0;
-      while (i < raw.length && (!raw[i].trim() || /^import\s/.test(raw[i]))) i++;
+      for (; i < raw.length; i++) {
+        if (!raw[i].trim()) continue;
+        if (!/^import\s/.test(raw[i])) break;
+        i = importEnd(codeLines, i);
+      }
       let n = 0;
       while (i + n < raw.length && (kindLines[i + n] || '').includes('m')
              && !(codeLines[i + n] || '').trim()) n++;
@@ -208,10 +222,8 @@ describe('程式碼行不超過 120 顯示欄', () => {
    * 80 欄會把所有中文敘事行判成違規（>100 欄的行裡有 291 行是純敘事），
    * 那條規則會立刻被所有人忽略。敘事與資料行不設限。
    *
-   * 剩下超寬的那幾行裡，拆不掉的那一類是長 import 名單（例如 economy.mjs 讀 derive.mjs 的那一行）：
-   * R10 從檔案開頭逐行往下找檔頭註解，遇到不是 `import` 開頭的續行就停，
-   * 所以跨行 import 會讓它判成這個檔沒有檔頭。兩條規則互卡。
-   * 往同一個模組多開一行 `import` 是可行的解，但中間不能夾註解。
+   * import 的名單超過 120 欄，就在大括號裡換行。R10 與 module-headers.test.mjs 從檔案開頭往下找檔頭，
+   * 一道 import 寫成幾行都整道略過。
    */
   const BASE = 37;
   test('超過 120 欄的程式碼行只准變少', (t) => {

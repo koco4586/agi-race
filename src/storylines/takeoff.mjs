@@ -53,6 +53,10 @@ const TK_TAIL_PACT = periodic([
   ...TK_TAIL_HOT.slice(1),
 ]);
 
+/**
+ * 起飛之後的每一季，由 tickEconomy 呼叫：能力、安全債與對齊增加，全球監管隨機增減，民意下降，
+ * 並推一則「第 N 週期自我改進」的新聞。幅度照 tkHeat(能力) 算；state.takeoff 還是 false 就不做事。
+ */
 export function takeoffTick(state) {
   if (!state.takeoff) return;
   state.takeoffQ++;
@@ -102,6 +106,10 @@ const TK_NEWS_HOT = [
   '它開始用一種你們沒有教過的表示法寫實驗筆記。',
 ];
 
+/**
+ * 「臨界點」那一頁，gameLoop 每季呼叫一次：玩家、對手與曙光計畫裡，第一次有一家的能力到 TAKEOFF 就演，一局一次。
+ * 這一頁記進時間線，不改能力等數字；玩家的起飛由 tickEconomy 記在 state.takeoff。
+ */
 export async function checkTakeoff(state) {
   const entities = [
     { n: state.company, cap: state.cap, me: true },

@@ -6,6 +6,10 @@ import { rtDone } from '../memory.mjs';
 /* ═══════════ 隱藏事件 ═══════════
  * 條件不會顯示在任何地方。只有走過特定路線的玩家會看到。
  */
+/**
+ * 隱藏事件，一則一個物件，條件是 cond。opensource.mjs 的 secretEvent 每季從條件成立的裡面隨機挑一則，
+ * 再照那一則的 p 抽要不要演。
+ */
 export const SECRETS = [
 
   /* ① 正面 —— 沒有人教過它的那句話 */

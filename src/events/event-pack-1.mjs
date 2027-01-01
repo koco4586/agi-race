@@ -16,6 +16,10 @@ import { actCount, agoIn, chose, did, echo, markCount, rtDone, saysOn } from '..
  * 分類標籤：內部 / 媒體 / 客戶 / 基建 / 政治 / 技術 / 社群
  */
 
+/**
+ * 小事件池，一則一個物件：一頁內文（b）加幾個選項（opts），欄位見 ADDING-CONTENT 的『小事件的資料形狀』。
+ * 擴充包 II～IV 由 registry.mjs 接在後面；minorEvent 每季最多從這裡抽一則。
+ */
 export const MINOR = [
 
   /* ───────────── 內部與員工 ───────────── */
@@ -1952,6 +1956,10 @@ export function flavorText(state, entry) {
 
 /** 時間感：寫出這件事是什麼時候種下的 */
 export const chainDate = (data) => (data && data.y ? data.y + ' 年 Q' + data.q : '那一季');
+/**
+ * 離玩家做那個決定過了幾季，寫成「3 個季度以前」，最少寫 1。
+ * data 是排程時存下來的資料（chainMark 蓋的時間戳）；裡面沒有 t0 就寫 4 個季度。
+ */
 export const chainAgo = (state, data) => {
   const turns = (data && typeof data.t0 === 'number') ? Math.max(1, state.turn - data.t0) : 4;
   return turns + ' 個季度以前';
@@ -1962,6 +1970,10 @@ export const chainAgo = (state, data) => {
  */
 export const chainMark = (state) => ({ t0: state.turn, y: state.year, q: state.q });
 
+/**
+ * 連鎖事件的第一頁，一則一個物件，欄位同 MINOR。有的選項會排程幾季之後的後續，後續那一頁在 CHAIN_FOLLOWUPS。
+ * 兒童癌症聯盟與饋贈那幾則由 registry.mjs 接在後面；chainEvent 每季最多從這裡抽一則。
+ */
 export const CHAINS = [
 
   /* ── 1. 集體訴訟 ───────────────────────────── */

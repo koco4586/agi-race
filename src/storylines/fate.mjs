@@ -10,6 +10,10 @@ import { agoIn, chose, echo } from '../memory.mjs';
  * 每一條都是：現在白拿一筆好處，數季之後帳單寄到。
  * 拒絕的當下一定會痛 —— 那正是它成立的條件。
  */
+/**
+ * 饋贈那幾則的第一頁，欄位同 CHAINS：收下就當場拿到好處，幾季之後帳單寄到（GIFT_FOLLOWUPS）。
+ * registry.mjs 把它們接在 CHAINS 後面。
+ */
 export const GIFT_CHAINS = [
   {
     id: 'gift_compute',
@@ -280,6 +284,10 @@ export const GIFT_CHAINS = [
   },
 ];
 
+/**
+ * 饋贈的帳單，鍵是 GIFT_CHAINS 的選項排程時給的 id；帶 opts 的那幾則再給一次抉擇。
+ * registry.mjs 把它們併進 CHAIN_FOLLOWUPS。
+ */
 export const GIFT_FOLLOWUPS = {
   gift_compute_bill: {
     kicker: '帳單 · 那批卡的來源', color: 'red',

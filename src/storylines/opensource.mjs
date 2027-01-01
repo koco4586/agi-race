@@ -55,6 +55,10 @@ function lastGenRank(state) {
  */
 const FULL_DEED_SECOND = '把上一代模型的權重完整公開，即使那是世界第二強的模型';
 const fullDeedWithOrdinal = (ordinal) => '把上一代模型的權重完整公開，當時它是世界' + ordinal;
+/**
+ * 選完整開源的那一次，寫進善行紀錄（state.goodDeeds）的那一句。rank 是上一代模型在世界上排第幾：
+ * 第 2 名用固定的一句，其餘名次把 ordinal（排名的字，例如「第四強」）接進另一句。
+ */
 export const fullDeed = (rank, ordinal) => (rank === 2 ? FULL_DEED_SECOND : fullDeedWithOrdinal(ordinal));
 
 /*
@@ -238,6 +242,10 @@ export function openSourcePage(state, nth) {
   return { title, story, items, fact, gen, ordinal, dominant, gated };
 }
 
+/**
+ * 開源提案的抉擇頁，gameLoop 每季呼叫一次：能力到 28、state.turn 到 9 之後，每季有 40% 的機率演。
+ * 一局最多 OS_MAX 次，演完冷卻 7 季。選了哪一項記進 state.osPicks；那一頁的字與選項由 openSourcePage 組。
+ */
 export async function openSourceEvent(state) {
   if ((state.osCount || 0) >= OS_MAX) return;
   if (state.osCd > 0) { state.osCd--; return; }

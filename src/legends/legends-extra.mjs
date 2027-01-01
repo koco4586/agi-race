@@ -11,6 +11,7 @@ import { fact } from '../refs.mjs';
  * registry.mjs 把 LEGENDS_EXTRA 併進 LEGENDS；checkOtherLegends 每季只發一位，
  * 所以陣列順序就是優先順序。資料形狀見 legends.mjs 的 LEGENDS。
  */
+/** 追加的六位傳奇，欄位同 legends.mjs 的 LEGENDS；registry.mjs 把他們接在 LEGENDS 後面。 */
 export const LEGENDS_EXTRA = [
 
   /* ── 1. 拒絕路線：你說不的那天，有人記下來了 ───────────────── */

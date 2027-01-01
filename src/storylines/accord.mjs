@@ -80,6 +80,10 @@ function firstSeat(ladder, first) {
   return fn;
 }
 
+/**
+ * 行動選單上的「推動全球共管協議」：推一次，成功時 state.accord 加 6～11，推到 100 就呼叫 accordAsk。
+ * ACTIONS 的最後一項，由 registry.mjs 接上去。
+ */
 export const ACTION_ACCORD = {
   id: 'accord', label: '推動全球共管協議', cost: 18,
   costOf: (state) => price(state, 18),
@@ -246,6 +250,10 @@ export function phaseLine(state, ph, line) {
   return line === ph.fail[1] ? words.ratifyFail || line : line;
 }
 
+/**
+ * 簽了全球共管公約的那個結局：標題、顏色與本文，registry.mjs 放進 ENDINGS.UNITED。
+ * 到 2045 年還沒有任何一方抵達 AGI 時，showEnding 改印 waitBody（在這個物件底下另外加進去的那一版本文）。
+ */
 export const ENDING_UNITED = {
   title: '二級文明',
   color: C.Grn,
@@ -400,6 +408,10 @@ export function setbackLine(state, line) {
   return line === ACCORD_SETBACK[0] ? accordWord(state, 'setbackTeam') || line : line;
 }
 
+/**
+ * 全球共管每季的變動，gameLoop 每季呼叫一次。簽約之前，進度 38 以上有機會自己往前走（最多到 96），
+ * 14 以上有機會倒退，兩種都推一則新聞；簽約之後改跑 pactTick。拒簽過，或曙光計畫還沒揭露，就不做事。
+ */
 export function accordTick(state) {
   if (state.united) return pactTick(state);
   if (state.accordRefused) return;
@@ -550,6 +562,11 @@ function annexText(state, para) {
 }
 const annexPage = (state, page) => ({ ...page, body: page.body.map((para) => annexText(state, para)) });
 
+/**
+ * 談判途中的三場戲（ACCORD_STAGES），gameLoop 每季呼叫一次：進度到 25、50、75 各演一場，一季最多一場。
+ * 這一季沒有要演的，就呼叫 accordSign 檢查進度是不是滿 100 了。
+ * 簽了、拒簽過，或曙光計畫還沒揭露，就不做事。
+ */
 export async function accordStageEvent(state) {
   if (!state.dawn.revealed || state.united || state.accordRefused) return;   // 揭露之前不演，這一點是設計定的
   for (const st of ACCORD_STAGES) {
@@ -1098,6 +1115,10 @@ const PACT_NEWS = [
   '一位締約國代表在年會上抱怨申報格式太繁瑣。所有人都同意，沒有人要改。',
 ];
 
+/**
+ * 簽約之後的每一季，由 accordTick 呼叫：扣履約度（state.pact），有機會推一則履約的新聞，也有機會讓一家對手更激進。
+ * 履約度到 8 以下，公約就失效。曙光計畫在聯合監測裡的話，也抽這一季要不要送出第 41 條的通報。
+ */
 export function pactTick(state) {
   /* 條約的自然磨損：人事更迭、預算削減、注意力轉移 */
   let pactLoss = 1.8 + state.coverups * 0.7 + Math.max(0, gapOf(state) - 28) * 0.05;
@@ -1134,6 +1155,7 @@ export function pactTick(state) {
  */
 const RIVAL_PUSH = 0.1;
 const PUSH_AGG = 0.08;
+/** 簽約之後，pushRival 抽到哪一家，就推那一家的一句新聞。鍵是對手的 key，每家兩句輪流印，前面接那一家的名字。 */
 export const PUSH_NEWS = periodic(Object.assign(Object.create(null), {
   helion: ['給供應商寄了一份報價單，條件只有一條：下一批貨比所有人早一季到。', '把下一代的上線日往前挪了兩季，投資人簡報上那一頁沒有圖，只有日期。'],
   changming: ['把驗收日往前提了三週，研發大樓電梯裡的倒數鐘當晚就重設了。', '向秘書處申報了一個新的攻關項目，從立項到驗收只排了兩季。'],

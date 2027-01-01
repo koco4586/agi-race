@@ -78,6 +78,10 @@ export function followupKicker(state, entry) {
     || (entry === CHAIN_FOLLOWUPS.offshore_site && followupWord(state, 'siteKicker')) || entry.kicker;
 }
 
+/**
+ * 到期的後續要演的那一頁，鍵是排程時給的 id，runPending 用它查；查不到的 id 不演，也不報錯。
+ * 故事線、大事件、Jeff Dean 與對手的後續寫在各自的檔，由 registry.mjs 併進來。
+ */
 export const CHAIN_FOLLOWUPS = {
 
   /* ── 來自 lawsuit ─────────────────────────── */

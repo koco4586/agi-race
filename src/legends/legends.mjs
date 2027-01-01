@@ -22,6 +22,10 @@ import { tl } from '../timeline.mjs';
  * 那一位也可以帶 swap（{ when, from, to }）：when(state) 成立的局，抉擇頁內文裡等於 from 的那一句換成 to（swapPage）。
  * 來過的（state.legendMet 記過，收或不收）這一局不再來，也不佔名額。
  */
+/**
+ * 傳奇研究員，一位一個物件：m 是進名冊的那一筆；needs、want、p 決定他會不會來（帶 always 的讀 cond）；
+ * body 與 after 是到來那兩頁的內文；fx 是收下之後的效果。LEGENDS_EXTRA 與 REAL_LEGENDS 由 registry.mjs 接在後面。
+ */
 export const LEGENDS = [
   {
     id: 'voloshin',
@@ -441,6 +445,11 @@ export async function grantLegend(state, legend) {
   });
 }
 
+/**
+ * 每季呼叫一次，最多來一位這一局還沒來過的傳奇。帶 always 的，條件成立就一定來；
+ * 其餘的要 state.turn 超過 8、收下的人數（legendCount）還不到 legendCap，再照 p 與 want 抽。
+ * Reid 不在 LEGENDS 裡，由 reid.mjs 的 checkLegend 處理。
+ */
 export async function checkOtherLegends(state) {
   noteReady(state);
   // 彩虹級：條件一成立就必定觸發，不受上限與機率影響；婉拒過（legendMet 記過）的這一局不再來

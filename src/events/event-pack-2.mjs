@@ -11,6 +11,7 @@ import { fact } from '../refs.mjs';
  * 分類：內部 4、媒體 5、客戶 4、基建 5、政治 4、技術 5、社群 3、日常 8。
  * 其中三則（city_dependency / nobel_call / takeoff_curriculum）是後期規模感的事件。
  */
+/** 擴充包 II 的小事件，欄位同 event-pack-1.mjs 的 MINOR；registry.mjs 把它們接在 MINOR 後面，之後一起抽。 */
 export const MINOR_EXTRA2 = [
 
   /* ───────────── 內部與員工 ───────────── */

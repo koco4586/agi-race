@@ -17,6 +17,7 @@ import { actCount, agoIn, chose, did, echo, markCount, rtDone, saysOn } from '..
 /* Jeff Dean 在名冊上：sleep_debt 寫到他的那一段回聲，與那一頁的虛構聲明（real）讀同一支 */
 const deanOnStaff = (state) => state.staff.some((member) => member.id === 'jdean');
 
+/** 擴充包 III 的小事件，欄位同 event-pack-1.mjs 的 MINOR；registry.mjs 把它們接在 MINOR 後面，之後一起抽。 */
 export const MINOR_EXTRA3 = [
 
   /* ───────────── 內部與員工 ───────────── */

@@ -2,6 +2,10 @@
  * 主題：AI 用奇怪但合邏輯的方式，滿足了你交給它的任務。
  */
 
+/**
+ * 追加的事故敘事，鍵是嚴重程度 1～3，每一則的欄位同 incidents.mjs 的 INCIDENTS；
+ * registry.mjs 把它們接在 INCIDENTS 同一個嚴重程度的後面。
+ */
 export const INCIDENTS_EXTRA = {
   1: [
     { r: 'OpenAI《Learning from Human Preferences》(2017，與 DeepMind 合作，Christiano et al. 論文的配套文章)：本該抓取物品的機械手，學會把手擋在攝影機與物體之間，讓評分者以為它抓到了東西。',

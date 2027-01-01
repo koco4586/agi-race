@@ -10,6 +10,7 @@ import { ACTION_EXPORT } from './takeoff.mjs';
  * 全球監管管得到轄區裡的公司，管不到不在監管裡的國家級計畫。
  * 你們踩煞車，它就加速 —— 這是「把監管開到底」這條路的代價。
  */
+/** 回傳曙光計畫在開局時的狀態，newGame 放進 state.dawn。diff 是 DIFFS 裡的一種難度，推進速度 base 乘上它的 agg。 */
 export function newDawn(diff) {
   return {
     name: '曙光計畫',
@@ -53,6 +54,10 @@ export const DAWN_NEWS = {
   ],
 };
 
+/**
+ * 曙光計畫的這一季，gameLoop 每季呼叫一次：加能力與對齊；能力超過 20 或全球監管超過 48，就記成揭露了。
+ * 揭露之後每季抽一次，22% 抽中：全球監管減 1～4、民意減 2；第一份簡報演過、而且還有沒念過的句子，就再推一則它的新聞。
+ */
 export function tickDawn(state) {
   const st = state.dawn;
   // 它不受國際監管拘束；監管越緊，被綁住的那幾家越慢，它挖到的人與晶片就越多
@@ -246,6 +251,10 @@ function dawnLedger(state, lvl) {
   return measuredLedger(after, dawnKeys(lvl), state);
 }
 
+/**
+ * 曙光計畫的簡報頁，gameLoop 每季呼叫一次：揭露之後一份，它的能力超過 34、超過 62 再各一份，每份一局演一次。
+ * 演第二份時民意與全球監管下降，演第三份時全球監管與董事會信心下降。
+ */
 export async function dawnReport(state) {
   const st = state.dawn;
   if (!st.revealed) return;
@@ -260,6 +269,11 @@ export async function dawnReport(state) {
   clampAll(state);
 }
 
+/**
+ * 曙光計畫先抵達 AGI 的那個結局：標題、顏色與本文，registry.mjs 放進 ENDINGS.AUTHORITARIAN。
+ * 第 41 條送了曙光計畫的通報、通報是真的而玩家沒有授權暫停（state.dawn.pendingDoom），也走到這個結局，
+ * 這時 showEnding 改印 heldBody。
+ */
 export const ENDING_AUTHORITARIAN = {
   title: '曙光',
   color: C.Red,

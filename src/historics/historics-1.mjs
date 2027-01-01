@@ -83,6 +83,10 @@ function vaccineReply(state) {
   return [gain, C.Yel + said + C.reset];
 }
 
+/**
+ * 大事件（金框）的清單，一則一個物件：cond 是條件；條件成立的每一季，照 p 的機率抽一次演不演。
+ * checkHistorics 每季照這裡的順序，從這一局抽到的名單裡找，最多演一則。HISTORICS_EXTRA 由 registry.mjs 接在後面。
+ */
 export const HISTORICS = [
 
   /* ── 1. 第一個由機器獨立完成、並且通過同儕審查的重大證明 ── */
@@ -729,6 +733,10 @@ export async function checkHistorics(state) {
  * 形式化驗證保證「它不會做別的事」。
  * 它不保證「你知道它在做什麼」。這兩件事差得很遠。
  */
+/**
+ * 抉擇頁：新的訓練方案通過了形式化驗證，但沒有人看得懂它為什麼有效。gameLoop 每季呼叫一次，一局最多演一次。
+ * 第一次呼叫就抽這一局有沒有這一頁（62%）；有的話，季數、能力與算力都到門檻之後，每季有 30% 的機率演。
+ */
 export async function opaquePlanEvent(state) {
   if (state.seen.opaquePlan) return;
   /* 開局時就決定這一局有沒有這一頁 —— 兩個抉擇型金框不應該每一場都出現 */
@@ -954,6 +962,11 @@ export const genevaRt = (state, key) => GENEVA_RT[key][rtDone(state) ? 0 : 1];
  * 幫了對手，但可能救所有人。
  * 一九五八年蘇聯提議根除天花，一九八〇年天花從地球上消失 —— 那件事誰都沒有輸。
  * 但那是病毒。病毒不會幫任何一邊贏。
+ */
+/**
+ * 抉擇頁：曙光計畫的人私下提議交換研究成果。gameLoop 每季呼叫一次，一局最多演一次。
+ * 第一次呼叫就抽這一局有沒有這一頁（62%）；有的話，等曙光計畫揭露、季數與玩家和曙光計畫的能力都到門檻，
+ * 每季有 30% 的機率演。
  */
 export async function dawnContactEvent(state) {
   if (state.seen.dawnContact) return;

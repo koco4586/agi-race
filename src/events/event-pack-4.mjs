@@ -11,6 +11,10 @@ import { chose, echo } from '../memory.mjs';
  *
  * 分類：技術 2、客戶 2、政治 1、媒體 1、內部 1、基建 1、治理 1、科研 1。
  */
+/**
+ * 擴充包 IV 的小事件，欄位同 event-pack-1.mjs 的 MINOR；registry.mjs 把它們接在 MINOR 後面，之後一起抽。
+ * 要加新的小事件，寫在這個陣列裡。
+ */
 export const MINOR_EXTRA4 = [
 
   /* ───────────── L7：它已經比你好用了 ───────────── */

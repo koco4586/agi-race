@@ -12,6 +12,7 @@ import { tl } from '../timeline.mjs';
  * 希臘文的「神諭」。神諭從不下令，只回答被問到的問題。
  * 只有當你同時是世界上最強、而且真的最對齊的那一個，這場發表會才配得上這個名字。
  */
+/** 下一代模型發表之後的名字。發表時寫進 state.modelName，儀表板「現在的它」那一行從那時候起印它。 */
 export const ORACLE = 'Χρησμός';
 
 /**
@@ -45,6 +46,10 @@ export function heldLine(state) {
   return said[Math.min(state.oracleHeld, said.length) - 1];
 }
 
+/**
+ * 發表下一代模型的抉擇頁，gameLoop 每季呼叫一次：能力到 55、而且能力最高的是玩家才演。
+ * 就緒度、安全債與事故數決定給哪一組選項。選延後，冷卻 3 季再問；選發表，state.oracle 記成 true，這一局不再演。
+ */
 export async function oracleEvent(state) {
   if (state.oracle) return;
   if (state.oracleCd > 0) { state.oracleCd--; return; }

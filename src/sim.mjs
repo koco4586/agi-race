@@ -36,7 +36,7 @@ import { ACCORD_STAGES, PACT_EVENTS } from './storylines/accord.mjs';
 /** 第 i 場用的種子。 */
 export const simSeed = (i) => SIM_SEED + i;
 
-/*
+/**
  * 跑一場可重現的完整遊戲。
  *
  * `--sim` 與 test/helpers.mjs 的 playBatch() 共用這一支。兩邊各寫一份 play
@@ -71,7 +71,7 @@ const sumValues = (counts) => Object.values(counts).reduce((sum, count) => sum +
 const sumBy = (games, field) => games.reduce((sum, game) => sum + game[field], 0);
 const averageBy = (games, field) => sumBy(games, field) / games.length;
 
-/*
+/**
  * 分歧度：兩份分佈的總變異距離，0（一模一樣）到 100（完全不重疊）。
  *
  * 為什麼量這個而不是勝率：贏不了的遊戲不好玩，所以難度要做的事不是把你打死，
@@ -203,7 +203,7 @@ function reportDiffs(runs) {
   }
 }
 
-/*
+/**
  * 跑一批場次，回傳每一場的診斷資料。種子固定：第 i 場是 simSeed(i)。
  * 報表那一層讀的就是這一份，所以 `--sim` 的每一個數字都可以重跑出來。
  */

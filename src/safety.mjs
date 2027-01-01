@@ -218,7 +218,7 @@ const internSeen = (state) => Boolean(state) && chose(state, 'intern_exploit') !
 const soleAligner = (state) => !state || (state.staff.filter((member) => !member.advisor && member.align).length === 1
   && !(state.lostStaff || []).some((member) => !member.advisor && member.align));
 
-/*
+/**
  * 跨進 L2 的那一頁。事故率的斷崖就在這裡：L0 0%、L1 3%、L2 67% ——
  * 在那之前這三個數字幾乎沒有後果，而專門用來壓它們的紅隊演練同樣是 L2
  * 才解鎖，露出來只是讓人焦慮。跨過去的那一季才一次寫清楚它們各是什麼。
@@ -291,7 +291,7 @@ export async function checkRiskReveal(state) {
   await eventScreen(state, page);
 }
 
-/*
+/**
  * 跨進 L1 拿到「對齊研究」的那一頁。
  *
  * 季度結算頁上那一行解鎖通知（loop.mjs 的 unlockTick）只寫了「有這個選項了」，
@@ -359,7 +359,7 @@ export async function checkAlignUnlock(state) {
   await eventScreen(state, alignUnlockPage(state));
 }
 
-/*
+/**
  * 跨進 L2 拿到「紅隊演練」的那一頁。
  *
  * 排在風險揭露之後：那一頁剛寫明三個數字會怎麼動，也剛寫過「紅隊演練也在

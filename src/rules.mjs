@@ -10,7 +10,7 @@ import { readinessShown } from './derive.mjs';
  * 加一段：表裡加一列，test/contract/layout.test.mjs「遊戲說明」那一組的條件表也加一列（沒加就紅；跟別段同一條條件的寫同一支）。
  */
 
-/*
+/**
  * 說明頁的段，一列一段：when(state) 回 true 才印（null 是基底段；條件只讀 state 裡現有的欄位）；onTitle 是 false 的基底段
  * 標題畫面不印（標題畫面本文 44 欄 12 行以內）。text 是一行的字串或兩行的陣列，每一行各自照 screenW − 6 折行；
  * rows 是 44 欄折行之後整段的行數上限。安全債 L2 那一頁（riskSeen）才介紹，那之前印的段不寫它。
@@ -127,25 +127,25 @@ export const RULE_SECTIONS = [
   },
 ];
 
-/*
+/**
  * 建議的終端大小（說明頁 terminal 那一段與 README 的數字）：cols 是版面寬度到頂（screenW 96）的那一個欄數，
  * 再寬版面不變、再窄就有字被截；rows 是全開 14 項的行動選單、最滿的儀表板一行都不丟的最小列數。
  * test/contract/terminal-size.test.mjs 檢查這兩個數與那兩句。
  */
 export const TERM_SIZE = { cols: 98, rows: 50 };
 
-/* 標題畫面（state 是 null）那一份在基底段之後多印的一行；局中不印 */
+/** 標題畫面（state 是 null）那一份在基底段之後多印的一行；局中不印 */
 export const RULE_TITLE_HINT = {
   id: 'hint', rows: 1,
   text: '這一頁還有幾段，等你玩到之後就會出現。',
 };
 
-/* 這一份 state 該印的段：標題畫面是基底段（onTitle 是 false 的除外）與提示行；局中是基底段與條件成立的解鎖段，照表的順序 */
+/** 這一份 state 該印的段：標題畫面是基底段（onTitle 是 false 的除外）與提示行；局中是基底段與條件成立的解鎖段，照表的順序 */
 export const rulesSections = (state) => (state === null
   ? [...RULE_SECTIONS.filter((section) => !section.when && section.onTitle !== false), RULE_TITLE_HINT]
   : RULE_SECTIONS.filter((section) => !section.when || section.when(state)));
 
-/* 遊戲說明那一頁；state 是 null 時印標題畫面那一份（rulesSections）、等級表不標目前那一級 */
+/** 遊戲說明那一頁；state 是 null 時印標題畫面那一份（rulesSections）、等級表不標目前那一級 */
 export async function rulesScreen(state) {
   syncW();
   const prev = capBegin();

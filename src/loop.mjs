@@ -45,7 +45,7 @@ import { timelineScreen } from './timeline.mjs';
  * 按鍵直接送出、Enter 不送出（core/term.mjs 的 select：項目帶 hotkey 的選單）。
  */
 const ACTION_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'backspace'];
-/*
+/**
  * 行動選單的那一份項目。抽出來是因為遊戲之外還有讀者：`--audit`、`--preview`
  * 與測試都要量玩家看到的那一份。
  * 同一段邏輯在稽核裡再寫一次，兩份就會漂開 —— 自己組的那一份會一律
@@ -228,7 +228,7 @@ async function infoMenu(state) {
   }
 }
 
-/*
+/**
  * 解鎖通知：一個行動第一次出現在選單上的時候，印一句話。
  *
  * 掛了 unlock 的行動在條件不成立時整項消失 —— 玩家看不到它，也讀不到它的

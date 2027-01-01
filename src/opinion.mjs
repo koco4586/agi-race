@@ -19,7 +19,7 @@ import { tl } from './timeline.mjs';
  * 它們是查表，而且儀表板也要用，放在這裡會讓 dashboard 反過來 import 規則層。
  */
 
-/*
+/**
  * 民意每季自己會動：
  *   能力躍進太快 + 對齊落差大 + 事故 → 恐懼上升
  *   奇蹟般的成果 → 支持上升
@@ -75,7 +75,7 @@ export function publicTick(state) {
   clampAll(state);
 }
 
-/* 公眾對「能力等級躍升」的反應：全世界最強的那個模型，決定了人類的心情 */
+/** 公眾對「能力等級躍升」的反應：全世界最強的那個模型，決定了人類的心情 */
 export const LEVEL_REACTIONS = [
   null,
   { t: '沒有人真的在意',
@@ -151,7 +151,7 @@ export async function checkLevelUp(state) {
   });
 }
 
-/*
+/**
  * 全世界最強的模型跨進第 lvl 級那一頁的內文：那一級的名字，接 LEVEL_REACTIONS 那一級怕（scared）或盼的那一版。
  * 等級表那一句說明（LEVELS[lvl].d）不印：反應那幾句寫的是同一件事，兩句都印就是同一頁寫兩遍。
  * 照開局換字：第 1 級怕的那一版第 1 句換成 OPINION_ORIGIN_WORDS 的 levelSenator（查不到讀原字）；
@@ -168,7 +168,7 @@ export function levelBody(state, lvl, scared) {
   ];
 }
 
-/*
+/**
  * 跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字（原字留在原位）。
  * hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部，另有只有台北寫了的 siteCrowd。
  *   staffLetter      輿論「你的員工公開連署反對自己的公司」內文第一句（公開信在哪裡被大家看到）
@@ -199,7 +199,7 @@ export const OPINION_ORIGIN_WORDS = Object.assign(Object.create(null), {
 /* OPINION_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。只讀 state.origin。 */
 const opinionWord = (state, key) => (OPINION_ORIGIN_WORDS[state.origin] || {})[key];
 
-/*
+/**
  * 民意自己會鬧事：不需要你做任何事。
  * 一則可以帶 again: [{ t, b }, …]：同一則第二次起依序用的版本（效果照舊）；版本用完，那一則縮成結算頁一行。
  */
@@ -263,7 +263,7 @@ export const PUBLIC_EVENTS = [
     fx: effect({ reg: -10, money: 30, trust: 4 }) },
 ];
 
-/*
+/**
  * 輿論那一則畫出來的標題：勝選政見那一則（PUBLIC_EVENTS 第 2 則）照開局換成 OPINION_ORIGIN_WORDS 的 electionTitle，
  * 查不到讀原字；其餘讀那一則（或那一版）的 t。PUBLIC_EVENTS 的 t 留字串。只讀 state.origin。
  */
@@ -271,7 +271,7 @@ export function publicTitle(state, entry) {
   return (entry === PUBLIC_EVENTS[1] && opinionWord(state, 'electionTitle')) || entry.t;
 }
 
-/*
+/**
  * 一季一次的輿論事件。選版本在 pick 之後、只讀 state.publicSeen，不抽亂數：
  * 第 n 次（0 起算）用「原本那一版接 again」的第 n 版畫頁，版本用完就不畫頁、結算頁印一行。效果每一次都照算。
  * 標題走 publicTitle（照開局換字）。
@@ -307,7 +307,7 @@ export async function publicEvent(state) {
 }
 /* ═══════════ 公司地位：從沒人在乎，到文明的中心 ═══════════ */
 
-/*
+/**
  * 公司地位 = 能力 + 信任 + 人才，不看現金。
  *
  * 現實錨：大家在乎的是模型能做到什麼。一家不商業化、但模型強到能解掉幾十年
@@ -356,7 +356,7 @@ export const STAGE_EVENTS = [
     fx: effect({ money: 160 * STAGE_GIFT_K, trust: 8, board: 10 }) },
 ];
 
-/*
+/**
  * 升階那一頁按開局換的內文，鍵是 state.origin（沒有原型）：值的索引對 STAGES 的階，第 0 階沒有那一頁（null），
  * 其餘一段一個陣列。開源那一格的軸是「誰在用你」，第 6 段回頭接最初那個沒人看好的團隊。
  * 台北那一格寫島上的人怎麼看你們：每一段在證明之前之後、接受或拒絕那兩期都成立（不寫期數），
@@ -408,7 +408,7 @@ export const STAGE_BODY = Object.assign(Object.create(null), {
   ],
 });
 
-/*
+/**
  * 升階頁內文裡讀季的那幾句：開局 → 階 → 第幾個元素 → [第一季, 第二季, 第三季, 第四季]。
  * stagePage 照 state.q 換掉那一個元素；STAGE_BODY 本身不動，那一格的原句是它本來那一季的那一版。
  */
@@ -429,13 +429,13 @@ export const STAGE_SEASON = Object.assign(Object.create(null), {
   },
 });
 
-/* 第 st 階那一頁的內文照 state.q 讀季（STAGE_SEASON 查得到的元素換掉，其餘照 body）。只讀 state */
+/** 第 st 階那一頁的內文照 state.q 讀季（STAGE_SEASON 查得到的元素換掉，其餘照 body）。只讀 state */
 export const stageBody = (state, st, body) => {
   const at = (STAGE_SEASON[state.origin] || {})[st];
   return at ? body.map((line, i) => (at[i] ? at[i][state.q - 1] : line)) : body;
 };
 
-/*
+/**
  * 公司地位那一階：loop.mjs 每季在季度結算頁之前叫一次，地位分數（statureOf）跨過 STAGES 更高的門檻就升到那一階、
  * 演那一階的升階頁與效果。只升不降：地位分數掉下去，state.stage 照舊停在到過的最高那一階，讀它的營收、董事會信心、
  * 招募名單、呼籲監管的效果與事件的門檻都照那一階算；一季只在這一步更新，這一季後面的事件與下一季的行動讀的是這一步記下的。
@@ -464,7 +464,7 @@ export async function checkStage(state) {
   });
 }
 
-/*
+/**
  * 從第 prev 階升到第 st 階那一頁的 kicker、標題、內文與顏色（不含效果行），照 state.origin 讀：
  * kicker 的兩個名字走 stageName（照 stageOpened 傳答過開源提案沒有）；STAGE_NAMES 查得到的開局，
  * 大標題就是那一階的名字，其餘讀 STAGE_EVENTS 的 t；內文 STAGE_BODY 查得到讀那一組，其餘讀 STAGE_EVENTS 的 b，再照季換（stageBody）。只讀 state。

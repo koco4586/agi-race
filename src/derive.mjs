@@ -17,12 +17,12 @@ import { C, clamp, displayWidth, padL, pick, round0, round1, rule, screenW, stri
  * 風險重算、名冊的加總與離職壓力，以及每一次改完狀態都要呼叫的 clampAll。
  */
 export const gapOf = (state) => state.cap - state.align;
-/*
+/**
  * 效果行裡共管那一段（含後面的頓號）：曙光計畫揭露之前，進度照加、字不提共管協議，那一段整段不印；這幾點是設計定的。
  * 揭露前加得到的四個來源（Bengio、Yoon、全球算力普查、隱藏事件那一通電話）讀它。
  */
 export const accordPart = (state, accordGain) => (state.dawn.revealed ? '共管協議 +' + accordGain + '、' : '');
-/*
+/**
  * 畫面上印的對齊、落差與能力，一個數一支（儀表板、狀態條、結局頁、風險揭露頁都讀這三支）：
  *   alignPrinted  對齊夾在 100 以下
  *   gapPrinted    能力減夾過的對齊、夾在 0 以上：同一頁上「能力 102.2、對齊 100」，落差就是 2.2
@@ -65,11 +65,11 @@ export const capPrinted = (state) => Math.floor(state.cap * 10 + 1e-9) / 10;
  * 這是對著現實的：Epoch AI 指出的減速正好發生在後段，
  * 而且原因是電力、資本與資料的硬牆 —— 後段變平會跟現實反過來。
  */
-/* 轉折點。整個專案在 cap 軸上的七個切點之一（`--levels` 印得出來） */
+/** 轉折點。整個專案在 cap 軸上的七個切點之一（`--levels` 印得出來） */
 export const GAIN_DECAY_KNEE = 50;
 export const gainDecay = (capOrAlign) => Math.pow(0.5,
   Math.min(Math.max(0, capOrAlign), GAIN_DECAY_KNEE) / 40 + Math.max(0, capOrAlign - GAIN_DECAY_KNEE) / 26);
-/*
+/**
  * 對齊效率：答應長明的交易（兩種：把人或做法給出去、把評估給出去）扣的是這個，不直接扣對齊值 state.align（設計定的）。會遞減的對齊加法都乘它
  * —— 對齊研究、紅隊、安全研究鏈、事件裡照 gainDecay 給的、effect() 往上加的那一種 —— 一律寫成 alignDecay(state)，
  * 不直接寫 gainDecay(state.align)；面額寫死、不遞減的那幾筆（decay: false 與手寫的定值）不乘，對齊往下扣也不乘。
@@ -80,7 +80,7 @@ export const ALIGN_EFF_FLOOR = 0.62;
 export const ALIGN_EFF_LABEL = '對齊效率';
 export const alignEff = (state) => Math.max(ALIGN_EFF_FLOOR, 1 - (state.alignCut || 0));
 export const alignDecay = (state) => gainDecay(state.align) * alignEff(state);
-/*
+/**
  * 扣一筆對齊效率，回傳結算句那一段：'對齊效率 -10%'，量的是扣之前減扣之後、取整數百分比；一點都沒扣到（已在下限）
  * 印 ALIGN_EFF_FLOOR_WORD。對齊的解說頁演過之前（alignShown）回空字串，state 照扣 —— 跟 effect() 的對齊那一段同一道閘。
  * 只讀 state 與 cut、不抽亂數；呼叫端是 events/rival-changming.mjs 的 deal。
@@ -93,13 +93,13 @@ export function cutAlignEff(state, cut) {
   const drop = Math.round((was - alignEff(state)) * 100);
   return ALIGN_EFF_LABEL + ' ' + (drop > 0 ? '-' + drop + '%' : ALIGN_EFF_FLOOR_WORD);
 }
-/*
+/**
  * GROWTH_PACE：全局推進速度。這個數字控制的不只是遊戲長度，
  * 而是「你在每一個能力等級裡待得夠不夠久」——
  * 待得夠久，那一級的事件、協商與代價才有時間展開。
  */
 export const GROWTH_PACE = 0.63;
-/*
+/**
  * trainBoost：你的第一個模型跑得比後來每一個都快。
  * 不是因為你很強，是因為你還沒有任何東西可以弄壞。
  * 能力 20～60 另有一段訓練加成 +0.35（20～30 爬升、30～50 持平、50～60 收掉）：自己來的人不再送整段能力，
@@ -107,7 +107,7 @@ export const GROWTH_PACE = 0.63;
  */
 export const trainBoost = (state) => 1 + Math.max(0, 24 - state.cap) * 0.030
   + 0.35 * clamp((state.cap - 20) / 10, 0, 1) * clamp((60 - state.cap) / 10, 0, 1);
-/*
+/**
  * tempoAt：把「每一級停留多久」壓平。
  * 中期你的算力擴張得比邊際報酬遞減得還快，L2~L4 會一眨眼就過去；
  * 後期算力擴張不動了，L8 又會拖成泥巴。gainDecay 是單調的，修不了這種不平整 ——
@@ -142,7 +142,7 @@ export const readiness = (state) => clamp(state.align / Math.max(1, state.cap), 
 const ALIGN_LEVEL = 1;
 /** 就緒度那一格畫不畫。 */
 export const readinessShown = (state) => levelOf(state.cap) >= ALIGN_LEVEL;
-/*
+/**
  * 對齊那個數字上不上畫面，看解說頁演過了沒有（safety.mjs 的 checkAlignUnlock）。
  *
  * 開局印出來的「對齊 4」沒有滿分、沒有故事、也沒有比較的對象 —— 兩位試玩者
@@ -153,7 +153,7 @@ export const readinessShown = (state) => levelOf(state.cap) >= ALIGN_LEVEL;
  * 推了好幾季的數字，而等級會掉回去、那一頁不會重演。
  */
 export const alignShown = (state) => state.alignSeen;
-/*
+/**
  * 安全債上不上結算句與儀表板，看風險揭露頁演過了沒有（safety.mjs 的 checkRiskReveal 記的 riskSeen）：
  * 那一頁寫明它是什麼之前，結算句不印那一段（減了 1 以上的那一筆另接 debtQuiet 那一句）、儀表板沒有那三個字。
  * 跟 alignShown 同一套：不印的只有字，state.debt 照樣加減。
@@ -161,7 +161,7 @@ export const alignShown = (state) => state.alignSeen;
 export const debtShown = (state) => state.riskSeen === true;
 /* 安全債七十以下、五十以上那一段的顏色（256 色的橙；C 那一張表沒有橙） */
 const DEBT_ORANGE = String.fromCharCode(27) + '[38;5;208m';
-/*
+/**
  * 儀表板風險那一行「安全債」三個字的顏色（dashboard.mjs 的 riskRow；揭露頁演過才畫、不印數）：
  * 門檻是結局判定的那三道（endings.mjs：ALIGNED、NARROW、UNEASY 各要安全債低於 30、50、70），
  * 不到 30 綠、不到 50 黃、不到 70 橙、再上去紅。只讀 state.debt。
@@ -170,7 +170,7 @@ export function debtTint(state) {
   const debt = state.debt;
   return debt < 30 ? C.Grn : debt < 50 ? C.Yel : debt < 70 ? DEBT_ORANGE : C.Red;
 }
-/*
+/**
  * 揭露頁演過之前、這一筆讓安全債減了 1 以上的那一句（減了卻一句都不提，玩家看不出那件事做了什麼）：接在那一則結算句後面，不帶數、
  * 不寫「安全債」—— 揭露頁那一句「結算句上也沒印」照樣成立。兩句照這一句印過幾次輪著印（state.debtQuietN：
  * 第一次印第一句、第二次第二句……；照季數的話，隔一季按一次的局永遠讀到同一句），不抽亂數。
@@ -190,7 +190,7 @@ function quietLine(state) {
   delete state.debtQuietDue;
   return DEBT_QUIET[times % 2];
 }
-/* debtQuiet(state, 扣之前, 扣之後)：揭露前、減了 1 以上（揭露後 debtDropText 會印的那幾種）印那一句，其餘回空字串 */
+/** debtQuiet(state, 扣之前, 扣之後)：揭露前、減了 1 以上（揭露後 debtDropText 會印的那幾種）印那一句，其餘回空字串 */
 export const debtQuiet = (state, debtWas, debtNow) =>
   (debtShown(state) || !debtDropText(debtWas, debtNow) ? '' : quietLine(state));
 /* 那一句接在 txt 最後：陣列多一行；字串前面有字、結尾不是「。」先收一個「。」（withQuiet 與 debtQuietTail 共用） */
@@ -210,7 +210,7 @@ function withQuiet(state, txt, times0) {
   if (!Array.isArray(txt) && typeof txt !== 'string') return txt;
   return joinQuiet(txt, quietLine(state));
 }
-/*
+/**
  * debtQuietTail(state, txt, 扣之前, 扣之後)：不經過 repriceRun、自己畫頁的四處手寫結算句用它接那一句 ——
  * economy.mjs 的 graceSave、storylines/accord.mjs 的 stopSelf、storylines/opensource.mjs 開源提案的全部開源與分級開放。
  * 揭露頁演過之前、這一筆讓安全債減了 1 以上：把 debtQuiet 那一句接在 txt 最後（joinQuiet），其餘原樣回。
@@ -220,7 +220,7 @@ export function debtQuietTail(state, txt, debtWas, debtNow) {
   const line = debtQuiet(state, debtWas, debtNow);
   return line ? joinQuiet(txt, line) : txt;
 }
-/*
+/**
  * eraInflation：前沿的幣值。整套經濟都掛在這條指數上。
  *
  * 它不是憑感覺訂的。訓練一次前沿模型的成本，過去八年每年成長 2~3 倍（Epoch AI，2024-06，2025-01 更新）：
@@ -277,11 +277,11 @@ const revenueCostRatio = (cap) => {
  * repriceTxt 會在顯示的時候把它們換算好。
  */
 const BASE = 3;
-/* spendInflation：你要付的。算力越多，維持它的一切也越貴。 */
+/** spendInflation：你要付的。算力越多，維持它的一切也越貴。 */
 export const spendInflation = (state) => BASE * eraInflation(state.cap) * (1 + state.compute * 0.0025);
-/* revenueInflation：你收得到的。跟著同一個水位，但乘上營收對成本的比（中段最大，越靠近前沿越小）。 */
+/** revenueInflation：你收得到的。跟著同一個水位，但乘上營收對成本的比（中段最大，越靠近前沿越小）。 */
 export const revenueInflation = (state) => BASE * eraInflation(state.cap) * revenueCostRatio(state.cap);
-/*
+/**
  * staffIncome：帶著 money 的研究員每季替你賺到的錢，當期幣值。
  * 傳入的是基準幣值（ROSTER 與 LEGENDS 的 m.money），整隊就傳 sum(state, 'money')。
  *
@@ -290,10 +290,10 @@ export const revenueInflation = (state) => BASE * eraInflation(state.cap) * reve
  * 讓任何東西變紅，只會讓同一筆錢在兩個畫面上是兩個數字。
  */
 export const staffIncome = (state, money) => (money || 0) * (0.4 + revenueInflation(state) * 0.6);
-/* 這一季的授權收入：每季都會進來的那一份。economy.mjs 的 settleCashflow 照它入帳，估值的營收那一塊讀它 */
+/** 這一季的授權收入：每季都會進來的那一份。economy.mjs 的 settleCashflow 照它入帳，估值的營收那一塊讀它 */
 export const licenseRevenue = (state) => (26 * clamp(state.stage / 2, 0, 1) + 6 * revenueInflation(state)) *
   (0.5 + state.trust / 120) * (1 + state.stage * 0.13);
-/*
+/**
  * 估值。兩塊：授權收入的倍數，加上「你手上那個東西本身」值多少錢。
  *
  * ── 營收那一塊 ──
@@ -321,17 +321,17 @@ export const valuation = (state) => {
                (1 + state.talent / 80) * (0.55 + state.trust / 140);
   return arr * mult + tech;
 };
-/* 現金流分類帳（只給平衡測試用） */
+/** 現金流分類帳（只給平衡測試用） */
 export const acct = (state, k, amount) => {
   if (state.acct) state.acct[k] = (state.acct[k] || 0) + amount;
   return amount;
 };
 export const price = (state, base) => round0(base * spendInflation(state));
-/* 一次訓練的價碼。很多地方拿它當「這一季有沒有錢」的尺度。 */
+/** 一次訓練的價碼。很多地方拿它當「這一季有沒有錢」的尺度。 */
 export const trainCost = (state) => price(state, 15);
-/* 台北那一格接受到第幾期（0／1／2；storylines/taipei.mjs 寫 state.taipeiPhase）；別的開局一律 0 */
+/** 台北那一格接受到第幾期（0／1／2；storylines/taipei.mjs 寫 state.taipeiPhase）；別的開局一律 0 */
 export const taipeiPhaseOf = (state) => (state.origin === 'taipei' ? state.taipeiPhase || 0 : 0);
-/*
+/**
  * 台北那一格的第 0～1 級：訓練打七折（taipeiTrainOff 的第一段）與訓練、募資那兩項讀台北那兩層說明（actions.mjs）
  * 是同一個判斷。第 2 級那一段折扣不讀這一支：說明從第 2 級起讀原本那一條
  */
@@ -349,7 +349,7 @@ const taipeiTrainOff = (state) => {
   if (taipeiEarly(state)) return TAIPEI_TRAIN_OFF;
   return levelOf(state.cap) === 2 ? TAIPEI_TRAIN_OFF_L2 : 1;
 };
-/*
+/**
  * 啟動大規模訓練的實際價碼：trainCost 乘 taipeiTrainOff（是 1 的時候就等於 trainCost）。訓練的選單價與實扣、
  * 儀表板（資金變紅的兩處、「一次訓練」、這帶來那一行）讀它；trainCost 本身不動，它是「這一季有沒有錢」的尺。
  */
@@ -357,20 +357,20 @@ export const trainPrice = (state) => {
   const off = taipeiTrainOff(state);
   return off === 1 ? trainCost(state) : round0(trainCost(state) * off);
 };
-/* 行動的當期價碼：有 costOf() 的走它，否則用寫死的 cost */
+/** 行動的當期價碼：有 costOf() 的走它，否則用寫死的 cost */
 export const costOf = (state, action) => (action.costOf ? action.costOf(state) : action.cost) || 0;
-/*
+/**
  * 灰項那一列「✗」後面的預設句：開局閘掉的那一項查不到自己那一句（行動與事件選項的 barredWhy、開源提案的 OS_BARRED_WHY）
  * 就印它。loop.mjs 的 actionItems、events.mjs 的 optionItems、storylines/opensource.mjs 的 openSourcePage 三處讀這一個。
  */
 export const BARRED_WHY = '（佔位）';
-/* 行動選單那一項的價與短說明。hint 可以是 (state) => 字（招募研究員在台北那一格證明之前換一句） */
+/** 行動選單那一項的價與短說明。hint 可以是 (state) => 字（招募研究員在台北那一格證明之前換一句） */
 export const actionHint = (action, state) => {
   const cost = costOf(state, action);
   const hint = typeof action.hint === 'function' ? action.hint(state) : action.hint;
   return C.gray + padL(cost ? usd(cost) : '', 7) + '  ' + C.reset + hint;
 };
-/* 人才對訓練效率的乘數 */
+/** 人才對訓練效率的乘數 */
 export const talentMul = (state) => 0.70 + (state.talent / 100) * 0.65;
 export const pay = (state, base) => { const cost = price(state, base); state.money -= cost; acct(state, '行動', -cost);
                                       return cost; };
@@ -388,7 +388,7 @@ function stampPaid(state, from, paid) {
     if (pending[i].data && typeof pending[i].data.t0 === 'number') pending[i].data.paid = paid;
   }
 }
-/*
+/**
  * repriceRun：跑一段事件效果，把它裡面寫死的金額（用「開局那個等級」的幣值寫的）
  * 換算成當下的價碼，連同摘要字串一起改 —— 玩家看到的數字永遠是他真正付的那個。
  * 同一位教授，在 L2 和在 L8 開出來的數字不一樣。
@@ -415,7 +415,7 @@ export function repriceRun(state, fn, tag, mild) {
   acct(state, tag || '事件', state.money - m0);
   return withQuiet(state, Array.isArray(out) ? out.map((text) => repriceTxt(text, kk)) : repriceTxt(out, kk), times0);
 }
-/*
+/**
  * wageInflation：人的價碼。它走的是跟 spendInflation 不一樣的曲線。
  *
  * 算力的成本每年翻兩三倍，因為你買的是更多晶片，而晶片可以一直加。
@@ -444,14 +444,14 @@ export const payWage = (state, base) => { const cost = wage(state, base); state.
                                           return cost; };
 export const hireCost = (state, candidate, mul) =>
   wage(state, candidate.cost * (mul || 1) * (state.deanSiphon ? 0.7 : 1));
-/*
+/**
  * smallSpendInflation：事件選項沒掛 wage 的那種花費 —— 罰款、禁令的損失、算力、電力、整間公司的事；
  * 自動結算的後續帳單（events.mjs 的 runPending，金框排出去的也是；掛 wage: true 的那幾則走 wageInflation）也走它。
  * 跟著漲，但漲得比物價慢：同一筆基準佔一次訓練的比例，時代越後面越小。
  * 開局（cap 5）是 1 倍、cap 50 約 42 倍、cap 96 約 1,930 倍。
  */
 export const smallSpendInflation = (state) => BASE * Math.pow(eraInflation(state.cap), 0.79);
-/*
+/**
  * giftInflation：一次性的餽贈、獎金、里程碑分紅；沒有選項、直接結算的那幾條扣的錢也走它
  * （repriceRun 不帶 mild 的那一條、里程碑）—— 扣的跟送的是同一個量級。
  * 它跟漲，但打了折 —— 所以你越大，同一筆禮物就越不算什麼。
@@ -468,7 +468,7 @@ export const giftInflation = (state) => BASE * Math.pow(eraInflation(state.cap) 
 export const repriceTxt = (text, k) => (typeof text !== 'string' || k === 1) ? text :
   text.replace(/\$(\d+(?:\.\d+)?)M/g, (match, amount) => usd(+amount * k));
 
-/*
+/**
  * 風險組 —— 風險、安全債、落差這三個數字，在 L2 之前不給看，也只累積一半。
  *
  * 斷崖就在 L2：事故率 L0 0%、L1 3%、L2 67%。在那之前這三個數字幾乎沒有後果，
@@ -476,7 +476,7 @@ export const repriceTxt = (text, k) => (typeof text !== 'string' || k === 1) ? t
  * 印出來只是讓人焦慮。跨過去的那一季由 safety.mjs 的 checkRiskReveal 一次攤開。
  */
 export const RISK_LEVEL = 2;
-/*
+/**
  * 揭露過了沒有：風險與落差上不上儀表板、安全債全不全額入帳，都看這一支。
  *
  * 揭露是單向的。攤開那一頁寫的是「從今天起常駐」與「從現在起全額」，而能力
@@ -487,7 +487,7 @@ export const riskShown = (state) => state.riskSeen || levelOf(state.cap) >= RISK
 /* 安全債的累積係數：L2 之前只算一半。只有下面那一支在用。 */
 const debtScale = (state) => (riskShown(state) ? 1 : 0.5);
 
-/*
+/**
  * 整季的安全債結算：L2 之前，這一季的**淨增**只有一半進帳（扣除那一側不打折）。
  *
  * 收在整季的淨增上，不是收在每一個加安全債的地方：內容池裡幾百個 fx 各自寫
@@ -500,7 +500,7 @@ export function settleDebt(state, before) {
   return state.debt;
 }
 
-/*
+/**
  * 這一刻的風險：落差（夾在 -10 以上）×1.35 加安全債 ×0.90，夾在 0~100。只讀，不寫 state.risk、不抽亂數；
  * 紅隊演練判第 41 頁那一個發現讀它（actions.mjs），拿的是演練減了安全債、加了對齊之後的值。
  */
@@ -522,22 +522,22 @@ export function riskWord(risk) {
   if (risk < 84) return [C.Red, '臨界'];
   return [C.Red + C.bold, '失控邊緣'];
 }
-/*
+/**
  * 曙光計畫在聯合監測裡的風險：照對手那一條（economy.mjs 的 tickRivals），它沒有安全債那一項 ——
  * 能力超出對齊的部分 ×1.25、能力 ×0.12，夾 0~100。只讀。dashboard.mjs 的 dawnCell 與 accord.mjs 的 watchDawn 讀。
  */
 export function dawnRisk(dawn) {
   return clamp(Math.max(0, dawn.cap - dawn.align) * 1.25 + dawn.cap * 0.12, 0, 100);
 }
-/* 曙光計畫在不在聯合監測裡：簽約中，而且談判那一則國防豁免選了頂回去（state.dawnWatch）。只讀。 */
+/** 曙光計畫在不在聯合監測裡：簽約中，而且談判那一則國防豁免選了頂回去（state.dawnWatch）。只讀。 */
 export const dawnWatched = (state) => !!state.united && !!state.dawnWatch;
-/* 監管拖慢每一家，但對「能力遠超過對齊」的公司拖得更狠 */
+/** 監管拖慢每一家，但對「能力遠超過對齊」的公司拖得更狠 */
 export function regDrag(reg, cap, align, takeoff) {
   const gap = Math.max(0, cap - align);
   const drag = clamp((reg / 100) * (0.38 + gap / 120), 0, 0.70);
   return takeoff ? drag * 0.30 : drag;   // 法案還在處理上一個等級的問題
 }
-/*
+/**
  * 公信力：你說的話有多少份量。低於 38（或能力還沒到 L4），「推動全球共管協議」會整個從選單上消失，
  * 招募名單的 tier 3/4 也跟著關掉 —— 所以它不只是一個數字，它是兩條路的開關。
  *
@@ -568,23 +568,23 @@ export function leader(state) {
   return best;
 }
 export const gameDate = (state) => state.year + ' 年 Q' + state.q;
-/*
+/**
  * 已經推進到下一季的 state（季末先 advance 再 checkEnd），印最後玩過的那一季，格式跟 gameDate 一樣：
  * q 是 1 就是前一年 Q4；turn 是 0 還沒玩過任何一季，照 gameDate。結局頁與結束之後的時間線頁首讀它。
  */
 export const lastPlayedDate = (state) => (!state.turn ? gameDate(state)
   : state.q === 1 ? (state.year - 1) + ' 年 Q4' : state.year + ' 年 Q' + (state.q - 1));
 
-/* 名冊的加總：sum 是整隊某一欄的和，staffCap / staffAlign 是訓練與對齊研究的乘數。顧問照算，跟研究員一樣 */
+/** 名冊的加總：sum 是整隊某一欄的和，staffCap / staffAlign 是訓練與對齊研究的乘數。顧問照算，跟研究員一樣 */
 export const sum = (state, k) => state.staff.reduce((total, member) => total + (member[k] || 0), 0);
 export const staffCap = (state) => 1 + sum(state, 'cap');
 export const staffAlign = (state) => 1 + sum(state, 'align');
-/* 名冊裡的研究員：沒有 advisor 的那幾位，照名冊順序。畫面上的研究員清單與人數讀它 */
+/** 名冊裡的研究員：沒有 advisor 的那幾位，照名冊順序。畫面上的研究員清單與人數讀它 */
 export const researchers = (state) => state.staff.filter((member) => !member.advisor);
-/* 名冊裡的顧問：帶 advisor 的真實人物，照名冊順序。名冊頁的顧問那一段讀它 */
+/** 名冊裡的顧問：帶 advisor 的真實人物，照名冊順序。名冊頁的顧問那一段讀它 */
 export const advisors = (state) => state.staff.filter((member) => member.advisor);
 
-/*
+/**
  * 離職：他們不會吵，只會走 —— 而且會走去對手那裡。
  * strainParts 是團隊道德壓力的五項：爭議決策（sins）、掩蓋（coverups）、事故餘溫（heat）、就緒度（readiness）、
  * 風險（risk）。離職頁引哪一句讀最大的那一項（roster.mjs 的 resignLine）。
@@ -599,7 +599,7 @@ export function strainParts(state) {
     risk: state.risk > 70 ? 1.5 : 0,
   };
 }
-/* 團隊道德壓力：strainParts 五項照上面的順序由左加到右（換了相加的順序，浮點的和不再逐位元相同，模擬跟著變） */
+/** 團隊道德壓力：strainParts 五項照上面的順序由左加到右（換了相加的順序，浮點的和不再逐位元相同，模擬跟著變） */
 export function strainOf(state) {
   const part = strainParts(state);
   return part.sins + part.coverups + part.heat + part.readiness + part.risk;
@@ -618,10 +618,10 @@ const dstr = (value, unit, good) => {
   return tint + (up ? '+' : '') + round1(value) + (unit || '') + C.reset;
 };
 
-/* 玩家自己的模型現在在 L7 以上、起飛已經開始；L7 跟 takeoff.mjs 的 TAKEOFF 是同一條線 */
+/** 玩家自己的模型現在在 L7 以上、起飛已經開始；L7 跟 takeoff.mjs 的 TAKEOFF 是同一條線 */
 export const loopClosed = (state) => state.takeoff && levelOf(state.cap) >= 7;
 
-/*
+/**
  * recap：貼在選單正上方，讓玩家每一季都直接看到
  * 「我的 AI 現在做得到什麼」以及「這一季的投資換到了什麼」。
  */
@@ -672,7 +672,7 @@ export function recapLines(state) {
   return lines;
 }
 
-/*
+/**
  * 儀表板「Dean 說」的語錄：只收 Jeff Dean 在現實世界中公開說過、查得到出處的話，一句一筆 ——
  * zh 譯句、en 原文、venue 場合（畫面用的短名）、date 日期、url 連結，每一筆帶連結。
  * 畫面只印譯句與灰字出處「—— 場合，年份」（年份是 date 裡第一個四位數），原文與連結只在資料裡。
@@ -786,7 +786,7 @@ function deanLine(quote) {
   if (displayWidth('  Dean 說  ' + said) > screenW - 2) return '';
   return '  ' + C.gold + 'Dean 說  ' + C.reset + C.gray + said + C.reset;
 }
-/*
+/**
  * 他不在場的時候，別人怎麼談他。
  * 「Jeff Dean facts」是 Google 員工仿照 Chuck Norris 笑話寫的真實迷因；
  * 這裡的版本是遊戲裡的工程師在講，不是敘述者在陳述事實。
@@ -801,7 +801,7 @@ export const DEAN_LORE = [
   '有工程師堅稱他看過 Dean 用 git blame 追到自己十九年前的 commit，然後說：那時候我是錯的。',
   '兩家對手的招募信同時出現了同一句話：我們這裡也很有挑戰性。',
 ];
-/*
+/**
  * 這一季的「Dean 說」：從 DEAN_QUOTES 抽一筆（不看局面），回傳的是那一筆，存進 state.deanQuip。抽法照 pickFresh：
  * 亂數抽一下、位置跟 pick 一樣，念過的往後找、整池念完才重來（鍵是譯句）。不傳 state 的呼叫端照 pick 抽一筆。
  */
@@ -810,7 +810,7 @@ export function pickDeanQuip(state) {
   return pickFresh(state, 'deanSays', DEAN_QUOTES, { key: (quote) => quote.zh, cycle: true });
 }
 
-/*
+/**
  * 同一句用過不再抽（設計定的）：照 pick 抽一下亂數、落在同一個位置；抽到唸過的那一句就往後找第一句還沒唸過的，
  * 整池都唸過回 undefined（呼叫端不推）。state.lineSeen 記「池名:句子」（key 給句子的鍵，預設是句子本身）；
  * ok 篩掉這一季不能抽的（還是佔一個位置，亂數照樣抽）；reuse 為真時整池都唸過就回抽到的那一句（事故一定要有一則）；
@@ -839,24 +839,24 @@ export function pickFresh(state, pool, lines, opts = {}) {
   return reuse ? (first === undefined ? lines[start] : first) : undefined;
 }
 
-/*
+/**
  * 刻意照季數或次數輪、一局會重印的句子（研究代理人、機櫃交付、起飛句尾、簽約後對手推進、磐石又交付、居民抗議）。
  * periodic(池) 在池子上寫 periodic: true（不列舉的屬性：Object.keys、JSON 與逐一比對照舊）並登記進 PERIODIC，
  * 回傳同一個池子；池子是字串陣列，或值是字串陣列的表（鍵是開局或對手）。
  * test/contract/news-once.test.mjs 的 O5 白名單只讀這一份，不另外列。
  */
 export const PERIODIC = [];
-/* 標一池週期句、登記進 PERIODIC，回傳同一個池子（模組頂層呼叫） */
+/** 標一池週期句、登記進 PERIODIC，回傳同一個池子（模組頂層呼叫） */
 export function periodic(pool) {
   Object.defineProperty(pool, 'periodic', { value: true });
   PERIODIC.push(pool);
   return pool;
 }
 
-/* 把一行結算訊息排進這一季的報告 */
+/** 把一行結算訊息排進這一季的報告 */
 export function say(state, txt, color) { state.log.push((color || '') + txt + C.reset); }
 
-/*
+/**
  * 結算句裡安全債那一段：扣之前減扣之後，不到 1 回傳空字串（呼叫端連分隔符一起不接），1 以上取一位小數。
  * 傳了 state、而風險揭露頁還沒演過（debtShown 為假）也回空字串；那時候減了 1 以上就記一筆（state.debtQuietDue），
  * repriceRun 跑完 fx 把 debtQuiet 那一句接在回來的字最後（不經過 repriceRun 的呼叫端，下一次 repriceRun 開跑先清掉）。
@@ -870,7 +870,7 @@ export function debtDropText(debtWas, debtNow, state) {
   return debtWas - debtNow < 1 ? '' : '安全債 -' + round1(debtWas - debtNow);
 }
 
-/*
+/**
  * 欄位的上下界只寫這一份：[下界, 上界]，沒有上界的是 Infinity；鍵是 state 上的欄名（沒有原型）。讀它的四處：
  *   events.mjs 的 FIELDS（結算句的「+0（已滿）」「−0（已是 0）」看它；沒有上界的欄，FIELDS 不寫 max）、
  *   這一檔的 clampAll（季末收邊）、economy.mjs 對手動態之後那一次監管的夾、accord.mjs 公約履約那十一處夾。
@@ -882,7 +882,7 @@ export const BOUNDS = Object.assign(Object.create(null), {
   pact: [0, 100],
 });
 
-/* 每次改動數值之後都要收一次邊界；界讀 BOUNDS（一欄一行，那一欄讀它自己的鍵） */
+/** 每次改動數值之後都要收一次邊界；界讀 BOUNDS（一欄一行，那一欄讀它自己的鍵） */
 export function clampAll(state) {
   state.trust = clamp(state.trust, ...BOUNDS.trust);
   state.reg = clamp(state.reg, ...BOUNDS.reg);

@@ -1585,7 +1585,7 @@ function bothAlive(state, firstKey, secondKey) {
   return [firstKey, secondKey].every((key) => state.rivals.some((rival) => rival.key === key && rival.alive));
 }
 
-/*
+/**
  * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部（catchupShare 讀通用版，
  * 寫 SAME），另有只有台北寫了的 townSlide、heatNews、siteDoc、siteLeakQ、curtailReserve。
@@ -1687,7 +1687,7 @@ export const PACK1_ORIGIN_WORDS = Object.assign(Object.create(null), {
 /* PACK1_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。只讀 state.origin。 */
 const pack1Word = (state, key) => (PACK1_ORIGIN_WORDS[state.origin] || {})[key];
 
-/*
+/**
  * lv: [早, 晚] 是這一則講得通的能力等級區間，比對 levelOf(worldCap(state))。
  * 沒有這道門檻的時候，量到 51.8% 的抽取落在 L5 以上、20.2% 落在 L8 以上，
  * 而池子裡寫的全是 L1~L4 的事 —— 已經在跑科學引擎的公司會讀到
@@ -1913,7 +1913,7 @@ export const FLAVOR = [
 
 ];
 
-/*
+/**
  * 抽一則氛圍新聞。呼叫端是 opinion.mjs 的 publicTick。
  *
  * 兩道篩子：等級門檻（跟得上玩家走到哪）與 state.newsSeen（抽過的不再抽）。
@@ -1936,7 +1936,7 @@ export function flavorNews(state, lvl) {
   return flavorText(state, FLAVOR[hit]);
 }
 
-/*
+/**
  * 業界動態一則畫出來的字：t 是函式就照 state 叫它；t 是字串而且帶 word 的，照開局換成 PACK1_ORIGIN_WORDS 那一句
  * （查不到讀原字）。只讀 state.origin、不抽亂數。flavorNews 抽完之後走它，--audit 與測試畫業界動態也走它。
  */
@@ -1950,13 +1950,13 @@ export function flavorText(state, entry) {
  * CHAINS：起始場景，某些選項會排程 3~5 季之後的後續（後續在 followups.mjs 的 CHAIN_FOLLOWUPS）。
  */
 
-/* 時間感：寫出這件事是什麼時候種下的 */
+/** 時間感：寫出這件事是什麼時候種下的 */
 export const chainDate = (data) => (data && data.y ? data.y + ' 年 Q' + data.q : '那一季');
 export const chainAgo = (state, data) => {
   const turns = (data && typeof data.t0 === 'number') ? Math.max(1, state.turn - data.t0) : 4;
   return turns + ' 個季度以前';
 };
-/*
+/**
  * 蓋在後續事件 data 上的時間戳。金額（paid）不在這裡 ——
  * 這一刻 money 還是基準幣值，要等 repriceRun 換算完才蓋得上去。
  */

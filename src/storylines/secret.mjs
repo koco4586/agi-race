@@ -388,7 +388,7 @@ export const SECRETS = [
   },
 ];
 
-/*
+/**
  * 開源那一格自己那一版的字，鍵是 state.origin（沒有原型）；hangzhou 與 taipei，另外兩格讀原字
  * （原字留在原位）。「00_開始」那一份早期文件（first_document）不寫創業的人數，第一頁的使命宣言接回開局那一句：
  *   founders   「那是公司成立的第一週，…寫的東西」那一句

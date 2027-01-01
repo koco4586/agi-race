@@ -157,7 +157,7 @@ function treatyPreview(sampleGame) {
   flush();
 }
 
-/* --preview 的進入點：每一種畫面各畫一份 */
+/** --preview 的進入點：每一種畫面各畫一份 */
 export async function runPreview() {
   const sampleGame = newGame(COMPANY_BY_KEY.garage, DIFFS.normal);
   Object.assign(sampleGame, { cap: 62.8, align: 38.9, alignSeen: true, talent: 68, money: 214, compute: 34, stage: 3,

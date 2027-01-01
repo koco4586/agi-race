@@ -296,11 +296,11 @@ export const LEGENDS = [
   },
 ];
 
-/* always 級（彩虹）不計入上限 */
+/** always 級（彩虹）不計入上限 */
 export const legendCount = (state) =>
   Object.keys(state.legends).filter((k) => k !== 'jdean').length + (state.reid ? 1 : 0);
 
-/*
+/**
  * 從 member 現算出來的常駐效果 —— 目前只有每季津貼一項，因為只有它是金額。
  *
  * 它不能寫在 fx 的字串裡：fx 的回傳值會被 repriceRun 用 giftInflation 再乘一次，
@@ -374,7 +374,7 @@ export async function personPass(state, kind, name, e, who) {
   await eventScreen(state, passPage(e, who));
 }
 
-/*
+/**
  * 那一版帶 ahead（Halvorsen 台北版）、證明那一季領先一截的局（state.taipeiAhead）：內文與收下之後的第一句、
  * 收下那一項的說明換成 ahead 那三句，其餘照那一版。沒帶 ahead 或沒有領先一截回原本那一版。只讀 state
  */
@@ -383,7 +383,7 @@ export const aheadPage = (state, page) => (page.ahead && state.taipeiAhead
     take: { ...page.take, tag: page.ahead.tag } }
   : page);
 
-/*
+/**
  * 那一版帶 swap、而且 swap.when(state) 成立的局（Dean：Halvorsen 還在名冊上的局）：內文裡等於 swap.from
  * 的那一句換成 swap.to，其餘照那一版。沒帶 swap 或不成立回原本那一版。只讀 state；grantLegend 與 --audit 走它
  */

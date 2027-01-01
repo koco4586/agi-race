@@ -16,13 +16,13 @@ const NL = String.fromCharCode(10);
 const buf = [];
 export function clear() { if (!AUTO) process.stdout.write('\x1b[2J\x1b[3J\x1b[H'); }
 export function out(text = '') { if (!AUTO) buf.push(text); }
-/*
+/**
  * 東亞歧義寬度（East Asian Ambiguous）字元在不同終端可能算 1 欄或 2 欄。
  * 一旦終端把它們當 2 欄，畫線與長條圖就會超寬換行，整個版面塌掉。
  * 相容模式在輸出前把它們逐一換成寬度必定為 1 的 ASCII。
  */
 export let SAFE = ARGV.includes('--ascii');
-/* 版面設定畫面在另一個模組，所以切換要走函式 */
+/** 版面設定畫面在另一個模組，所以切換要走函式 */
 export function setSafe(enabled) { SAFE = enabled; }
 const SAFE_PAIRS = [
   ['Χρησμός', 'Chresmos'],
@@ -42,7 +42,7 @@ function safeText(text) {
 }
 const emit = (text) => process.stdout.write(SAFE ? safeText(text) : text);
 
-/*
+/**
  * 可點的超連結（OSC 8）。支援的終端（Windows Terminal、iTerm2、VS Code、
  * WezTerm、GNOME Terminal…）會把 text 變成連結；不支援的會忽略整段序列，
  * 只看到 text，不會看到亂碼。
@@ -58,7 +58,7 @@ export const link = (url, text) => (!url || SAFE ? text
   : ESC + ']8;;' + url + '\x07' + text + ESC + ']8;;\x07');
 
 let CAPTURE = null;
-/*
+/**
  * 畫面收集器。out() 寫出來的行在收集狀態下不會送到終端，而是存進 CAPTURE，
  * 交給 paged() 分頁。它是可以巢狀的 —— capBegin() 回傳上一層，capEnd() 要還回去。
  * 拆成函式是因為 ESM 不允許跨模組對 let 賦值，所以 CAPTURE 自己不 export：
@@ -96,13 +96,13 @@ export function bye(code = 0) {
   process.exit(code);
 }
 
-/* 一項一鍵的選單（項目帶 hotkey，見 select）底下那一行提示：玩家挑的那一句，40 欄以內、不提 Enter */
+/** 一項一鍵的選單（項目帶 hotkey，見 select）底下那一行提示：玩家挑的那一句，40 欄以內、不提 Enter */
 export const KEY_HINT = '按左欄那一鍵就選 · ↑/↓ 看說明 · h 資訊';
-/* 一項一鍵的選單編號欄上，Backspace 那一項印的字（兩欄以內；舊主控台與 ASCII 相容模式換成 KEY_BS_ASCII，見 keyCol） */
+/** 一項一鍵的選單編號欄上，Backspace 那一項印的字（兩欄以內；舊主控台與 ASCII 相容模式換成 KEY_BS_ASCII，見 keyCol） */
 export const KEY_BS = '⌫';
 /* 字型沒有 KEY_BS 那個字的終端印的那一版 */
 const KEY_BS_ASCII = 'BS';
-/*
+/**
  * Backspace 那一項在這台終端印什麼：Windows 上沒有 WT_SESSION 的舊主控台（conhost、cmd 視窗那種，
  * 字型沒有 KEY_BS 那個字）印 KEY_BS_ASCII，其餘印 KEY_BS。測試把 platform 與 env 傳進來。兩版都是兩欄。
  */
@@ -128,14 +128,14 @@ const keyCol = (hotkey) => {
  * 一停上去全部在第 0 欄（名字放不下的那一列是完整的名字接提示），停 SCROLL_DELAY_MS 再一格才第一次動，
  * 一格 SCROLL_STEP_MS，到尾巴停 SCROLL_HOLD_MS 跳回開頭；游標那一列先滾，說明一行一行接著滾，輪完從頭來。
  */
-/* 游標停住多久才開始滾（毫秒）：再過一格，畫面才第一次動 */
+/** 游標停住多久才開始滾（毫秒）：再過一格，畫面才第一次動 */
 export const SCROLL_DELAY_MS = 800;
-/* 滾一個顯示欄多久（毫秒） */
+/** 滾一個顯示欄多久（毫秒） */
 export const SCROLL_STEP_MS = 150;
-/* 滾到尾巴停多久再跳回開頭（毫秒）；要調只改這一個數 */
+/** 滾到尾巴停多久再跳回開頭（毫秒）；要調只改這一個數 */
 export const SCROLL_HOLD_MS = 1400;
 
-/*
+/**
  * text 從第 from 個顯示欄起取 width 欄，回傳剛好 width 欄（不夠長補空白，不加「…」）。
  * 色碼不佔欄，照原來的位置全部接上（起點之前的也接，切出來的字樣式才接得上）；哪一段算色碼，跟 fit 一樣：ESC 起到第一個英文字母。
  * 全形字被起點或終點切到一半，切到的那一半補空白。
@@ -192,7 +192,7 @@ function tagLine(text, off) {
   return typeof off === 'number' && off > 0 ? sliceCols(text, off, screenW - 8) : fit(text, screenW - 8);
 }
 
-/*
+/**
  * 游標停在 items[idx] 上時哪幾格放不下、各要滾幾欄。回 { size, white, tags }：
  *   size   版面寬 x 終端列數（menuPainter 看到它變了就從頭計時）
  *   white  游標那一列要滾幾欄：放得下是 null；名字放不下、接成一串放得下是 0（一停上去就是完整的名字，不輪）
@@ -214,7 +214,7 @@ export function scrollPlan(opts, items, idx) {
   return { size, white, tags };
 }
 
-/*
+/**
  * 照 scrollPlan 的計畫，游標停住 ms 毫秒時每一格在第幾欄。回 { white, tags, next }：
  * white、tags[k] 是 null 就照沒滾的樣子畫（放得下），是數字就是第幾欄（第 0 欄怎麼畫見 slidRow、tagLine）；
  * next 是下一次畫出來會變的時刻（從停住那一刻算，一定大於 ms；不會再變是 Infinity）。
@@ -263,7 +263,7 @@ const REAL_CLOCK = {
 };
 let scrollClock = REAL_CLOCK;
 let clockSwapped = false;
-/*
+/**
  * 測試把滾動的時鐘換成自己推的那一支 { now(), setTimeout(fn, ms), clearTimeout(handle) }；傳 null 換回真的。
  * 換上之後不看輸入輸出是不是終端、也不看正在不在收畫面（測試的 stdin 不是終端，畫面在 capBegin() 底下收），
  * 其餘不滾的條件照舊。
@@ -320,7 +320,7 @@ function menuPainter(opts, items, cursor) {
   return { draw: () => { stop(); size = ''; drawFrame(); }, stop };
 }
 
-/*
+/**
  * select({ header:()=>[lines], title, desc:[lines], items:[{label,hint,tag,disabled,reason,value,hotkey}] })
  * 回傳選中 item 的 value（沒給就回傳索引）；按 q 回傳 '__QUIT__'
  *
@@ -411,7 +411,7 @@ export function select(opts) {
   });
 }
 
-/*
+/**
  * 有內文的抉擇頁：top（狀態條）接 story（內文那一段的行陣列：第 0～5 行是空行、kicker、空行與金框三行），
  * 整頁放不下就先翻內文，選單上方只留 top 與 story 的前六行；選項頁按 ← 回內文。menu 是 select 其餘的參數。
  * 神諭、磐石、共管簽署、看不懂的方案、一場會面走這一支；第 41 條那兩頁（accord.mjs 的 askKey）、
@@ -429,11 +429,11 @@ export async function storySelect(top, story, menu) {
 }
 
 export let NOPAUSE = false;
-/* --audit / --preview 要把所有暫停關掉 */
+/** --audit / --preview 要把所有暫停關掉 */
 export function setNoPause(enabled) { NOPAUSE = enabled; }
 /* 選單的畫面組成（select 與 --audit 共用同一份） */
 /* 選單本體佔幾行、以及能留給儀表板的預算 —— 稽核與實際邏輯共用同一份 */
-/*
+/**
  * compact 指的是 select 的 opts.compact：只有它為真、而且終端矮於 28 列的時候，
  * menuLines 才會把被選中那一項底下的 tag 行省掉（ultra）。一般選單永遠會畫那一行，
  * 所以不傳 compact 的時候要算進去 —— 少算一行的話，畫面會剛好超出一行，
@@ -607,8 +607,10 @@ function pageKey(pg, total) {
   });
 }
 
-/* 內容比終端高就分頁，不讓上半部被捲掉。from 是互動時從第幾頁（0 起）進來，Infinity 就是最後一頁。
-   q（與 Esc）跳到最後一頁，在最後一頁跟 Enter 一樣離開 */
+/**
+ * 內容比終端高就分頁，不讓上半部被捲掉。from 是互動時從第幾頁（0 起）進來，Infinity 就是最後一頁。
+ * q（與 Esc）跳到最後一頁，在最後一頁跟 Enter 一樣離開
+ */
 export async function paged(headLines, bodyLines, from = 0) {
   syncW();
   const body = bodyLines.length ? bodyLines : [''];
@@ -698,7 +700,7 @@ export function goldBox(lines, indent) {
   return frame(lines, indent, C.gold + C.bold);
 }
 
-/*
+/**
  * 深紅框：跟金框同形，色是暗紅 C.red、不加粗 —— 常見的終端會把「粗體＋31」畫成亮紅，
  * 那就跟事故用的 C.Red 分不開了。用它的頁：國家計畫的第一份簡報、共管不簽、第 41 條轉錯了與沒轉而通報是真的那兩頁
  * （被通報的是四家或曙光計畫都一樣）、按在你身上那一份你沒停而對方轉了的那一頁。

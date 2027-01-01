@@ -15,7 +15,7 @@ import { GONE_WORD, playsWith, VISIT_MAX } from './rivals.mjs';
  * 只讀 state、不寫、不抽亂數。四家的段落可以有函式格（照局面分支的那一句），prose() 照這一局解，同一條規矩。
  */
 
-/* 每一個結局的層，鍵是 ENDINGS 的 key：united 獨特、common 一般、unreached 沒抵達、none 這一頁不出現。 */
+/** 每一個結局的層，鍵是 ENDINGS 的 key：united 獨特、common 一般、unreached 沒抵達、none 這一頁不出現。 */
 export const ENDING_TIER = Object.assign(Object.create(null), {
   UNITED: 'united',
   ALIGNED: 'common', NARROW: 'common', UNEASY: 'common', FREEZE: 'common',
@@ -61,9 +61,9 @@ function holderProse(state, holder, tier) {
   return prose(state.haltWho.includes(holder) ? cells.halt : cells.united, state);
 }
 
-/* 帳裡演過幾格那一項的標籤：數的是演過幾格，拒絕的也算，名字不暗示成交 */
+/** 帳裡演過幾格那一項的標籤：數的是演過幾格，拒絕的也算，名字不暗示成交 */
 export const PLAYS_LABEL = '往來';
-/* 拜訪到了上限（VISIT_MAX）時接在次數後面的字（設計定的） */
+/** 拜訪到了上限（VISIT_MAX）時接在次數後面的字（設計定的） */
 export const VISIT_TOP = '　拜訪到頂';
 
 /*
@@ -90,7 +90,7 @@ function secondRows(state, rival, tier) {
   return [...prose(RIVAL_AFTERMATH[rival.key].l2[tier], state), row];
 }
 
-/*
+/**
  * 結算頁整頁的行。這一頁不出現的時候回傳空陣列：結局在 none 那一層，或四家 state.rel 全部不到第二級。
  * 沒有任何一家走到第三級的局只有頁首與第二級的短段，沒有帳。
  */
@@ -110,7 +110,7 @@ export function aftermathLines(state, key) {
   return rows;
 }
 
-/*
+/**
  * 結算頁：aftermathLines 是空的就什麼都不畫，否則跟結局頁同一種分頁畫出來。
  * 回傳那幾行（不出頁是空陣列）：intro.mjs 的 main() 拿它給結束選單按 ← 重看。
  */

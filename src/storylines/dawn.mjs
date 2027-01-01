@@ -20,7 +20,7 @@ export function newDawn(diff) {
   };
 }
 
-/*
+/**
  * 揭露之後的業界動態，每一句接在名字後面。any 不看等級；tiers 照它自己的能力等級（levelOf）分三層：
  * L4～5、L6～7、L8 以上。抽的時候該層併在 any 後面一次抽一句，L4 以下只有 any。
  */
@@ -79,7 +79,7 @@ export function tickDawn(state) {
   }
 }
 
-/*
+/**
  * 三份簡報裡跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 另有只有台北寫了的 statePlan。
  *   hearing   第三份簡報內文第一句（你們在哪裡被問的問題變了）
@@ -152,7 +152,7 @@ const accordShort = (state) => (credibility(state) >= 38 && levelOf(state.cap) <
 const accordCredShut = (state) => state.dawn.revealed && credibility(state) < 38 && state.accord < 100
   && !state.accordRefused && levelOf(state.cap) >= 4;
 
-/* 公信力把共管關在門外的那一頁（傳給 eventScreen 的物件）。只讀、不抽亂數；credDoorsEvent、--audit、--preview 共用 */
+/** 公信力把共管關在門外的那一頁（傳給 eventScreen 的物件）。只讀、不抽亂數；credDoorsEvent、--audit、--preview 共用 */
 export function credDoorsPage() {
   return {
     kicker: '公信力 · 三通沒有回的電話',
@@ -173,7 +173,7 @@ export function credDoorsPage() {
   };
 }
 
-/*
+/**
  * 季末的掛鉤（loop.mjs 在這一季結算完、夾過值之後叫）：accordCredShut 成立、state.seen.cred_doors 還沒記，
  * 就記下來、演那一頁 —— 一場一次。選單上的共管原本在、這一季消失，或者揭露與 L4 都到了卻一直沒出現，都是這一刻。
  * 只寫 state.seen.cred_doors；不抽亂數、不推新聞、不寫時間線。演了回 true，沒演回 false（loop.mjs 不讀，測試讀）。
@@ -185,7 +185,7 @@ export async function credDoorsEvent(state) {
   return true;
 }
 
-/*
+/**
  * 第 lvl 份簡報的整頁（傳給 eventScreen 的那個物件）。只讀 state、不抽亂數，
  * dawnReport 與 --audit / --preview 都走這一支，量到的才是遊戲裡那一頁。
  *

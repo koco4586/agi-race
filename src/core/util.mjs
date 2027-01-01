@@ -11,14 +11,18 @@ export const ESC = String.fromCharCode(27);   // 所有 ANSI escape 的開頭
 export const ARGV = process.argv.slice(2);
 export const AUTO = ARGV.includes('--sim');
 export const SIM_N = AUTO ? Math.max(1, parseInt(ARGV[ARGV.indexOf('--sim') + 1] || '1', 10)) : 0;
-/* --sim 要跑哪一個難度的原始字串。'all' 是四個都跑，不給就是標準。
-   這裡只讀字串不查表 —— DIFFS 放在 state.mjs，而這個檔案的 import 數要維持 0。
-   跟 AUTO / SIM_N 一樣，是載入那一刻就凍結的常數。 */
+/**
+ * --sim 要跑哪一個難度的原始字串。'all' 是四個都跑，不給就是標準。
+ * 這裡只讀字串不查表 —— DIFFS 放在 state.mjs，而這個檔案的 import 數要維持 0。
+ * 跟 AUTO / SIM_N 一樣，是載入那一刻就凍結的常數。
+ */
 export const SIM_DIFF = (() => { const i = ARGV.indexOf('--diff'); return i >= 0 ? String(ARGV[i + 1] || '') : ''; })();
-/* --sim 的起始種子。第 i 場跑的是 SIM_SEED + i，所以不給 --seed 的時候，
-   `--sim 300` 跑的就是 playBatch(300, 1) 那一批 —— 平衡回歸測試與 --sim
-   量的是同一批場次，不是兩批長得很像的場次。
-   跟 AUTO / SIM_N 一樣，是載入那一刻就凍結的常數。 */
+/**
+ * --sim 的起始種子。第 i 場跑的是 SIM_SEED + i，所以不給 --seed 的時候，
+ * `--sim 300` 跑的就是 playBatch(300, 1) 那一批 —— 平衡回歸測試與 --sim
+ * 量的是同一批場次，不是兩批長得很像的場次。
+ * 跟 AUTO / SIM_N 一樣，是載入那一刻就凍結的常數。
+ */
 export const SIM_SEED = (() => {
   const i = ARGV.indexOf('--seed');
   const seed = i >= 0 ? parseInt(ARGV[i + 1], 10) : NaN;
@@ -36,7 +40,8 @@ export const C = {
 C.gold = String.fromCharCode(27) + '[38;5;220m';
 export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
-/* ── 親和度用的兩個小工具（傳奇人物的 want 在用）──
+/**
+ * ── 親和度用的兩個小工具（傳奇人物的 want 在用）──
  * ramp(value, lo, hi, weight)：value 從 lo 走到 hi，貢獻從 0 線性走到 weight。value 在範圍外就夾住。
  * aff(...)：把幾份貢獻加起來，夾在 0 ~ 1.6。
  *   上限給到 1.6 是因為「你做的事剛好就是他一輩子在做的事」應該比「符合」更強；
@@ -82,7 +87,7 @@ export const maxBy = (list, field) =>
 export const chance = (odds) => rand() < odds;
 export const round0 = (value) => Math.round(value);
 export const round1 = (value) => Math.round(value * 10) / 10;
-/*
+/**
  * 金額顯示。內部一律以「百萬美元」為單位，只在輸出的時候換算 ——
  * 因為前沿實驗室的帳從幾千萬一路跑到幾千億，同一個單位讀不下去。
  *   740      → $740M
@@ -100,14 +105,14 @@ export const usd = (value) => {
 };
 /* usd() 顯示的最後一位，以百萬計：$NM 是 1、$N.NB 是 100、$NB 是 1000、$N.NNT 是 1e4、$NT 是 1e6 */
 const usdStep = (size) => (size < 1000 ? 1 : size < 1e4 ? 100 : size < 1e6 ? 1000 : size < 1e7 ? 1e4 : 1e6);
-/* 需要額的金額：在 usd() 顯示的那一位無條件進位（182.84 → $183M、1234 → $1.3B），印出來的不會比要的少 */
+/** 需要額的金額：在 usd() 顯示的那一位無條件進位（182.84 → $183M、1234 → $1.3B），印出來的不會比要的少 */
 export const usdUp = (need) => usd(Math.ceil(need / usdStep(need)) * usdStep(need));
-/* 玩家手上的錢：在 usd() 顯示的那一位無條件捨去（182.84 → $182M），負數是 '-' 接 usdUp；付不起時一定跟 usdUp(需要額) 不同 */
+/** 玩家手上的錢：在 usd() 顯示的那一位無條件捨去（182.84 → $182M），負數是 '-' 接 usdUp；付不起時一定跟 usdUp(需要額) 不同 */
 export const usdDown = (have) => (have < 0 ? '-' + usdUp(-have)
   : usd(Math.floor(have / usdStep(have)) * usdStep(have)));
 
 /* 全形字寬計算，讓框線對得齊 */
-/*
+/**
  * 去掉控制序列，只留看得見的字。量寬度全靠它。
  *   \x1b[...m         顏色（SGR）
  *   \x1b]8;;URL\x07   超連結（OSC 8）—— 不刪掉的話 displayWidth() 會把整條網址算進寬度，
@@ -132,7 +137,7 @@ export function displayWidth(text) {
   return width;
 }
 export const pad = (text, width) => text + ' '.repeat(Math.max(0, width - displayWidth(text)));
-/* 依顯示寬度截斷，超出時補上省略號。會完整跳過 ANSI 色碼序列 */
+/** 依顯示寬度截斷，超出時補上省略號。會完整跳過 ANSI 色碼序列 */
 export function fit(str, width) {
   const text = String(str ?? '');
   if (displayWidth(text) <= width) return text;
@@ -157,7 +162,7 @@ export const padL = (text, width) => ' '.repeat(Math.max(0, width - displayWidth
 const colsArg = (() => { const i = ARGV.indexOf('--cols'); return i >= 0 ? +ARGV[i + 1] : 0; })();
 const termCols = () => (colsArg || +process.env.COLS || process.stdout.columns || 80);
 export let screenW = 74;
-/* 每次組畫面前重算，終端縮放後也跟著調整；寫死寬度就是句子被截斷的原因 */
+/** 每次組畫面前重算，終端縮放後也跟著調整；寫死寬度就是句子被截斷的原因 */
 export const barWidth = () => (screenW >= 72 ? 22 : screenW >= 62 ? 16 : 11);   // 長條圖也要跟著終端縮
 export const shortBarWidth = () => (screenW >= 72 ? 12 : screenW >= 62 ? 9 : 6);
 export function syncW() {
@@ -180,7 +185,7 @@ export function titleRule(text, color = C.gray) {
 }
 
 /* 中日文逐字斷行，但不把英文單字或數字從中間切開 */
-/*
+/**
  * 中日文逐字斷行，但：
  *   1. 不把英文單字或數字從中間切開
  *   2. 不讓收尾標點（」』）。，等）掉到下一行開頭 —— 中日文的禁則處理：往前多斷一個字；

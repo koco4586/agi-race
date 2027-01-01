@@ -71,7 +71,7 @@ const factLines = (fact) => [
 /* 第二、三頁的回聲：上一次選的那一項；還沒選過就沒有這一段。 */
 const echoLine = (fact) => (fact.picked ? ['「' + fact.picked + '」是上一次的回答；這一次，他們又來了。'] : []);
 
-/*
+/**
  * 三次各一頁，第 nth 次演第 nth 格。title 與 body 收 state 與這一次的事實 fact：
  *   lastGen 上一代能力 · ordinal 世界排名的字 · lead 領先幅度 · dominant 領先大於 4 · narrow 領先大於 0、不大於 4
  *   leader 跑最快那一家的名字 · picked 上一次選的那一項的 label（還沒選過是空字串）
@@ -109,7 +109,7 @@ const HZ_BARRED = {
   ],
 };
 
-/*
+/**
  * 按開局閘掉的選項，鍵是 state.origin。查得到的開局，完整開源以外的三項是灰項（學術機構那一項的例外在 OS_GATED_OPEN）：
  * 行內理由跟行動選單的灰項同一句，說明換成這一行。值是 (state, nth, 選項) => 一行：nth 是第幾次，選項是那一項（讀它的 value）。
  * 一行是因為 openSourceEvent 先翻頁的算式假設每項說明一行。行內理由在 OS_BARRED_WHY 查得到就換成那一句。
@@ -118,7 +118,7 @@ export const OS_BARRED = Object.assign(Object.create(null), {
   hangzhou: (state, nth, item) => HZ_BARRED[item.value][nth - 1],
 });
 
-/*
+/**
  * 灰項那一列的行內理由，鍵是 state.origin（沒有原型）：值是 { 選項的 value: 一句 }，三次同一句。
  * 查不到的開局，或那一項查不到，印跟行動選單的灰項同一個預設句。
  */
@@ -126,7 +126,7 @@ export const OS_BARRED_WHY = Object.assign(Object.create(null), {
   hangzhou: { gated: '放出去不分機構內外', paper: '送出去的是模型本身', refuse: '開源就是你們的答覆' },
 });
 
-/*
+/**
  * 開局閘掉的學術機構那一項什麼時候打開，鍵是 state.origin（沒有原型）：值是門檻（點）。上一代領先外面最強那一家
  * 超過門檻時，那一項不閘、說明換成 OS_GATED_TAG 那一行；錢不夠照舊灰（openSourceEvent 判）。另外兩項照 OS_BARRED 灰。
  * 查不到的開局沒有例外。
@@ -135,7 +135,7 @@ export const OS_GATED_OPEN = Object.assign(Object.create(null), {
   hangzhou: 4,
 });
 
-/*
+/**
  * 學術機構那一項打開時的說明，鍵是 state.origin（沒有原型）：值是一行，換掉四格共用的 tag。
  * 一行、36 欄以內：最窄的畫面上 tag 那一行只有 36 欄。查不到的開局印四格共用那一句。
  */
@@ -164,7 +164,7 @@ const HZ_EXTRA_LATER = [
     trail: ['', '這一版不是最強的；比它強的那幾個，沒有一個能整份拿走。', '這一次的代價不高。董事會只問了一句：一直這樣送，換到了什麼。'] },
 ];
 
-/*
+/**
  * 按開局多出來的一段，鍵是 state.origin：接在第 nth 頁的內文之後、考據之前，照內文的寬度折行。
  * 值是 (state, fact, nth) => 段落陣列，fact 是那一頁的事實（見 OS_PAGES 上面的欄位說明）、nth 是第幾次。
  * 查不到的開局沒有這一段。
@@ -174,7 +174,7 @@ export const OS_EXTRA = Object.assign(Object.create(null), {
     : HZ_EXTRA_LATER[nth - 2][fact.dominant ? 'lead' : fact.narrow ? 'mid' : 'trail']),
 });
 
-/*
+/**
  * 第 nth 次開源提案那一頁（nth 是 1~3）。回傳：
  *   title    標題的純文字（太高先翻頁之後，留在選單上方的就是它）
  *   story    kicker、標題、內文、這個開局多出來的那一段（OS_EXTRA）、考據組好的行（帶色碼、縮排與折行）
@@ -345,7 +345,7 @@ export async function openSourceEvent(state) {
   say(state, '  ' + fx, C.gray);
 }
 
-/*
+/**
  * 三拍，鍵是 state.origin（表沒有原型）；現在只有開源那一家。一拍一頁：id 是 state.seen 的鍵，kicker、title、
  * body（一句一段）畫成沒有選項、沒有框的那一種頁；news 是同一季結算頁「業界動態」底下的那一行。
  * 第 nth 次開源提案演過之後的下一季出第 nth 拍，照陣列的次序（osBeatEvent）。
@@ -382,13 +382,13 @@ export const OS_BEATS = Object.assign(Object.create(null), {
   ],
 });
 
-/* 第 nth 拍（1~3）那一頁的事件物件，給 eventScreen／eventLines；這個開局沒有這一拍回 null。遊戲、--audit、--preview 共用。 */
+/** 第 nth 拍（1~3）那一頁的事件物件，給 eventScreen／eventLines；這個開局沒有這一拍回 null。遊戲、--audit、--preview 共用。 */
 export function osBeatPage(state, nth) {
   const beat = (OS_BEATS[state.origin] || [])[nth - 1];
   return beat ? { kicker: beat.kicker, title: beat.title, body: beat.body, color: C.Cyn } : null;
 }
 
-/*
+/**
  * 三拍的掛鉤，loop.mjs 在公司地位那一頁之後、季度結算頁之前呼叫。該出的那一拍＝還沒出過的第一拍，
  * 而且開源提案已經演過那麼多次（第 nth 拍要 state.osCount >= nth）；一季最多一拍。openSourceEvent 排在結算頁之後，
  * 所以開源那一季不出、下一季出。演法：一頁（osBeatPage）、新聞版推進 state.news（economy.mjs 的 osBeatNews，
@@ -465,7 +465,7 @@ const COMMUNITY_HZ = [
     news: '一個影片網站三天多了四千則代理人寫的留言；它們的主人自己加了一條：先寫明是代理人。' },
 ];
 
-/*
+/**
  * 社群回饋，鍵是 state.origin（表沒有原型）；現在只有開源那一格。一頁一則：kicker、title、body 照上面那一份，
  * fx 是那一次的效果（effect() 宣告式，結算句照量到的差印；test/helpers.mjs 的 FX_POOLS 掃它）。
  */
@@ -473,7 +473,7 @@ export const COMMUNITY = Object.assign(Object.create(null), {
   hangzhou: COMMUNITY_HZ.map((page, i) => ({ ...page, fx: effect(communityGain(i + 1)) })),
 });
 
-/*
+/**
  * 第 nth 次（1 起）那一頁的事件物件，給 eventScreen／eventLines；這個開局沒有那一頁回 null。
  * fx 是那一次結算句的字：communityEvent 傳施加之後量到的那一句；沒給就在 state 的淺拷貝上跑一次
  * （--audit、--preview 走這一條，不寫 state）。淺拷貝把對齊與安全債的揭露打開、安全債墊到 30：
@@ -487,7 +487,7 @@ export function communityPage(state, nth, fx) {
   return { kicker: page.kicker, title: page.title, body: page.body, fx: said ? [said] : [], color: C.Cyn };
 }
 
-/*
+/**
  * 社群回饋的掛鉤，loop.mjs 在三拍之後、季度結算頁之前呼叫；busy 是這一季三拍演了沒有（osBeatEvent 的回傳）。
  * 演滿就第一行返回；冷卻每季減一；第一次開源提案演過、民意到門檻、這一季沒有三拍才演。
  * 演法：效果（那一頁的 fx）、一頁（communityPage）、新聞版推進 state.news（economy.mjs 的 osBeatNews，
@@ -510,7 +510,7 @@ export async function communityEvent(state, busy) {
 }
 
 
-/*
+/**
  * 隱藏事件：條件不會顯示在任何地方，只有走到特定路線的玩家才會看到。
  */
 export async function secretEvent(state) {

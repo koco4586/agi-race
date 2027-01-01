@@ -18,7 +18,7 @@ import { actCount, echo } from './memory.mjs';
 import { hireMenu, taipeiPreProof } from './roster.mjs';
 import { tl } from './timeline.mjs';
 
-/*
+/**
  * 說明佔幾行。tag 寫成陣列就是幾行 —— menuLines 用所有項目裡最多的那個
  * 當固定保留行數，所以這個數字要跟最長的那個 tag 一致，
  * 而且 menuBudget() 要收到它（見 term.mjs 的 menuBodyH）。
@@ -216,7 +216,7 @@ const COMPUTE_TP = {
 /* 台北那一格這一季讀 COMPUTE_TP 的哪一條：taipeiPhase 1、2 是兩期；0 的時候拒絕過第一期讀 declined，否則是證明之前 */
 const taipeiLadderOf = (state) => [state.taipeiDeclined ? 'declined' : 'pre', 'p1', 'p2'][taipeiPhaseOf(state)];
 
-/*
+/**
  * 按開局換掉整條算力說明的表，鍵是 state.origin（沒有原型）：查得到的開局不看星際之門的旗標，讀那一格自己的
  * （開源那一家整場一條；台北照自己的兩期挑四條裡的一條）。查不到的開局照旗標分派（見 computeTag）。
  */
@@ -347,7 +347,7 @@ function rungIf(ladder, swaps) {
   return fn;
 }
 
-/*
+/**
  * ── 遊說放寬監管的門檻 ──
  *
  * 這一項不該掛能力等級 —— 它要先有監管才談得上放寬。state.reg 從 8 開始，
@@ -405,7 +405,7 @@ const TAIPEI_BUILD_MUL = [1, 0.8, 0.6];
  * 募資（董事會信心）與公開呼籲（冷卻）走 can，它們留在選單上，印出原因。
  * 兩者可以並存 —— 公開呼籲兩邊都有。
  */
-/*
+/**
  * 世界等級的高水位：到目前為止全世界最強的模型到過哪一級。世界 L2 那兩項的 unlock 讀它。
  * 當下算的 levelOf(worldCap(state)) 不等結算頁之後的 checkLevelUp，通知跟選單落在同一季；再跟記下來的
  * state.worldLevel（checkLevelUp 記）與 state.worldPeak（loop.mjs 每一季選單之前、unlockTick 各記一次）取大，
@@ -1037,13 +1037,13 @@ export const ACTIONS = [
  * --sim 按它 0 次，所以 tools/balance.mjs 的十個數字量不到這裡的任何一個係數。
  */
 const ESPIONAGE_MAX = 18;
-/* 下手的對象：還活著的對手裡跑最快的那一家。一家都不剩就回 null。 */
+/** 下手的對象：還活著的對手裡跑最快的那一家。一家都不剩就回 null。 */
 export function espionageTarget(state) {
   let best = null;
   for (const rival of state.rivals) if (rival.alive && (!best || rival.cap > best.cap)) best = rival;
   return best;
 }
-/* 這一次抄得到多少能力。behind 是領先者的能力減你的，負的就是你在前面。 */
+/** 這一次抄得到多少能力。behind 是領先者的能力減你的，負的就是你在前面。 */
 export function espionageGain(behind) {
   return clamp(Math.min(behind * 0.58 + randFloat(0.4, 2.4), behind * 0.75, ESPIONAGE_MAX),
                0.2, ESPIONAGE_MAX);
@@ -1100,22 +1100,28 @@ const TREATY_COOLDOWN = 3;
 /* 不寫名字的破局句：沒有還在、不是第三級的家可以退出的時候印它 */
 const TREATY_BREAK_NOBODY = '▸ 談判沒有結果，但沒有人退席：卡住的是條文，不是哪一家。';
 
-/* 這一次協定談得成的機率：底 + 公信力 / 180 + 監管 / 150 + 還在的對手裡關係第二級以上的家數 × 0.08，
-   夾在 0 到 0.85。只讀 state、不抽亂數；兩種形狀共用。 */
+/**
+ * 這一次協定談得成的機率：底 + 公信力 / 180 + 監管 / 150 + 還在的對手裡關係第二級以上的家數 × 0.08，
+ * 夾在 0 到 0.85。只讀 state、不抽亂數；兩種形狀共用。
+ */
 export function treatyOdds(state) {
   const warm = state.rivals.filter((rival) => rival.alive && (state.rel[rival.key] || 0) >= 2).length;
   return clamp(TREATY_BASE + credibility(state) / TREATY_CRED_DIV + state.reg / TREATY_REG_DIV
     + TREATY_REL_STEP * warm, 0, TREATY_P_MAX);
 }
 
-/* 那一家願意簽的機率：帶敵意的 SIGN_ODDS_HOSTILE；其餘照 care，SIGN_ODDS_FLOOR + SIGN_ODDS_CARE × care，
-   夾在 SIGN_ODDS_FLOOR 到 SIGN_ODDS_MAX（越在乎安全的家越常簽）。只讀那一家、不抽亂數。 */
+/**
+ * 那一家願意簽的機率：帶敵意的 SIGN_ODDS_HOSTILE；其餘照 care，SIGN_ODDS_FLOOR + SIGN_ODDS_CARE × care，
+ * 夾在 SIGN_ODDS_FLOOR 到 SIGN_ODDS_MAX（越在乎安全的家越常簽）。只讀那一家、不抽亂數。
+ */
 export const signOdds = (rival) => (rival.hostile ? SIGN_ODDS_HOSTILE
   : clamp(SIGN_ODDS_FLOOR + SIGN_ODDS_CARE * rival.care, SIGN_ODDS_FLOOR, SIGN_ODDS_MAX));
 
-/* 談成那一次，還在的每一家簽不簽，照 state.rivals 的順序：關係第三級的那一家必簽、不擲骰（不擲這一點是設計定的），
-   其餘一家擲一次 chance(signOdds(那一家))。一家都沒簽而且還有還在的家：
-   care 最高的那一家簽，同值取排前面的（最審慎的那一家保底，這一點是設計定的）。回傳簽的家，不寫 state。 */
+/**
+ * 談成那一次，還在的每一家簽不簽，照 state.rivals 的順序：關係第三級的那一家必簽、不擲骰（不擲這一點是設計定的），
+ * 其餘一家擲一次 chance(signOdds(那一家))。一家都沒簽而且還有還在的家：
+ * care 最高的那一家簽，同值取排前面的（最審慎的那一家保底，這一點是設計定的）。回傳簽的家，不寫 state。
+ */
 export function treatyDraw(state) {
   const alive = aliveRivals(state);
   const signers = alive.filter((rival) => state.rel[rival.key] === 3 || chance(signOdds(rival)));
@@ -1123,9 +1129,11 @@ export function treatyDraw(state) {
   return [maxBy(alive, 'care')];
 }
 
-/* 破局時退出的那一家：還在、關係不是第三級、agg 最高，同值取排前面的（最魯莽的那一家退出，這一點是設計定的）；
-   協定簽成之後（state.treatySigned）先在成員（state.treatyMembers）裡挑，成員一家都挑不到才在其餘的家裡挑
-   （那一家沒有東西可以退出，破局句印拒絕加入，見 treatyBreak）。沒有這樣的家回傳 null。只讀 state。 */
+/**
+ * 破局時退出的那一家：還在、關係不是第三級、agg 最高，同值取排前面的（最魯莽的那一家退出，這一點是設計定的）；
+ * 協定簽成之後（state.treatySigned）先在成員（state.treatyMembers）裡挑，成員一家都挑不到才在其餘的家裡挑
+ * （那一家沒有東西可以退出，破局句印拒絕加入，見 treatyBreak）。沒有這樣的家回傳 null。只讀 state。
+ */
 export function treatyExit(state) {
   const pool = state.rivals.filter((rival) => rival.alive && state.rel[rival.key] !== 3);
   const signed = state.treatySigned ? state.treatyMembers || [] : [];
@@ -1134,8 +1142,10 @@ export function treatyExit(state) {
   return maxBy(from, 'agg');
 }
 
-/* 協商破局的失敗句梯子，一整場一條：第 k 次破局（兩種形狀都算，state.treatyFails）讀第 k 格，
-   超過格數停在最後一格。每一格是一支函式：傳進退出那一家的短名，回傳一句（不帶色碼）。 */
+/**
+ * 協商破局的失敗句梯子，一整場一條：第 k 次破局（兩種形狀都算，state.treatyFails）讀第 k 格，
+ * 超過格數停在最後一格。每一格是一支函式：傳進退出那一家的短名，回傳一句（不帶色碼）。
+ */
 export const TREATY_BREAKS = [
   (who) => '▸ 協商破局：' + who + ' 退出，附上十二頁說明，逐條講為什麼做不到。',
   (who) => '▸ 協商破局：' + who + ' 退出，說明三頁，最後一頁是它的發表時程。',
@@ -1153,7 +1163,7 @@ export const TREATY_BREAKS = [
  */
 const signerName = (rival) => (rival.name.includes(' ') ? rival.name.split(' ')[0] : rival.name.slice(0, 2));
 const signerNames = (signers) => signers.map(signerName).join('、');
-/* 續簽完成那一行裡，這一次沒再簽的成員名字後面接的那一小句：不接的話，沒再簽的看起來跟簽了一樣 */
+/** 續簽完成那一行裡，這一次沒再簽的成員名字後面接的那一小句：不接的話，沒再簽的看起來跟簽了一樣 */
 export const TREATY_SKIP = '（沒退出，也沒簽）';
 
 /* 第一次簽成：簽的家 agg 走 pushAgg 減掉 SIGN_AGG_CUT 的比例、care 乘 SIGN_CARE_MUL（不超過 CARE_MAX，
@@ -1218,7 +1228,7 @@ function treatyBreak(state) {
   say(state, grid(who), C.Yel);
 }
 
-/*
+/**
  * 這一季的選單上有哪幾項。**只有這一份** ——
  * loop（玩家看到的）、audit（量版面的）、preview（截圖的）與版面契約測試都走它。
  * 四個地方各寫一份過濾條件的話，項數還會往下傳給 menuBudget()，
@@ -1239,7 +1249,7 @@ function treatyBreak(state) {
  */
 export const visibleActions = (state) => ACTIONS.filter((action) => !action.unlock || action.unlock(state));
 
-/*
+/**
  * 同一個 id 的第二種形狀：那一項有 second，而且 second.when(state) 成立時，回傳那一項的淺拷貝，
  * label / hint / tag 三欄換成 second 的，其餘欄位（id、cost、costOf、can、reason、barred、unlock、run）
  * 照原本那一項；否則回傳那一項本身。選單（loop.mjs 的 actionItems）走它；visibleActions 不管形狀，
@@ -1251,7 +1261,7 @@ export function shapeOf(action, state) {
   return { ...action, label, hint, tag };
 }
 
-/*
+/**
  * 公信力那兩行，是玩家唯一看得到這個數字從哪來的地方。
  *
  * 扣最兇的那一項是事故，所以它一定要在這兩行裡。只寫「信任高、對齊好、
@@ -1277,7 +1287,7 @@ export function credibilityLines(state) {
   return parts.length ? [head, '事故 ' + state.incidents + ' 次：' + parts.join('，') + '。'] : [head];
 }
 
-/*
+/**
  * 遊說與公開呼籲那幾支跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，
  * 查不到讀原字（原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部，
  * 另有只有台北寫了的 buildProtest、testifyLow。
@@ -1340,7 +1350,7 @@ function swapLines(ladder, swaps) {
   return fn;
 }
 
-/*
+/**
  * 作證那一支結算頁最後那一句（不帶縮排；第一次作證那一季，它前面多印憲章頁後來引的那一行，見 appealMenu）。
  * 公信力 > 45：照 state.testified 走的梯子 —— 第一次（1）印原句、第二次、第三次、第四次以後各一句；
  * 公信力 ≤ 45 只有一句。cred 是作證那一刻的公信力。第一次那一句與公信力 ≤ 45 那一句照開局換字。
@@ -1355,7 +1365,7 @@ export function testifyLine(state, cred) {
     : actionWord(state, 'testifyFirst') || '你的可信度讓兩黨罕見地達成共識。公眾信任上升。';
 }
 
-/* 白皮書那一支結算頁的第二句（帶兩格縮排），照開局換字。--audit 也印它。 */
+/** 白皮書那一支結算頁的第二句（帶兩格縮排），照開局換字。--audit 也印它。 */
 export function paperLine(state) {
   return actionWord(state, 'paperRead') || '  三家智庫引用了它。兩個國會助理讀完了。';
 }

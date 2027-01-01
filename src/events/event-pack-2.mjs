@@ -1512,7 +1512,7 @@ export const MINOR_EXTRA2 = [
 
 ];
 
-/*
+/**
  * 這一包跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部，另有只有台北寫了的
  * leaseSaid、siteNew、siteHum、siteVigil、siteBadge。選項名與說明換字不在這裡，在那一項的 labelBy／tagBy（state_vs_fed 三項、

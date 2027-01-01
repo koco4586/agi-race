@@ -14,7 +14,7 @@ export function grace(state, deed) {
   if (deed) state.goodDeeds.push({ y: state.year, q: state.q, deed });
 }
 
-/*
+/**
  * 善意回報那幾頁跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版，兩版用同一組短鍵。
  *   g2Hearing   回報 g2 內文第 1 個元素（聽證會上誰手上有三份不利的報告）
@@ -36,7 +36,7 @@ function lastDistinct(deeds, maxDeeds) {
   return out;
 }
 
-/* 善意累積到 at 時演的那三頁（g1～g3，一次一頁，checkGrace 畫；--audit 也畫） */
+/** 善意累積到 at 時演的那三頁（g1～g3，一次一頁，checkGrace 畫；--audit 也畫） */
 export const GRACE_CHAIN = [
   {
     at: 3, key: 'g1',

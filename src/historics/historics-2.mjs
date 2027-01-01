@@ -22,7 +22,7 @@ import { fact } from '../refs.mjs';
  * 而在它們之前那三級一個金框都沒有。三個各排一則後續（HIST2_FOLLOWUPS）。
  */
 
-/*
+/**
  * 這一包跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版，兩版用同一組短鍵。
  *   outageFiling   quietHours 內文（當機時間要對誰報備）
@@ -42,7 +42,7 @@ export const HISTORIC_EXTRA_ORIGIN_WORDS = Object.assign(Object.create(null), {
 /* HISTORIC_EXTRA_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。只讀 state.origin。 */
 const historicExtraWord = (state, key) => (HISTORIC_EXTRA_ORIGIN_WORDS[state.origin] || {})[key];
 
-/* 十二個金框，由 registry.mjs 併進 HISTORICS */
+/** 十二個金框，由 registry.mjs 併進 HISTORICS */
 export const HISTORICS_EXTRA = [
 
   /* ── 1. 兩千年後，那座圖書館被讀完了 ── */
@@ -848,7 +848,7 @@ function rebuildAfter(funding) {
   ];
 }
 
-/* 金框排出去的後續帳單（由 registry 併進 CHAIN_FOLLOWUPS）*/
+/** 金框排出去的後續帳單（由 registry 併進 CHAIN_FOLLOWUPS）*/
 export const HIST2_FOLLOWUPS = {
 
   hist2_old_plants: {

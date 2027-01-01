@@ -43,7 +43,7 @@ async function titleScreen() {
   return picked;
 }
 
-/*
+/**
  * 難度選單的四個選項：label 是難度名、value 是 DIFFS 的 key，
  * hint 照那個難度的 tone 上色（見 state.mjs 的 DIFFS）。
  * tone 是空字串的那一句以 C.reset 開頭 —— 不帶碼的話，select() 會把它染成外層的灰或青。
@@ -56,7 +56,7 @@ export function difficultyItems() {
   }));
 }
 
-/*
+/**
  * 開局選單的四個選項：label、tag 照 COMPANIES，value 是索引。帶 hint 的格（開源那一格、台北與國防部）照它的 tone 上色，
  * 跟 difficultyItems() 同一型；沒有 hint 的格名字右邊空著。--audit 的開局選單讀同一份。
  */

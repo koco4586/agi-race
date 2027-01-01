@@ -33,7 +33,7 @@ const capWith = (state, here) => legendCap({ ...state, legends: { ...state.legen
 /* 兒童腫瘤那封信選了無償 */
 const gaveFree = (state) => state.cancerGift >= 2;
 
-/* 四位真實人物的傳奇格；registry.mjs 把它們推進 LEGENDS */
+/** 四位真實人物的傳奇格；registry.mjs 把它們推進 LEGENDS */
 export const REAL_LEGENDS = [
   {
     id: 'jdean',
@@ -353,7 +353,7 @@ export const REAL_LEGENDS = [
   },
 ];
 
-/* 純事實的人物考據頁 */
+/** 純事實的人物考據頁 */
 export const REF_PEOPLE = {
   g: '這個領域的人',
   note: '遊戲裡出現的真實人物，以及這條路上繞不開的名字。以下全部是公開可查證的事實。',
@@ -375,7 +375,8 @@ export const REF_PEOPLE = {
     { t: 'Chris Olah', at: 'Distill · 電路研究 · 稀疏自編碼器', url: 'https://en.wikipedia.org/wiki/Chris_Olah', d: '可解釋性研究的推動者：Distill 期刊、電路（circuits）研究、稀疏自編碼器特徵抽取的系列工作。' },
   ],};
 
-/* ── Jeff Dean 的後續：他來的時候不是一個人 ──────────────────────
+/**
+ * ── Jeff Dean 的後續：他來的時候不是一個人 ──────────────────────
  * 由 registry 併進 CHAIN_FOLLOWUPS；Dean 那一頁的 fx 用 later() 排程。
  */
 export const DEAN_FOLLOWUPS = {

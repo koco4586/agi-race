@@ -39,7 +39,7 @@ function twinPlayed(state, historic) {
   return (state.timeline || []).some((one) => one.kind === 'milestone' && titles.includes(one.text));
 }
 
-/*
+/**
  * 錯過的理由。miss 可以是字串，也可以是 (state) => 字串 —— 有些人的理由帶著這一局的數字。
  * 這個開局有那一位的 alt、而且 alt 寫了 miss，就用 alt 的。
  */
@@ -49,7 +49,7 @@ export const missOf = (state, legend) => {
   return (typeof miss === 'function' ? miss(state) : miss) || '';
 };
 
-/*
+/**
  * 傳奇的銘牌：名字，然後是頭銜。
  *
  * 一行放得下就放一行 —— 那是它本來的樣子。放不下就折成兩段
@@ -80,14 +80,14 @@ function shuffle(list) {
   return shuffled;
 }
 
-/*
+/**
  * 這一局走到幾個歷史級的時刻：時間線上金框與深紅框（kind 是 historic、crimson）的筆數。
  * 十九則金框之外，故事線自己的歷史級頁也算。結局頁那一句讀這一支，不寫分母。
  */
 export const historicCount = (state) => state.timeline
   .filter((entry) => entry.kind === 'historic' || entry.kind === 'crimson').length;
 
-/*
+/**
  * 回傳要印出來的行（已經含縮排與顏色）。沒有東西可印的時候回空陣列。
  */
 export function missedLines(state) {

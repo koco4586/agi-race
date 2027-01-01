@@ -14,7 +14,7 @@ import { tl } from '../timeline.mjs';
  */
 export const ORACLE = 'Χρησμός';
 
-/*
+/**
  * 神諭三頁（照實說、照樣說、名副其實）各多一段跟開局背景有關的內文，鍵是 state.origin（沒有原型）；查不到的開局不多。
  * 那一段放在命名那一段（「你們給它取名 …」）之前、後面空一行；三頁共用同一段，字要在三種發表會底下都成立。
  */
@@ -27,7 +27,7 @@ export const ORACLE_ORIGIN_PARA = Object.assign(Object.create(null), {
 /* 那一段加一個空行（查不到的開局是空陣列），接在三頁的命名那一段前面 */
 const originPara = (state) => (ORACLE_ORIGIN_PARA[state.origin] ? [...ORACLE_ORIGIN_PARA[state.origin], ''] : []);
 
-/*
+/**
  * 按住發表會那一支結算頁的第二句（不帶縮排），照第幾次按住（state.oracleHeld）讀：第一次、第二次、第三次以後。
  * 一次紅隊演練都沒做過的局（memory.mjs 的 rtDone）讀 bare 那一組。--audit 也印它
  */
@@ -262,7 +262,7 @@ export async function oracleEvent(state) {
   });
 }
 
-/* 那半句話的後續 */
+/** 那半句話的後續 */
 export const CHAIN_FOLLOWUPS_EXTRA = {
   oracle_unmasked: {
     kicker: '連鎖事件 · 那句話回來了',

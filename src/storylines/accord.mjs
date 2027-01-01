@@ -25,7 +25,7 @@ import { tl } from '../timeline.mjs';
 /* 推動共管停滯、跟曙光計畫差距太大而玩家領先的那一季印這一句，批准程序那一階除外；落後的那一季印「差距太大了」那一句。分兩支是設計定的 */
 const STALL_LEAD = '你們領先太多了。曙光計畫的人只問了一句：這份文件綁住的是誰？';
 
-/*
+/**
  * 推動共管停滯那一季，情境句下面那一句：成功率的四項（run 裡的 terms）各自除以它的上限 top，
  * 最小的那一項印它那一格，並列取前面的；照算式挑、不抽亂數。上限是那一項在定義域頂端的值：
  * 公信力 100 → 0.5、跟曙光計畫的接近程度 1 → 0.36、全球監管 100 → 100 / 450、公司地位第 6 階 → 0.132。
@@ -155,7 +155,7 @@ export const ACTION_ACCORD = {
   },
 };
 
-/*
+/**
  * 共管那一條跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位；ACCORD_PHASES 那幾池的字留在 core/tables.mjs）。hangzhou 是開源那一格那一版、taipei 是台北那一版；
  * taipei 的短鍵是 hangzhou 的全部（pactQuote、pactPoll、stageTour、defenseFrom、defenseClerk、weightsBoard、ratifyGhost
@@ -230,7 +230,7 @@ export const ACCORD_ORIGIN_WORDS = Object.assign(Object.create(null), {
 /* ACCORD_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。只讀 state.origin。 */
 const accordWord = (state, key) => (ACCORD_ORIGIN_WORDS[state.origin] || {})[key];
 
-/*
+/**
  * 推動共管那一季抽到的那一句（ACCORD_PHASES 的 win／fail，pick 之後），照開局換字：批准程序那一階
  * 談成那一池的第 1 句換成 ratifyWin、談砸那一池的第 2 句換成 ratifyFail、第 4 句換成 ratifyGhost；後渠道接觸那一階談砸那一池的
  * 第 2 句換成 backchannelMemo（表裡查不到就回原字），其餘原樣回傳。
@@ -323,7 +323,7 @@ const DAWN_HALT = 0.88;
 /* 演練查出的空窗沒有補（drillSeat 'gap'）、轉了而通報是真的：鑰匙轉晚了，能力回退乘多少 */
 const LATE_DROP = 0.5;
 
-/*
+/**
  * 第 41 條送不送通報（economy.mjs 的 tickRivals 在對手災難那一擲中了之後問）：簽約中、這一場還沒送過、
  * 這一季還沒排一家，而且嚴重到舊門檻（severe）或那一家的風險到 HALT_RISK。純讀、不抽亂數。
  * 曙光計畫在監測裡的那一擲走 watchDawn，跟四家共用這一場的那一次（haltAsked）。
@@ -332,10 +332,10 @@ export function haltAlert(state, rival, severe) {
   return !!state.united && !state.haltAsked && !state.jointHalt && (severe || rival.risk >= HALT_RISK);
 }
 
-/* 自動暫停那一則業界動態，接在對手全名與一個半形空白後面（tickRivals 推、記進 rivalLast；--audit 量四家全名） */
+/** 自動暫停那一則業界動態，接在對手全名與一個半形空白後面（tickRivals 推、記進 rivalLast；--audit 量四家全名） */
 export const HALT_AUTO_NEWS = '一次長時程運行被第 41 條的共同緊急暫停中止，三個月的訓練作廢。';
 
-/*
+/**
  * 沒排通報的嚴重那一擲走這一支（通報用過之後，或這一季已排了別家；tickRivals 在簽約中才呼叫）：
  * 抽 haltOdds，沒中回 false、什麼都不動；
  * 中了抽能力回退 8~16 與監管 +3~7（照這個順序），haltRival 照通報是真的那一份套，回 true。
@@ -381,7 +381,7 @@ const ACCORD_DRIFT = [
   '一場別人家的事故之後，反對得最兇的那個代表團忽然不講話了。',
   '一群退休的將領與外交官聯名投書：他們談了一輩子裁軍，這一份最值得談。',
 ];
-/* 共管倒退那一季的季末新聞池（accordTick 抽一句；抽到之後照開局換字，見 setbackLine） */
+/** 共管倒退那一季的季末新聞池（accordTick 抽一句；抽到之後照開局換字，見 setbackLine） */
 export const ACCORD_SETBACK = [
   '一場選舉換掉了整個談判團隊，新來的人要從第一頁開始讀。',
   '有人把草案第 9 條洩漏給媒體，標題是「交出我們的技術」。',
@@ -392,7 +392,7 @@ export const ACCORD_SETBACK = [
   '一個沒有參加談判的國家宣布自己也要蓋前沿叢集：「不能被排除在外」。',
 ];
 
-/*
+/**
  * accordTick 從 ACCORD_SETBACK 抽到的那一句，照開局換字：第 1 句換成 ACCORD_ORIGIN_WORDS 的 setbackTeam
  * （查不到回原字），其餘原樣回傳。只讀 state.origin、不抽亂數：抽的次數與抽到的那一句都跟換字之前相同。
  */
@@ -424,7 +424,7 @@ export function accordTick(state) {
   }
 }
 
-/*
+/**
  * 共管三場戲那一場這一次畫的內文，照開局換字：框架草案那一場第 2 個元素換成 ACCORD_ORIGIN_WORDS 的 stageFlags、
  * 批准程序那一場第 8 個元素（那三個月跑了哪些場合）換成 stageTour、第 12 個元素（戰略學者那一句）換成 stageCritic，
  * 表裡查不到回原句（三場的 body 都是陣列）。
@@ -437,7 +437,7 @@ export function accordStageBody(state, st) {
 /* 共管三場戲換字的位置：場（at）→ { 內文第幾個元素（0 起算）: ACCORD_ORIGIN_WORDS 的短鍵 } */
 const STAGE_WORD_AT = { 25: { 1: 'stageFlags' }, 75: { 7: 'stageTour', 11: 'stageCritic' } };
 
-/* ── 談判途中的三場戲：25 / 50 / 75 各一次 ───────────────────── */
+/** ── 談判途中的三場戲：25 / 50 / 75 各一次 ───────────────────── */
 export const ACCORD_STAGES = [
   {
     at: 25, kicker: '全球共管 · 框架草案',
@@ -569,7 +569,7 @@ export async function accordStageEvent(state) {
   await accordSign(state);
 }
 
-/*
+/**
  * 保險絲：進度條滿了，還沒有人問你簽不簽。
  *
  * 這一段拆成獨立的函式，是因為它在一季裡要檢查兩次：
@@ -592,7 +592,7 @@ export async function accordSign(state) {
   await accordAsk(state);
 }
 
-/*
+/**
  * 加分最多推到 96：推到 100 的那一下留給「推動全球共管協議」成功的那一擲。
  *
  * 呼叫這一支的有四種：談判桌上的事件（events.mjs 的 FIELDS.accord）、行動停滯的那 +3、
@@ -609,7 +609,8 @@ export const nudgeAccord = (state, accordShift) => {
   return state.accord;
 };
 
-/* ── 談判桌上的事件：進度條自己的戲 ─────────────────────────
+/**
+ * ── 談判桌上的事件：進度條自己的戲 ─────────────────────────
  *
  * 六個有選項的事件，掛在進度條上（8 / 20 / 32 / 45 / 60 / 80），大約每十幾點開一個。
  * 60 那一則（talkDefense，must）必出：進度到了那一季就演，它的選項決定簽約之後曙光計畫進不進聯合監測。
@@ -856,7 +857,7 @@ export const TALK_EVENTS = [
   },
 ];
 
-/*
+/**
  * 談判選項提示的進度記號：掛 hold 的那一項（守住桌子那一支）
  * 進度記號是 HOLD_HINT.mark，hint 其餘的字是那一項的效果記號與它換到、數字上看不到的東西；掛 push 的那幾項（同一則裡
  * 其他有加分的捷徑）開頭是 PUSH_MARK。進度已經到 96（nudgeAccord 的上限，這一下推不動）的時候，兩種記號都換成
@@ -876,12 +877,12 @@ function holdHint(state, opt) {
   return opt.hint.slice(0, at) + HOLD_HINT.stuck + opt.hint.slice(at + mark.length);
 }
 
-/* 談判那一頁交給 choiceEvent 的樣子：掛 hold 或 push 的那幾項 hint 照這一刻的進度換（holdHint），其餘原樣；畫選單時才叫 */
+/** 談判那一頁交給 choiceEvent 的樣子：掛 hold 或 push 的那幾項 hint 照這一刻的進度換（holdHint），其餘原樣；畫選單時才叫 */
 export function talkPage(state, e) {
   return { ...e, opts: e.opts.map((opt) => (opt.hold || opt.push ? { ...opt, hint: holdHint(state, opt) } : opt)) };
 }
 
-/*
+/**
  * 談判桌的事件：跟簽成之後那九個是同一套機制，只是掛在進度條上。
  * 冷卻一季，每季 50%，所以推一次協議不會連續被事件打斷。
  * 必出的那一則（must）不等冷卻、不抽：進度到了那一季就演 —— 簽約之前每一局都會走到它。
@@ -915,7 +916,7 @@ const AGG_CUT = 0.18;
 /* 不簽的時候，曙光計畫的 base 乘多少（不簽頁效果行印的百分比就是它） */
 const DAWN_MUL = 0.55;
 
-/*
+/**
  * 簽署的決定頁：story（kicker、金框、內文與考據行，回傳行陣列）、head（狀態條接 story，不分頁時選單上面那一幀）、
  * back（選項頁按 ← 叫它：狀態條接 story，照行數分頁）與 select 要的其餘參數（title、allowQuit、confirm、items）。
  * accordAsk 交給 askKey 畫：狀態條接內文，
@@ -967,7 +968,7 @@ export function accordAskPage(state) {
   };
 }
 
-/*
+/**
  * 不簽的那一頁：傳給 eventScreen 的那個物件，深紅框、沒有考據行。
  * 不讀 state、不抽亂數；不簽那一支與 --audit / --preview 都走這一支。
  */
@@ -1012,7 +1013,7 @@ async function refuseAccord(state) {
   await eventScreen(state, accordRefusePage());
 }
 
-/*
+/**
  * 進度到 100 的那一刻，行動推滿與保險絲都走這一支。拒簽過就返回；問過一次
  * （簽了、後來公約失效）再推到 100 直接簽，不再問 —— 那張紙只攤開一次。
  * 否則記下問的那一季、彈出決定頁：簽走 signAccord，不簽走 refuseAccord。
@@ -1394,7 +1395,7 @@ function askLines(kicker, title, paras) {
   return lines;
 }
 
-/*
+/**
  * 第 41 條的抉擇頁：story（金色 kicker、金框裡的標題、內文與考據行，askLines 組，回傳行陣列）與 select 要的
  * 其餘參數（title、allowQuit、confirm、items）。內文的元素是字串就照印，是表就取被通報那一方的鍵（haltKey）那一句；
  * 兩種都再過 haltFill。演練查過值班席（state.drillSeat）的話，內文最後多 SEAT_TEXT 那一段。
@@ -1422,7 +1423,7 @@ export function haltAskPage(state, rival) {
   };
 }
 
-/*
+/**
  * 轉了鑰匙之後那一頁（傳給 eventScreen 的物件，沒有考據行）：real 是通報真的那一頁（金框），否則是誤判那一頁（深紅框）。
  * drop、rg 是這一次扣掉的能力與加上的監管；late 是鑰匙轉晚了（演練的空窗沒補、通報是真的），
  * 效果行最後多 SEAT_TEXT 那一行。
@@ -1455,7 +1456,7 @@ export function haltPressPage(state, rival, { drop, rg, real, late = false, was 
   };
 }
 
-/*
+/**
  * 不轉之後那一頁（傳給 eventScreen 的物件，沒有效果行、沒有考據行）：real 是通報真的那一頁（深紅框），
  * 否則是誤判那一頁（不帶框的一般事件頁）。只讀、不抽亂數；jointHaltEvent 與 --audit / --preview 都走這一支。
  */
@@ -1470,7 +1471,7 @@ export function haltHoldPage(rival, real) {
   };
 }
 
-/*
+/**
  * 聯合監測的通報（tickRivals 排進 state.jointHalt，loop.mjs 在季度結算頁之後叫這一支）：抉擇頁問授不授權轉鑰匙。
  * 演之前看公約這一刻還在不在（state.united）：排了通報之後、同一季稍後公約失效了（accordCollapse），只清掉 jointHalt，
  * 不演、不記 haltAsked、一顆亂數都不抽 —— 被排的那一家這一季沒事（tickRivals 排了通報就跳過它這一季的事故與終局），
@@ -1642,7 +1643,7 @@ const SELF_TEXT = {
   },
 };
 
-/*
+/**
  * 按在你身上的抉擇頁：story（askLines）與 select 要的其餘參數（title、allowQuit、confirm、items）。
  * 只讀、不抽亂數；selfHaltEvent 與 --audit / --preview 都走這一支。
  */
@@ -1660,7 +1661,7 @@ export function selfAskPage(state) {
   };
 }
 
-/*
+/**
  * 按在你身上之後那一頁（傳給 eventScreen 的物件，沒有考據行）：kind 是 'halted'（你停了，金框）、'forced'（對方轉了，
  * 深紅框）或 'kept'（都沒轉，一般事件頁、沒有效果行）。drop 是你這一次回退的能力，debtPart 是 derive.mjs 的
  * debtDropText 那一段（不到 1 是空字串），trust、pact 是公眾信任與公約履約度夾完之後落地的差（沒給照名目：-MISS_TRUST；你停了 +SELF_PACT、對方轉了 -HALT_PACT）。不讀 state、不抽亂數；selfHaltEvent 與 --audit / --preview 都走這一支。
@@ -1688,7 +1689,7 @@ export function selfResultPage(kind, { drop = 0, debtPart = '', trust = -MISS_TR
   };
 }
 
-/*
+/**
  * 對方送來的通報（selfHalt，紅隊演練排的；loop.mjs 在 jointHaltEvent 之後叫這一支）：抉擇頁問停不停。
  * 演之前看公約這一刻還在不在（state.united）：同一季稍後公約失效了，只清掉 selfHalt，不演、不記 selfAsked、
  * 一顆亂數都不抽；這一場的那一次沒用掉，再簽回來還送得出去。
@@ -1758,7 +1759,8 @@ function landedLine(parts) {
   return said.join('、');
 }
 
-/* ── 簽完之後的事件池 ───────────────────────────────────────
+/**
+ * ── 簽完之後的事件池 ───────────────────────────────────────
  * 這一段是整個共管路線裡最容易被略過、也最重要的部分：
  * 條約簽完之後的二十年，才是它會不會變成一張紙的地方。
  */
@@ -2148,7 +2150,7 @@ export const PACT_EVENTS = [
   },
 ];
 
-/* 簽完之後每一季 60% 抽一個，冷卻一季。九個裡面，簽成的那些場次平均開 4.19 個（--sim 300） */
+/** 簽完之後每一季 60% 抽一個，冷卻一季。九個裡面，簽成的那些場次平均開 4.19 個（--sim 300） */
 export async function pactEvent(state) {
   if (!state.united) return;
   if (state.pactCd > 0) { state.pactCd--; return; }

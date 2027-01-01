@@ -161,7 +161,7 @@ function endingProbe() {
 }
 
 /** 一個結局的整頁渲染。--audit 與合約測試共用這一支。 */
-/* 把 key 那一個結局頁整頁讀下來；tweak 改 endingProbe() 那一局（量讀 state 的評語變體用） */
+/** 把 key 那一個結局頁整頁讀下來；tweak 改 endingProbe() 那一局（量讀 state 的評語變體用） */
 export async function collectEnding(key, tweak = (probe) => probe) {
   const wasNoPause = NOPAUSE;
   setNoPause(true);
@@ -189,7 +189,7 @@ function didProbe(probe) {
   probe.haltCount = Math.max(1, probe.haltCount || 0);
 }
 
-/*
+/**
  * 結算頁的一局，以 endingProbe() 為底：holder 那一家走到第三級、帶著 Heliacal 的那一份帳與日期，
  * Heliacal 換成 holder 原本那一份；halted 決定 haltWho 裡有沒有 holder。shape 另外四種局面：
  *   'l2'    沒有任何一家走到第三級，四家都停在第二級
@@ -221,14 +221,14 @@ export function aftermathProbe(holder, halted, shape = '', done = false) {
   return probe;
 }
 
-/* 結算頁的一份渲染：aftermathProbe 那一局照 key 那個結局畫出來的每一行。--audit 與合約測試共用這一支。 */
+/** 結算頁的一份渲染：aftermathProbe 那一局照 key 那個結局畫出來的每一行。--audit 與合約測試共用這一支。 */
 export const collectAftermath = (key, holder, halted, shape, done) =>
   aftermathLines(aftermathProbe(holder, halted, shape, done), key);
 
 /* 一份渲染去色碼、去掉所有空白之後接成一串：段落折行時斷點上的半形空白會被丟掉，比對段落要兩邊都去掉。 */
 const squash = (lines) => lines.map((line) => strip(line)).join('').replace(/\s+/g, '');
 
-/*
+/**
  * 結算頁的掃描：44 與 96 欄 × 每一個結局 × 四家輪流當第三級那一家 × 按與沒按 × 五種局面 × 做過與沒做過
  * （didProbe），每一份交給 check(行, 哪一份)。回傳 RIVAL_AFTERMATH 的段落格數（total）、沒有在任何一頁上出現的格
  * （missing）與給 --audit 印的一句（note）—— 沒掃到的段落，「超寬的行：0」證明不了它。
@@ -492,7 +492,7 @@ const osHeight = (probes, nth) => Math.max(...probes.map((probe) => {
   return statusStrip(probe).length + page.story.length + page.items.length + 6;
 }));
 
-/*
+/**
  * --audit 的回聲探針要當成「選過」的全部 id：小事件、連鎖、共管事件、金框、對手升級格與拜訪格。
  * 池子在呼叫的那一刻才讀，因為 registry.mjs 是在載入之後才把擴充包併進 MINOR、CHAINS 與 HISTORICS。
  * 加一個本文會讀 chose() 的池，要加在這裡。
@@ -747,7 +747,7 @@ async function hangzhouSweep(hz, menuAt, check) {
   return { items, at };
 }
 
-/*
+/**
  * 台北那一格的行動選單（tp 是 runAudit 那個中局狀態換成這一格，錢給夠）：擴建算力叢集的四條（證明之前、接受第一期、
  * 接受第二期、拒絕第一期）能力 0、10、…、90 各畫一次、游標停在擴建；能力 0、10 游標各停在訓練、募資、招募
  * （招募的短說明證明之前換一句）；偷情報與出口管制兩個灰項照各自 barred.taipei 的 tiers，每一層的能力各畫一次、
@@ -1810,7 +1810,7 @@ function printTooWide(bad) {
   }
 }
 
-/*
+/**
  * --audit：先跑名字以 Sweep 結尾的那幾支，把頁面畫出來，超過版面寬度的行收進 bad；再印超寬的行數、時間線分頁、
  * 核心狀態、各畫面高度，最後印超寬的是哪幾行。check(行, 哪一份) 量寬度，cap(哪一份, 畫面) 把整支畫面跑起來再量，
  * menuAt(局, 項目, 游標停在第幾項) 畫行動選單。

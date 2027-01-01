@@ -16,14 +16,14 @@ import { refsScreen } from './refs.mjs';
  * 一筆怎麼畫只寫在 tlEntryLines 一處：時間線頁、--audit 與 --preview 都叫它。
  */
 
-/* 記一筆。real 選填：寫到真實人物的虛構情節時傳 true，那一筆多一個 real: true（它所在的那一頁頂上印聲明） */
+/** 記一筆。real 選填：寫到真實人物的虛構情節時傳 true，那一筆多一個 real: true（它所在的那一頁頂上印聲明） */
 export function tl(state, kind, text, note, real) {
   const entry = { y: state.year, q: state.q, kind, text, note: note || '' };
   if (real) entry.real = true;
   state.timeline.push(entry);
 }
 
-/*
+/**
  * 一項在畫面上佔幾行：金框、深紅框與彩虹框是「空行＋四行框＋空行」＝六行，
  * 普通項一行，有 note 兩行。
  */
@@ -32,8 +32,10 @@ export const tlRowH = (e) =>
 
 /* render() 自己的固定開銷：上面空行＋標題尺＋空行，下面空行＋頁碼 */
 const TL_CHROME = 5;
-/* 分頁能用的行數。menuBudget(3) 是「三個選項的非 compact 選單留給 header 的高度」，
-   選單本體與 -2 的餘裕都已經算在裡面，這裡再扣掉 render 自己的開銷。 */
+/**
+ * 分頁能用的行數。menuBudget(3) 是「三個選項的非 compact 選單留給 header 的高度」，
+ * 選單本體與 -2 的餘裕都已經算在裡面，這裡再扣掉 render 自己的開銷。
+ */
 export const tlBudget = () => Math.max(6, menuBudget(3) - TL_CHROME);
 
 /*
@@ -45,7 +47,7 @@ const noticeRows = (rows) => (rows.some((entry) => entry.real) ? ['   ' + C.gray
 /* 這一筆放進這一頁要多用幾行：它自己的高度，加上它是這一頁第一筆 real 時頁頂多出來的那一行聲明 */
 const addedRows = (page, entry) => tlRowH(entry) + noticeRows([...page, entry]).length - noticeRows(page).length;
 
-/*
+/**
  * 按畫面行數分頁，不是按項數。
  *
  * 按項數估（每一項平均 1.4 行）撐不住：一場會出現十幾個金框，
@@ -81,7 +83,7 @@ function boxRows(head, entry, chrome) {
   return [head, strip(fit(entry.note, room))];
 }
 
-/*
+/**
  * 一筆記事在時間線上畫成的行：金框、深紅框與彩虹框是「空行＋四行框＋空行」，列是一行、有附註兩行，
  * 行數恆等於 tlRowH(entry)。real 的那一筆不接標記（聲明在頁頂）。時間線頁、--audit 與 --preview 都走這一支。
  */
@@ -100,7 +102,7 @@ export function tlEntryLines(entry) {
   return lines;
 }
 
-/*
+/**
  * 一頁的畫面組成。畫面與 --audit 共用同一份，行數才不會跟 tlRowH 對不起來。
  * 這一頁有帶 real 的那一筆：標題尺下面的空行之後、第一筆之前，先印頁頂那一行聲明（noticeRows）。
  * final 是結束之後的回顧：state 已經推進到下一季，頁首印最後玩過的那一季；遊戲中印現在這一季。
@@ -149,7 +151,7 @@ export async function timelineScreen(state, final) {
   }
 }
 
-/* 結束選單。back 是 intro.mjs 的 main() 給的結算頁重看，這一局有結算頁才有；沒給就不接 ←。 */
+/** 結束選單。back 是 intro.mjs 的 main() 給的結算頁重看，這一局有結算頁才有；沒給就不接 ←。 */
 export async function postEnding(state, back) {
   for (;;) {
     const picked = await select({

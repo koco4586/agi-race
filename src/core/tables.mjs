@@ -15,10 +15,10 @@ import { C } from './util.mjs';
  * 循環 import 的模組在求值前 const 還在 TDZ，函式宣告在實例化階段就綁好了。
  */
 
-/* 能力的終點。跨過這個數字就結束了，剩下的只是用什麼姿勢跨過去。 */
+/** 能力的終點。跨過這個數字就結束了，剩下的只是用什麼姿勢跨過去。 */
 export const AGI = 100;
 
-/* 時間線每一種記事的圖示、顏色與分類名。查不到的 kind 會退回 milestone。 */
+/** 時間線每一種記事的圖示、顏色與分類名。查不到的 kind 會退回 milestone。 */
 export const TL_STYLE = {
   level:     { m: '⬆', c: C.Mag, n: '能力等級' },
   milestone: { m: '◆', c: C.Grn, n: '技術里程碑' },
@@ -42,13 +42,13 @@ export const TL_STYLE = {
   chain:     { m: '↻', c: C.Yel, n: '連鎖事件' },
 };
 
-/*
+/**
  * 真實人物的虛構聲明，全遊戲只有這一句：整頁的畫面印成一行白字（screens.mjs 的 fictionRow）；
  * 時間線的一頁與季報的業界動態，裡面有帶 real 的條目就在頂上印成一行灰字（timeline.mjs、screens.mjs 的 reportScreen）。
  */
 export const FICTION_LINE = '本遊戲中現實人物的對白與情節均屬虛構';
 
-/*
+/**
  * 民意分數 → [顏色, 兩個字的形容詞]。六段，18 / 36 / 52 / 68 / 84 是邊界。
  * 回傳的是一組 [色碼, 詞]，呼叫端自己決定要不要上色。
  */
@@ -61,7 +61,7 @@ export function moodWord(mood) {
   return [C.Grn + C.bold, '狂熱'];
 }
 
-/*
+/**
  * 門檻跟 statureOf 的係數是同一次校準出來的，改一邊就要改另一邊：
  * 只調係數會讓七階整條位移，只調門檻會讓中段擠在一起。
  *
@@ -85,14 +85,14 @@ export const STAGES = [
   { n: '人類文明的中心',     at: 84 },
 ];
 
-/*
+/**
  * 開局變體表（*_ORIGIN_WORDS、PACK3_SEASON、STAGE_BODY、STAGE_NAMES）裡台北那一格寫 SAME：讀通用版是有意的，不是漏了
  * （車庫與國防部讀通用版是規則：通用版就是照美國寫的）。值是 null，查表的那幾支「查不到讀原字」照舊接原字；
  * 每一張表 hangzhou 有的鍵 taipei 也要有，或寫 SAME（origin-words.test.mjs 的 H15 檢查）
  */
 export const SAME = null;
 
-/*
+/**
  * 公司地位七階按開局換的名字，鍵是開局的 key（state.origin），沒有原型；值是七個名字，順序對 STAGES 的七階。
  * 開源那一格看的是「誰在用你」：最後一階不是中心，是大家共有。台北那一組不用「矽谷」，最後一階回到這座島。
  * 查不到的開局讀 STAGES 的 n。
@@ -104,7 +104,7 @@ export const STAGE_NAMES = Object.assign(Object.create(null), {
     '國家隊的一員', '整座島的託付', '與島同在的名字'],
 });
 
-/*
+/**
  * 還沒答過開源提案時，某幾階換一個名字。鍵是開局的 key（沒有原型），值是 { 階: 名字 }。
  * 開源那一格的第 2 階：答過一次開源提案之後才是 STAGE_NAMES 那一個（「開源社群的寵兒」）。
  */
@@ -112,12 +112,12 @@ export const STAGE_NAMES_UNOPENED = Object.assign(Object.create(null), {
   hangzhou: { 2: '社群裡的熟面孔' },
 });
 
-/* 這一局答過開源提案沒有：state.osPicks 有一筆以上。不看 osCount —— 它在開源提案那一頁畫之前就加一了。 */
+/** 這一局答過開源提案沒有：state.osPicks 有一筆以上。不看 osCount —— 它在開源提案那一頁畫之前就加一了。 */
 export function stageOpened(state) {
   return !!(state.osPicks && state.osPicks.length);
 }
 
-/*
+/**
  * 開局 key 的第 i 階叫什麼。opened 是 false（還沒答過開源提案）而且 STAGE_NAMES_UNOPENED 查得到那一階，回那一個；
  * 其餘 STAGE_NAMES 查得到讀那一組，查不到（含 key 是 null、undefined）讀 STAGES[i].n。
  * 讀者照 stageOpened(state) 傳第三個參數；不傳等於答過。
@@ -129,7 +129,7 @@ export function stageName(key, i, opened = true) {
   return names ? names[i] : STAGES[i].n;
 }
 
-/*
+/**
  * 共管協議的四個階段（外加「已簽署」）。at 是進度門檻，win / fail 是
  * 那一階談成與談砸的敘述池 —— 同一個進度區間裡的每一次推進共用同一池。
  * 表是由高到低排的，accordPhase() 取第一個 accord >= at 的，所以順序有意義。
@@ -195,12 +195,12 @@ export const ACCORD_PHASES = [
     ] },
 ];
 
-/* 進度 → 那個進度落在哪一階。表是降冪的，取第一個符合的。 */
+/** 進度 → 那個進度落在哪一階。表是降冪的，取第一個符合的。 */
 export function accordPhase(accord) {
   return ACCORD_PHASES.find((phase) => accord >= phase.at) || ACCORD_PHASES[ACCORD_PHASES.length - 1];
 }
 
-/*
+/**
  * 那份 40PB 資料集的來源稽核（storylines/fate.mjs 的 gift_dataset 選稽核那一支）寫到的三件事，各一句：
  *   pages    報告幾頁、結論幾頁        verdict  結論（哪幾成能用、哪些子集不能碰）
  *   origin   公司最早那批語料的來歷（每一局都成立）

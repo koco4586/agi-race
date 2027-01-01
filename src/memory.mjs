@@ -63,7 +63,7 @@ function signOf(decl, k) {
 
 const CACHE = new WeakMap();
 
-/*
+/**
  * 九條規則只寫一次，上下方向從哪裡來才是分岔的地方：
  *
  *   effect() 的宣告   直接讀 fx.decl —— 側寫本來就該從宣告讀
@@ -106,7 +106,8 @@ export function marksOf(opt) {
   return marks;
 }
 
-/* ── 記下來 ──
+/**
+ * ── 記下來 ──
  * choiceEvent 會對每一個有選擇的事件呼叫這個，所以走 opts 的選項自動全覆蓋。
  * 用 select 自己做抉擇的大場面（磐石、Χρησμός、星際之門、兩個抉擇型金框…）
  * 在決定的那一行手動補一次。
@@ -218,8 +219,10 @@ export function weighOutcome(state, opt, prof, before) {
  *
  * function 宣告在模組「實例化」階段就綁好了，早於任何模組本體執行，所以免疫。
  */
-/* 側寫要蓋掉能力分層之前的地板：太早的時候次數還沒累積，每個人看起來都一樣。
-   整個專案在 cap 軸上的七個切點之一（`--levels` 印得出來）。 */
+/**
+ * 側寫要蓋掉能力分層之前的地板：太早的時候次數還沒累積，每個人看起來都一樣。
+ * 整個專案在 cap 軸上的七個切點之一（`--levels` 印得出來）。
+ */
 export const MARK_FLOOR = 26;
 
 /*
@@ -283,7 +286,7 @@ export function says(tiers, marks) {
   return fn;
 }
 
-/*
+/**
  * says 的姊妹：照另一條進度條選層，不是照能力。
  *
  * 全球共管的說明本來就是一條談判的敘事弧（後渠道 → 框架草案 → 查核附件
@@ -310,7 +313,7 @@ export function rememberAction(state, id) {
   state.acts[id] = (state.acts[id] || 0) + 1;
 }
 
-/* ── 讀回來 ── */
+/** ── 讀回來 ── */
 export const chose = (state, id) => (state.chose && id in state.chose) ? state.chose[id] : -1;
 /*
  * 回聲裡的「那一次」離現在多久：ids 是那一則（或那幾則）事件的 id，讀 state.ledger 裡最近的那一筆。
@@ -328,34 +331,39 @@ export function agoOf(state, ids, fallback) {
   const years = state.year - hit.y;
   return years <= 1 ? '去年' : (AGO_NUM[years] || '十幾') + '年前';
 }
-/* 一句字裡的 word（預設「去年」）換成 agoOf 那一段；表裡寫死的開局版也走它 */
+/** 一句字裡的 word（預設「去年」）換成 agoOf 那一段；表裡寫死的開局版也走它 */
 export const agoIn = (state, ids, text, word = '去年') => text.split(word).join(agoOf(state, ids, word));
 export const didChoose = (state, id, idx) => chose(state, id) === idx;
 export const markCount = (state, k) => (state.marks && state.marks[k]) || 0;
 export const actCount = (state, id) => (state.acts && state.acts[id]) || 0;
 
-/* 紅隊演練做過 times 次以上（state.acts.redteam，行動選單按下去才算）。寫到「你們的紅隊」的字照它印哪一句。只讀。 */
+/** 紅隊演練做過 times 次以上（state.acts.redteam，行動選單按下去才算）。寫到「你們的紅隊」的字照它印哪一句。只讀。 */
 export const rtDone = (state, times = 1) => actCount(state, 'redteam') >= times;
 
-/* 魯莽玩家的旗標從這個 state.turn 起算（結算頁的「第 N 季」是 turn + 1）。兩家對手最早讀這個旗標的格
-   演在 state.turn 13（三段 900 場量的），取前一個 turn；改對手的閘或內容池要重量。 */
+/**
+ * 魯莽玩家的旗標從這個 state.turn 起算（結算頁的「第 N 季」是 turn + 1）。兩家對手最早讀這個旗標的格
+ * 演在 state.turn 13（三段 900 場量的），取前一個 turn；改對手的閘或內容池要重量。
+ */
 export const RECKLESS_FROM = 12;
 
-/* 重算 state.reckless：state.turn 到了 RECKLESS_FROM、「對齊與可解釋性研究」一次都沒按過（state.acts.align）
-   就是 true。只寫這一個欄位、不抽亂數；loop.mjs 每季在行動結算之後呼叫，
-   events/rival-changming.mjs 與 rival-aurelian.mjs 的五格讀它。 */
+/**
+ * 重算 state.reckless：state.turn 到了 RECKLESS_FROM、「對齊與可解釋性研究」一次都沒按過（state.acts.align）
+ * 就是 true。只寫這一個欄位、不抽亂數；loop.mjs 每季在行動結算之後呼叫，
+ * events/rival-changming.mjs 與 rival-aurelian.mjs 的五格讀它。
+ */
 export function recomputeReckless(state) {
   state.reckless = state.turn >= RECKLESS_FROM && actCount(state, 'align') === 0;
 }
 
-/* 你最像哪幾種人。回傳 [{key, n, v}]，由多到少 */
+/** 你最像哪幾種人。回傳 [{key, n, v}]，由多到少 */
 export function leaning(state, maxTraits) {
   const rows = TRAITS.map((trait) => ({ key: trait.key, n: trait.n, d: trait.d, v: markCount(state, trait.key) }))
     .filter((trait) => trait.v > 0).sort((left, right) => right.v - left.v);
   return maxTraits ? rows.slice(0, maxTraits) : rows;
 }
 
-/* 在敘事裡插一段「因為你當初那樣選」的條件段落。
+/**
+ * 在敘事裡插一段「因為你當初那樣選」的條件段落。
  *   b: (state) => ['第一段', ...echo(state, chose(state, 'night_logs') === 0, '你上次徹查過…')]
  *
  * 注意：JS 的參數是先求值再傳進來的，所以 ...lines 裡的運算式**不管條件成不成立都會跑**。
@@ -369,7 +377,7 @@ export const echo = (state, cond, ...lines) => {
   return lines;
 };
 
-/*
+/**
  * 玩家做過的事，一件一個鍵、一行讀 state（只讀、不寫、不抽亂數）。寫「你做過什麼」的句子要讀得到那件事：
  *   ...echo(state, did(state, 'haltUsed'), '…')　或　(state) => (did(state, 'lentName') ? '…' : '…')
  * 每一個鍵在開局的 state 是假、在做過那件事的 state 是真，讀的欄位是遊戲裡真的有人寫的那一個
@@ -404,16 +412,18 @@ export const DID = Object.assign(Object.create(null), {
   opposedFreeDriver: (state) => chose(state, 'hist2_free_driver') === 2,
 });
 
-/* 玩家做過 key 那件事沒有（DID 那一列）。查不到的鍵丟錯：打錯字要紅，安靜地回假的話那一句就再也印不出來 */
+/** 玩家做過 key 那件事沒有（DID 那一列）。查不到的鍵丟錯：打錯字要紅，安靜地回假的話那一句就再也印不出來 */
 export function did(state, key) {
   const read = DID[key];
   if (!read) throw new Error('did() 沒有列這件事：' + key);
   return read(state);
 }
 
-/* 結局要念出來的那幾次。
+/**
+ * 結局要念出來的那幾次。
  * 不是挑最戲劇化的，是挑最像你的 —— 帶著你主要性格的那些選擇，
- * 而且刻意攤在整條時間軸上，讓它讀起來是一條線，不是三件擠在一起的事。 */
+ * 而且刻意攤在整條時間軸上，讓它讀起來是一條線，不是三件擠在一起的事。
+ */
 export function recall(state, maxEntries) {
   const led = state.ledger || [];
   if (!led.length) return [];

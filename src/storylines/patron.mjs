@@ -12,7 +12,7 @@ import { tl } from '../timeline.mjs';
  * 他們不投資有前景的公司 —— 他們投資「不會把事情搞砸的人」。
  * 這是整局遊戲裡最難觸發的東西，條件不會顯示在任何地方。
  */
-/*
+/**
  * 她有多大 —— 而且跟著紀元走。
  *
  * 這場戲的觸發窗口很寬：cap 40 第一次可能出現，也可能拖到 AGI 前夕才簽。
@@ -26,7 +26,7 @@ import { tl } from '../timeline.mjs';
  * 那個反轉是這場戲後來的重量，不用寫出來。
  */
 export const patronMcap = (state) => 4e6 * Math.pow(eraInflation(state.cap) / eraInflation(40), 0.30);
-/*
+/**
  * 簽約金。走 revenueInflation，跟她每季那一筆同一條曲線。
  *
  * 別掛 giftInflation —— 那是一次性餽贈的阻尼（獎金、分紅、獎項，那種「你越大
@@ -41,9 +41,9 @@ export const patronMcap = (state) => 4e6 * Math.pow(eraInflation(state.cap) / er
  * 就算是 $23T 的巨頭，也追不上一次前沿訓練。
  */
 export const patronSign = (state) => round0(65 * revenueInflation(state));
-/* 每一季的後盾。economy.mjs 裡那筆 38 × revenueInflation 就是這個。 */
+/** 每一季的後盾。economy.mjs 裡那筆 38 × revenueInflation 就是這個。 */
 export const patronQuarter = (state) => 38 * revenueInflation(state);
-/*
+/**
  * 磐石那一頁儀表板以下的那一段（已經折好行、帶縮排與顏色）：kicker、金框、她的來歷、那封信、見面。
  * 那封信的第一段照你做過的事分三支：公開過事故報告（state.openReports）的讀報告；0 份的，全面揭露過
  * （state.hardAppeals 比 state.testified 多：揭露一次加 2，作證一次兩個各加 1）讀公開呼籲，只作證過的讀作證那一支。
@@ -89,7 +89,7 @@ export function patronStory(state) {
   return lines;
 }
 
-/*
+/**
  * 八個條件符合就給，後面不再擲一次骰。
  * 那八條本身就是門檻：兩段各 300 場量到 45 場與 37 場，約每七場一次。
  */

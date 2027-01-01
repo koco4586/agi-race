@@ -11,10 +11,10 @@ import { tl } from '../timeline.mjs';
  * 監管也追不上一個每週都在變強的東西。
  * 你在這條線之前累積的對齊，就是你全部的籌碼。
  */
-/* 迴圈閉合的那一格 —— 跟 levels.mjs 的 L7「遞迴自我改進」是同一條線 */
+/** 迴圈閉合的那一格 —— 跟 levels.mjs 的 L7「遞迴自我改進」是同一條線 */
 export const TAKEOFF = 70;
 
-/*
+/**
  * 起飛的強度是斜坡，不是階梯。
  *
  * L7 是迴圈閉合：下一代的主要作者已經是上一代。但人還審得動 ——
@@ -137,7 +137,7 @@ export async function checkTakeoff(state) {
   });
 }
 
-/* 出口管制：拖慢國家計畫的行動，有 45% 會被第三國轉口補回一部分 */
+/** 出口管制：拖慢國家計畫的行動，有 45% 會被第三國轉口補回一部分 */
 export const ACTION_EXPORT = {
   id: 'export', label: '推動晶片與設備出口管制', cost: 15,
   costOf: (state) => price(state, 15),

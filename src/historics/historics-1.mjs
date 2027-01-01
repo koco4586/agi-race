@@ -25,7 +25,7 @@ import { tl } from '../timeline.mjs';
  * 自己畫抉擇頁的兩個各自寫成 async function，單獨掛進主迴圈。
  */
 
-/*
+/**
  * 跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：hangzhou 是開源那一格那一版、taipei 是台北那一版，
  * 車庫與國防部讀原字（原字留在原位）。普查那一頁台北只寫第一項說明那兩行，結果頁那三句讀通用版（寫 SAME）；
  * ignition 那一則的 siteLine、ignitionTl 兩格各寫自己那一版。
@@ -698,7 +698,7 @@ function marsGoodFirst(state) {
   return Boolean(state.seen && state.seen['mars:good']);
 }
 
-/* 排程器：一季最多放行一個歷史級事件 */
+/** 排程器：一季最多放行一個歷史級事件 */
 export async function checkHistorics(state) {
   const roster = histRoster(state);
   for (const historic of HISTORICS) {
@@ -947,7 +947,7 @@ const GENEVA_RT = {
   flag: ['那條線的一個行為，在你們給的紅隊流程裡被標成紅色。',
     '那條線的一個行為，在你們給的評估流程裡被標成紅色。'],
 };
-/* 日內瓦那一句（key：只交換安全研究那一頁的 safe、全部交換那一頁的 flag），照紅隊做過沒有（memory.mjs 的 rtDone）挑。只讀。 */
+/** 日內瓦那一句（key：只交換安全研究那一頁的 safe、全部交換那一頁的 flag），照紅隊做過沒有（memory.mjs 的 rtDone）挑。只讀。 */
 export const genevaRt = (state, key) => GENEVA_RT[key][rtDone(state) ? 0 : 1];
 
 /* ═══════════ 38-B. 抉擇型歷史級事件：日內瓦那棟沒有掛牌的房子 ═══════════
@@ -1197,7 +1197,7 @@ const vaccineReplied = (state) => Boolean(state.decided && state.decided.thirtyD
 const BIOSEC_DRAWER = effect({ reg: 4, mood: -5, trust: -5, debt: 5 });
 const BIOSEC_REPLIED = effect({ reg: 4, mood: -5, trust: -2, debt: 2 });
 
-/* 兩個抉擇與一個歷史級事件的後續帳單（由 registry 併進 CHAIN_FOLLOWUPS）*/
+/** 兩個抉擇與一個歷史級事件的後續帳單（由 registry 併進 CHAIN_FOLLOWUPS）*/
 export const HIST_FOLLOWUPS = {
 
   hist_biosec: {

@@ -12,7 +12,7 @@ import { tl } from '../timeline.mjs';
  * 一座城市大小的機器，一份沒有人簽過的合約。只有一家公司拿得到這個提案。
  */
 
-/*
+/**
  * 按開局分的走法，鍵是 state.origin。列在表裡的開局不走通用那兩期：stargateOffer 與 stargatePhase2
  * 第一行只看查不查得到，查得到就返回（在任何 select、randInt、state 寫入之前）。查不到的開局走通用那一條。
  * 值是那一格的走法：'none' 是兩期都不觸發，'own' 是走那一格自己的兩期（台北：storylines/taipei.mjs）。
@@ -22,18 +22,18 @@ export const SG_ROUTE = Object.assign(Object.create(null), {
   taipei: 'own',
 });
 
-/* 第一期的門檻：最早第幾季（state.turn）。events/rival-changming.mjs 的第一級與 storylines/taipei.mjs 的證明也讀這三個。 */
+/** 第一期的門檻：最早第幾季（state.turn）。events/rival-changming.mjs 的第一級與 storylines/taipei.mjs 的證明也讀這三個。 */
 export const SG1_TURN = 8;
-/* 第一期的門檻：能力 */
+/** 第一期的門檻：能力 */
 export const SG1_CAP = 16;
-/* 第一期的門檻：公司地位（1 是「科技媒體開始寫你們」） */
+/** 第一期的門檻：公司地位（1 是「科技媒體開始寫你們」） */
 export const SG1_STAGE = 1;
-/* 第二期的門檻：公司地位（4 是「國家級戰略資產」）。events/rival-changming.mjs 的第二級也讀這兩個。 */
+/** 第二期的門檻：公司地位（4 是「國家級戰略資產」）。events/rival-changming.mjs 的第二級也讀這兩個。 */
 export const SG2_STAGE = 4;
-/* 第二期的門檻：最早第幾季（state.turn） */
+/** 第二期的門檻：最早第幾季（state.turn） */
 export const SG2_TURN = 22;
 
-/* 第一期的提案：門檻到了問一次，簽或拒絕 */
+/** 第一期的提案：門檻到了問一次，簽或拒絕 */
 export async function stargateOffer(state) {
   if (SG_ROUTE[state.origin] !== undefined) return;
   if (state.stargate || state.stargateDeclined) return;
@@ -132,7 +132,7 @@ export async function stargateOffer(state) {
   });
 }
 
-/* 第二期：真正的兆元級 */
+/** 第二期：真正的兆元級 */
 export async function stargatePhase2(state) {
   if (SG_ROUTE[state.origin] !== undefined) return;
   if (!state.stargate || state.stargate2 || state.stage < SG2_STAGE || state.turn < SG2_TURN) return;

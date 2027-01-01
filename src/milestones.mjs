@@ -821,7 +821,7 @@ export const MILESTONES = [
   },
 ];
 
-/*
+/**
  * 跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：hangzhou 是開源那一格那一版、taipei 是台北那一版，
  * 車庫與國防部讀原字（原字留在原位）。值是 { 短鍵: 字 }，短鍵換的是哪一個里程碑、哪一版、內文第幾個元素寫在 MILESTONE_WORD_AT。
  *   persuasionElder   L3 談判與說服好的那一版，內文「有位…說：…」那一句（換成這一格的基層職稱）
@@ -863,7 +863,7 @@ function yearsWord(years) {
   return head + (!rest ? '' : rest < 10 ? '零' + HUNG_DIGITS[rest] : tens(rest));
 }
 
-/*
+/**
  * 這一個里程碑（MILESTONES 的一格）這一次畫的那一頁的 { title, body }：好結局而同類突破已經演過（again.when），
  * 換成 again 的；內文照開局換字（MILESTONE_ORIGIN_WORDS 查得到的那幾句換掉同一個位置的元素），
  * swarm 那一格的 {N} 換成懸了幾年（yearsWord），
@@ -893,7 +893,7 @@ export function milestonePage(state, milestone, bad) {
   return { title: page.title, body: lines };
 }
 
-/*
+/**
  * 里程碑判好壞的落差地板：落差（能力減對齊）超過「地板與能力 × 0.30 取大的那一個，加 -2～4 的亂數」
  * 就是壞的那一版（風險與安全債那兩條另外判）。能力不到 地板 ÷ 0.30 時能力 × 0.30 比地板小，
  * 所以用到地板的只有開頭三格 memory、assistant、multimodal，其餘各格照能力 × 0.30 判。

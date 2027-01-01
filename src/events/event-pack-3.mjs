@@ -1317,7 +1317,7 @@ export const MINOR_EXTRA3 = [
 
 ];
 
-/*
+/**
  * 這一包跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部，另有只有台北寫了的
  * patchNine、patchSubsidy、patchOther、siteRate、ratepayerCause、ratepayerBought、ratepayerCut、curtailBought。選項名與說明換字不在這裡，在那一項的 labelBy／tagBy
@@ -1391,7 +1391,7 @@ export const PACK3_ORIGIN_WORDS = Object.assign(Object.create(null), {
   },
 });
 
-/*
+/**
  * PACK3_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。PACK3_SEASON 查得到的鍵照 state.q 讀季
  * （字裡的季節跟遊戲的季對得上，season-words.test.mjs 的 S3 檢查；PACK3_SEASON 第一季那一句跟 PACK3_ORIGIN_WORDS 那一句逐字相同，查得到的鍵四季一律讀 PACK3_SEASON）。只讀 state.origin 與 state.q。
  * PACK3_SEASON 匯出是給 origin-gates.test.mjs 的 G15 收（以開局為鍵的表：沒有原型、鍵都是開局）。

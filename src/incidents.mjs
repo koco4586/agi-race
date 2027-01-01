@@ -65,7 +65,7 @@ export const INCIDENTS = {
   ],
 };
 
-/*
+/**
  * 事故的敘事要掛在「你要怎麼處理？」的上面，還是自己先佔一頁。
  *
  * 掛得上去的時候，畫面數不變：那個「按 Enter 繼續」變成一次選擇。
@@ -127,7 +127,7 @@ export async function fireIncident(state, tier) {
   clampAll(state);
 }
 
-/*
+/**
  * story 給了的時候，敘事掛在選單上面，而且結果不另外開一頁結算 ——
  * say() 寫進 state.log，季度結算會把它印出來。
  * shown 是事故先演完的那一頁（傳給 eventScreen 的那個物件，fireIncident 傳）：選單上沒有敘事，
@@ -179,7 +179,7 @@ export async function respondToIncident(state, tier, story, shown) {
   if (!story) await reportScreen(state, '危機處理');
 }
 
-/*
+/**
  * 外洩那一頁跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
  * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版，兩版用同一組短鍵。
  *   leakSummons   內部文件外洩那一頁內文最後一句（十天之內誰要你出面）
@@ -189,7 +189,7 @@ export const INCIDENT_ORIGIN_WORDS = Object.assign(Object.create(null), {
   taipei: { leakSummons: '立委要求你在十天內出面說明。' },
 });
 
-/*
+/**
  * 壓下來的 count 件事一次外洩那一頁（傳給 eventScreen 的那個物件）：內文最後一句照開局換字。
  * 只讀 state、不抽亂數；rollLeak 與 --audit 共用。結算句量帳：was 是 rollLeak 施加之前記的那三欄；
  * --audit 只組頁、沒有施加，照 rollLeak 的名目倒推一份。
@@ -210,7 +210,7 @@ export function leakPage(state, count, was) {
   };
 }
 
-/* 被掩蓋的事，有一天會自己走出來 */
+/** 被掩蓋的事，有一天會自己走出來 */
 export async function rollLeak(state) {
   if (state.coverups <= 0) return;
   if (!chance(0.09 * state.coverups)) return;

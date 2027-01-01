@@ -225,7 +225,7 @@ describe('程式碼行不超過 120 顯示欄', () => {
    * import 的名單超過 120 欄，就在大括號裡換行。R10 與 module-headers.test.mjs 從檔案開頭往下找檔頭，
    * 一道 import 寫成幾行都整道略過。
    */
-  const BASE = 6;
+  const BASE = 0;
   test('超過 120 欄的程式碼行只准變少', (t) => {
     const over = [];
     for (const f of FILES) {

@@ -2,6 +2,7 @@ import { aff, C, chance, clamp, ramp, rand, randFloat, randInt, usd } from '../c
 import { accordPart, clampAll, credibility, debtShown, repriceRun, staffIncome } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
 import { askPage, eventScreen } from '../screens.mjs';
+import { nudgeAccord } from '../storylines/accord.mjs';
 import { tl } from '../timeline.mjs';
 
 /* ═══════════ 其他傳奇：不同的打法，會召來不同的人 ═══════════
@@ -40,7 +41,7 @@ export const LEGENDS = [
       const was = { accord: state.accord, trust: state.trust, reg: state.reg };
       state.dawn.base *= 0.68;
       state.cap += randFloat(0.9, 1.5); state.align += randFloat(10, 15);
-      state.accord = Math.max(state.accord, Math.min(96, state.accord + 12));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+      nudgeAccord(state, 12);
       state.trust += 8; state.reg += 4;
       return ['曙光計畫的推進速度下降約 32%、' + measuredLedger(state, Object.keys(was), was),
               '能力與對齊同步提升；你第一次知道對面真正的數字'];
@@ -249,7 +250,7 @@ export const LEGENDS = [
                          ramp(state.accord, 20, 90, 0.15)),
     p: 0.34,
     fx: (state) => {
-      state.accord = Math.max(state.accord, Math.min(96, state.accord + 10));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+      nudgeAccord(state, 10);
       const was = { trust: state.trust, reg: state.reg, mood: state.mood };
       state.reg += 6; state.trust += 10; state.mood += 5;
       return [accordPart(state, 10) + measuredLedger(state, Object.keys(was), was),

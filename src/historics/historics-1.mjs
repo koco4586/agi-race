@@ -12,6 +12,7 @@ import { grace } from '../grace.mjs';
 import { actCount, chose, echo, markCount, rtDone } from '../memory.mjs';
 import { fact } from '../refs.mjs';
 import { eventScreen } from '../screens.mjs';
+import { nudgeAccord } from '../storylines/accord.mjs';
 import { tl } from '../timeline.mjs';
 
 /* ═══════════ 歷史級事件擴充 ═══════════
@@ -418,7 +419,7 @@ export const HISTORICS = [
       const was = { reg: state.reg, trust: state.trust, mood: state.mood, talent: state.talent, money: state.money,
         board: state.board };
       state.reg = clamp(state.reg + 3, 0, 100);
-      state.accord = Math.max(state.accord || 0, Math.min(96, (state.accord || 0) + 7));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+      nudgeAccord(state, 7);
       state.trust += 12; state.talent += 4; state.money -= 160; state.board -= 7;
       state.mood = clamp(state.mood + 5, 0, 100);
       return [
@@ -1075,7 +1076,7 @@ export async function dawnContactEvent(state) {
     state.align += alignGain;
     const debtWas = state.debt;
     state.debt = Math.max(0, state.debt - 5);
-    state.accord = Math.max(state.accord || 0, Math.min(96, (state.accord || 0) + 4));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+    nudgeAccord(state, 4);
     state.dawn.align += 5;
     state.dawn.base *= 1.006;
     state.trust -= 4; state.board -= 6;
@@ -1129,7 +1130,7 @@ export async function dawnContactEvent(state) {
   state.align += fullSwapAlignGain;
   const debtWas = state.debt;
   state.debt = Math.max(0, state.debt - 10);
-  state.accord = Math.max(state.accord || 0, Math.min(96, (state.accord || 0) + 8));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+  nudgeAccord(state, 8);
   state.dawn.align += 9;
   state.dawn.base *= 1.012;
   state.trust -= 12; state.board -= 12; state.sins += 1;

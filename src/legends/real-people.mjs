@@ -1,6 +1,7 @@
 import { aff, C, ramp, randFloat, randInt, round1 } from '../core/util.mjs';
 import { accordPart, credibility, debtDropText, leader, pickDeanQuip } from '../derive.mjs';
 import { EC, later, measuredLedger } from '../events.mjs';
+import { nudgeAccord } from '../storylines/accord.mjs';
 import { legendCap, personAsk, personPass } from './legends.mjs';
 
 /* ═══════════ 真實人物 ═══════════
@@ -245,7 +246,7 @@ export const REAL_LEGENDS = [
     p: 0.34,
     fx: (state) => {
       state.align += randFloat(6, 10);
-      state.accord = Math.max(state.accord, Math.min(96, state.accord + 10));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+      nudgeAccord(state, 10);
       const was = { trust: state.trust, reg: state.reg };
       state.trust += 10; state.reg += 4;
       return ['對齊提升、' + accordPart(state, 10) + measuredLedger(state, Object.keys(was), was),

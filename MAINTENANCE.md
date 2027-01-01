@@ -273,7 +273,7 @@ node tools/snapshot.mjs                  # 快照：逐份比作者挑定的字�
 
 `cap-axis.mjs` 把這七份切點**讀回來**（不是另寫一份）排在同一根軸上。
 加一個 cap 門檻要把它接進 `CAP_SYSTEMS`；切點是讀回來的還是另寫一份，由
-`test/contract/cap-axis.test.mjs`「切點是讀回來的，不是抄一份」檢查。
+`test/contract/cap-axis.test.mjs`「切點是讀回來的，不是另寫一份」檢查。
 
 ### 掃描器的底座：`tools/classify.mjs`
 
@@ -851,7 +851,7 @@ export const tkHeat = (cap) => clamp((cap - TAKEOFF) / 20, 0, 1);  // 到 L9 才
 |---|---|
 | 一、修的順序是「先改經濟規模，再改敘述」 | 星際之門在金框裡是一兆美元，而玩家打到 L9 點一次擴建才 $30B 的話，去寫「這一次是它的千分之二」來遷就是錯的修法 —— 該改的是 `eraInflation` 的分母 |
 | 二、有門檻的地方，邊際值是非線性的 | 共管進度條的上限是 100，而大量場次結束時卡在九十幾點，所以末端每一點的價值被放大。談判事件的加成往下砍，`UNITED` 動不了；往上加卻推得動。任何掛在「到達某個數字」上的系統都有這個性質 |
-| 三、改錢的公式之前先想有沒有別的機制用到絕對金額 | 董事會信心的算式用到 `state.lastRevenue`。營收變成指數成長之後，那一項每季給到 +500，董事會永遠貼在 100，「被開除」這個結局直接消失 —— 所以現在寫成 `lastRevenue / (32 × eraInflation^0.75)`（`economy.mjs`）。`test/unit/stature.test.mjs`「0 ~ 100 的分數不准吃會隨紀元長大的量」檢查同一類錯 |
+| 三、改錢的公式之前先想有沒有別的機制用到絕對金額 | 董事會信心的算式用到 `state.lastRevenue`。營收變成指數成長之後，那一項每季給到 +500，董事會永遠貼在 100，「被開除」這個結局直接消失 —— 所以現在寫成 `lastRevenue / (32 × eraInflation^0.75)`（`economy.mjs`）。`test/unit/stature.test.mjs`「0 ~ 100 的分數不准用會隨紀元長大的量來算」檢查同一類錯 |
 | 改估值公式等於改平衡 | `valuation()` 的讀者是儀表板（`dashboard.mjs` 兩處）、結局頁（`endings.mjs`）、`--sim` 的統計（`sim.mjs`），以及 `rivals.mjs` 的 `climbValuation`：它每季拿估值把 `state.valTier` 推過 `VAL_AT` 三階（$2T / $20T / $80T），Heliacal 的 `relScore` 讀 `VAL_PTS[valTier]`。公式一動，Heliacal 的升級時機就移，升級格一演亂數流就位移，十個數字跟著變。營收那一塊讀的是 `licQ`（授權收入的近四季平均），所以動 `licenseRevenue` 也是動估值；推出產品的進帳不進 `licQ`，那一筆的大小不改估值。`test/unit/rival-driver.test.mjs` 檢查 `valTier` 照 `VAL_AT` 爬階，公式動了多少只有 `tools/balance.mjs` 量得到。成本那一側也一樣：`eraInflation` / `spendInflation` / `revenueInflation` / `revenueCostRatio` 全部掛在現金流上，動一個就動全部 |
 | 新增會動錢的路徑要補 `acct()` | `sim.mjs` 裡的現金流分類、每級行動分佈、共管遙測都只在 `state.acct` 存在時才記錄。漏了 `acct(state, '科目', 金額)` 它會落進「其他」那一欄，以後量現金流的人會被誤導。**沒有測試檢查** |
 

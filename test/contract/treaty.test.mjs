@@ -414,7 +414,7 @@ describe('T10 每破局一次，失敗句往下一格', () => {
 });
 
 describe('T11 沒有家可以退出', () => {
-  test('只剩第三級那一家、或四家都解散：照樣信任 +1、失敗 +1、冷卻，印不點名的那一句', async () => {
+  test('只剩第三級那一家、或四家都解散：照樣信任 +1、失敗 +1、冷卻，印不寫名字的那一句', async () => {
     const heads = TREATY_BREAKS.map((grid) => grid('＠').split('＠')[0]);
     for (const alive of [['helion'], []]) {
       const state = await table({}, { helion: 3 });

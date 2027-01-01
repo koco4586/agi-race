@@ -73,7 +73,7 @@ describe('傳奇的銘牌放得進最窄的終端', () => {
     assert.deepEqual(over, [], over.join('\n  '));
   });
 
-  test('折行不准把頭銜吃掉 —— 那是最後一頁上唯一說明他是誰的一句', async () => {
+  test('折行不准把頭銜截掉 —— 那是最後一頁上唯一說明他是誰的一句', async () => {
     await atCols(46, () => {
       for (const L of [...LEGENDS, REID]) {
         const m = L.m || L;

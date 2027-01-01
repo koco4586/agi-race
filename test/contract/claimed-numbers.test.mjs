@@ -126,7 +126,7 @@ async function firstFrame(fn, label) {
   return frame;
 }
 
-describe('畫面宣稱的數字 = 實際發生的', () => {
+describe('畫面寫的數字 = 實際發生的', () => {
   test('付不起的時候：需要額進位、手上的錢捨去，兩個數一定不同', async () => {
     const TABLE = [
       [182.84, '$183M', '$183M', '$182M'],
@@ -180,7 +180,7 @@ describe('畫面宣稱的數字 = 實際發生的', () => {
     assert.ok(differs >= 4, `只有 ${differs} 項的進位跟四捨五入不同，探針沒有量到`);
   });
 
-  test('事件選項的灰項：理由印擋人的門檻（選項加半次訓練的錢）', async () => {
+  test('事件選項的灰項：理由印要有多少錢才能選（選項加半次訓練的錢）', async () => {
     const e = { opts: [{ label: '要錢的那一項', cost: 12, fx: () => '' }, { label: '不要錢的那一項', fx: () => '' }] };
     const reasonOf = (bar) => '資金不足（需 ' + usdUp(bar) + '：選項加半次訓練的錢）';
     /* 試玩那一季：選項 $66M、半次訓練 $49M，資金 $113.5M */

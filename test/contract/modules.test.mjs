@@ -30,7 +30,7 @@ for (const f of FILES) {
   )];
 }
 
-describe('模組載入順序（TDZ 守門）', () => {
+describe('模組載入順序（檢查 TDZ）', () => {
   /*
    * 這個專案有一個循環 import 群組（4 個模組）。ESM 的 live binding 讓它能跑，
    * 但只要有人在「頂層」去讀另一個還沒初始化完的模組的匯出，就會是 TDZ ReferenceError。

@@ -114,7 +114,7 @@ describe('wrap() 收下色碼之後，對純文字必須是 no-op', () => {
     assert.deepEqual([...new Set(tinted)], []);
   });
 
-  test('每一段、每一個寬度，跟不認色碼的那一份逐位元組相同', () => {
+  test('每一段、每一個寬度，跟不處理色碼的那一份逐位元組相同', () => {
     const bad = [];
     for (const [where, q] of paras) {
       for (const w of WIDTHS) {

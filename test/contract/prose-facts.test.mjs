@@ -238,7 +238,7 @@ async function signPatron(compute) {
 }
 
 describe('磐石那一頁', () => {
-  test('X5 簽下磐石那一頁講現在幾次完整訓練：用頁畫出來那一刻的訓練價碼算', async () => {
+  test('X5 簽下磐石那一頁寫現在幾次完整訓練：用頁畫出來那一刻的訓練價碼算', async () => {
     seedRng(3);
     let signed;
     try {

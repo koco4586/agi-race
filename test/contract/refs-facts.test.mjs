@@ -126,12 +126,12 @@ function literalsOf(src) {
 const versionsOf = (one) => (typeof one === 'string' ? [one] : Object.values(one));
 
 describe('RF 現實的事一題一句正本', () => {
-  test('RF FACTS 沒有原型，每一題在 ANCHORS 裡恰好有一個認它的正規表示式', () => {
+  test('RF FACTS 沒有原型，每一題在 ANCHORS 裡恰好有一個比對它的正規表示式', () => {
     assert.ok(FACTS && Object.getPrototypeOf(FACTS) === null, 'FACTS 不在或有原型');
     assert.deepEqual(Object.keys(FACTS).sort(), Object.keys(ANCHORS).sort(), 'FACTS 的題目跟錨的題目不同');
   });
 
-  test('RF FACTS 每一題的正本都有字，而且 ANCHORS 裡那一題的正規表示式認得它', () => {
+  test('RF FACTS 每一題的正本都有字，而且 ANCHORS 裡那一題的正規表示式比對得到它', () => {
     const bad = [];
     for (const [key, one] of Object.entries(FACTS)) {
       const versions = versionsOf(one);

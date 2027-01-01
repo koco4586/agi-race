@@ -58,15 +58,15 @@ const holdWorld = (mood) => (state) => {
   for (const r of state.rivals) r.cap = 20;
 };
 
-describe('監管那兩句不可以每一季都講', () => {
-  test('方向一直不變的時候，十二季最多講四次', async () => {
+describe('監管那兩句不可以每一季都印', () => {
+  test('方向一直不變的時候，十二季最多印四次', async () => {
     const lines = await run(12, publicTick, { cap: 40, mood: 100, reg: 50 }, holdWorld(() => 100));
     const hits = lines.filter(isReg);
     assert.ok(hits.length <= 4, `十二季講了 ${hits.length} 次：\n  ` + hits.join('\n  '));
     assert.ok(hits.length >= 2, `十二季只講 ${hits.length} 次，冷卻壓過頭了`);
   });
 
-  test('風向反轉的時候立刻講 —— 冷卻只擋同一個方向', async () => {
+  test('風向反轉的時候立刻印 —— 冷卻期間只有同一個方向不印', async () => {
     const lines = await run(12, publicTick, { cap: 40, mood: 100, reg: 50 },
       holdWorld((state) => (state.turn % 2 ? 100 : 5)));
     const hits = lines.filter(isReg);

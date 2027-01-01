@@ -62,7 +62,7 @@ describe('內文裡的金額跟著當期幣值走', () => {
    */
   const CAP = 62;
 
-  test('api_distill：內文講的那一筆，就是選項上那一筆', async () => {
+  test('api_distill：內文寫的那一筆，就是選項上那一筆', async () => {
     const state = await makeState({ cap: CAP });
     const e = evt('api_distill');
     const inBody = shownIn(bodyOf(e.b, state, {}).join('\n'));

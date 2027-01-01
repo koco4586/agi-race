@@ -466,7 +466,7 @@ describe('MS5 終端寬度中途變了', () => {
 });
 
 describe('MS6 真的計時器', () => {
-  test('MS6 真的計時器不擋行程結束（unref）', () => {
+  test('MS6 真的計時器還掛著，行程照樣結束（unref）', () => {
     const real = globalThis.setTimeout;
     const handles = [];
     globalThis.setTimeout = (...args) => { const handle = real(...args); handles.push(handle); return handle; };

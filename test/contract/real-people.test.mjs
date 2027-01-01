@@ -102,7 +102,7 @@ describe('五格都標 real: true', () => {
   });
 });
 
-describe('同一件事寫在幾處，每一處說得一樣', () => {
+describe('同一件事寫在幾處，每一處寫得一樣', () => {
   test('Hassabis 的現職：五處都寫 Alphabet 首席科學家，沒有一處寫 Google 首席科學家', () => {
     const legend = (id) => REAL_LEGENDS.find((entry) => entry.id === id);
     const hassabis = legend('hassabis');

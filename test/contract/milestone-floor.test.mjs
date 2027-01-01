@@ -61,13 +61,13 @@ describe('F1 落差地板的值是作者定的 7', () => {
   });
 });
 
-describe('F2 地板管得到的三格照地板判好壞', () => {
-  test('落差地板只管得到 memory、assistant、multimodal 三格里程碑', () => {
+describe('F2 用到地板的三格照地板判好壞', () => {
+  test('用到落差地板的只有 memory、assistant、multimodal 三格里程碑', () => {
     const under = MILESTONES.filter((one) => one.at * 0.30 < MILESTONE_GAP_FLOOR).map((one) => one.key);
     assert.deepEqual(under, ['memory', 'assistant', 'multimodal'], '地板管得到的格變了：milestones.mjs 那一段說明要跟著改');
   });
 
-  test('地板管得到的三格，落差剛好低於地板加那一次的亂數判好，剛好高於判壞', async () => {
+  test('用到地板的三格，落差剛好低於地板加那一次的亂數判好，剛好高於判壞', async () => {
     const under = MILESTONES.filter((one) => one.at * 0.30 < MILESTONE_GAP_FLOOR).map((one) => one.key);
     for (const key of under) {
       for (const seed of SEEDS) {
@@ -81,8 +81,8 @@ describe('F2 地板管得到的三格照地板判好壞', () => {
   });
 });
 
-describe('F3 地板管不到的格照能力 × 0.30 判好壞', () => {
-  test('地板管不到的第一格是 computer，照能力 × 0.30 判：落差在能力 × 0.30 加亂數之下判好、之上判壞', async () => {
+describe('F3 不用地板的格照能力 × 0.30 判好壞', () => {
+  test('不用地板的第一格是 computer，照能力 × 0.30 判：落差在能力 × 0.30 加亂數之下判好、之上判壞', async () => {
     const next = MILESTONES.find((one) => one.at * 0.30 >= MILESTONE_GAP_FLOOR);
     assert.equal(next.key, 'computer', '地板管不到的第一格變了');
     for (const seed of SEEDS) {

@@ -126,7 +126,7 @@ describe('掃描器自己', () => {
     assert.deepEqual(broken, [], `引號落單：${broken.join('、')}`);
   });
 
-  test('掃得到 50 個模組與三百多個頂層匯出 —— 數字掉下去表示掃描器瞎了', () => {
+  test('掃得到 50 個模組與三百多個頂層匯出 —— 數字掉下去表示掃描器讀漏了', () => {
     assert.ok(FILES.length >= 50, `只掃到 ${FILES.length} 個模組`);
     assert.ok(ALL_EXPORTS.length >= 280, `只掃到 ${ALL_EXPORTS.length} 個頂層匯出`);
   });

@@ -84,7 +84,7 @@ const STEEP = /垂直/;
 const SAME = { 3: ['開軟體', '跑程式', '交出成品'], 5: ['幾千個分身', '時間跨度', '以週計算'], 8: ['十年', '個月'] };
 const countOf = (text, word) => text.split(word).length - 1;
 
-test('S1 世界反應頁九級都不印等級表那一句；L3、L5、L8 那三頁同一件事只講一次', async () => {
+test('S1 世界反應頁九級都不印等級表那一句；L3、L5、L8 那三頁同一件事只印一次', async () => {
   const bad = [];
   const state = await makeState({ cap: 40 });
   for (let lvl = 1; lvl <= 9; lvl++) {
@@ -120,7 +120,7 @@ async function takeoffPage() {
   return pages(() => checkTakeoff(up), 'return');
 }
 
-test('S2 講到起飛的儀表板、起飛頁與 L7 世界反應，不比等級表說得滿', async () => {
+test('S2 寫到起飛的儀表板、起飛頁與 L7 世界反應，不比等級表寫得更滿', async () => {
   const bad = [];
 
   /* 儀表板：自己的模型在 L7、起飛已經開始（loopClosed） */
@@ -143,7 +143,7 @@ test('S2 講到起飛的儀表板、起飛頁與 L7 世界反應，不比等級�
   assert.equal(bad.length, 0, report('講到起飛的頁說得比等級表滿（哪一頁、說了什麼）', bad));
 });
 
-test('S2b 起飛頁講 diff 的恰好一句，不說沒有人讀那份 diff', async () => {
+test('S2b 起飛頁寫到 diff 的恰好一句，那一句不寫沒有人讀', async () => {
   const bad = [];
   const said = sentencesOf(await takeoffPage());
   const diff = said.filter((one) => one.includes('diff'));
@@ -152,7 +152,7 @@ test('S2b 起飛頁講 diff 的恰好一句，不說沒有人讀那份 diff', as
   assert.equal(bad.length, 0, report('起飛頁講 diff 那一句跟同一頁講的不一致', bad));
 });
 
-test('S2c 發表會：選項名用「」說出的那個詞在講稿標題裡，時間線說同一個詞', async () => {
+test('S2c 發表會：選項名用「」寫出的那個詞在講稿標題裡，時間線寫同一個詞', async () => {
   const bad = [];
   /* 名副其實的那一局：按 1 站上台 */
   const launch = await makeState({ cap: 85, compute: 120, money: 5e8, turn: 34, align: 85 * 0.86, debt: 20, incidents: 1 });

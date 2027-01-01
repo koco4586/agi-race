@@ -49,8 +49,8 @@ const fields = () => [...new Set(
 const textOf = async (over) => (await credibilityLines(await makeState(over))).join(' ');
 const numsIn = (t) => [...t.matchAll(/\d+(?:\.\d+)?/g)].map((m) => +m[0]);
 
-describe('說明要講到公式真的在讀的東西', () => {
-  test('公式裡的每一個欄位都有人負責解釋', async () => {
+describe('說明要寫到公式真的在讀的東西', () => {
+  test('公式裡的每一個欄位都有一句說明', async () => {
     /* credibilityLines 不印 0 次的那一項：探針三種事故都至少一次，每一項才都印得出來 */
     const t = await textOf({ trust: 55, align: 50, incidents: 5, openReports: 2, msIncidents: 1, coverups: 1 });
     const missing = [];

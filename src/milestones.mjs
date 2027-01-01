@@ -921,7 +921,7 @@ export async function checkMilestones(state) {
      * **收完要還回去。** 這一支跑在季度結算頁之前，而那一頁印的就是 state.log ——
      * 直接清掉的話，玩家這一季按的那個行動印過的每一句話都會消失，
      * 而且畫面上不會有任何徵兆，那一頁只是變短。
-     * test/regression/quarterly.test.mjs 有一條「里程碑不會吃掉這一季的行動輸出」鎖著。
+     * test/regression/quarterly.test.mjs 有一條「里程碑不會清掉這一季的行動輸出」鎖著。
      */
     const keep = state.log;
     state.log = [];

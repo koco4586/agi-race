@@ -298,7 +298,7 @@ describe('出口管制：選單顯示的價碼就是實扣的金額', () => {
 
 /* ═══════════ 事件：hint、能不能選的門檻、實扣、結算句要是同一個數字 ═══════════ */
 
-describe('開源提案：選項上的金額、擋門檻與實扣是同一條曲線', () => {
+describe('開源提案：選項上的金額、能不能選的門檻與實扣是同一條曲線', () => {
   const GATED = '開放給通過審查的學術機構';
 
   /** 反覆觸發開源提案直到它真的跑起來（它有冷卻與 40% 的出場機率）。 */
@@ -339,7 +339,7 @@ describe('開源提案：選項上的金額、擋門檻與實扣是同一條曲�
     assert.deepEqual(bad, [], bad.join('\n  '));
   });
 
-  test('擋門檻跟選項上的金額一致 —— 付得起就不該被標成資金不足', async () => {
+  test('能不能選的門檻跟選項上的金額一致 —— 付得起就不該被標成資金不足', async () => {
     const { openSourceEvent } = await import('../../src/storylines/opensource.mjs');
     const { price } = await import('../../src/derive.mjs');
     const bad = [];
@@ -420,7 +420,7 @@ describe('Χρησμός：三條發表路線的資金都要寫實話', () => {
     return state;
   };
 
-  test('名副其實、留著那半句、只講能力 —— 三條都對帳', async () => {
+  test('名副其實、留著那半句、只寫能力 —— 三條都對帳', async () => {
     const { oracleEvent } = await import('../../src/storylines/oracle.mjs');
     const bad = [];
     const cases = [

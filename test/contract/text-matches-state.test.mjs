@@ -145,7 +145,7 @@ async function poachSeed() {
   return assert.fail('兩千個種子都找不到，這條測不出東西');
 }
 
-describe('字講的事 ＝ 遊戲記著的狀態', () => {
+describe('字寫的事 ＝ 遊戲存的狀態', () => {
   test('紅隊演練：安全債印實際減掉的量，扣之前就是 0 印「沒找到新問題，但紅隊主管不敢說真的沒有」；行尾照舊是對齊那一段', async () => {
     const redteam = ACTIONS.find((action) => action.id === 'redteam');
     for (const [debt, want, left] of [[50, '安全債 -32', 18], [10, '安全債 -10', 0], [0, '沒找到新問題，但紅隊主管不敢說真的沒有', 0]]) {
@@ -262,7 +262,7 @@ describe('字講的事 ＝ 遊戲記著的狀態', () => {
     }
   });
 
-  test('軍事合約：Heliacal 第一級講你們推掉過一份合約的那一句，只在拒絕過整份軍事合約（第 3 項）的局印', async () => {
+  test('軍事合約：Heliacal 第一級寫你們推掉過一份合約的那一句，只在拒絕過整份軍事合約（第 3 項）的局印', async () => {
     const hel1 = RIVAL_EVENTS.find((event) => event.id === 'hel_l1');
     const state = await makeState({});
     const linesOf = (pick) => bodyOf(hel1, { ...state, chose: pick === undefined ? {} : { defense_order: pick } });

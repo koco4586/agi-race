@@ -242,7 +242,7 @@ function menuBlocks(lines) {
     return JSON.stringify(copy);
   }
 
-  test('B2 安全債等風險揭露頁演完才上結算句：擋字不擋數', async () => {
+  test('B2 安全債等風險揭露頁演完才上結算句：演完之前不印字，數照算', async () => {
     const shut = await makeState({ debt: 30 });
     const open = await makeState({ debt: 30, riskSeen: true });
     assert.equal(debtShown(shut), false, '新的一局還沒演過揭露頁');
@@ -990,7 +990,7 @@ test('DR5 自己畫頁的四處，揭露前減了 1 以上才接上不帶數的�
  */
 const SCREEN_ONLY = ['log', 'news', 'timeline'];
 
-test('DR6 擋的只有字：揭露頁演過與沒演過，同一顆種子跑完的數值與下一個亂數都相同', async () => {
+test('DR6 不印的只有字：揭露頁演過與沒演過，同一顆種子跑完的數值與下一個亂數都相同', async () => {
   const bad = [];
   const runs = [];
   for (let seed = 1; seed <= 4; seed++) {

@@ -45,15 +45,15 @@ describe('七套切法都在表上', () => {
     }
   });
 
-  test('每一筆都說得出它住在哪一個檔案 —— 那一欄就是追蹤成本的答案', () => {
+  test('每一筆都寫著它放在哪一個檔案 —— 那一欄就是追蹤成本的答案', () => {
     for (const m of marks) {
       assert.ok(m.from && m.from.endsWith('.mjs'), `${m.name} @ ${m.at} 沒有來源檔`);
     }
   });
 });
 
-describe('切點是讀回來的，不是抄一份', () => {
-  test('說明梯子的層數直接來自 ACTIONS 自己記著的 tiers', () => {
+describe('切點是讀回來的，不是另寫一份', () => {
+  test('說明梯子的層數直接來自 ACTIONS 自己存著的 tiers', () => {
     const fromActions = new Set();
     for (const a of ACTIONS) {
       if (typeof a.tag === 'function' && a.tag.axis === 'cap' && a.tag.tiers) {
@@ -103,7 +103,7 @@ describe('每一級的內容密度（棘輪）', () => {
       `沒有里程碑的等級變成 ${empty.length} 級：${empty.map((L) => 'L' + L.lv).join(' ')}`);
   });
 
-  test('每一級都說得出它是什麼 —— 名字與一句話的描述', () => {
+  test('每一級都寫著它是什麼 —— 名字與一句話的描述', () => {
     for (const L of levels) {
       assert.ok(L.name && L.desc, `L${L.lv} 缺名字或描述`);
       assert.equal(L.marks.every((m) => m.at >= L.lo && m.at <= L.hi), true,
@@ -131,7 +131,7 @@ describe('印出來的那張表', () => {
     }
   });
 
-  test('四種對帳都說得出「為什麼這值得看」', async () => {
+  test('四種對帳都寫著「為什麼這值得看」', async () => {
     const { CAP_ISSUE_KINDS } = await import('../../src/cap-axis.mjs');
     const kinds = new Set(capIssues().map((i) => i.kind));
     for (const k of kinds) {

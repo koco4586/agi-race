@@ -355,7 +355,7 @@ describe('灰項說明照能力分層', () => {
     assert.equal(bad.length, 0, report('三個灰項的說明照能力分層（每一個灰項、每一層）', bad));
   });
 
-  test('G19 台北與開源開局的灰項說明不抄通用那一條，幾個灰項之間也沒有同一句', () => {
+  test('G19 台北與開源開局的灰項說明不重複通用那一條，幾個灰項之間也沒有同一句', () => {
     const gates = [['台北偷情報', ESP.barred.taipei, ESP.tag, 'taipei'],
       ['台北出口管制', ACTION_EXPORT.barred.taipei, ACTION_EXPORT.tag, 'taipei'],
       ['開源出口管制', ACTION_EXPORT.barred.hangzhou, ACTION_EXPORT.tag, 'hangzhou']];

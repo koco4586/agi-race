@@ -34,14 +34,14 @@ async function wideOpen() {
   return state;
 }
 
-describe('每一個會整項消失的行動，都說得出話', () => {
+describe('每一個會整項消失的行動，都寫了 lockReason 與 unlockNews', () => {
   test('有 unlock 就要有 lockReason —— 那個門檻唯一的文字說明', () => {
     const bad = LOCKED.filter((a) => typeof a.lockReason !== 'string' || !a.lockReason.trim());
     assert.deepEqual(bad.map((a) => a.id), [],
       '這些行動會整項消失，卻沒有寫為什麼：' + bad.map((a) => a.label).join('、'));
   });
 
-  test('有 unlock 就要有 unlockNews —— 出現的那一刻要跟玩家說一句', () => {
+  test('有 unlock 就要有 unlockNews —— 出現的那一刻畫面上要印一句', () => {
     const bad = LOCKED.filter((a) => typeof a.unlockNews !== 'string' || !a.unlockNews.trim());
     assert.deepEqual(bad.map((a) => a.id), [],
       '這些行動會自己長出來，而且不會有任何人提到：' + bad.map((a) => a.label).join('、'));
@@ -87,7 +87,7 @@ describe('unlockTick 的行為', () => {
       'unlockTick 寫進了 state.log —— 那會讓「這一季的後續」在只有解鎖的季度多出一頁');
   });
 
-  test('通知說得出那一項現在按得到了', async () => {
+  test('通知寫著那一項現在按得到了', async () => {
     const state = await wideOpen();
     state.news = [];
     unlockTick(state);

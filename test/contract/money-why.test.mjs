@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeState } from '../helpers.mjs';
 
 /*
- * 沒有選項就動錢的那幾則，錢花在哪寫在帳上；字不否認帳上進的錢。
+ * 沒有選項就動錢的那幾則，錢花在哪寫在帳上；字不寫成沒有進帳。
  *
  *   Y1  九則    沒有選項就扣錢的後續、金框與里程碑（下面 NINE）：效果行裡「資金 -$NNM」後面緊接一個全形括號，
  *               括號裡是錢花在哪 —— 不空、30 欄以內、不寫金額
@@ -72,7 +72,7 @@ test('Y1 沒有選項就扣錢的九則，效果行在金額後面用括號寫�
   assert.deepEqual(bad, [], '\n  ' + bad.join('\n  '));
 });
 
-test('Y1 卷軸、四萬個名字與血品三則，字不否認帳上進的錢', async () => {
+test('Y1 卷軸、四萬個名字與血品三則，字不寫成沒有進帳', async () => {
   const bad = [];
   const scroll = await fxLines(byId(HISTORICS_EXTRA, 'herculaneum').fx);
   if (scroll.includes(SCROLL)) bad.push('卷軸：效果行還是原來那句');

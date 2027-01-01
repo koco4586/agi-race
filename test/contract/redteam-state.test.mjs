@@ -117,7 +117,7 @@ describe('R2 輪調', () => {
 });
 
 describe('R3 心理評估', () => {
-  test('進池不讀紅隊；標題做過紅隊照原句，沒做過印另一句（不講紅隊）', async () => {
+  test('進池不讀紅隊；標題做過紅隊照原句，沒做過印另一句（不寫紅隊）', async () => {
     const e = byId(MINOR, 'redteam_burnout');
     const none = await at(0, { turn: 10, debt: 10 });
     const once = await at(1, { turn: 10, debt: 10 });
@@ -210,7 +210,7 @@ describe('R7 長明兩格', () => {
   const ASK = '表上問的是你們的評估與紅隊怎麼做；看不懂的地方他們不問細節，只問那一格該填什麼。';
   const DEMO = '下午，紅隊示範了上一季找到的一招：一串像亂碼的字，接在問題後面，';
 
-  test('第二級：做過紅隊印原句，沒做過印另一句（不講紅隊）', async () => {
+  test('第二級：做過紅隊印原句，沒做過印另一句（不寫紅隊）', async () => {
     const e = byId(RIVAL_EVENTS, 'cm_l2');
     const none = lines(e, await at(0));
     const once = lines(e, await at(1));
@@ -220,7 +220,7 @@ describe('R7 長明兩格', () => {
     assert.deepEqual(redLines(none), []);
   });
 
-  test('長明第一次拜訪提到紅隊的兩句：上一季做過印原句，更早或這一季做過不說「上一季」，沒做過不提紅隊', async () => {
+  test('長明第一次拜訪提到紅隊的兩句：上一季做過印原句，更早或這一季做過不寫「上一季」，沒做過不提紅隊', async () => {
     const e = byId(RIVAL_VISITS, 'cm_visit1');
     const last = await at(2, { turn: 30 });
     last.rtLast = 29;
@@ -246,7 +246,7 @@ describe('R8 第七輪', () => {
   const FIRST = '那是一組例行的紅隊測試，第三十九次跑同一份協議。沒有人預期會有什麼事。';
   const AFTER = '那天之後，你們的紅隊每次開始測試前，都會先跑一段話 ——';
 
-  test('做過紅隊照原句；沒做過兩句都換另一句，整頁不講紅隊', async () => {
+  test('做過紅隊照原句；沒做過兩句都換另一句，整頁不寫紅隊', async () => {
     const e = byId(HISTORICS, 'itAsked');
     const once = lines(e, await at(1));
     const none = lines(e, await at(0));
@@ -258,7 +258,7 @@ describe('R8 第七輪', () => {
 });
 
 describe('R9 日內瓦', () => {
-  test('兩句：做過紅隊照原句，沒做過印另一句（不講紅隊）', async () => {
+  test('兩句：做過紅隊照原句，沒做過印另一句（不寫紅隊）', async () => {
     const want = {
       safe: '可以交換的：評估方法、紅隊流程、可解釋性工具、失敗案例。',
       flag: '那條線的一個行為，在你們給的紅隊流程裡被標成紅色。',
@@ -273,7 +273,7 @@ describe('R9 日內瓦', () => {
 });
 
 describe('R10 隱藏事件', () => {
-  test('她在報告第 63 頁：做過紅隊照原句，沒做過印另一句、整頁不講紅隊', async () => {
+  test('她在報告第 63 頁：做過紅隊照原句，沒做過印另一句、整頁不寫紅隊', async () => {
     const e = byId(SECRETS, 'the_one_you_let_go');
     const ORIG = '把紅隊報告直接寄給全體員工，不經過公關部門。';
     const once = lines(e, await at(1));
@@ -286,7 +286,7 @@ describe('R10 隱藏事件', () => {
 });
 
 describe('R11 按住發表會', () => {
-  test('三句：做過紅隊照原句，沒做過讀另一組、不講紅隊；三句兩兩不同', async () => {
+  test('三句：做過紅隊照原句，沒做過讀另一組、不寫紅隊；三句兩兩不同', async () => {
     const said = [];
     for (const oracleHeld of [1, 2, 3]) {
       const once = heldLine(await at(1, { oracleHeld }));
@@ -300,7 +300,7 @@ describe('R11 按住發表會', () => {
 });
 
 describe('R12 結局', () => {
-  test('UNEASY 與 DOOM_SELF：noRt 指到講紅隊報告的那一段；沒做過印另一句，做過照原本文', async () => {
+  test('UNEASY 與 DOOM_SELF：noRt 指到寫紅隊報告的那一段；沒做過印另一句，做過照原本文', async () => {
     const MARK = '@@redteam-state@@';
     const child = [
       'const H = await import(' + JSON.stringify(new URL('../helpers.mjs', import.meta.url).href) + ');',
@@ -402,7 +402,7 @@ describe('R13 零紅隊的局', () => {
     assert.deepEqual(redLines(said), []);
   });
 
-  test('工會與辭呈那兩段（一線標註移到外包商之後才印）：零紅隊的局也印得到，不講紅隊', async () => {
+  test('工會與辭呈那兩段（一線標註移到外包商之後才印）：零紅隊的局也印得到，不寫紅隊', async () => {
     const said = [];
     for (const [pool, id, mark] of [[MINOR, 'union_drive', '連署書上有一句話'], [CHAINS, 'resign_senior', '她說那不是附件']]) {
       const state = await at(0, { talent: 40 });
@@ -445,7 +445,7 @@ describe('R15 開源那一對', () => {
     '一個社群在權重釋出的第九天，找出了官方紅隊沒找到的三個越獄。修法那一頁是空的。',
   ];
 
-  test('第七對：做過照定稿，沒做過兩側各印另一句（不講紅隊、兩側不同）；零紅隊的局業界動態不印紅隊', async () => {
+  test('第七對：做過照定稿，沒做過兩側各印另一句（不寫紅隊、兩側不同）；零紅隊的局業界動態不印紅隊', async () => {
     const once = await at(1, { origin: 'hangzhou' });
     const none = await at(0, { origin: 'hangzhou' });
     const pair = PAIR.map((text) => FLAVOR.filter((f) => flavorText(once, f) === text));

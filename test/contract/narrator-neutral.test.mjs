@@ -84,7 +84,7 @@ const NAMED = ['曙光', '國家', '政權', '中東', '計畫'];
 const COUNTED = /[0-9一二三四五六七八九十兩]家/;
 
 describe('照 state 讀的旁白', () => {
-  test('Z1 公開呼籲頁的紅字：揭露之前與簽約之後同一句、不點名不寫家數，揭露了另一句', async () => {
+  test('Z1 公開呼籲頁的紅字：揭露之前與簽約之後同一句、不寫名字與家數，揭露了另一句', async () => {
     /* 公開呼籲頁說明的第二行（紅字） */
     const warnOf = async (revealed, united) => {
       const state = await makeState();
@@ -109,7 +109,7 @@ describe('照 state 讀的旁白', () => {
     }
   });
 
-  test('Z2 推動共管停滯、差距太大那一句：你領先讀另一句、點名曙光計畫，落後照原句', async () => {
+  test('Z2 推動共管停滯、差距太大那一句：你領先讀另一句、寫出曙光計畫的名字，落後照原句', async () => {
     /* 推動共管沒擲中、跟曙光計畫差距太大：領先與落後同一個種子、同一個機率（對齊、信任寫死），只差誰在前面 */
     const stallOf = async (cap, dawnCap, seed) => {
       const state = await makeState({ cap, align: 40, accord: 30 });
@@ -179,7 +179,7 @@ describe('照 state 讀的旁白', () => {
     }
   });
 
-  test('Z5 看不懂的方案整份公開那一句效果行：揭露之後點名、揭露之前不點名', async () => {
+  test('Z5 看不懂的方案整份公開那一句效果行：揭露之後寫名字、揭露之前不寫名字', async () => {
     /* 四家對手都不在了：效果行「所有人都拿到了它」那一句，揭露前後各演一局 */
     const allGot = async (revealed) => {
       for (let seed = 1; seed <= 300; seed++) {

@@ -1393,8 +1393,8 @@ async function setbackRun(origin, seed) {
   return st.news.map(strip).find((one) => one.includes('共管協議 -')) || '';
 }
 
-describe('H11 第二段不講選舉', () => {
-  test('H11 開源那一格第二段那幾則不講選舉，台北只有讀得到台北版的格跟車庫不同', async () => {
+describe('H11 第二段不寫選舉', () => {
+  test('H11 開源那一格第二段那幾則不寫選舉，台北只有讀得到台北版的格跟車庫不同', async () => {
     const bad = [];
     const hits = (text) => NO_VOTE.filter((word) => strip(text).includes(word));
     const look = (where, list) => {

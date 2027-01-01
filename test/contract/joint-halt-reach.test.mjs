@@ -505,7 +505,7 @@ describe('N10 組頁', () => {
     for (const [name, fn] of calls) assert.deepEqual(await measure(state, fn), { same: true, drew: false }, name);
   });
 
-  test('第 41 條，對方通報你的抉擇頁：兩項是停與不停，第一項標成好的選擇，只認數字鍵、不能退出', async () => {
+  test('第 41 條，對方通報你的抉擇頁：兩項是停與不停，第一項標成好的選擇，只有數字鍵能選、不能退出', async () => {
     const state = await watchedState();
     const ask = selfAskPage(state);
     assert.deepEqual(ask.items.map((it) => it.value), ['stop', 'keep']);

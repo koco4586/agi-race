@@ -156,7 +156,7 @@ describe('你這一側的差', () => {
 });
 
 describe('對手那一側', () => {
-  test('只有點名的那一家動，agg／care 加的量等於表；其餘項四家一欄都不動', async () => {
+  test('只有跟你交易的那一家動，agg／care 加的量等於表；其餘項四家一欄都不動', async () => {
     for (const one of CELLS) {
       for (let k = 0; k < 3; k++) {
         const { state, before } = await runOne(one.id, k);

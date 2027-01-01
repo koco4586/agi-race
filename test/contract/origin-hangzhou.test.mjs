@@ -527,7 +527,7 @@ describe('兩位傳奇', () => {
   });
 
   /* 完整開源一次、學術機構一次的局她也不來（第一條）：那種局放過兩次，錯過的理由不能寫這一局沒有第二次 */
-  test('N8 這一格 Halvorsen 錯過的理由不說這一局沒有第二次', async () => {
+  test('N8 這一格 Halvorsen 錯過的理由不寫這一局沒有第二次', async () => {
     assert.equal(typeof HALVORSEN.alt[HZ].miss, 'string', 'Halvorsen 這一格沒有錯過的理由');
     const miss = missOf(await mid(HZ), HALVORSEN);
     assert.ok(!miss.includes('這一局沒有第二次'), 'Halvorsen 這一格錯過的理由說這一局沒有第二次：' + miss);

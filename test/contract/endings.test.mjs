@@ -119,7 +119,7 @@ async function everything() {
   return { state, wild, safe };
 }
 
-describe('優先序：問的順序本身就是規則', () => {
+describe('優先序：判斷的順序本身就是規則', () => {
   test('好幾種結局的條件同時成立時，checkEnd 照固定的先後只回傳排在最前面的那一種', async () => {
     const { state, wild, safe } = await everything();
     const start = (await makeState()).year;

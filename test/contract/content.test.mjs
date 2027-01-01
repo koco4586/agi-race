@@ -188,7 +188,7 @@ describe('說明梯子的形狀', () => {
     ['export',            30, 'dawn.revealed',           'gen:debut'],
   ];
 
-  test('每一條梯子都說得出自己掛在哪一條軸、有哪幾層', () => {
+  test('每一條梯子都寫著自己掛在哪一條軸、有哪幾層', () => {
     const mute = ACTIONS.filter((a) => typeof a.tag === 'function')
       .filter((a) => !a.tag.axis || !(Array.isArray(a.tag.tiers) && a.tag.tiers.length));
     assert.deepEqual(mute.map((a) => a.label), [],
@@ -342,13 +342,13 @@ describe('選單不能提到玩家還沒遇到的東西', () => {
       '玩家還沒收到提案就在選單上讀到這個名字');
   });
 
-  test('第一期簽了、兆元級還沒來的時候，不會說兆元級已經在跑', () => {
+  test('第一期簽了、兆元級還沒來的時候，不會寫兆元級已經在跑', () => {
     const bad = probe({ stargate: true }).filter(([, , l]) => /一兆美元那個東西|十一座園區/.test(l));
     assert.deepEqual(bad.map(([n, c, l]) => `${n} @cap${c}：${l}`), [],
       '〈一兆美元〉那個金框還沒推到玩家面前，選單就先講完了');
   });
 
-  test('拒絕了第一期的那條路，不會講第一期在跑', () => {
+  test('拒絕了第一期的那條路，不會寫第一期在跑', () => {
     const bad = probe({ stargateDeclined: true })
       .filter(([, , l]) => /星際之門第一期在灌漿|加在它上面/.test(l));
     assert.deepEqual(bad.map(([n, c, l]) => `${n} @cap${c}：${l}`), []);

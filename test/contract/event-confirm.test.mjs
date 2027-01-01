@@ -15,12 +15,12 @@ import { makeState, fixTerm } from '../helpers.mjs';
  * 旗標開著的時候 Enter 真的不生效，而 ↑/↓ 與數字鍵照舊；旗標沒開的選單
  * （行動選單有 11~14 項，數字直選本來就到不了第 10 項）Enter 一定要還能按。
  *
- * 「六個事件入口全部只認數字鍵」那一組：entries() 驅動的六個入口全部帶著旗標，
+ * 「六個事件入口全部只有數字鍵能選」那一組：entries() 驅動的六個入口全部帶著旗標，
  * 有內文的五個還帶著 back —— 少接一個不會當掉，只會讓那一頁按 Enter 照樣送出、或安靜地少一條回內文的路。
  * 它驅動真的畫面，不是掃原始碼：漏掉的時候，畫面上那一行提示就不一樣。
  * 共管簽署的決定頁不在這六個裡，它由 accord-sign.test.mjs 另外驅動；← 的來回在 choice-back.test.mjs。
  *
- * 「一次不可逆的七頁只認數字鍵」那一組，一次不可逆的頁都掛上這個旗標：神諭與磐石有內文、提示行是 ← 那一句；
+ * 「一次不可逆的七頁只有數字鍵能選」那一組，一次不可逆的頁都掛上這個旗標：神諭與磐石有內文、提示行是 ← 那一句；
  * 台北兩期、星際之門兩期與主動來信的招募沒有內文、是數字鍵那一句。同樣驅動真的畫面，Enter 按不動。
  *
  * 注意：這一檔不能 enableAuto()。AUTO 下 select() 自己選、out() 是空操作，
@@ -131,7 +131,7 @@ describe('confirm: number 的兩件事', () => {
     U.syncW();
   });
 
-  test('沒帶旗標的選單，提示行照舊講 Enter', () => {
+  test('沒帶旗標的選單，提示行照舊寫 Enter', () => {
     const lines = T.menuLines({ title: '這一季，你要做什麼？' }, ITEMS, 0);
     assert.ok(strip(lines[lines.length - 1]).includes(MENU_HINT),
       '選單隨時回得去，Enter 不該被拔掉');
@@ -264,7 +264,7 @@ async function entries() {
   return out;
 }
 
-describe('六個事件入口全部只認數字鍵', () => {
+describe('六個事件入口全部只有數字鍵能選', () => {
   test('有內文的五個是 ← 那一句、公開呼籲是數字鍵那一句，而且 Enter 按不動', async () => {
     const bad = [];
     const list = await entries();
@@ -311,7 +311,7 @@ async function irreversible() {
   return out;
 }
 
-describe('一次不可逆的七頁只認數字鍵', () => {
+describe('一次不可逆的七頁只有數字鍵能選', () => {
   test('神諭、磐石是 ← 那一句，台北兩期、星際之門兩期、主動來信是數字鍵那一句，而且 Enter 按不動', async () => {
     const bad = [];
     const list = await irreversible();

@@ -206,7 +206,7 @@ describe('生成的摘要跟手寫的那句', () => {
     assert.equal(same.length, 8, `一字不差的變成 ${same.length} 筆了（應該是 8）：${same.join(' ')}`);
   });
 
-  test('金額寫成基準幣值的 $NNM —— repriceTxt 認得的形狀', async () => {
+  test('金額寫成基準幣值的 $NNM —— repriceTxt 比對得到的形狀', async () => {
     const made = await runOne(effect({ money: -12, debt: -9 }));
     assert.equal(made.txt[0], '資金 -$12M、安全債 -9');
   });

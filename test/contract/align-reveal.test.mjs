@@ -172,7 +172,7 @@ describe('那一頁之前，結算句不印對齊的加減', () => {
     assert.match(txt, ALIGN_CLAIM, `那一頁演完了，結算句還是不印：${txt}`);
   });
 
-  test('擋的是顯示不是數值 —— 整批內容池兩邊逐位元相同', async () => {
+  test('不印的只有字，數值照算 —— 整批內容池兩邊逐位元相同', async () => {
     const bad = [];
     let checked = 0;
     for (const { where, fx } of SOURCES) {

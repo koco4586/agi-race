@@ -31,7 +31,7 @@ const { sources: SOURCES, missing } = await allFxSources();
 /* 容差：擲骰與 tempoAt 整形會讓實際值差個百分之幾。 */
 const matches = (claim, actual) => Math.abs(actual - claim) <= Math.max(0.05, Math.abs(claim) * 0.05);
 
-describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
+describe('結算句寫的數字，要等於 fx 實際改的量', () => {
   test('內容池都找得到', () => {
     assert.deepEqual(missing, [],
       '這些池子沒有匯出，掃描會安靜地跳過它們：\n  ' + missing.join('\n  '));
@@ -55,7 +55,7 @@ describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
       '結算那一行是玩家唯一看得到的帳：\n  ' + bad.join('\n  '));
   });
 
-  test('每一個 fx 都至少宣稱了一件事 —— 沒有沉默的效果', async () => {
+  test('每一個 fx 的結算句都至少寫了一個欄位加減多少', async () => {
     const { MILESTONES } = await import('../../src/milestones.mjs');
     const { PUBLIC_EVENTS, STAGE_EVENTS } = await import('../../src/opinion.mjs');
     const core = [
@@ -71,7 +71,7 @@ describe('結算句宣稱的數字，要等於 fx 實際改的量', () => {
     assert.deepEqual(silent, [], silent.join('、'));
   });
 
-  test('會翻旗標的里程碑，good 與 bad 都要說出來', async () => {
+  test('會翻旗標的里程碑，good 與 bad 的結算句都要寫「解鎖」', async () => {
     /*
      * checkMilestones 的 `if (milestone.flag) state[milestone.flag] = true` 不分好壞無條件執行。
      * 只有 good 那條寫「並解鎖……」的話，走到壞結局的玩家會在接下來幾十季

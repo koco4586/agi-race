@@ -38,7 +38,7 @@ async function draw(check, state) {
   return T.capEnd(null);
 }
 
-describe('解說頁跟它講的那個行動同一季出現', () => {
+describe('解說頁跟它寫的那個行動同一季出現', () => {
   for (const [name, , check, , actId] of PAGES) {
     test(`${name}：頁面的門檻跟選單的 unlock 是同一條`, async () => {
       const act = ACTIONS.find((a) => a.id === actId);

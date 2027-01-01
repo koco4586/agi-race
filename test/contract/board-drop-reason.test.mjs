@@ -78,7 +78,7 @@ test('董事會從選單那一刻掉不到 6 點不說原因，掉 6 到 10 點�
   assert.deepEqual(boardRows(edge).map((one) => one.why), ['cap'], '掉 6 到 10 之間沒有印能力那一格');
 });
 
-test('董事會那一句說的是這一季掉得最多的那一種原因，恰好一句', async () => {
+test('董事會那一句寫的是這一季掉得最多的那一種原因，恰好一句', async () => {
   for (const [over, want] of PROBES) {
     const state = await quarter(over);
     const where = JSON.stringify(over);
@@ -102,7 +102,7 @@ test('自己扣得最多的那一季，董事會那一句填那件事的短名�
   }
 });
 
-test('別的行動自己扣得最多的那一季，董事會那一句不說：它的結算句已經印了帳', async () => {
+test('別的行動自己扣得最多的那一季，董事會那一句不印：它的結算句已經印了帳', async () => {
   assert.deepEqual(boardRows(await quarter({ menu: 72, act: 'appeal' })), [], '別的行動（公開呼籲）自己扣得最多的那一季也印了');
   /* {行動} 填的不是那四件的短名時 boardRows 讀不出來：照八句的樣子比，{行動} 那一段填什麼都算 */
   const said = (await quarter({ menu: 72, act: 'appeal' })).log.map((row) => strip(row).trim()).filter((text) => ALL_SHAPES
@@ -110,7 +110,7 @@ test('別的行動自己扣得最多的那一季，董事會那一句不說：�
   assert.deepEqual(said, [], '別的行動（公開呼籲）自己扣得最多的那一季，董事會那一句一句都不該說，實際說了：' + said.join(' / '));
 });
 
-test('董事會那一句同一種原因兩版輪著說，一串季裡沒有一句連兩次一樣', async () => {
+test('董事會那一句同一種原因兩版輪著印，一串季裡沒有一句連兩次一樣', async () => {
   for (const why of ['self', 'lead', 'cap', 'rev']) {
     assert.ok(Array.isArray(BOARD_WHY[why]) && BOARD_WHY[why].length === 2, why + ' 那一格不是兩版');
     assert.notEqual(BOARD_WHY[why][0], BOARD_WHY[why][1], why + ' 那一格兩版一樣（罐頭句子）');
@@ -146,7 +146,7 @@ test('董事會那一句同一種原因兩版輪著說，一串季裡沒有一�
   assert.equal(off.length, 0, report('每一種原因沒有自己輪著說（哪一季、哪一種、第幾次）', off));
 });
 
-test('董事會那一句說不說，之後的亂數與整份狀態都一樣', async () => {
+test('董事會那一句印不印，之後的亂數與整份狀態都一樣', async () => {
   /* 同一季拿掉 boardAtMenu（只算 settleBoard 那一筆，掉不到門檻）；比的是整份 state，拿掉只給畫面用的 log、news、
      那一句自己的計數 boardSaid，與兩季本來就不一樣的 boardAtMenu */
   const bare = (one) => {

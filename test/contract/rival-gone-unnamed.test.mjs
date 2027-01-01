@@ -76,7 +76,7 @@ async function pressed(one, gone) {
 /* 兩家都在時該寫過名字的五項 */
 const NAMING = ['align', 'hire', 'lobby', 'treaty', 'espionage'];
 
-test('每一項行動：解散的對手不再出現在結算句裡，留下的那一家照樣點名', async () => {
+test('每一項行動：結算句不寫解散的對手的名字，照樣寫留下的那一家的名字', async () => {
   const bad = [];
   const named = new Set();
   for (const one of ACTIONS) {

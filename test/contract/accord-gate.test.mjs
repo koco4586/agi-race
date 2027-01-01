@@ -194,7 +194,7 @@ async function stallSeed(key, over, dawnCap) {
   return seed;
 }
 
-describe('推動共管停滯那一季：情境句下面一行說卡在哪一樣', () => {
+describe('推動共管停滯那一季：情境句下面一行印出卡在哪一樣', () => {
   test('R5 四項各自除以上限、離上限最遠的那一項印它那一格：四種局與兩項都不夠的局各印各的', async () => {
     assert.deepEqual(STALL_WHY.map((one) => one.key), ['cred', 'parity', 'reg', 'stage'], 'STALL_WHY 的四格不是成功率那四項的順序');
     await tagged(async () => {

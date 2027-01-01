@@ -54,7 +54,7 @@ function renderPoints() {
   return pts;
 }
 
-describe('渲染層自己吃得下函式 body', () => {
+describe('body 寫成函式，渲染層也畫得出來', () => {
   test('eventLines：陣列與函式走同一條路', () => {
     const base = { kicker: '測試', title: '標題', color: C.reset };
     const state = { turn: 7 };

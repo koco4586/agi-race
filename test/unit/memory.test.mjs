@@ -61,7 +61,7 @@ describe('says：說明隨能力改寫', () => {
       '側寫命中之後層還要回得來 —— 計數器只增不減，覆蓋等於永久關掉高層');
   });
 
-  test('同一季同一條梯子，問幾次都同一個答案', () => {
+  test('同一季同一條梯子，呼叫幾次都回傳同一段字', () => {
     /* 選單重畫、--audit、--preview 與契約測試各自還會再呼叫一次。
        抽用的是 (梯子, turn) 的雜湊，不是 chance() —— 碰亂數流的話種子會位移。 */
     const fn = says(tiers, [['cover', 6, ['你掩蓋過', '這一次也一樣']]]);
@@ -119,7 +119,7 @@ describe('選擇與計數', () => {
     assert.equal(chose(st(), 'never_happened'), -1);
   });
 
-  test('選過就記得選了第幾個', () => {
+  test('選過就存下選了第幾個', () => {
     const state = st({ chose: { quirk: 2 } });
     assert.equal(chose(state, 'quirk'), 2);
     assert.ok(didChoose(state, 'quirk', 2));
@@ -149,7 +149,7 @@ describe('選擇與計數', () => {
   });
 });
 
-describe('echo：條件成立才吐出那幾行', () => {
+describe('echo：條件成立才回傳那幾行', () => {
   test('條件成立就回傳全部行', () => {
     assert.deepEqual(echo(st(), true, '甲', '乙'), ['甲', '乙']);
   });
@@ -165,7 +165,7 @@ describe('echo：條件成立才吐出那幾行', () => {
 });
 
 describe('marksOf：從選項的效果反推它屬於哪一類', () => {
-  test('看得懂掩蓋型的選項', () => {
+  test('讀得出掩蓋型的選項', () => {
     const marks = marksOf({ fx: (state) => { state.coverups = (state.coverups || 0) + 1; } });
     assert.ok(Array.isArray(marks));
   });

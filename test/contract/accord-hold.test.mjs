@@ -62,7 +62,7 @@ test('H1 談判守住桌子的那一支推 +3，talkRivalIn 的「拒絕」照�
   assert.equal(await moved(find('talkRivalIn').opts[0]), 0, 'talkRivalIn 的「拒絕」動了進度');
 });
 
-test('H2 進度 96 以上，有加分的選項先說推不動（talkPage 那一頁與 talkEvent 畫的選單）', async () => {
+test('H2 進度 96 以上，有加分的選項先寫推不動（talkPage 那一頁與 talkEvent 畫的選單）', async () => {
   const { mark, stuck } = HOLD_HINT;
   assert.ok(mark && stuck && mark !== stuck && !stuck.includes(PUSHING), 'HOLD_HINT 的兩格是空的、一樣，或推不動那一句還帶加號');
   const tail = (hint) => hint.slice(hint.indexOf(' · '));

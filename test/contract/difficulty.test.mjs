@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
  * 三個都沒有留副本，所以 state.diff 沒了就真的查不回來 —— 同樣的終局估值，在
  * 「穩健起步」和「最後六年」底下意思完全不同，少了它結局那一頁讀不出差別。
  *
- * 這裡守四件事：state.diff 存得回 DIFFS 的那一筆、結局頁讀得出來、--sim 分得開、
+ * 這裡檢查四件事：state.diff 存得回 DIFFS 的那一筆、結局頁讀得出來、--sim 分得開、
  * 開局選單上四句說明各是那個難度的顏色（穩健亮綠、標準終端預設、軍備亮黃、最後六年亮紅），這四個顏色是設計定的。
  */
 
@@ -88,8 +88,8 @@ describe('這一局玩的是哪個難度', () => {
 
   test('難度那一行在最窄的終端下也不超寬', async () => {
     /*
-     * screenW 的下限是 44。這一條只盯難度那一行；整頁與傳奇銘牌不超寬
-     * 由 ending-layout.test.mjs 守。
+     * screenW 的下限是 44。這一條只檢查難度那一行；整頁與傳奇銘牌不超寬
+     * 由 ending-layout.test.mjs 檢查。
      */
     const over = [];
     for (const cols of [46, 62, 74, 98]) {

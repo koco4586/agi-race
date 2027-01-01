@@ -2,10 +2,10 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 /*
- * wrap() 認得色碼這件事，要先證明它對現有的呼叫端是 no-op。
+ * wrap() 處理色碼這件事，要先證明它對現有的呼叫端是 no-op。
  *
  * 逐字累加寬度（displayWidth(cur + ch)）決定斷點的那種折行會在色碼上壞掉：
- * displayWidth() 只認得**完整的** SGR 序列，走到序列中間（只看到 ESC [ 9）
+ * displayWidth() 只比對得到**完整的** SGR 序列，走到序列中間（只看到 ESC [ 9）
  * 那幾個位元組會被當成可見寬度，而且可能剛好在那裡斷行 —— 序列被切成兩行，
  * 終端把 0m 當文字印出來。就算沒切中，顏色也不會帶到下一行。
  *
@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
  *   1. 把前提本身斷言起來（哪天有人在內文裡寫 C.Red，這裡會先紅）
  *   2. 把六個內容池的每一段敘事，在十個寬度下跟 WRAP_LEGACY 逐位元組比對
  *
- * WRAP_LEGACY 是逐字累加那一種的參考抄本，寫在下面：它只抄斷行邏輯，跟 util.mjs 的 wrapPlain 逐字相同 ——
+ * WRAP_LEGACY 是逐字累加那一種的參考抄本，寫在下面：它只寫斷行邏輯，跟 util.mjs 的 wrapPlain 逐字相同 ——
  * 折法改了（例如禁則往前退的時候不切開英數），兩邊同一刀改。displayWidth / NO_LINE_START
  * 都是從 util.mjs import 進來的。比的是抽色碼、插回色碼那一層有沒有動到斷點，不是常數。
  */
@@ -34,7 +34,7 @@ const { LEGENDS } = await import('../../src/legends/legends.mjs');
 const { MILESTONES } = await import('../../src/milestones.mjs');
 const { COMPANY_BY_KEY, DIFFS, newGame } = await import('../../src/state.mjs');
 
-/** 不認色碼的 wrap()：斷行邏輯照抄 util.mjs 的 wrapPlain，一字不改。 */
+/** 不處理色碼的 wrap()：斷行邏輯跟 util.mjs 的 wrapPlain 一字不差。 */
 function WRAP_LEGACY(text, width) {
   const chars = Array.from(String(text));
   const lines = [];

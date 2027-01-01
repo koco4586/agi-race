@@ -17,7 +17,7 @@ const { STAGES } = await import('../../src/core/tables.mjs');
 const { statureOf } = await import('../../src/opinion.mjs');
 const { newGame, COMPANIES, DIFFS } = await import('../../src/state.mjs');
 
-/** checkStage 的判定規則，抄同一條 —— 測的是玩家真的會落在哪一階。 */
+/** checkStage 的判定規則，照同一條另寫一份 —— 測的是玩家真的會落在哪一階。 */
 const stageOf = (v) => {
   let st = 0;
   for (let i = 0; i < STAGES.length; i++) if (v >= STAGES[i].at) st = i;

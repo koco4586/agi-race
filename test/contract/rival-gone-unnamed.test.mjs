@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import { makeState } from '../helpers.mjs';
 
 /*
- * 解散的對手，結算句不再點名。
+ * 解散的對手，結算句不再寫它的名字。
  *
  * 為什麼：那一家已經不在了，對齊研究或遊說的結算句還寫它「正在做什麼」，讀起來像沒人注意到它解散。
- * 擋的只有那一句：那一池照樣一次印一句、亂數抽的次數不變。
+ * 不印的只有那一句：那一池照樣一次印一句、亂數抽的次數不變。
  *
  * 規矩「結算句不寫解散的對手的名字」：這一支是家，整支都檢查它。
  *
- *   每一項行動  Heliacal、Antecessor 任一家或兩家解散，按 60 次，結算句不點名解散的那一家；兩家都在時只點名其中
- *              一家的那幾項，另一家解散的局照樣點名留下的那一家。該走到的：兩家都在時，對齊研究、招募研究員、遊說、
- *              推動業界安全協定、取得對手的技術情報這五項都點名過
+ *   每一項行動  Heliacal、Antecessor 任一家或兩家解散，按 60 次，結算句不寫解散的那一家的名字；兩家都在時只寫其中
+ *              一家名字的那幾項，另一家解散的局照樣寫留下的那一家的名字。該走到的：兩家都在時，對齊研究、招募研究員、遊說、
+ *              推動業界安全協定、取得對手的技術情報這五項都寫過名字
  *   對齊研究    有對手解散的局，印的句數與亂數次數不變
  *   遊說        Heliacal 解散的局，亂數次數不變
  *
@@ -73,7 +73,7 @@ async function pressed(one, gone) {
   try { for (let k = 0; k < 60; k++) await runOnce(one, state); } finally { unseedRng(); T.capEnd(null); }
   return state.log.map((line) => strip(String(line)));
 }
-/* 兩家都在時該點名過的五項 */
+/* 兩家都在時該寫過名字的五項 */
 const NAMING = ['align', 'hire', 'lobby', 'treaty', 'espionage'];
 
 test('每一項行動：解散的對手不再出現在結算句裡，留下的那一家照樣點名', async () => {
@@ -88,7 +88,7 @@ test('每一項行動：解散的對手不再出現在結算句裡，留下的�
         const leak = log.filter((line) => line.includes(NAMES[key]));
         if (leak.length) bad.push('「' + one.label + '」' + nameOf(gone) + ' 解散的局：結算句點名了 ' + NAMES[key] + ' ' + leak.length + ' 次，第一句：' + leak[0].trim());
       }
-      /* 只有一家解散：兩家都在時只點名留下那一家的句子，這一局照樣出現 */
+      /* 只有一家解散：兩家都在時只寫留下那一家名字的句子，這一局照樣出現 */
       if (gone.length !== 1) continue;
       const kept = Object.keys(NAMES).find((key) => key !== gone[0]);
       const alone = both.some((line) => line.includes(NAMES[kept]) && !line.includes(NAMES[gone[0]]));

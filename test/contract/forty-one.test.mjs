@@ -110,7 +110,7 @@ function literalsOf(src) {
 const LITERALS = Object.create(null);
 for (const rel of srcFiles()) LITERALS[rel] = literalsOf(fs.readFileSync(path.join(SRC_DIR, rel), 'utf8'));
 
-/* 一個檔裡照正規式抓到的每一個數 */
+/* 一個檔裡照正規式讀到的每一個數 */
 const numbersIn = (rel, pattern) => (LITERALS[rel] || []).flatMap(({ text }) => [...text.matchAll(pattern)].map((m) => numberOf(m[1])));
 
 const { FLAVOR, PACK1_ORIGIN_WORDS } = await import('../../src/events/event-pack-1.mjs');

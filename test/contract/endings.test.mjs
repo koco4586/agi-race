@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { enableAuto, makeState } from '../helpers.mjs';
 
 /*
- * 結局判定 checkEnd（endings.mjs）的形狀。守的是階梯、順序與季數，不是門檻的數字。
+ * 結局判定 checkEnd（endings.mjs）的形狀。檢查的是階梯、順序與季數，不是門檻的數字。
  *
  *   抵達 AGI 之後的四階  就緒度由高到低依序是 ALIGNED → NARROW → UNEASY → DOOM_SELF。
  *                        同一個安全債，就緒度越低階越低；同一個就緒度，安全債越高階越低；
@@ -45,7 +45,7 @@ const steps = (ranks) => ranks.filter((rank, at) => at === 0 || rank !== ranks[a
 /** 自己剛好抵達 AGI 的狀態；就緒度是 pct / 100，其餘的結局條件都不成立 */
 const arrived = (pct, debt) => makeState({ cap: AGI, align: AGI * pct / 100, debt });
 
-/** 同一個狀態改就緒度與安全債再問一次（抵達那一段在任何計數器之前就回傳，重用不會累加） */
+/** 同一個狀態改就緒度與安全債，再呼叫 checkEnd 一次（抵達那一段在任何計數器之前就回傳，重用不會累加） */
 function askAt(state, pct, debt) {
   state.align = AGI * pct / 100;
   state.debt = debt;
@@ -206,7 +206,7 @@ describe('全球暫停：一季一季數', () => {
     state.freezeCount = 0;
     return state;
   };
-  /** 一直問到有結局為止，回傳問了幾季；問到上限都沒有就是 Infinity */
+  /** 一季呼叫一次 checkEnd，到有結局為止，回傳是第幾季；到上限都沒有就是 Infinity */
   const quartersToFreeze = (state, max = 200) => {
     for (let quarter = 1; quarter <= max; quarter++) {
       const end = checkEnd(state);
@@ -313,10 +313,10 @@ describe('破產：錢低於一次訓練費的負值，連兩季', () => {
     };
 
     /*
-     * 兩邊都擋：線下一點點（起點一倍半，結算後在一倍到兩倍之間）推警告、記一筆；
+     * 兩邊都檢查：線下一點點（起點一倍半，結算後在一倍到兩倍之間）推警告、記一筆；
      * 線上一點點（起點四分之三倍，結算後在 0 到一倍之間）不推、不記 —— 錢還是負的，
      * 季末有走到判斷警告的那一行。警告或結局的線往外移過線下那一格、或往裡移過線上那一格，
-     * 都有一份紅。小額負債那一份守的是欠一點點不算。
+     * 都有一份紅。小額負債那一份檢查的是欠一點點不算。
      */
     const below = await settle((tc) => -tc * 1.5);
     assert.ok(below.money < -trainCost(below) && below.money > -trainCost(below) * 2,

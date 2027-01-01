@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fixTerm, makeState, report } from '../helpers.mjs';
 
 /*
- * 共管談判那六則：守住桌子的那一支也走一步；進度到了推不動的地方，有加分的選項先說推不動。
+ * 共管談判那六則：守住桌子的那一支也走一步；進度到了推不動的地方，有加分的選項先寫推不動。
  *
  * 為什麼：談判選項的加分走 nudgeAccord，它推到 96 就停（推到 100 的那一下留給行動）。進度已經到 96，提示還印推得動的
  * 記號，選下去卻一分都不動，提示就跟結算對不上。
@@ -14,11 +14,11 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
  *   H2  提示（talkPage，talkEvent 交給 choiceEvent 的那一頁），每一則談判都量：進度 < 96 照原樣，守住那一支帶
  *       HOLD_HINT.mark；≥ 96 有加分的每一支都換成 HOLD_HINT.stuck、不印推得動的記號、代價記號照接，沒有加分的原樣。
  *       talkEvent 畫出來的選單照這一刻的進度：必出的那一則與抽籤抽到的其餘五則各畫一次。
- *       hold 與 push 掛錯了地方也是這一條紅（沒加分的被換了、有加分的沒換）。紅的時候講是 talkPage 那一頁還是 talkEvent 畫的選單
+ *       hold 與 push 掛錯了地方也是這一條紅（沒加分的被換了、有加分的沒換）。紅的時候印出是 talkPage 那一頁還是 talkEvent 畫的選單
  *   H3  提示整行 ≤ 45 欄；46 欄的選單每一列 ≤ 46；98 欄整句不截
  *
- * 六則談判裡守住桌子的那一支，提示逐字等於快照，由 picked-words.test.mjs 的 PW1 守；
- * 推不動時換上的 HOLD_HINT.stuck 不逐字守是設計定的。這一檔守的是效果（H1）、閘（H2）與寬度（H3）。
+ * 六則談判裡守住桌子的那一支，提示逐字等於快照，由 picked-words.test.mjs 的 PW1 檢查；
+ * 推不動時換上的 HOLD_HINT.stuck 不逐字檢查是設計定的。這一檔檢查的是效果（H1）、閘（H2）與寬度（H3）。
  * 檔頂固定 100 × 60；H3 量 46、98 欄時暫時換 COLS、量完換回。talkEvent 的選單從外面按鍵、收畫面。
  */
 

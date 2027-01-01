@@ -17,7 +17,7 @@ import { enableAuto, fixTerm, makeState } from '../helpers.mjs';
  *   D3  開源那一格的維也納第一項說明讀 censusFirst／censusList（第二行接通用版同一個句尾）；這一格那張表普查那幾鍵
  *       逐字是下面 HZ_FIRST、HZ_LIST、HZ_PAGE 寫死的五句（說明兩句、第一項結果頁三句）；
  *       表上另外只有 ignition 那一則的 siteLine、ignitionTl，D3 只核這兩鍵在、是字串
- *       （origin-words 守這兩鍵的讀法與形狀，不守字面）；其餘三格讀自己的表、查不到讀通用版；
+ *       （origin-words 檢查這兩鍵的讀法與形狀，不檢查字面）；其餘三格讀自己的表、查不到讀通用版；
  *       那幾句搬出內文，抉擇頁的內文不再有
  *   VX  疫苗那封信：兩項；第一項的施加等於原本那一支（同一顆種子，state 與之後的亂數逐位元相同）；第一項的結果頁
  *       印抽屜那一句、第二項不印；回信那一段回聲搬出內文、只在第二項的結果頁（「唯一一家」不再出現）；

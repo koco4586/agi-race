@@ -1,10 +1,10 @@
 /*
  * 公信力：公式與「印給玩家看的那句話」之間的契約。
  *
- * 公式裡扣最兇的是事故（一次 −4，實測一場中位七次）。說明少講這一項，壞法會
- * 很安靜：玩家看著一個每季往下掉的數字，而畫面上沒有任何一個字告訴他那是為什麼。
+ * 公式裡扣最兇的是事故（一次 −4，實測一場中位七次）。說明少寫這一項，壞法會
+ * 很安靜：玩家看著一個每季往下掉的數字，而畫面上沒有任何一個字寫那是為什麼。
  *
- * 所以這裡不逐字比對文案 —— 比對的是「公式讀了什麼」跟「說明講了什麼」有沒有
+ * 所以這裡不逐字比對文案 —— 比對的是「公式讀了什麼」跟「說明寫了什麼」有沒有
  * 對上。公式長出新的一項而沒人去改字，這條就會紅。
  *
  * 公式本身三種事故各扣多少（作者定的數）也在這裡：說明印的扣分要對得上的，就是這幾個數。
@@ -33,7 +33,7 @@ const { visibleActions } = await import('../../src/actions.mjs');
 /* 量的是玩家真正看到的那一件事：這一項有沒有出現在季度選單上 */
 const onMenu = (state) => visibleActions(state).includes(ACTION_ACCORD);
 
-/* 公式裡的每一個狀態欄位，對應到說明裡非講不可的那個詞。 */
+/* 公式裡的每一個狀態欄位，對應到說明裡非寫不可的那個詞。 */
 const WORD = {
   trust: '信任',
   align: '對齊',
@@ -121,7 +121,7 @@ describe('說明要講到公式真的在讀的東西', () => {
 
 describe('公式裡三種事故各扣多少（作者定的數）', () => {
   test('里程碑帶來的事故一件扣 3、沒公開的扣 4、公開過的扣 1.5，整條式子照這幾個數算', async () => {
-    /* 三種事故都至少一件、掩蓋一次，算出來落在 0～100 中段：式子的每一項都量得到，clamp 吃不掉 */
+    /* 三種事故都至少一件、掩蓋一次，算出來落在 0～100 中段：式子的每一項都量得到，不會被 clamp 截掉 */
     const state = await makeState({ trust: 55, align: 40, incidents: 6, openReports: 2, msIncidents: 1, coverups: 1 });
     const ms = state.msIncidents;
     const want = Math.min(100, Math.max(0, state.trust * 0.6 + state.align * 0.5
@@ -129,7 +129,7 @@ describe('公式裡三種事故各扣多少（作者定的數）', () => {
       - Math.min(state.incidents, state.openReports) * 1.5 - ms * 3 - state.coverups * 6));
     assert.ok(Math.abs(credibility(state) - want) < 1e-9, '公信力 ' + credibility(state) + '，照這一條測試裡的式子該是 ' + want);
 
-    /* 邊際扣分：探針留在 0～100 中段，clamp 吃不掉差 */
+    /* 邊際扣分：探針留在 0～100 中段，差不會被 clamp 截掉 */
     const probe = await makeState({ trust: 70, align: 60, incidents: 4, openReports: 1, msIncidents: 1, coverups: 0 });
     const at = (over) => credibility({ ...probe, ...over });
     assert.equal(at({}) - at({ incidents: 5, msIncidents: 2 }), 3, '多一件里程碑的事故要扣 3');
@@ -165,9 +165,9 @@ describe('誠實要打得開那扇門', () => {
   /*
    * 公信力低於 38，「推動全球共管協議」會整個從選單上消失（accord.mjs 的 unlock）。
    * 七次事故全部公開的玩家必須推得動，不然遊戲一邊發獎勵給他公開，
-   * 一邊用同一批事故把他擋在門外。
-   * 兩條都先問那一項自己的 unlock（公信力夠不夠，這兩條守的就是這一件），再看選單：選單照 unlock 篩是
-   * 行動選單自己的規矩，那一步壞了，紅的第一行講的是前提沒成立，不是公信力。
+   * 一邊因為同一批事故把這一項從選單上拿掉。
+   * 兩條都先呼叫那一項自己的 unlock（公信力夠不夠，這兩條檢查的就是這一件），再看選單：選單照 unlock 篩是
+   * 行動選單自己的規矩，那一步壞了，紅的第一行寫的是前提沒成立，不是公信力。
    */
   const player = { trust: 62, align: 55, incidents: 7, accord: 40 };
 

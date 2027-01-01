@@ -8,12 +8,12 @@ import { fixTerm, makeState } from '../helpers.mjs';
  *   P1  state.acts.deploy 是 0 的局，行動選單上推出產品的說明在 L1～L9 每一級都是沒推過那一層
  *       （tag.ladders.never：九級同兩行、不是能力梯子的任何一層，側寫的次數夠了也一樣）；按過一次就回能力梯子
  *       （等於 tag.ladders.general、九級至少六種）；對照表讀得到這一項的每一層（tag.tiers 是兩條的聯集）。
- *       early_client 的標題兩支，與 L1 里程碑、實習生那一則的另兩處字，逐字等於這一條寫死的四句；逐字守這四句是設計定的
- *   P2  儀表板營收那一欄印 REV_LABEL 接數字，數字跟著名字走：名字講平均的印 revQ（最近四季的平均），
- *       否則印 revQ 乘四（近四季合計；估值不讀 revQ，讀授權收入的平均 licQ，在 valuation-license.test 守）；
+ *       early_client 的標題兩支，與 L1 里程碑、實習生那一則的另兩處字，逐字等於這一條寫死的四句；逐字檢查這四句是設計定的
+ *   P2  儀表板營收那一欄印 REV_LABEL 接數字，數字跟著名字走：名字寫平均的印 revQ（最近四季的平均），
+ *       否則印 revQ 乘四（近四季合計；估值不讀 revQ，讀授權收入的平均 licQ，在 valuation-license.test 檢查）；
  *       「年化營收」不在任何一行；98 欄那一行不截，46 欄（整行本來就從尾巴截）營收那一欄的名字與數字完整
  *
- * 沒推過那兩行與欄名逐字等於快照，由 picked-words.test.mjs 的 PW1 守；這一檔守畫面讀的就是那一層與那一個常數。
+ * 沒推過那兩行與欄名逐字等於快照，由 picked-words.test.mjs 的 PW1 檢查；這一檔檢查畫面讀的就是那一層與那一個常數。
  */
 
 const U = await import('../../src/core/util.mjs');

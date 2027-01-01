@@ -4,8 +4,8 @@
  * loop.mjs（玩家看到的）、audit.mjs（量版面的）、preview.mjs（截圖用的）
  * 畫的是同一個選單。actions.mjs 的 visibleActions() 那一行條件只要有第二份，
  * 改了其中一邊，量到的就不是玩家看到的那一個選單，而且不會有任何錯誤訊息。
- * 選單項數還會再往下傳給 menuBudget()，所以抄漏一份的代價是
- * 儀表板在某些終端高度被 paint() 從上面吃掉幾行。
+ * 選單項數還會再往下傳給 menuBudget()，所以寫漏一份的代價是
+ * 儀表板在某些終端高度被 paint() 從上面截掉幾行。
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

@@ -13,7 +13,7 @@ import { ROOT, fixTerm } from '../helpers.mjs';
  *   Z1  兩句寫的就是 TERM_SIZE 那兩個數；欄數是版面寬度到頂（screenW 96）的那一個，少一欄就窄一欄；
  *       --audit 在那個欄數一行都不超寬；列數是全開 14 項的行動選單、最滿的儀表板一行都不丟的最小值，少一列就丟一行
  *
- * 量法：寬度看 syncW 的上限與 --audit；高度看 header 的預算。--audit 沒印到超寬的行數時，紅的那一行講它停在哪裡。
+ * 量法：寬度看 syncW 的上限與 --audit；高度看 header 的預算。--audit 沒印到超寬的行數時，紅的那一行寫它停在哪裡。
  */
 
 fixTerm(100, 44);
@@ -92,7 +92,7 @@ describe('建議的終端大小', () => {
     const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL('agi-race.mjs', ROOT)), '--audit'],
       { env, maxBuffer: 1 << 24, timeout: 60000 });
     const m = U.strip(stdout).match(/超寬的行：(\d+)/);
-    /* 沒印那一行時講 --audit 停在哪裡：中途丟錯印的那一行（AUDIT ERROR 開頭、結束碼照樣 0），
+    /* 沒印那一行時，寫 --audit 停在哪裡：中途丟錯印的那一行（AUDIT ERROR 開頭、結束碼照樣 0），
        沒丟錯就是最後一行有字的 */
     const said = U.strip(stdout).split('\n').filter((line) => line.trim());
     const stop = said.find((line) => line.startsWith('AUDIT ERROR')) || said.at(-1) || '（一行字都沒印）';

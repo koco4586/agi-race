@@ -6,7 +6,7 @@ import { classify } from '../../tools/classify.mjs';
 import { SRC_DIR, enableAuto, makeState, srcFiles } from '../helpers.mjs';
 
 /*
- * 會重複的句子記得用過。
+ * 會重複的句子用過不再抽。
  *
  *   O1  pickFresh 的抽法跟 pick 一模一樣：同一顆種子第一次抽到同一個位置、只抽一下亂數；唸過的往後找，
  *       整池唸過回 undefined（reuse 就回抽到的那一句），ok 篩掉的不算
@@ -15,7 +15,7 @@ import { SRC_DIR, enableAuto, makeState, srcFiles } from '../helpers.mjs';
  *   O4  靜態：src/ 裡 pick( 的參數是只裝字串的陣列字面值，或是只裝字串的模組層常數（哪一檔宣告的都算），就紅；
  *       pickFresh 自己裡面那一次除外。掃描走 tools/classify.mjs 的骨架（字串挖空、註解拿掉）
  *   O5  動態：100 場（種子 1～100，照 sim.mjs 的 playSeeded），每一場收 state.log、state.news（每一次換新陣列之前）
- *       與時間線，去色碼、去數字。pickFresh 念過的池子（state.lineSeen 記得到的句子）裡的一句同一局印第二次，
+ *       與時間線，去色碼、去數字。pickFresh 念過的池子（state.lineSeen 存著的句子）裡的一句同一局印第二次，
  *       那一池在兩次之間要整池念過一輪（cycle 清掉那一池的旗標）；週期句（derive.mjs 的 PERIODIC：池子上的
  *       periodic，與居民抗議那一句的登記）跳過。固定句與各自有記法的池子（對手動態、氛圍新聞、公眾輿論）不在這一條。
  *       「兩次之間」照真正的先後判：每一句推進 state.log／state.news 那一刻、與 state.lineSeen 裡那一池被清掉的那一刻
@@ -390,7 +390,7 @@ describe('O6 同一季兩家對手出事故', () => {
         state.news = [];
         state.lineSeen = Object.create(null);
         /*
-         * 那一池只剩一句沒念：其餘幾句交給 pickFresh 自己念過（at 指那一句、ok 只認那一句，不抽亂數），
+         * 那一池只剩一句沒念：其餘幾句交給 pickFresh 自己念過（at 指那一句、ok 只對那一句成立，不抽亂數），
          * 念過怎麼記是 pickFresh 的事，這裡不寫它的鍵。這一季第一則一定是剩下那一句，第二則起整池清掉重來
          */
         RIVAL_INCIDENTS.forEach((line, i) => {

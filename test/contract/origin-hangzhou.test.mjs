@@ -4,7 +4,7 @@ import { fixTerm, makeState } from '../helpers.mjs';
 
 /*
  * 開源那一家（COMPANIES 第 0 格，key hangzhou）：這一格帶什麼、閘掉什麼，另外三格照舊（出口管制台北也灰掉，
- * 那兩條的「另外三格」只算車庫與國防部；台北那一格由 origin-gates.test.mjs 的 G16、G17 守）。
+ * 那兩條的「另外三格」只算車庫與國防部；台北那一格由 origin-gates.test.mjs 的 G16、G17 檢查）。
  *
  *   開局那一格      fx：算力 −2、人才 +8、信任 +5、錢 −18
  *   開源提案        openSourcePage：完整開源以外三項是灰項，說明是 OS_BARRED 那一行（一行、不超寬）；
@@ -14,7 +14,7 @@ import { fixTerm, makeState } from '../helpers.mjs';
  *   曙光第一份簡報  效果行不印閘掉的出口管制
  *   規則頁          不按開局換：這一格跟另外三格同一頁；連標題畫面那一份，都不提星際之門
  *   兩位傳奇        Asante（自己的算力 40）與 Halvorsen（完整開源選過兩次）在這一格讀 alt 的條件、標題、內文、錯過的理由；
- *                   考據行 alt 帶了就讀 alt 的（Asante），沒帶照原本；Halvorsen 錯過的理由不說這一局沒有第二次
+ *                   考據行 alt 帶了就讀 alt 的（Asante），沒帶照原本；Halvorsen 錯過的理由不寫這一局沒有第二次
  *                   （完整開源一次、學術機構一次的局她也不來，那種局放過兩次）
  *   共用事件        weights_petition 第 2、3 項與 oss_catchup、open_weights_hearing 第 3 項是灰項；
  *                   一頁全部灰時只解開因為錢不夠而灰的
@@ -415,7 +415,7 @@ describe('曙光第一份簡報', () => {
 describe('規則頁', () => {
   const rulesText = async (state) => (await draw(() => rulesScreen(state))).join('\n');
 
-  /* 這一頁不按開局換；星際之門有自己的頁，在它出現時講，這一頁一份都不提 */
+  /* 這一頁不按開局換；星際之門有自己的頁，在它出現時印，這一頁一份都不提 */
   test('N6 四個開局同一頁（同一個中局狀態畫出來逐字相同）；五份（含標題畫面，state 是 null）都不含星際之門', async () => {
     const hz = await rulesText(await mid(HZ));
     const all = [['state 是 null', await rulesText(null)], [HZ, hz]];
@@ -526,7 +526,7 @@ describe('兩位傳奇', () => {
     assert.equal(park, '園區的每一個環節都被重新設計過一次', '有園區時 Asante 的效果第二行不是原本那一句');
   });
 
-  /* 完整開源一次、學術機構一次的局她也不來（第一條）：那種局放過兩次，錯過的理由不能說這一局沒有第二次 */
+  /* 完整開源一次、學術機構一次的局她也不來（第一條）：那種局放過兩次，錯過的理由不能寫這一局沒有第二次 */
   test('N8 這一格 Halvorsen 錯過的理由不說這一局沒有第二次', async () => {
     assert.equal(typeof HALVORSEN.alt[HZ].miss, 'string', 'Halvorsen 這一格沒有錯過的理由');
     const miss = missOf(await mid(HZ), HALVORSEN);

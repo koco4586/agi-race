@@ -4,14 +4,14 @@
  * minorEvent 與 chainEvent 照 events.mjs 的 inPool 濾池：這一場沒演過、when 成立、能力還沒到 until。
  *
  *   when    內文預設了一個世界狀態；金框把那個狀態改掉之後，那一則不再進池。
- *           datacenter_town 讀 ignition：小鎮那一則講的是園區吃郡裡電網的電，
+ *           datacenter_town 讀 ignition：小鎮那一則寫的是園區用郡裡電網的電，
  *           融合電廠併網的金框演過之後，園區有自己的電源，那一頁講不通
  *   until   能力的上限，掛在小公司規模的故事上：能力到了那個數字的那一季起不進池。
  *           掛的名單與門檻釘在 GATE、UNTIL；同一批手挑、沒掛的八則在 KEEP，照 when 出。
  *           名單或門檻要動，先量閘之後每一則在 900 場裡還出現幾次：窗口窄的掛上去會讀不到
  *
  * 抽籤那一條跑真的 minorEvent／chainEvent（無人值守、固定種子）：池子裡只留一則，
- * 看它在能力 until − 1 抽得到、到 until 抽不到 —— 守的是兩個池子真的讀 inPool，不只是 inPool 自己對。
+ * 看它在能力 until − 1 抽得到、到 until 抽不到 —— 檢查的是兩個池子真的讀 inPool，不只是 inPool 自己對。
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

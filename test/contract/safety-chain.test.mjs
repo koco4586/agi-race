@@ -12,7 +12,7 @@ import { enableAuto, makeState } from '../helpers.mjs';
  *   一次一階      點數一次跨過好幾階，這一次也只走一階
  *   有盡頭        走完最後一階，點數再多也不再動 safetyTech
  *
- * 門檻不抄 SAFETY_CHAIN：檔案載入時對每一階用 mend 從 0 一點一點加，量出剛好走得動的那個數，
+ * 門檻不照 SAFETY_CHAIN 另寫一份：檔案載入時對每一階用 mend 從 0 一點一點加，量出剛好走得動的那個數，
  * 走不動就是鏈尾。「停在第幾階」用 makeState({ safetyTech: lv }) 設。
  * 走階那一頁的 eventScreen 在無人值守下是空操作，所以 enableAuto() 要在任何模組載入之前。
  */

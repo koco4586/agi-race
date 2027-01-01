@@ -5,7 +5,7 @@ import { fixTerm, makeState } from '../helpers.mjs';
 /*
  * 查看資訊的「對手」那一頁（rivals.mjs 的 rivalPages / rivalScreen）與它印的四家 motto（state.mjs 的 newRivals）。
  *
- * 守的是：
+ * 檢查的是：
  *   motto 每家兩行、每行不超過 46 欄；
  *   44 與 96 欄沒有一行超寬；96 欄 motto 照原樣兩行，44 欄兩句接成一段再折行，都不截斷；
  *   等級的字、「已解散」都只出在對的那一家；
@@ -14,7 +14,7 @@ import { fixTerm, makeState } from '../helpers.mjs';
  *   兩種的八句都在門檻兩側切換（Antecessor 帶表，另外三家印通用表）；長明的 care 在最高那一檔、落差 ≥ 5 時
  *   care 那一句印 CM_DEEP_LINE（探針的長明落差 12）；
  *   RIVAL_WORDS 的每一張表只有 agg、care 兩欄、各四句字串，鍵是四家的 key；
- *   步調（agg）那一句先除掉這一局難度的係數再分檔（講的是這一家跑多快、不是這一局多難）：四個開局 × 四個難度的開局，同一家印同一句，
+ *   步調（agg）那一句先除掉這一局難度的係數再分檔（寫的是這一家跑多快、不是這一局多難）：四個開局 × 四個難度的開局，同一家印同一句，
  *   Heliacal「全速跑」、長明「跑得比大多數人快」、Antecessor「腳步穩」、Signatory「跟得上」（state.mjs 的 newRivals 給的起始值）；
  *   局中除掉難度之後同一個步調，四個難度印同一句；審慎度（care）那一句不看難度；
  *   每一張表 agg 四格 × care 四格的十六種組合，44 欄折出的行數都不多於通用表最寬的那一對；

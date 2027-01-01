@@ -197,7 +197,7 @@ describe('giftInflation 與 smallSpendInflation 跟漲但打折', () => {
     /*
      * smallSpendInflation 與 giftInflation 誰比誰慢不是原則，只是指數取值的
      * 副產物 —— 兩者各自對應完全不同的東西（小事件選項的代價 vs 一次性餽贈的
-     * 價值）。真正要守的是：兩個都得跟漲（後期內容才不會失去意義），
+     * 價值）。真正要檢查的是：兩個都得跟漲（後期內容才不會失去意義），
      * 但都得比物價慢（小事不能變成大事）。
      */
     const lo = await at(10, 20), hi = await at(90, 130);

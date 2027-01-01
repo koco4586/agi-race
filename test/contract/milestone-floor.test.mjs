@@ -7,12 +7,12 @@ import { enableAuto, makeState } from '../helpers.mjs';
  * 與壞的那一版自帶的事故記到哪裡。
  *
  *   F1 地板的值      7：作者定的數（開局第一擊 memory 那一格的好壞大約各半）；改它要改這一條，也要換平衡基準
- *   F2 管得到的格    at × 0.30 比地板小的恰好是 memory、assistant、multimodal（milestones.mjs 那一段說明寫的三格）；
+ *   F2 用到地板的格  at × 0.30 比地板小的恰好是 memory、assistant、multimodal（milestones.mjs 那一段說明寫的三格）；
  *                    這三格的落差剛好低於「地板加那一次的亂數」判好、剛好高於判壞 —— 那一行讀的是這個常數
- *   F3 管不到的格    地板管不到的第一格是 computer，照能力 × 0.30 判：落差在「能力 × 0.30 加那一次的亂數」
+ *   F3 不用地板的格  不用地板的第一格是 computer，照能力 × 0.30 判：落差在「能力 × 0.30 加那一次的亂數」
  *                    兩邊各差一點，一好一壞 —— 地板沒有把能力 × 0.30 那一半蓋掉
  *   F4 壞版的事故    壞的那一版自帶的事故（incidents 多的那一件）同時記進 state.msIncidents，openReports 不動：
- *                    那一頁沒有公開的選單可選，公信力照里程碑的權重扣（權重由 credibility-text.test.mjs 守）
+ *                    那一頁沒有公開的選單可選，公信力照里程碑的權重扣（權重由 credibility-text.test.mjs 檢查）
  *
  * 探針：只剩那一格沒過，能力等於那一格的 at、對齊等於能力減落差，風險與安全債是 0（另外兩條判壞的條件不成立）。
  * 「那一次的亂數」：同一顆種子先抽一次 randFloat(-2, 4) 讀出來，再用同一顆種子跑 checkMilestones ——

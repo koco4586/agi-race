@@ -10,7 +10,7 @@ import { enableAuto, makeState, SRC_DIR } from '../helpers.mjs';
  *   你這一側   每一項的 fx 跑在同一個探針狀態上，玩家欄位的差等於下面那張表：對齊與能力的加法先乘 gainDecay(現值)
  *              （探針沒扣過對齊效率）；長明那幾項你付的是對齊效率，不在這張表上（align-eff.test.mjs 的 AE3）；
  *              錢是基準幣值（不經 repriceRun）。
- *   對手那一側 只有點名的那一家動：agg 經 core/agg.mjs 的 pushAgg、care 經只收加法的 pushCare；Antecessor 的能力往你的上一代
+ *   對手那一側 只有跟你交易的那一家動：agg 經 core/agg.mjs 的 pushAgg、care 經只收加法的 pushCare；Antecessor 的能力往你的上一代
  *              （你的能力減 11）靠；Signatory 第三級答應送安全研究鏈的下一格（state.safetyGift，checkSafetyChain 那一次不看點數）。
  *   長明魯莽版 state.reckless 是 true 的局，第二、三級與第一次拜訪換另一組（付人、不付對齊；它跑更快、不更在乎安全）。
  *   形狀       六十項都有 hint、mark 是空陣列（不推側寫）、沒有 cost；第三級第一項的 hint 是綠字「你跟 <短名> 結盟了」接灰字。

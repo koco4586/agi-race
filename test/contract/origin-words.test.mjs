@@ -5,8 +5,8 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
 /*
  * 跟玩家在哪裡有關的字照開局換：通用版照美國寫（州、參議員、國會），開源那一格與台北各有自己那一版，
  * 寫在以開局為鍵的表裡（*_ORIGIN_WORDS 那幾張模組表、照季換的 PACK3_SEASON、選項上的 labelBy／tagBy）。
- * 車庫與國防部讀通用版是規則，不是缺格。這一支守讀法、形狀與「沒有地域字」，不守字面：
- * 通用版的原句當場畫，這一檔不抄，改通用版的字這一支不紅；作者挑定的通用版句子由 picked-words.test.mjs 逐字守。
+ * 車庫與國防部讀通用版是規則，不是缺格。這一支檢查讀法、形狀與「沒有地域字」，不檢查字面：
+ * 通用版的原句當場畫，這一檔不另寫，改通用版的字這一支不紅；作者挑定的通用版句子由 picked-words.test.mjs 逐字檢查。
  *
  * 鍵是這一支自己編的代號，CELL 寫每一個鍵讀的是哪一張表的哪一格（或哪一則事件第幾項的 labelBy／tagBy）。
  * 一個鍵畫在一處的第幾個元素，載入時把那一格換成探針字、用讀得到它的開局畫那一處找出來（POS）；
@@ -38,13 +38,13 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
  *                         考據台北讀 refBy（events.mjs 的 refOf），其餘讀通用版
  *   H10 第一段的用字      每一個 J 鍵：開源版不含代議與遊說那幾個詞、台北版不含議員、議會、郡；兩版都換了；讀不到自己那一版的
  *                         格讀通用版；J35、K24、K25 的開源版同寫「主管部門」
- *   H11 第二段不講選舉    開源那一格畫出來的那幾則（每一條回聲、選項名與說明；後續、輿論與季末新聞走遊戲自己那一支）
+ *   H11 第二段不寫選舉    開源那一格畫出來的那幾則（每一條回聲、選項名與說明；後續、輿論與季末新聞走遊戲自己那一支）
  *                         不含選舉那幾個字；台北畫這幾則，只有讀得到台北版的 J、K 鍵與 SITE 格那幾個元素跟車庫不同
  *   H12 第二段的結構與效果 那幾則開源版跟車庫比：不同的元素恰好是 K 鍵；元素數、選項數、hint 與價相同；每一項的效果在
  *                         只差 origin 的 state 上、同一顆種子跑出同一行與同一份 state（字串欄位不算，排進去的後續 id 算）；
  *                         ACCORD_SETBACK 的句數與順序不變
  *   H13 不帶陣營字        每一個開源版、台北版換過的字不含陣營那一張清單的詞
- * H4、H13 量的是畫出來的新字，前提是每一格在畫面上找得到位置（H1 守）：找不到的那幾格，兩條的第一個斷言
+ * H4、H13 量的是畫出來的新字，前提是每一格在畫面上找得到位置（H1 檢查）：找不到的那幾格，兩條的第一個斷言
  * 就紅、第一行是「前提沒成立」，不混進寬度與陣營字那一張清單。
  *   H14 台北說明池的格    業界動態台北那一組（成對、排在開源那一組前面、證明之前跟 taipeiPreProof 同一個判斷、另外三格抽不到）；
  *                         神諭那幾頁命名之前那一段（表沒有原型、鍵是開源那一格與台北、各畫在命名那一段之前、不畫別格那一段、
@@ -54,13 +54,13 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
  *                         是通用版那一句。選項上的 tagBy／labelBy 不在這一條（只有開源那一格的那幾項，台北讀通用版）
  *
  * 台北說明池那幾格（業界動態台北那一組、神諭那一段、第一份文件台北版）是台北自己寫的字，不是把原字換掉地域字：
- * 不進 H1、H4 那一套（字裡可以寫「美國」）。H2、H3、H7 守第一份文件台北版換在開源版換的位置、沒有佔位；
- * 業界動態那一處（newsOf）不算台北那一組，那一組與神諭那一段由 H14 守。自動電話台北那三句（K23～K25）也是台北自己的字，
- * 但放在換地域字的表裡，照 K 鍵走 H1～H4（H11 的選舉字只管開源那一格：台北可以寫「傳票」）。
+ * 不進 H1、H4 那一套（字裡可以寫「美國」）。H2、H3、H7 檢查第一份文件台北版換在開源版換的位置、沒有佔位；
+ * 業界動態那一處（newsOf）不算台北那一組，那一組與神諭那一段由 H14 檢查。自動電話台北那三句（K23～K25）也是台北自己的字，
+ * 但放在換地域字的表裡，照 K 鍵走 H1～H4（H11 的選舉字只檢查開源那一格：台北可以寫「傳票」）。
  *
- * 整句重寫或新加的格（HZ_OWN、TP_OWN 那幾格）H4 的寬度照那兩張的上限，不照「不寬於原字加 6 欄」（那一條守的是只換地域字的格），
+ * 整句重寫或新加的格（HZ_OWN、TP_OWN 那幾格）H4 的寬度照那兩張的上限，不照「不寬於原字加 6 欄」（那一條檢查的是只換地域字的格），
  * 其餘的規矩照舊。只有台北寫了的格（TP_NEW）通用版那一句照舊是原字；其中 HZ_TP 那幾格開源那一格也有自己那一版。
- * 園區那幾句（SITE-）每一句都畫：H1 守台北換了、H2 守車庫與國防部讀通用版，開源那一格讀到台北的字 H1 也會紅。
+ * 園區那幾句（SITE-）每一句都畫：H1 檢查台北換了、H2 檢查車庫與國防部讀通用版，開源那一格讀到台北的字 H1 也會紅。
  * 電費帳單第 3 項的說明（J16）台北也有自己那一版。九份指引讀電費帳單選第 2 項的那一行（CO-TP-2）只有台北，選第 1 項的局與
  * 另外三格讀通用版：那一則照電費帳單選第 1、2 項各畫一次。
  * H6、H8、H9、H11 要按數字鍵挑選項或收畫面，不能 enableAuto()：AUTO 下 select() 自己挑、out() 是空操作。
@@ -376,7 +376,7 @@ const onlyText = (list) => list.filter((one) => typeof one === 'string');
 /* 一頁事件畫出來的字：標題、內文每一個元素、每一項的名字與說明（optionItems，跟 choiceEvent 同一份） */
 const eventPage = (e, st) => onlyText([titleOf(e, st), ...bodyOf(e.b, st, {}),
   ...(e.opts ? optionItems(st, e).flatMap((it) => [it.label, it.tag]) : [])]);
-/* 沒有選項的一頁（eventScreen 吃的物件）畫出來的字 */
+/* 沒有選項的一頁（傳給 eventScreen 的物件）畫出來的字 */
 const infoPage = (pg, st) => onlyText([pg.kicker, pg.title, ...bodyOf(pg.body, st, {}), ...(pg.fx || [])]);
 /* 批准程序那一池（談成 win、談砸 fail）每一句抽到之後畫出來的樣子 */
 const ratify = (st, kind) => {
@@ -397,7 +397,7 @@ for (const over of [{}, { taipeiPhase: 1 }, { taipeiPhase: 2 }, { taipeiDeclined
   for (const mood of [20, 60, 90]) for (const align of [40, 90]) TP_GRID.push(await makeState({ origin: 'taipei', cap: 100, mood, align, ...over }));
 }
 const TP_NEWS = FLAVOR.filter((f) => !!f.when && TP_GRID.some((st) => f.when(st) && !f.when({ ...st, origin: 'garage' })));
-/* 業界動態每一則抽到之後畫出來的字。台北那一組不算：它是台北自己寫的字（不是換地域字），由 H14 守 */
+/* 業界動態每一則抽到之後畫出來的字。台北那一組不算：它是台北自己寫的字（不是換地域字），由 H14 檢查 */
 const newsOf = (st) => FLAVOR.filter((f) => !TP_NEWS.includes(f)).map((f) => flavorText(st, f));
 
 /*
@@ -519,7 +519,7 @@ const SITES = [
   { where: 'senator_visit', keys: ['J4', 'J5', 'J6'], kind: 'body',
     draw: (st) => eventPage(find(MINOR, 'senator_visit'), { ...st, acts: { ...st.acts, lobby: 2 } }) },
   { where: 'town_water', keys: ['J7'], kind: 'body', draw: (st) => eventPage(find(MINOR, 'town_water'), st) },
-  /* 第 3 項在開源那一格是灰項（說明是閘門那一行，origin-hangzhou 的 N9 守），只畫前兩項 */
+  /* 第 3 項在開源那一格是灰項（說明是閘門那一行，origin-hangzhou 的 N9 檢查），只畫前兩項 */
   { where: 'oss_catchup', keys: ['HC-b3', 'HC-l1', 'HC-t1', 'HC-l2', 'HC-t2'], kind: 'body',
     draw: (st) => {
       const e = find(MINOR, 'oss_catchup');
@@ -687,7 +687,7 @@ for (const site of SITES) {
  * 每一處換了哪幾個元素：[{ site, key, n, at, orig, now, kind }]，at 是那一格第 n 行在車庫那一份裡的位置，orig 是那個位置上
  * 車庫畫的字（原字），now 是 origin 那一份同一個位置的字。只算 origin 讀得到自己那一版的鍵（reads）。
  * 那一格探不到、或兩份的元素數不同，記進 blind（沒給就記進 bad）：那是換過的字在畫面上找不到位置，
- * 量的那一條的前提沒成立（換字畫在哪裡由 H1 守），不是新字本身不對。
+ * 量的那一條的前提沒成立（換字畫在哪裡由 H1 檢查），不是新字本身不對。
  */
 async function swapsOf(origin, bad, blind = bad) {
   const out = [];
@@ -846,7 +846,7 @@ describe('H3 換字的表的形狀', () => {
     ['oss_catchup 第 2 項的 labelBy', find(MINOR, 'oss_catchup').opts[1].labelBy, false],
     ['oss_catchup 第 2 項的 tagBy', find(MINOR, 'oss_catchup').opts[1].tagBy, false],
   ];
-  /* 那一格那一份的值：模組表是 { 短鍵: 字 } 的每一個值，選項表是那一行字；台北寫 SAME 的那幾格不算（讀通用版，H15 守） */
+  /* 那一格那一份的值：模組表是 { 短鍵: 字 } 的每一個值，選項表是那一行字；台北寫 SAME 的那幾格不算（讀通用版，H15 檢查） */
   const valuesOf = (one) => (one && typeof one === 'object' && !Array.isArray(one) ? Object.values(one) : [one])
     .filter((value) => value !== SAME);
 
@@ -1135,7 +1135,7 @@ describe('H6 完整開源的結算句', () => {
     }
     /*
      * 多的那一筆：拉了的那一局時間線那一項，是沒揭露的那一局那一項中間多插一段（兩份頭尾相同的部分拿掉，剩下的就是那一段；
-     * 當場畫的，這一檔不抄）
+     * 當場畫的，這一檔不另寫）
      */
     const [yes, unrevealed, higher] = runs;
     let head = 0;
@@ -1275,7 +1275,7 @@ describe('H9 選項名換字的一致', () => {
         const top = lines.indexOf(rows[0]);
         assert.ok(top >= 0 && rows.every((row, n) => lines[top + n] === row), origin + ' 電費帳單那一則畫出來的考據不是' +
           (origin === 'taipei' && e.refBy ? ' refBy 那一段' : '原字') + '：' + lines.filter((row) => row.includes('考據')).join(' / '));
-        /* 探針：同一則換一張只有台北的 refBy（字還沒挑，守的是 choiceEvent 讀 refBy），台北畫探針那一段、其餘兩格畫原字 */
+        /* 探針：同一則換一張只有台北的 refBy（字還沒挑，檢查的是 choiceEvent 讀 refBy），台北畫探針那一段、其餘兩格畫原字 */
         const probe = { ...e, refBy: Object.assign(Object.create(null), { taipei: '探針那一段考據，只有台北讀得到。' }) };
         const two = await drawState(origin, { log: [], timeline: [] });
         const drawn = await press(() => choiceEvent(two, probe, null, 'minor'), '1');
@@ -1508,8 +1508,8 @@ describe('H13 換過的字不帶陣營字', () => {
 });
 
 /*
- * 台北說明池的格：業界動態台北那一組與神諭那一段。字是作者挑定的，這一條守形狀、位置與沒有佔位，不守字面；
- * 業界動態的寬度與句號由 news-flavor.test.mjs 守（它掃全部 FLAVOR）。
+ * 台北說明池的格：業界動態台北那一組與神諭那一段。字是作者挑定的，這一條檢查形狀、位置與沒有佔位，不檢查字面；
+ * 業界動態的寬度與句號由 news-flavor.test.mjs 檢查（它掃全部 FLAVOR）。
  */
 describe('H14 台北說明池的格', () => {
   /* 跑 run()，每一次停在選單上就按 key，收畫面（去色碼）；照 screen-money.test.mjs 的 drive */

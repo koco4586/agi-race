@@ -31,7 +31,7 @@ T.setNoPause(true);
 
 /*
  * paged() 每畫一頁先 clear()，那串清畫面的控制碼直接寫進 stdout，測試執行器會原封不動
- * 印出來、清掉跑測試的人的終端。這一檔只攔那一串，其餘照常寫出去。
+ * 印出來、清掉跑測試的人的終端。這一檔只拿掉那一串，其餘照常寫出去。
  */
 const CLEAR = ESC + '[2J' + ESC + '[3J' + ESC + '[H';
 const write = process.stdout.write;
@@ -97,7 +97,7 @@ function pageHead(pages) {
     note: (plain[next] || '').trim() };
 }
 
-/** 條目頁畫出來的每一條，照畫的順序對回 grp.items 的索引（用標題列帶的網址認）；認不出來的是 -1。 */
+/** 條目頁畫出來的每一條，照畫的順序對回 grp.items 的索引（用標題列帶的網址比對）；讀不出來的是 -1。 */
 function drawnOrder(pages, grp) {
   const used = new Set();
   return pages.filter((line) => line.startsWith(ENTRY)).map((line) => {

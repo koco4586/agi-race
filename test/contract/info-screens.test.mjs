@@ -6,7 +6,7 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
  * 「查看資訊」底下那幾頁的互動外殼：畫得出來、翻得動頁、回得去。
  *
  *   時間線        24 與 44 列：翻到最後一頁再翻回第一頁，每一幀是 tlPageLines 那一頁加上選單（不是的話，紅的那一行
- *                 講第幾行開始不一樣、畫的是什麼、那一頁該是什麼），高度不超過列數 − 1（paint() 從上面砍）；
+ *                 印第幾行開始不一樣、畫的是什麼、那一頁該是什麼），高度不超過列數 − 1（paint() 從上面砍）；
  *                 結局回顧那一份的最後一項叫「結束回顧」
  *   這一局結束了  回顧時間線、研究考據、回到主選單，三條都回得來
  *   查看資訊      從行動選單進去，六頁各開一次再返回，最後在離開確認先按「繼續玩」再按「離開遊戲」：
@@ -14,7 +14,7 @@ import { fixTerm, makeState, report } from '../helpers.mjs';
  *   你做過的事    帳本是空的時候兩句「還沒有」、一頁、返回；翻頁那兩項照樣佔第 1、2 項，兩項都灰
  *
  * 這些頁在 --sim 裡一次都不跑（autoChoice 從不回傳 info，無人值守的 select() 從不回傳 __QUIT__），
- * 十個平衡數字量不到它們，只有這裡守得到。
+ * 十個平衡數字量不到它們，只有這裡檢查得到。
  *
  * 這一檔不能 enableAuto()：無人值守下 out() 是空操作、select() 自己選，畫面一行都收不到。
  * 鍵盤從外面補：select() 掛 keypress 監聽的那一刻就是它畫完一幀、在等鍵的時候。
@@ -135,7 +135,7 @@ describe('時間線', () => {
         got.frames.forEach((frame, at) => {
           const page = order[at];
           const head = tlPageLines(state, pages[page], page, pages.length, state.timeline.length);
-          /* 不是那一頁的話，講第幾行開始不一樣、畫的是什麼、那一頁那一行該是什麼 */
+          /* 不是那一頁的話，印第幾行開始不一樣、畫的是什麼、那一頁那一行該是什麼 */
           const row = head.findIndex((line, i) => frame[i] !== line);
           const show = (line) => (line === undefined ? '（沒有這一行）'
             : strip(line).trim() ? strip(line) : '（空行）');

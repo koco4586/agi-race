@@ -6,7 +6,7 @@ import { enableAuto, makeState } from '../helpers.mjs';
  * 玩家的事故機率（economy.mjs 的 rollPlayerIncident）的形狀。
  *
  * 機率沒有匯出、擲中就直接演事故，所以從結果讀：固定種子跑三百次，數擲中幾次
- * （回傳值不是 null，或 incidents 動了 —— fireIncident 一進去就 incidents++；近失與善意擋下的也算擲中）。
+ * （回傳值不是 null，或 incidents 動了 —— fireIncident 一進去就 incidents++；近失與善意抵銷掉的也算擲中）。
  *
  *   零風險零事故    risk 0 一次都不出
  *   高風險會出事    risk 100 的出事率落在設計區間 0.25~0.6（量到 0.397）：不能零事故，也不能每季出事

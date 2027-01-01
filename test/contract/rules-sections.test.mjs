@@ -12,13 +12,13 @@ fixTerm(100, 44);
  *
  * 規矩「風險揭露頁演過之前不印安全債」：家在 debt-before-reveal.test.mjs，這一支檢查它的是 R1（說明頁自己看揭露過了沒有，不經 debtShown）。
  *
- * 守的是：
+ * 檢查的是：
  *   R1  安全債    riskSeen 之前（其餘條件全開）與標題畫面，說明頁畫出來的每一行（標題、段與等級表）都不寫安全債：
  *                 它在 L2 那一頁才介紹
  *   R2  幾段在    keys、product、value、board、columns、sins 都在 RULE_SECTIONS；goal 那一段寫的年份（從字裡讀）
  *                 就是時間到的那一年：那一年 checkEnd 回 TIMEOUT、前一年不結束；開場那一頁的目標行是它去掉「你的」
  *   R3  README    開頭那一塊每一行都是標題畫面上的字；「你的目標只有一個：」後面接的是 goal 那一段的同一句
- *   R4  條件      keys 局中一定印、標題畫面不印（標題畫面本文的行數上限在 layout.test 守）；board 跟 align 同一條條件；
+ *   R4  條件      keys 局中一定印、標題畫面不印（標題畫面本文的行數上限在 layout.test 檢查）；board 跟 align 同一條條件；
  *                 columns 跟儀表板的就緒那一格同一道閘（readinessShown），緊接在 align 後面；sins 跟團隊頁那一欄一樣局中一定印、
  *                 標題畫面不印，緊接在 columns 後面；product 跟推出產品上選單一起開；value 跟 product 同一條條件、緊接在它後面
  *   R5  版面      每一段至多兩行；98 欄每一行一列；46 欄全開那一頁沒有一行超過 44 欄

@@ -21,7 +21,7 @@ import { fixTerm, makeState } from '../helpers.mjs';
  *   H9 大量招募的價  選單上印的就是扣的：台北證明之前 wage 的基準是台北的價，接受或拒絕過第一期與另外三格是 16
  *
  * 數字寫字面值（作者定的數）。台北那一份裡，三位、選單上那三句與說明梯子（roster.mjs 的 TAIPEI_ROSTER、TAIPEI_HIRE，
- * actions.mjs 的 HIRE_TAIPEI）的字是作者定的，逐字等於快照，由 picked-words.test.mjs 的 PW1 守；這一檔守形狀與讀法。
+ * actions.mjs 的 HIRE_TAIPEI）的字是作者定的，逐字等於快照，由 picked-words.test.mjs 的 PW1 檢查；這一檔檢查形狀與讀法。
  * TAIPEI_ROSTER 在每一條用到時才讀：沒有它的樹上各條各自紅。
  * 這一檔不能 enableAuto()：要收畫面，也要從外面在選單上按數字鍵。
  */

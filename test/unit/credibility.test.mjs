@@ -3,10 +3,10 @@
  *
  * 事故扣分不能是單向的（一發生就扣 4 分、扣定了）：遊戲另一邊用事件獎勵玩家
  * 「公開完整事故報告」，同一批事故被兩個系統各算一次、方向還相反，而畫面上
- * 沒有一個字告訴玩家它們共用同一個計數器。所以公開過的事故折抵大半。
+ * 沒有一個字寫到它們共用同一個計數器。所以公開過的事故折抵大半。
  *
  * 這裡掃的是那個折抵的**性質**，不是某一組輸入的答案 —— 逐筆硬編的話，
- * 改一次係數就得重抄一次期望值，那種測試守不住東西。
+ * 改一次係數就得重抄一次期望值，那種測試什麼都檢查不到。
  */
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ import { makeState } from '../helpers.mjs';
 const { credibility } = await import('../../src/derive.mjs');
 let BASE;
 
-/* 掃描用的網格。刻意留在 0~100 的中段，這樣 clamp 不會把差異吃掉。 */
+/* 掃描用的網格。刻意留在 0~100 的中段，這樣 clamp 不會把差異截掉。 */
 const TRUST = [20, 45, 62, 85];
 const ALIGN = [20, 50, 80];
 const INC = [0, 1, 3, 7, 12];

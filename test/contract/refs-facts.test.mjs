@@ -18,10 +18,10 @@ import { SRC_DIR, fixTerm, makeState, srcFiles } from '../helpers.mjs';
  *             （要寫這一題就用 fact('題目')）；每一題的正本命中自己的錨；每一題至少有一個 refs.mjs 以外的讀者，
  *             讀的題目都在 FACTS 裡；會變的事（CHANGING）的正本帶「至 20…」那一型的時點
  *
- * 研究鏈的頁是當場畫的（SAFETY_CHAIN 不匯出），所以照玩家看到的抓：停在第 lv 階、safetyGift 讓這一次直接走下一階，
+ * 研究鏈的頁是當場畫的（SAFETY_CHAIN 不匯出），所以照玩家看到的讀：停在第 lv 階、safetyGift 讓這一次直接走下一階，
  * NOPAUSE 下把 checkSafetyChain 畫的整頁收回來。不能 enableAuto()：AUTO 下 out() 是空操作，收不到行。
  * 100 欄終端內文照 90 欄折，這幾頁每一個元素都在 80 欄以內，一個元素一行，字串比對不會被折行切斷。
- * RF 掃字面值走 tools/classify.mjs（字串內容的位置），不用行比對；考據行對不對是查證員的事，這一條只守兩處不打架。
+ * RF 掃字面值走 tools/classify.mjs（字串內容的位置），不用行比對；考據行對不對是查證員的事，這一條只檢查兩處不打架。
  */
 fixTerm(100, 44);
 const U = await import('../../src/core/util.mjs');

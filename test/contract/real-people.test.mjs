@@ -1,12 +1,12 @@
 /*
- * 真實人物的頁：白字聲明是渲染層印的，五格都要標 real: true，同一件事寫在幾處就要說得一樣。
+ * 真實人物的頁：白字聲明是渲染層印的，五格都要標 real: true，同一件事寫在幾處就要寫得一樣。
  *
  * 五位真實研究者的事件走兩條演出路徑 —— 四位傳奇（legends/real-people.mjs 的
  * REAL_LEGENDS）走 grantLegend，Sanjay Ghemawat（DEAN_FOLLOWUPS.dean_sanjay）走
  * runPending 的後續事件。兩條路都只是把 real 旗標傳給 screens.mjs 的 eventLines，
  * 那一行「本遊戲中現實人物的對白與情節均屬虛構」在那裡印成白字、緊貼在灰色考據行上面。
  *
- * 守四件事：
+ * 檢查四件事：
  *   1. 五格都有 real: true —— 少一格，那個人的頁就沒有聲明
  *   2. real 的頁，ref 裡不再重述「虛構」—— 聲明只有一處，不會出現白字一句、灰字又一句
  *   3. 兩條路演出來的頁（到來是抉擇：抉擇頁與合作之後那一頁各一），每一頁白字那一行真的在（帶 C.Wht）、

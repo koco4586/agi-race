@@ -613,7 +613,7 @@ describe('N12 退出條款', () => {
 });
 
 describe('N13 結局本文', () => {
-  /* 去掉半形空白（wrap 折行會吃掉段落裡的空白）之後比 */
+  /* 去掉半形空白（wrap 折行會刪掉段落裡的空白）之後比 */
   const squash = (text) => strip(text).split(' ').join('');
 
   test('AUTHORITARIAN：曙光那一份沒有授權的那條路印另一版本文、其餘的路印原本文；另一版至少換掉一段', async () => {

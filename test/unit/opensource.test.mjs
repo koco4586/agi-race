@@ -13,7 +13,7 @@ import { enableAuto, makeState } from '../helpers.mjs';
  *   善行       選完整開源那一次寫進善行紀錄的那一句讀那一次上一代的排名：第二強是原本那一句，第四強是 fullDeed 給的另一句；
  *              善意回報第三頁那封信列最後三件不同的事，同一句記過幾次只列最後那一次
  *
- * 事件頁畫出來的就是 openSourcePage 組的那一份，由 test/contract/opensource-page.test.mjs 守。
+ * 事件頁畫出來的就是 openSourcePage 組的那一份，由 test/contract/opensource-page.test.mjs 檢查。
  * 這一檔要無人值守模式替它按選項，所以 enableAuto() 要在任何模組載入之前。
  */
 enableAuto();

@@ -259,7 +259,7 @@ describe('W1 定稿逐字', () => {
   });
 
   test('業界動態九對十八則逐字，照對號、好側在前', async () => {
-    /* 第七對講官方紅隊，讀紅隊做過沒有（memory.mjs 的 rtDone）：做過紅隊的局印定稿 */
+    /* 第七對寫官方紅隊，讀紅隊做過沒有（memory.mjs 的 rtDone）：做過紅隊的局印定稿 */
     const once = await mid(HZ, { acts: { redteam: 1 } });
     const pairs = FLAVOR.slice(-24, -6).map((entry) => textOf(entry, once));
     assert.deepEqual(pairs, PAIRS.flat(), '業界動態九對十八則跟定稿不同（照對號、好側在前）');

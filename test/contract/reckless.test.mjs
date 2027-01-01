@@ -5,7 +5,7 @@ import { enableAuto, fixTerm, makeState, playSeeded } from '../helpers.mjs';
 /*
  * 魯莽玩家的旗標 state.reckless，與 Signatory 的關係分數讀「對齊與可解釋性研究」按過的次數。
  *
- * 守的是：
+ * 檢查的是：
  *   旗標的邊界 —— memory.mjs 的 recomputeReckless：state.turn 到了 RECKLESS_FROM（12）、state.acts.align 是 0
  *     （acts 不在當 0）就是 true，按過一次就是 false；只看次數，不看 alignInvest（紅隊演練也加它）；newGame 是 false；
  *   五格兩版 —— 長明三格升級、長明拜訪第一則、Antecessor 第二級，reckless 是 true 與 false 印出來的內文不一樣，

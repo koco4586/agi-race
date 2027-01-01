@@ -11,7 +11,7 @@ import { SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
  * 漏寫的欄位整欄不見。改法：施加之前記下要入帳的那幾欄，回傳時交給 events.mjs 的 measuredLedger 量差；
  * 施加的那幾行照舊。
  *
- * 守的是：
+ * 檢查的是：
  *   H1  事件選項 9 個、回報第二格、融合電廠併網、主動來信收下、按住星際之門第二期，共 13 處。
  *   H2  傳奇 7 位（Voloshin、Asante、Yoon、Boateng、Ismail、Kerr、Marchetti）、Hinton、能力里程碑 3 版
  *       （自主研究與火星好的那一版、自我改進壞的那一版）、兒童腫瘤的 3 個選項，共 14 處。
@@ -23,8 +23,8 @@ import { SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
  *       WHITE 每一筆都要真的命中：那一檔的字改掉了就從清單拿掉。
  *   H4  另外兩則手寫 fx：那句話回來的那一則（oracle_unmasked，揭露頁演過的局）與公約那一則（pactTheirSite）第三項
  *       （履約 50、10）。施加之前記下 state，有差的每一欄（FIELDS 上的數值欄）交給 measuredLedger 量，跟結算句的帳
- *       那一段照欄位比，少了、多了哪幾欄都紅。公約那一則帳後面那一句由 narrator-neutral.test.mjs 的 Z4 守；
- *       那句話回來那一則揭露之前不印安全債，是 debt-before-reveal.test.mjs 的 DR36 守的。
+ *       那一段照欄位比，少了、多了哪幾欄都紅。公約那一則帳後面那一句由 narrator-neutral.test.mjs 的 Z4 檢查；
+ *       那句話回來那一則揭露之前不印安全債，是 debt-before-reveal.test.mjs 的 DR36 檢查的。
  *
  * H1、H2 同一套核法：
  *   同一個造好的局、同一個種子跑兩次：改前那一支（改成量帳之前的原始碼抄在這一檔，只拿來比）與現在這一支 ——
@@ -38,11 +38,11 @@ import { SRC_DIR, fixTerm, makeState, report, srcFiles } from '../helpers.mjs';
  *       回報第二格的 fx 從 checkGrace 拿量帳的函式（grace.mjs 不 import events.mjs）：fx 直接跑一次比改前，
  *       再整支 checkGrace 跑一次，時間線那一筆的帳照同一套核。
  *   H2：傳奇只核前面印帳的那一兩行（最後一行是每季的效果，「每季安全債 -6」不是這一次的帳）。
- *       用字講、不印數的欄不核：Voloshin 的能力與對齊、Asante 的算力、Hinton 的對齊。
+ *       用字寫、不印數的欄不核：Voloshin 的能力與對齊、Asante 的算力、Hinton 的對齊。
  *       Voloshin 的共管協議另外核（推到 96 就不再往上；共管不在上下界那一套裡），探針的共管 30、90、97 輪著；
  *       Yoon 的共管那一段走 accordPart（曙光計畫揭露之前不印），不核，探針的揭露與否輪著。
  *       只補了 debtDropText 第三個參數的四處（Halvorsen、Sokolov、Dean、Sanjay）揭露前不印安全債那一段，
- *       是 debt-before-reveal.test.mjs 的 DR20 守的（安全債等揭露頁那一條規矩的家：內容池每一支手寫的效果都掃）。
+ *       是 debt-before-reveal.test.mjs 的 DR20 檢查的（安全債等揭露頁那一條規矩的家：內容池每一支手寫的效果都掃）。
  *
  * 這一檔不能 enableAuto()：招募來信與第二期停在 select() 上，從外面按鍵（做法照 advisors.test.mjs 的 drive）。
  */
@@ -141,7 +141,7 @@ async function oldRecruitOffer(state) {
   }
 }
 
-/* 第二期只抄到「停在第一期」那一支：這一檔只按那一項 */
+/* 第二期只寫到「停在第一期」那一支：這一檔只按那一項 */
 async function oldPhase2(state) {
   if (SG_ROUTE[state.origin] !== undefined) return;
   if (!state.stargate || state.stargate2 || state.stage < SG2_STAGE || state.turn < SG2_TURN) return;
@@ -338,7 +338,7 @@ const cancerFx = (label) => {
 };
 
 /*
- * [id, 哪裡, 現在這一支, 帳印在哪, 用字講、不核的欄, say 的顏色]
+ * [id, 哪裡, 現在這一支, 帳印在哪, 用字寫、不核的欄, say 的顏色]
  * 帳印在哪：數字是回傳的前幾行（後面是敘事或每季的效果）；'log' 是 say 進 state.log 的最後一行。
  */
 const FX_PLACES_2 = [

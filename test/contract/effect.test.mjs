@@ -79,7 +79,7 @@ const SAMPLES = [
     txt: ['公眾信任 +8、全球監管 +4、安全債 -8、對齊 +1.4',
           C.Grn + '查核附件階段：協議開始有牙齒了。' + C.reset] },
 
-  /* state.debt 動了 4 點，手寫那句沒講。fx-claims 只查有被宣稱的欄位，所以它不會變紅。 */
+  /* state.debt 動了 4 點，手寫那句沒寫。fx-claims 只查結算句寫到的欄位，所以它不會變紅。 */
   { id: 'S08', from: 'events/event-pack-1.mjs:1533　CHAINS「集體訴訟」opts[2]', shape: 'later + chainMark',
     fx: (state) => { state.money -= 30; state.trust += 10; state.reg += 5; state.debt = Math.max(0, state.debt - 4); later(state, 4, 'provenance_standard', chainMark(state)); return '資金 -$30M、公眾信任 +10、全球監管 +5'; },
     decl: { money: -30, trust: +10, reg: +5, debt: -4,
@@ -110,7 +110,7 @@ const SAMPLES = [
             later: { in: 5, id: 'paed_onc_result' } },
     txt: ['資金 -$60M、公眾信任 +20、民意 +12、董事會信心 -12、人才 +4'] },
 
-  /* 分岔在哪一欄、機率多少、兩條路各說什麼，是敘事決定，欄位表沒有位置放它。 */
+  /* 分岔在哪一欄、機率多少、兩條路各寫什麼，是敘事決定，欄位表沒有位置放它。 */
   { id: 'S12', from: 'events/event-pack-1.mjs:721　MINOR「出口管制」opts[2]', shape: '條件 + 擲骰（raw）',
     fx: (state) => {
       state.money -= 26; state.compute += 7; state.sins += 2;
@@ -170,7 +170,7 @@ describe('effect() 造出來的 fx 跟手寫的 fx 等價', () => {
   /*
    * 欄位表的定義域比手寫 fx 的 inline clamp 早一步收邊，所以在貼著邊界的狀態上，
    * 收邊「前」是會有差的（reg 99 + 2 → 手寫 101、宣告 100）。遊戲真正留下的是
-   * 收邊「後」那一份 —— clampAll() 在每個 fx 之後都會跑。這條守的是那一份。
+   * 收邊「後」那一份 —— clampAll() 在每個 fx 之後都會跑。這條檢查的是那一份。
    */
   test('貼著邊界也一樣 —— reg 99 · debt 2，收邊後相同', async () => {
     const edge = { reg: 99, debt: 2, board: 99, talent: 99, mood: 99, trust: 99 };
@@ -310,7 +310,7 @@ describe('marksOf 對兩種寫法給出同一組側寫', () => {
 
 describe('欄位表的定義域跟 clampAll() 是同一份', () => {
   /*
-   * 擋的是「表上寫 0~100、clampAll 收 0~120」這種漂移：兩邊都不會報錯，
+   * 檢查的是「表上寫 0~100、clampAll 收 0~120」這種漂移：兩邊都不會報錯，
    * 但每個 fx 之後 clampAll 都會跑一次，所以玩家拿到的永遠是 clampAll 那一份，
    * 而摘要印的是欄位表那一份。兩邊的界都讀 derive.mjs 的 BOUNDS：clampAll 一欄一行
    * state.X = clamp(state.X, ...BOUNDS.X)，這裡照那一行讀出它收哪一欄，界取 BOUNDS 的那一格
@@ -357,7 +357,7 @@ describe('repriceRun 對兩種寫法產出同樣的金額與字串', () => {
   /*
    * 宣告裡的 money: -12 是基準幣值，跟內容裡寫死的 12 同一個單位；生成的字是 $12M，
    * 形狀跟手寫的一樣，所以 repriceRun 內層的 repriceTxt 照樣改得動。
-   * 順序是「先生成，再交給 repriceRun 改寫」—— 生成端完全不必知道當期物價。
+   * 順序是「先生成，再交給 repriceRun 改寫」—— 生成端完全不必讀當期物價。
    */
   const CAPS = [5, 50, 78];
 

@@ -16,8 +16,8 @@ const read = (f) => fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
  * 節點是「相對 src/ 的路徑」，所以 core/util.mjs 跟 derive.mjs 是同一種東西。
  * import 目標要先相對於**寫下它的那個檔案**解析：core/term.mjs 寫的 './util.mjs'
  * 指的是 core/util.mjs，平層的 dashboard.mjs 寫的 './core/util.mjs' 指的是同一個。
- * 只認 './name.mjs' 的話，子資料夾裡的邊會整條消失 —— 而消失的邊不會讓任何
- * 一條測試變紅，只會讓循環群組跟「從入口到得了」兩條安靜地少守幾個模組。
+ * 只比對 './name.mjs' 的話，子資料夾裡的邊會整條消失 —— 而消失的邊不會讓任何
+ * 一條測試變紅，只會讓循環群組跟「從入口到得了」兩條安靜地少檢查幾個模組。
  */
 const resolveDep = (from, spec) => {
   const dir = from.includes('/') ? from.slice(0, from.lastIndexOf('/') + 1) : '';
@@ -37,11 +37,11 @@ describe('模組載入順序（TDZ 守門）', () => {
    * 而且它只在特定的載入順序下才會炸 —— 從 agi-race.mjs 進來不會，
    * 從中間某個模組進來才會。
    *
-   * 型別檢查抓不到這件事（它看名字與形狀，不看載入的先後）。
+   * 這一種錯，型別檢查照樣通過（它看名字與形狀，不看載入的先後）。
    * 唯一能真正換一個載入順序的方法，是讓每個模組各自當一次進入點 ——
    * 所以這裡每個模組開一個獨立的 node 行程，分批跑。
    *
-   * 同一條也擋幽靈 import：import 一個目標模組沒有匯出的名字，在 ESM 的連結期就是 SyntaxError。
+   * 同一條也檢查幽靈 import：import 一個目標模組沒有匯出的名字，在 ESM 的連結期就是 SyntaxError。
    */
   const failures = [];
   test('每一個模組都能單獨當進入點載入', async () => {
@@ -152,7 +152,7 @@ describe('匯出名稱', () => {
 describe('零相依', () => {
   /*
    * 玩遊戲不必安裝任何東西：抓下來就 node agi-race.mjs。維護用的套件裝在 node_modules/，
-   * 開發機與 CI 都有，src/ 或進入點 import 一個套件在那裡不會當掉、別的測試也不會紅 —— 擋它的是這兩條。
+   * 開發機與 CI 都有，src/ 或進入點 import 一個套件在那裡不會當掉、別的測試也不會紅 —— 會失敗的只有這兩條。
    *
    * ALLOWED 是准裝的名單，只有維護用的檢查：各做什麼在 MAINTENANCE.md『先知道這幾件事』的依賴那一列。
    * 多一個套件就多一批別人寫的程式在每一台開發機上跑，所以要多准一個是有意的決定，兩處一起改。

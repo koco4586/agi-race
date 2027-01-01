@@ -10,6 +10,10 @@ import { tl } from './timeline.mjs';
  * good 可以多帶 again: { when, title, body }：同類突破已經演過（when 讀 state.seen）時，
  * 標題與內文換成 again 的，考據、效果、顏色與 kicker 照 good 的。
  */
+/**
+ * 能力里程碑的資料，能力到 at 就出現一頁。good 與 bad 是好壞兩個版本，各有標題、內文、效果與考據，
+ * 畫哪一版由 checkMilestones 決定。有 flag 的，出現的時候把 state 裡那個名字的欄位設成 true。
+ */
 export const MILESTONES = [
 
   /* ── L1 · 長脈絡記憶與陪伴 ─────────────────────── */
@@ -902,6 +906,7 @@ export function milestonePage(state, milestone, bad) {
  */
 export const MILESTONE_GAP_FLOOR = 7;
 
+/** 能力到了、還沒出現過的里程碑，一頁一頁畫完。落差、風險或安全債太高，畫的是壞的那一版。gameLoop 每季呼叫一次。 */
 export async function checkMilestones(state) {
   for (const milestone of MILESTONES) {
     if (state.cap < milestone.at || state.milestones[milestone.key]) continue;

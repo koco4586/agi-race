@@ -152,7 +152,7 @@ describe('頂層匯出上面要有緊鄰的說明', () => {
    *
    * 棘輪往下走的方式有兩條：補說明，或是沒有別的檔在用、根本不該 export（一鍵檢查的「沒有人用的匯出」那一項會報）。
    */
-  const BASE = 81;
+  const BASE = 24;
   test('沒有緊鄰說明的頂層匯出只准變少', (t) => {
     const bare = [];
     for (const e of ALL_EXPORTS) {

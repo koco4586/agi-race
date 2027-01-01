@@ -400,6 +400,7 @@ function refItems(grp) {
   return isPeople(grp) ? items : items.sort((one, other) => (yearOf(one) - yearOf(other)) || 0);
 }
 
+/** 「研究考據」的畫面：玩家選一個主題，列出那一組文獻，看完回到選單。在第一層選「返回」或按 q 才結束。 */
 export async function refsScreen() {
   syncW();
   let shelf = null;   // null 是第一層，否則是正在看的那個大類

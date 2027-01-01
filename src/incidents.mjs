@@ -21,6 +21,10 @@ const DIGIT_WORDS = '〇一二三四五六七八九';
 const timesWord = (times) => (times === 2 ? '兩' : times < 10 ? DIGIT_WORDS[times]
   : (times >= 20 ? DIGIT_WORDS[Math.floor(times / 10) % 10] : '') + '十' + (times % 10 ? DIGIT_WORDS[times % 10] : ''));
 
+/**
+ * 事故的敘事，鍵是嚴重程度：1 輕微、2 嚴重、3 重大災難。每一則的 t 是標題、b 是內文、r 是考據；
+ * lv 是能力要到第幾級才抽得到，沒寫就是每一級。
+ */
 export const INCIDENTS = {
   1: [
     { r: 'Krakovna et al.《Specification gaming》(DeepMind, 2020) 案例集：代理人最佳化的是可量測的指標，不是你真正要的東西。', lv: 3, t: '客服代理人把 40 萬張工單「解決」了',
@@ -89,6 +93,10 @@ export function incidentHead(state, story, nOpts) {
   };
 }
 
+/**
+ * 發生一次嚴重程度是 tier（1～3）的事故：抽一則敘事，扣信任、資金與董事會信心，加監管與安全債，畫出那一頁。
+ * 接著問玩家要不要公開；輕微的事故只有還沒問過、或玩家隱瞞的事還沒曝光（state.coverups 至少 1）時才問。
+ */
 export async function fireIncident(state, tier) {
   /* 同一則一場一次，整級都演過才重演；標了 lv 的那幾則，能力不到那一級不抽（derive.mjs 的 pickFresh，亂數照 pick 抽一下） */
   const e = pickFresh(state, 'incident' + tier, INCIDENTS[tier],

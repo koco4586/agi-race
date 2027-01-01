@@ -27,6 +27,10 @@ function grade(state, key) {
   return tbl[key] || 'C';
 }
 
+/**
+ * 每一種結局的標題、顏色與本文，鍵是 checkEnd 回傳的結局代號。
+ * UNITED 與 AUTHORITARIAN 寫在故事線的檔裡，由 registry.mjs 加進來。
+ */
 export const ENDINGS = {
   ALIGNED: {
     title: '對齊的智能',
@@ -204,6 +208,10 @@ export function statRows(pairs, sep, lead = '  ') {
   return rows;
 }
 
+/**
+ * 畫結局頁，等玩家翻完：標題、本文、評級、統計、評語、玩家的側寫與這一局沒走到的內容。
+ * key 是結局代號；extra.rival 是填進本文的對手名字，沒有就填「對手」。
+ */
 export async function showEnding(state, key, extra) {
   syncW();
   const e = ENDINGS[key];
@@ -328,6 +336,10 @@ function verdict(state, key) {
   return '這場競賽比任何人預期的都還要長。';
 }
 /* ═══════════ 結局判定 ═══════════ */
+/**
+ * 判斷這一局結束了沒有：結束回傳 [結局代號]，結局跟某一家對手有關就是 [結局代號, { rival: 名字 }]，還沒結束回傳 null。
+ * 破產與全球暫停要連續成立幾季才算，每呼叫一次算一季，所以一季只能呼叫一次。
+ */
 export function checkEnd(state) {
   if (state.united && Math.max(worldCap(state), state.dawn.cap) >= AGI) return ['UNITED'];
   if (state.cap >= AGI) {
@@ -363,6 +375,7 @@ export function checkEnd(state) {
   return null;
 }
 
+/** 時間往前一季：季數加 1；過了第四季，就是下一年的第一季。 */
 export function advance(state) {
   state.turn++;
   state.q++;

@@ -100,6 +100,10 @@ export function eventLines(e, state, data, infoPage) {
   return lines;
 }
 
+/**
+ * 畫一頁沒有選項的事件，上面接狀態條，等玩家翻完。e 是那一頁的資料：kicker、title、body、fx、ref、color 等；
+ * body 是函式的話，data 會當第二個參數傳進去。
+ */
 export async function eventScreen(state, e, data) {
   await paged(statusStrip(state), eventLines(e, state, data, true));
 }
@@ -155,6 +159,10 @@ function repriceTakeoffWarn(state) {
   state.news[at] = line.slice(0, from + READY_AT.length) + round0(readiness(state) * 100) + line.slice(to);
 }
 
+/**
+ * 畫結算頁：先印 state.log，再印業界動態 state.news，然後把兩個都清空；兩個本來就是空的，就不畫這一頁。
+ * title 不給就印「2026 年 Q1 季度結算」這一種標題。
+ */
 export async function reportScreen(state, title) {
   if (!state.log.length && !state.news.length) return;
   repriceTakeoffWarn(state);

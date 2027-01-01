@@ -8,6 +8,10 @@ import { newDawn } from './storylines/dawn.mjs';
  * 空字串是終端預設色；intro.mjs 的 difficultyItems() 照它上色。
  * 能力終點 AGI 是一個常數，放在 core/tables.mjs。
  */
+/**
+ * 四個難度，鍵就是 --diff 的值。money 是起始資金（百萬美元），agg 是對手成長速度的倍數，
+ * name 與 hint 是難度選單上印的名字與說明。
+ */
 export const DIFFS = {
   /* 種子輪。現實錨點：SSI 首輪 $1B、Thinking Machines 種子 $2B。 */
   easy:   { key: 'easy',   name: '穩健起步', money: 450, agg: 0.84, hint: '對手保守，資金充裕', tone: 'Grn' },

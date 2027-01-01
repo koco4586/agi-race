@@ -177,6 +177,10 @@ const SAFETY_CHAIN = [
 const safetyPoints = (state) =>
   (state.alignInvest || 0) * 2 + markCount(state, 'mend') + markCount(state, 'open');
 
+/**
+ * 安全研究的點數到了 SAFETY_CHAIN 下一階的門檻，就畫那一頁、套用效果，state.safetyTech 加 1；一次最多一階。
+ * state.safetyGift 為真的那一次不看點數，直接進下一階。
+ */
 export async function checkSafetyChain(state) {
   const lv = state.safetyTech || 0;
   /* Signatory 第三級送的那一格（state.safetyGift）：這一次不看點數、直接演下一頁；只用一次 */

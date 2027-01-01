@@ -16,6 +16,7 @@ import { C, clamp, displayWidth, padL, pick, round0, round1, rule, screenW, stri
  * 其餘：進度曲線（gainDecay / GROWTH_PACE / trainBoost / tempoAt）、估值、就緒度與公信力、
  * 風險重算、名冊的加總與離職壓力，以及每一次改完狀態都要呼叫的 clampAll。
  */
+/** 落差：能力減對齊，對齊比較高時是負數。傳 state 或一家對手都可以；要印在畫面上的用 gapPrinted。 */
 export const gapOf = (state) => state.cap - state.align;
 /**
  * 效果行裡共管那一段（含後面的頓號）：曙光計畫揭露之前，進度照加、字不提共管協議，那一段整段不印；這幾點是設計定的。
@@ -31,7 +32,9 @@ export const accordPart = (state, accordGain) => (state.dawn.revealed ? '共管�
  * 只影響印出來的字；gapOf、對齊本身、levelOf 與風險式照舊（對齊跑在能力前面的那一段，風險式照舊算，最多 -10）。
  */
 export const alignPrinted = (state) => Math.min(100, state.align);
+/** 畫面上印的落差：能力減對齊，對齊超過 100 的當 100 算；算出來是負數就回傳 0。 */
 export const gapPrinted = (state) => Math.max(0, state.cap - alignPrinted(state));
+/** 畫面上印的能力：無條件捨去到小數一位，99.95 印成 99.9。 */
 export const capPrinted = (state) => Math.floor(state.cap * 10 + 1e-9) / 10;
 /*
  * gainDecay：能力與對齊都採對數尺度 —— 同樣的投入，越往上換到的進度越少。
@@ -67,6 +70,10 @@ export const capPrinted = (state) => Math.floor(state.cap * 10 + 1e-9) / 10;
  */
 /** 轉折點。整個專案在 cap 軸上的七個切點之一（`--levels` 印得出來） */
 export const GAIN_DECAY_KNEE = 50;
+/**
+ * 報酬遞減的倍數：能力或對齊越高，同樣的投入換到的進度越少。
+ * capOrAlign 是 0 回傳 1，到 50 為止每 40 點減半，50 以上每 26 點減半。
+ */
 export const gainDecay = (capOrAlign) => Math.pow(0.5,
   Math.min(Math.max(0, capOrAlign), GAIN_DECAY_KNEE) / 40 + Math.max(0, capOrAlign - GAIN_DECAY_KNEE) / 26);
 /**
@@ -77,8 +84,11 @@ export const gainDecay = (capOrAlign) => Math.pow(0.5,
  * 對手頁長明那一塊印它（rivals.mjs 的 cmEffRows）；test/contract/align-eff.test.mjs 檢查這一段與「對齊的加法只走這裡」。
  */
 export const ALIGN_EFF_FLOOR = 0.62;
+/** 「對齊效率」印在畫面上的名稱，結算句與對手頁都讀這一個。 */
 export const ALIGN_EFF_LABEL = '對齊效率';
+/** 現在的對齊效率：1 減掉 state.alignCut，最低是 ALIGN_EFF_FLOOR。沒有答應過扣對齊效率的交易就是 1。 */
 export const alignEff = (state) => Math.max(ALIGN_EFF_FLOOR, 1 - (state.alignCut || 0));
+/** 對齊往上加的時候要乘的倍數：gainDecay(對齊) 乘對齊效率。會遞減的對齊加法都乘這個數。 */
 export const alignDecay = (state) => gainDecay(state.align) * alignEff(state);
 /**
  * 扣一筆對齊效率，回傳結算句那一段：'對齊效率 -10%'，量的是扣之前減扣之後、取整數百分比；一點都沒扣到（已在下限）
@@ -86,6 +96,10 @@ export const alignDecay = (state) => gainDecay(state.align) * alignEff(state);
  * 只讀 state 與 cut、不抽亂數；呼叫端是 events/rival-changming.mjs 的 deal。
  */
 export const ALIGN_EFF_FLOOR_WORD = '−0%（已在下限）';
+/**
+ * 扣對齊效率：把 cut（0.1 是一成）加進 state.alignCut。
+ * 回傳要接進結算句的那一段字；對齊的解說頁還沒出現過，就回傳空字串。
+ */
 export function cutAlignEff(state, cut) {
   const was = alignEff(state);
   state.alignCut = (state.alignCut || 0) + cut;
@@ -119,6 +133,7 @@ export const trainBoost = (state) => 1 + Math.max(0, 24 - state.cap) * 0.030
 export const TEMPO_PTS = [[0, 1.00], [9, 1.00], [12, 1.36], [16, 1.36], [26, 0.57], [32, 0.62],
                    [50, 0.68], [58, 0.95], [74, 1.00], [82, 1.00], [88, 1.25],
                    [94, 0.62], [100, 0.62]];
+/** 能力或對齊到 capOrAlign 時，進度要乘的倍數：在 TEMPO_PTS 相鄰的兩點之間照比例算，超過最後一點讀最後一點。 */
 export function tempoAt(capOrAlign) {
   capOrAlign = Math.max(0, capOrAlign);
   for (let i = 1; i < TEMPO_PTS.length; i++) {
@@ -326,6 +341,7 @@ export const acct = (state, k, amount) => {
   if (state.acct) state.acct[k] = (state.acct[k] || 0) + amount;
   return amount;
 };
+/** 內容裡寫的基準金額換成這一季的價錢（百萬美元）：乘 spendInflation，四捨五入到整數。這一支不扣錢，要扣用 pay()。 */
 export const price = (state, base) => round0(base * spendInflation(state));
 /** 一次訓練的價碼。很多地方拿它當「這一季有沒有錢」的尺度。 */
 export const trainCost = (state) => price(state, 15);
@@ -372,6 +388,10 @@ export const actionHint = (action, state) => {
 };
 /** 人才對訓練效率的乘數 */
 export const talentMul = (state) => 0.70 + (state.talent / 100) * 0.65;
+/**
+ * 付行動的錢：base 照 price() 換算，從 state.money 扣掉。回傳扣了多少；不檢查錢夠不夠。
+ * 跑模擬時（有 state.acct）另外記進 state.acct['行動']。
+ */
 export const pay = (state, base) => { const cost = price(state, base); state.money -= cost; acct(state, '行動', -cost);
                                       return cost; };
 /*
@@ -438,10 +458,19 @@ export function repriceRun(state, fn, tag, mild) {
  * 名單在 test/contract/wage-legal.test.mjs。
  */
 export const wageInflation = (state) => BASE * Math.pow(eraInflation(state.cap), 0.30);
+/** 人的價碼（百萬美元）：base 乘 wageInflation，四捨五入到整數。同一個 base，能力越高，wage() 比 price() 便宜越多。 */
 export const wage = (state, base) => round0(base * wageInflation(state));
+/**
+ * 付招募的錢：base 照 wage() 換算，從 state.money 扣掉。回傳扣了多少；不檢查錢夠不夠。
+ * 跑模擬時（有 state.acct）另外記進 state.acct['招募']。
+ */
 export const payWage = (state, base) => { const cost = wage(state, base); state.money -= cost;
                                           acct(state, '招募', -cost);
                                           return cost; };
+/**
+ * 請 candidate 來要付多少錢（百萬美元）：他的 cost 照 wage() 換算。mul 是折扣，不給就是原價；
+ * Jeff Dean 當顧問的期間（state.deanSiphon）再打七折。
+ */
 export const hireCost = (state, candidate, mul) =>
   wage(state, candidate.cost * (mul || 1) * (state.deanSiphon ? 0.7 : 1));
 /**
@@ -465,6 +494,7 @@ export const smallSpendInflation = (state) => BASE * Math.pow(eraInflation(state
  * --sim 300 現金流那一行的「金框」是 +$198B，金框站在餽贈那一側。
  */
 export const giftInflation = (state) => BASE * Math.pow(eraInflation(state.cap) * revenueCostRatio(state.cap), 0.79);
+/** 把字裡寫死的金額（例如「$12M」）乘上 k，改成 usd() 的寫法。k 是 1、或 text 不是字串時原樣回傳。 */
 export const repriceTxt = (text, k) => (typeof text !== 'string' || k === 1) ? text :
   text.replace(/\$(\d+(?:\.\d+)?)M/g, (match, amount) => usd(+amount * k));
 
@@ -514,6 +544,7 @@ export function recomputeRisk(state) {
   state.risk = riskOf(state);
   return state.risk;
 }
+/** 風險（0～100）換成 [色碼, 詞]，從「穩定」到「失控邊緣」共六檔。儀表板用它印玩家、對手與曙光計畫的風險。 */
 export function riskWord(risk) {
   if (risk < 15) return [C.Grn, '穩定'];
   if (risk < 32) return [C.grn, '可控'];
@@ -561,12 +592,14 @@ export function credibility(state) {
     - ms * 3
     - state.coverups * 6, 0, 100);
 }
+/** 現在能力最高的那一家：{ name, cap, me }，me 為真就是玩家。一樣高時算玩家；解散的對手與曙光計畫不算。 */
 export function leader(state) {
   let best = { name: state.company, cap: state.cap, me: true };
   for (const rival of state.rivals)
     if (rival.alive && rival.cap > best.cap) best = { name: rival.name, cap: rival.cap, me: false };
   return best;
 }
+/** 現在這一季的日期，寫成「2026 年 Q1」。一局結束之後要印最後玩過的那一季，用 lastPlayedDate。 */
 export const gameDate = (state) => state.year + ' 年 Q' + state.q;
 /**
  * 已經推進到下一季的 state（季末先 advance 再 checkEnd），印最後玩過的那一季，格式跟 gameDate 一樣：
@@ -577,7 +610,9 @@ export const lastPlayedDate = (state) => (!state.turn ? gameDate(state)
 
 /** 名冊的加總：sum 是整隊某一欄的和，staffCap / staffAlign 是訓練與對齊研究的乘數。顧問照算，跟研究員一樣 */
 export const sum = (state, k) => state.staff.reduce((total, member) => total + (member[k] || 0), 0);
+/** 名冊給訓練的倍數：1 加上名冊裡每個人的 cap，名冊是空的就是 1。 */
 export const staffCap = (state) => 1 + sum(state, 'cap');
+/** 名冊給對齊研究的倍數：1 加上名冊裡每個人的 align，名冊是空的就是 1。 */
 export const staffAlign = (state) => 1 + sum(state, 'align');
 /** 名冊裡的研究員：沒有 advisor 的那幾位，照名冊順序。畫面上的研究員清單與人數讀它 */
 export const researchers = (state) => state.staff.filter((member) => !member.advisor);

@@ -61,6 +61,10 @@ function resignLine(state, loyal) {
   for (const one of RESIGN_BY) if (parts[one[0]] > parts[best[0]]) best = one;
   return best[1];
 }
+/**
+ * 招募得到的研究員，都是虛構的人物。stage 與 cred 是公司地位、公信力要到多少，這個人才會出現在名單上；cost 是基準價；
+ * cap、align、money、voice、debtCut 是這個人在名冊上時的常駐效果。
+ */
 export const ROSTER = [
   { id: 'lin', name: '林韻如', honor: '分散式訓練架構', tier: 1, cost: 22,
     stage: 1, cred: 20, ethic: 1, cap: 0.07, talent: 6,
@@ -187,6 +191,7 @@ export function hirePage(state) {
   };
 }
 
+/** 按下「招募研究員」之後的選單：玩家挑一個人加進名冊，或大量招募一般研究員加人才，當場扣錢；也可以誰都不招。 */
 export async function hireMenu(state) {
   const pre = taipeiPreProof(state);
   const picked = await select({ header: () => statusStrip(state), ...hirePage(state) });
@@ -273,6 +278,10 @@ export async function recruitOffer(state) {
  */
 const PROTECT_Q = 4;
 
+/**
+ * 決定這一季名冊上有沒有人離開，有就移出名冊、畫離職頁。團隊道德壓力偏高時才可能有人走；
+ * 帶 loyal 的人不看壓力，加入之後玩家又隱瞞兩次（state.coverups）就走。gameLoop 每季呼叫一次。
+ */
 export async function checkDefection(state) {
   if (!state.staff.length) return;
   /*
@@ -501,6 +510,7 @@ export async function rosterScreen(state) {
 /* ═══════════ 更多研究員 ═══════════
  * 由 registry 併進 ROSTER。
  */
+/** 另一批研究員，欄位跟 ROSTER 一樣。registry.mjs 載入時併進 ROSTER，招募讀的是併好的 ROSTER。 */
 export const ROSTER_EXTRA = [
   { id: 'priya', name: 'Priya Raghunathan', honor: '評測集建構與資料品質', tier: 1, cost: 21,
     stage: 1, cred: 25, ethic: 2, align: 0.05, talent: 6,

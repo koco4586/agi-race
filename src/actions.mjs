@@ -413,6 +413,10 @@ const TAIPEI_BUILD_MUL = [1, 0.8, 0.6];
  */
 export const worldPeak = (state) => Math.max(state.worldPeak || 0, state.worldLevel || 0, levelOf(worldCap(state)));
 
+/**
+ * 行動選單上的每一項行動，一項一個物件；排在第幾項，就按 loop.mjs 的 ACTION_KEYS 裡第幾個鍵。
+ * 最後兩項由 registry.mjs 接在後面。這一季選單上實際有哪幾項，用 visibleActions。
+ */
 export const ACTIONS = [
   {
     id: 'train', label: '啟動大規模訓練', cost: 15,
@@ -1388,6 +1392,7 @@ const APPEAL_WARN = {
 };
 const appealWarn = (state) => (state.dawn.revealed && !state.united ? APPEAL_WARN.named : APPEAL_WARN.unnamed);
 
+/** 公開呼籲那一頁的選單：回傳要傳給 select() 的參數，不含 header。遊戲與 --audit 畫的是同一份；只讀 state。 */
 export function appealPage(state) {
   return {
     title: '公開呼籲：你要把話說到多重？',

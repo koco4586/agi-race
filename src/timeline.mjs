@@ -118,6 +118,10 @@ export function tlPageLines(state, pageRows, page, pageCount, total, final) {
   return lines;
 }
 
+/**
+ * 發展時間線的畫面，可以翻頁，玩家選「返回」才結束。
+ * final 為真是這一局結束之後的回顧：離開那一項改印「結束回顧」，標題上的日期是最後玩過的那一季。
+ */
 export async function timelineScreen(state, final) {
   syncW();
   const rows = state.timeline;

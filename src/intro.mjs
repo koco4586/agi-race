@@ -152,6 +152,7 @@ async function displaySettings() {
   }
 }
 
+/** 遊戲的進入點，由 agi-race.mjs 呼叫。有 --sim 就只跑模擬；沒有就從標題畫面開始，一局接一局，直到玩家選離開。 */
 export async function main() {
   if (AUTO) return runSims();
   initInput();

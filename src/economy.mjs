@@ -476,6 +476,11 @@ export function rivalRiskOf(competitor) {
   return clamp(gap * 1.25 + competitor.debt * 0.8 + competitor.cap * 0.12, 0, 100);
 }
 
+/**
+ * 四家對手的這一季：還在的每一家先算能力、對齊與安全債（能力與對齊往上加；安全債多半是減，減到 0 為止），
+ * 再抽亂數決定有沒有出事故、有沒有解散。
+ * 結果寫進 state.rivals、state.news、監管與民意。gameLoop 每季呼叫一次。
+ */
 export function tickRivals(state) {
   rivalEcho(state);
   for (const rival of state.rivals) {
@@ -548,6 +553,10 @@ export function tickRivals(state) {
   state.reg = clamp(state.reg, ...BOUNDS.reg);
 }
 
+/**
+ * 照 state.risk 抽亂數，決定玩家這一季有沒有出事故。大到結束這一局就回傳 'DOOM_SELF'；
+ * 其餘回傳 null，有出事故的話，回傳之前已經把那一頁畫完。
+ */
 export async function rollPlayerIncident(state) {
   let odds = Math.pow(state.risk / 100, 1.7) * 0.42 * (1 - (state.safetyTech || 0) * 0.07);
   if (state.deployedThisQ) odds *= 1.35;

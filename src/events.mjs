@@ -29,8 +29,13 @@ import { tl } from './timeline.mjs';
  * grace / event-pack-1 上，而 accord 與 event-pack-1 跟這裡同在一個
  * 4 個模組的循環群組裡；新開一個模組的話，內容檔 import 它就會把它一起捲進去。
  */
+/** 色名 → 色碼；事件資料的 color 欄寫的就是這裡的色名。事件沒寫 color 就查不到，由呼叫的地方給預設色。 */
 export const EC = { red: C.Red, yellow: C.Yel, green: C.Grn, cyan: C.Cyn, gold: C.gold, gray: C.gray, magenta: C.Mag };
 
+/**
+ * 事件沒有寫 color 時，照 kicker（標題上面那一行小字）裡的詞挑顏色，回傳色碼：
+ * 例如有「事故」是黃色、有「社群」是綠色，沒有對到任何一個詞就是青色。
+ */
 export function autoColor(k) {
   const text = k || '';
   if (text.indexOf('事故') >= 0 || text.indexOf('基建') >= 0 || text.indexOf('訴訟') >= 0) return C.Yel;
@@ -40,6 +45,7 @@ export function autoColor(k) {
   return C.Cyn;
 }
 
+/** 從 pool 照權重抽一則。權重讀 wf(e)；沒給 wf 就讀 e.w，沒寫 w 算 1。pool 是空的就回傳 undefined。 */
 export function weighted(pool, wf) {
   const weightOf = wf || ((e) => e.w || 1);
   const tot = pool.reduce((total, e) => total + weightOf(e), 0);
@@ -480,6 +486,10 @@ export async function choiceEvent(state, e, data, kind) {
 export const inPool = (state, e) => !state.seen[e.id] && (!e.when || e.when(state)) &&
   (e.until === undefined || state.cap < e.until);
 
+/**
+ * 小事件，每季呼叫一次。不在冷卻的時候有 44% 的機率，從 MINOR 抽一則進得了池的（inPool），畫成一頁抉擇；
+ * 抽到之後冷卻一季。
+ */
 export async function minorEvent(state) {
   if (state.minorCd > 0) { state.minorCd--; return; }
   if (!chance(0.44)) return;
@@ -505,6 +515,10 @@ export async function forcedChains(state) {
   }
 }
 
+/**
+ * 連鎖事件的第一頁，每季呼叫一次。不在冷卻的時候有 30% 的機率，從 CHAINS 抽一則進得了池的（inPool），畫成一頁抉擇；
+ * 抽到之後冷卻兩季。
+ */
 export async function chainEvent(state) {
   if (state.chainCd > 0) { state.chainCd--; return; }
   if (!chance(0.30)) return;

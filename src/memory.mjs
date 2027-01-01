@@ -35,6 +35,7 @@ const TRAITS = [
   { key: 'quiet',  n: '按兵不動',   d: '什麼都沒做。那也是一個決定' },
 ];
 
+/** 側寫的鍵 → 印在畫面上的名字，例如 open 是「攤開來講」。 */
 export const TRAIT_N = Object.fromEntries(TRAITS.map((trait) => [trait.key, trait.n]));
 
 /* ── 從原始碼讀出這個選項到底做了什麼 ──
@@ -133,10 +134,16 @@ export function remember(state, kind, id, idx, opt, title) {
  * 否則當下這一個選擇會把自己算進去。
  */
 const SNAP = ['trust', 'board', 'talent', 'debt'];
+/** 記下信任、董事會信心、人才與安全債現在的值。跑選項的效果之前先記一份，weighOutcome 拿它算這個選項改了多少。 */
 export const snapshot = (state) => { const copy = {}; for (const k of SNAP) copy[k] = state[k]; return copy; };
 /* 那四欄在 clampAll 的定義域：bend 推出界的值，choiceEvent 隨後的那一次 clampAll 會收回這裡 */
 const DOMAIN = { trust: [0, 100], board: [0, 100], talent: [0, 100], debt: [0, Infinity] };
 
+/**
+ * 照玩家以前的側寫，放大或縮小這個選項剛造成的變化，直接改 state。例如「蓋起來」累積到五次之後，
+ * 「攤開來講」的選項加的信任會變少。prof 是選之前的側寫次數，before 是 snapshot() 記的那一份。
+ * 有話要印就回傳 { fx, why }：改了多少、為什麼；沒有就回傳 null。
+ */
 export function weighOutcome(state, opt, prof, before) {
   if (!opt || !before) return null;
   const marks = marksOf(opt);
@@ -257,6 +264,11 @@ function mixHash(text) {
   return (hash >>> 0) / 4294967296;
 }
 
+/**
+ * 做出一支函式，給行動選單上一項的說明（tag）用：傳 state 進去，照能力（state.cap）回傳 tiers 裡對應的那一層文案。
+ * 給了 marks，能力到 MARK_FLOOR、側寫的次數也夠的時候，大約一半的季改成回傳 marks 的文案。
+ * 同一季重複呼叫，回傳的都一樣。
+ */
 export function says(tiers, marks) {
   /* 每條梯子自己的鹽：同一季的十三項不會整排一起翻面。 */
   const salt = tiers.map(([, txt]) => txt[0]).join('');
@@ -308,12 +320,14 @@ export function saysOn(key, tiers) {
   return fn;
 }
 
+/** 記下玩家按了一次行動 id：state.acts[id] 加 1。讀回來用 actCount。 */
 export function rememberAction(state, id) {
   if (!state.acts) state.acts = {};
   state.acts[id] = (state.acts[id] || 0) + 1;
 }
 
-/** ── 讀回來 ── */
+/* ── 讀回來 ── */
+/** 玩家在事件 id 那一頁選了第幾項，從 0 算起；沒碰過那一則就是 -1。 */
 export const chose = (state, id) => (state.chose && id in state.chose) ? state.chose[id] : -1;
 /*
  * 回聲裡的「那一次」離現在多久：ids 是那一則（或那幾則）事件的 id，讀 state.ledger 裡最近的那一筆。
@@ -321,6 +335,10 @@ export const chose = (state, id) => (state.chose && id in state.chose) ? state.c
  * 查不到那一筆回 fallback（原字）。只讀 state。
  */
 const AGO_NUM = ['', '', '兩', '三', '四', '五', '六', '七', '八', '九', '十'];
+/**
+ * 玩家最近一次碰到 ids 這幾則事件是多久以前，回傳「上一季」「去年」這種字；沒碰過就回傳 fallback。
+ * ids 是一個事件 id，或 id 的陣列。
+ */
 export function agoOf(state, ids, fallback) {
   const list = [].concat(ids);
   const hit = (state.ledger || []).filter((one) => list.includes(one.id)).pop();
@@ -333,8 +351,11 @@ export function agoOf(state, ids, fallback) {
 }
 /** 一句字裡的 word（預設「去年」）換成 agoOf 那一段；表裡寫死的開局版也走它 */
 export const agoIn = (state, ids, text, word = '去年') => text.split(word).join(agoOf(state, ids, word));
+/** 事件 id 那一次，玩家選的是不是第 idx 個選項（從 0 算起）。沒碰過那一則就是 false。 */
 export const didChoose = (state, id, idx) => chose(state, id) === idx;
+/** 側寫 k 累積了幾次，沒有就是 0。k 是 TRAITS 的 key，例如 'cover'。 */
 export const markCount = (state, k) => (state.marks && state.marks[k]) || 0;
+/** 行動 id 這一局按過幾次，沒按過就是 0。 */
 export const actCount = (state, id) => (state.acts && state.acts[id]) || 0;
 
 /** 紅隊演練做過 times 次以上（state.acts.redteam，行動選單按下去才算）。寫到「你們的紅隊」的字照它印哪一句。只讀。 */
@@ -442,6 +463,7 @@ export function recall(state, maxEntries) {
 
 
 /* ═══════════ 畫面：你做過的事 ═══════════ */
+/** 「你做過的事」那一頁：上面是每一種側寫幾次，下面列出每一次選擇，新的在前、可以翻頁。玩家選「返回」才結束。 */
 export async function memoryScreen(state) {
   syncW();
   const rows = (state.ledger || []).slice().reverse();

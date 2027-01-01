@@ -135,6 +135,7 @@ function traitShare(diag) {
     .map((k) => ({ k, n: TRAIT_N[k] || k, pct: marks[k] / tot * 100 }));
 }
 
+/** --sim 的進入點：--diff 選的每一個難度各跑 SIM_N 場，把統計印到終端。超過一個難度時，最後多印一張難度對照表。 */
 export async function runSims() {
   const keys = diffKeys(SIM_DIFF);
   if (SIM_DIFF && SIM_DIFF !== 'all' && !DIFFS[SIM_DIFF]) {

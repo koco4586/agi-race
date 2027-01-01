@@ -125,6 +125,10 @@ export const LEVEL_REACTIONS = [
  */
 const L9_OPPOSED = '它接手了跨國水資源的長期調度，並主動要求人類保留隨時中止的權限。';
 
+/**
+ * 全世界最強的模型升到新的能力等級時，畫「世界的反應」那一頁，改民意與監管。升到第 10 級只記下來，不畫。
+ * gameLoop 每季呼叫一次。
+ */
 export async function checkLevelUp(state) {
   const lvl = levelOf(worldCap(state));
   if (lvl <= state.worldLevel) return;
@@ -324,6 +328,10 @@ export function statureOf(state) {
 /* 升階那一頁送的錢：第 2～6 階那五階 fx 的 money 是基準幣值乘這個係數，checkStage 的 repriceRun 再走 giftInflation 換成當期的錢（係數是作者定的數） */
 const STAGE_GIFT_K = 0.3;
 
+/**
+ * 公司地位升到每一階時那一頁的標題 t、內文 b 與效果 fx，索引是第幾階；第 0 階沒有那一頁，是 null。
+ * 有些開局的標題與內文另有一份（stagePage 挑哪一份），效果一律讀這裡。
+ */
 export const STAGE_EVENTS = [
   null,
   { t: '有人第一次把你們寫進標題',

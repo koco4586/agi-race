@@ -181,6 +181,7 @@ function autoChoice(state, av) {
   return want('deploy') || av[0];
 }
 
+/** 畫這一季的行動選單，等玩家選。回傳行動的 id；選「查看資訊」回傳 'info'，按 q 回傳 '__QUIT__'。 */
 export function actionMenu(state) {
   const items = actionItems(state);
   const [mc, mw] = moodWord(state.mood);
@@ -258,6 +259,7 @@ export function unlockTick(state) {
   }
 }
 
+/** 從 state 現在的這一季開始，一季一季跑到這一局結束。回傳值的形狀跟 checkEnd 一樣；玩家中途離開回傳 ['__QUIT__']。 */
 export async function gameLoop(state) {
   for (;;) {
     state.lastCapGain = 0; state.lastRevenue = 0; state.log = []; state.news = [];

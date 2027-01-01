@@ -92,7 +92,7 @@ describe('建議的終端大小', () => {
     const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL('agi-race.mjs', ROOT)), '--audit'],
       { env, maxBuffer: 1 << 24, timeout: 60000 });
     const m = U.strip(stdout).match(/超寬的行：(\d+)/);
-    /* 沒印那一行時，寫 --audit 停在哪裡：中途丟錯印的那一行（AUDIT ERROR 開頭、結束碼照樣 0），
+    /* 沒印那一行時，寫 --audit 停在哪裡：中途丟錯印的那一行（AUDIT ERROR 開頭、exit code 照樣 0），
        沒丟錯就是最後一行有字的 */
     const said = U.strip(stdout).split('\n').filter((line) => line.trim());
     const stop = said.find((line) => line.startsWith('AUDIT ERROR')) || said.at(-1) || '（一行字都沒印）';

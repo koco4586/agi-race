@@ -394,7 +394,7 @@ describe('MS3 離開選單與回內文', () => {
       process.exit = exit;
       process.stdout.write = write;
     }
-    assert.equal(code, 0, code === null ? '按 Ctrl+C 沒有結束程式（process.exit 沒被叫）' : '按 Ctrl+C 的結束碼是 ' + code + '，該是 0');
+    assert.equal(code, 0, code === null ? '按 Ctrl+C 沒有結束程式（process.exit 沒被叫）' : '按 Ctrl+C 的 exit code 是 ' + code + '，該是 0');
     const after = redrawsIn20s(run, clock);
     assert.equal(after, 0, '按 Ctrl+C 結束之後推了 20 秒，選單又自己重畫了 ' + after + ' 次');
   });

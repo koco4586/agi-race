@@ -485,7 +485,7 @@ describe('儀表板在小終端不會被砍掉核心狀態', () => {
 describe('--audit 的核心狀態完整性', () => {
   const run = promisify(execFile);
   const entry = fileURLToPath(new URL('agi-race.mjs', ROOT));
-  /* --audit 沒印到那一段時它停在哪裡：中途丟錯印的那一行（AUDIT ERROR 開頭、結束碼照樣 0），沒丟錯就是最後一行有字的 */
+  /* --audit 沒印到那一段時它停在哪裡：中途丟錯印的那一行（AUDIT ERROR 開頭、exit code 照樣 0），沒丟錯就是最後一行有字的 */
   const stopAt = (lines) => {
     const said = lines.filter((line) => line.trim());
     const last = said.find((line) => line.startsWith('AUDIT ERROR')) || said.at(-1) || '（一行字都沒印）';

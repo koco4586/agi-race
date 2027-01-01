@@ -18,10 +18,10 @@
  *                   第一次簽成那一刻的能力）。
  *   分位數          線性內插、取兩位。
  *
- * 量不到就不印表：stderr 一行寫為什麼、結束碼 1。量不到是這幾種：
+ * 量不到就不印表：stderr 一行寫為什麼、exit code 1。量不到是這幾種：
  *   src/loop.mjs 裡 ANCHOR 那兩行不是恰好一次（改了一個字、換了折行的位置也算）：印出是哪兩行、出現幾次
  *   第二種形狀那 900 場一場都沒簽成：插的那一段沒生效
- *   子行程跑的種子跟該跑的對不上、結束碼不是 0、或印的不是那一份 JSON
+ *   子行程跑的種子跟該跑的對不上、exit code 不是 0、或印的不是那一份 JSON
  * 分四個子行程同時跑（這一支叫自己帶 --part）：插那一段的掛鉤要在載入 src/ 之前掛，跟包 unlock 的不能同一個行程；
  * 第二種形狀那 900 場切成三段。子行程不帶 GOOD、REG、SAFE、TGT、TRACE（模擬玩家的開關），跑的是跟平衡三段同一批遊戲。
  */
@@ -145,7 +145,7 @@ function child(which, { from, games }) {
 function parsed(run) {
   const where = (run.which === 'second' ? '第二種形狀' : '掛 unlock 的') + '（種子 ' + run.from + '~' + (run.from + run.games - 1) + '）';
   if (run.code !== 0) {
-    throw new Error(where + '那個子行程結束碼 ' + run.code + '：' + ((run.err || run.out).trim().split(LF).pop() || '沒有印東西'));
+    throw new Error(where + '那個子行程 exit code ' + run.code + '：' + ((run.err || run.out).trim().split(LF).pop() || '沒有印東西'));
   }
   let res;
   try { res = JSON.parse(run.out); } catch { throw new Error(where + '那個子行程印的不是那一份 JSON'); }

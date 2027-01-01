@@ -2,7 +2,7 @@
 /*
  * 文件裡產的區塊： node tools/doc-blocks.mjs [--write]
  *   一鍵檢查（tools/check.mjs）叫的就是這一支：「快的區塊與衝突記號」那一項比快的區塊（npm run check -- --fast 也跑），
- *   「慢的區塊」那一項在完整那一次比慢的區塊；--write 把比換成寫。單獨跑這一支只比快的區塊與整份產的檔，結束碼 0／1，旗標打錯 2。
+ *   「慢的區塊」那一項在完整那一次比慢的區塊；--write 把比換成寫。單獨跑這一支只比快的區塊與整份產的檔，exit code 0／1，旗標打錯 2。
  *
  * 文件裡數得出來、量得出來的數，手寫的會鏽：加了一支檔、多了一則內容、多了一條測試、動了模擬，沒有人記得回去改那一句。
  * 這種數由這一支產，整段寫進文件。區塊前後各一行 HTML 註解，畫出來看不到，記號各自一行：
@@ -281,7 +281,7 @@ function rules() {
  *   三、src/ 底下每一個模組都載入，數 count（換字的表、帶 decide／until／after 的、考據、氛圍新聞分格、版面、人物頁、業界動態取樣）
  * src/ 有一個模組載不起來（語法錯、import 的名字不見了、頂層丟錯），內容的個數全部不比：缺了那一個，別的數也可能是殘的。
  * 一列數不出來（匯出的名字不見了、形狀不對、數到的不是數），那一列所在的那一塊不比。兩種都印出是哪一個模組或哪一列。
- * 子行程印的只准是那一份 JSON：多印了字、結束碼不是 0、超過 COUNT_TIMEOUT，內容的個數全部不比。
+ * 子行程印的只准是那一份 JSON：多印了字、exit code 不是 0、超過 COUNT_TIMEOUT，內容的個數全部不比。
  */
 
 /* 讀一個匯出：沒有這個名字、或形狀不對，丟錯並印出是哪一個模組的哪一個名字 */
@@ -701,7 +701,7 @@ function contentCounts() {
   const first = (text) => text.trim().split(LF)[0].slice(0, 120);
   const fail = (text) => ({ rows: Object.create(null), loads: [text] });
   if (r.error) return fail('數內容的子行程沒跑完（' + COUNT_TIMEOUT / 1000 + ' 秒內）：' + r.error.message);
-  if (r.status !== 0) return fail('數內容的子行程結束碼 ' + r.status + '：' + first(stderr || stdout));
+  if (r.status !== 0) return fail('數內容的子行程 exit code ' + r.status + '：' + first(stderr || stdout));
   if (stderr) return fail('載入 src/ 的時候印了東西到 stderr：「' + first(stderr) + '」（載入不准印東西）');
   try {
     return JSON.parse(stdout);

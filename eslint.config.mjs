@@ -9,8 +9,8 @@
  *   二、只掃 src/：風格規則裡 ESLint 檢查得了的那幾條，範圍跟留在 style.test.mjs 的手寫規則一樣。
  * R 開頭的是風格規則的編號；哪一條在這裡、哪一條留在手寫，對照在 MAINTENANCE.md。
  *
- * 每一條規則都是一處都不准有：任何一個檔多一處，結束碼 1。eslint-suppressions.json 是記數檔
- * （每個檔、每條規則一個數），現在是空的；它記的比實際多，結束碼 2，
+ * 每一條規則都是一處都不准有：任何一個檔多一處，exit code 1。eslint-suppressions.json 是記數檔
+ * （每個檔、每條規則一個數），現在是空的；它記的比實際多，exit code 2，
  * 照 ESLint 印的那一句跑 npm run lint -- --prune-suppressions。規則一律是 error：記數檔只記 error。
  * 規則用 ESLint 內建的，只多一個外掛：import 的順序交給 eslint-plugin-simple-import-sort。
  */

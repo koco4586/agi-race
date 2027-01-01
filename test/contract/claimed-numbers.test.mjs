@@ -316,7 +316,7 @@ describe('畫面寫的數字 = 實際發生的', () => {
     };
     const mend = { label: '補', fx: effect({ debt: -6 }) };
     const eaten = await makeState({ debt: 3.65 });
-    assert.equal(choose(eaten, mend, { mend: 5 }), null, '放大整個被地板吃掉，不該有加乘那一行');
+    assert.equal(choose(eaten, mend, { mend: 5 }), null, '放大整個被地板截掉，不該有加乘那一行');
     assert.equal(eaten.debt, 0, '安全債 3.65 補 6 之後該夾到 0，實際是 ' + eaten.debt);
     const room = await makeState({ debt: 20 });
     assert.equal(choose(room, mend, { mend: 5 }).fx, '安全債 -6 → -7.8', '安全債 20 補 6、側寫加乘之後，加乘那一行該印 clampAll 收完落地的差');

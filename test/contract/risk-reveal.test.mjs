@@ -128,15 +128,15 @@ describe('攤開那一頁一場只出現一次', () => {
     assert.ok(lines.length > 0, '跨進 L2 那一季沒有攤開');
     const text = lines.map(strip).join('\n');
     for (const k of ['落差', '安全債', '風險']) {
-      assert.ok(text.includes(k), `攤開的那一頁沒有講到「${k}」：\n${text}`);
+      assert.ok(text.includes(k), `攤開的那一頁沒有寫到「${k}」：\n${text}`);
     }
     /* 寫儀表板多了什麼的那一句與那一頁的小標不寫「數字」：安全債在儀表板上是會變色的三個字，不是一個數 */
     for (const line of text.split('\n').filter((one) => one.includes('儀表板'))) {
-      assert.ok(!line.includes('數字'), `那一頁講儀表板的那一句還在講數字：${line}`);
+      assert.ok(!line.includes('數字'), `那一頁寫儀表板的那一句還在寫數字：${line}`);
     }
     const kicker = riskRevealPage(state).kicker;
     assert.ok(text.includes(kicker), `那一頁沒有印小標：${kicker}`);
-    assert.ok(!kicker.includes('數字'), `那一頁的小標還在講數字：${kicker}`);
+    assert.ok(!kicker.includes('數字'), `那一頁的小標還在寫數字：${kicker}`);
     assert.equal(state.riskSeen, true, '跨進 L2、畫了那一頁之後，riskSeen 該記成 true');
 
     assert.equal((await draw()).length, 0, '同一場攤開了第二次');

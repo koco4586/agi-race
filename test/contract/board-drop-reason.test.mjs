@@ -107,7 +107,7 @@ test('別的行動自己扣得最多的那一季，董事會那一句不印：�
   /* {行動} 填的不是那四件的短名時 boardRows 讀不出來：照八句的樣子比，{行動} 那一段填什麼都算 */
   const said = (await quarter({ menu: 72, act: 'appeal' })).log.map((row) => strip(row).trim()).filter((text) => ALL_SHAPES
     .some(([head, tail]) => (tail === undefined ? text === head : text.startsWith(head) && text.endsWith(tail))));
-  assert.deepEqual(said, [], '別的行動（公開呼籲）自己扣得最多的那一季，董事會那一句一句都不該說，實際說了：' + said.join(' / '));
+  assert.deepEqual(said, [], '別的行動（公開呼籲）自己扣得最多的那一季，董事會那一句一句都不該印，實際印了：' + said.join(' / '));
 });
 
 test('董事會那一句同一種原因兩版輪著印，一串季裡沒有一句連兩次一樣', async () => {
@@ -141,9 +141,9 @@ test('董事會那一句同一種原因兩版輪著印，一串季裡沒有一�
   seq.forEach((one, at) => {
     const k = turns[one.why] || 0;
     turns[one.why] = k + 1;
-    if (one.i !== k % 2) off.push('第 ' + (at + 1) + ' 季 ' + one.why + '：這一種原因第 ' + (k + 1) + ' 次說，該是第 ' + (k % 2 + 1) + ' 版，實際第 ' + (one.i + 1) + ' 版');
+    if (one.i !== k % 2) off.push('第 ' + (at + 1) + ' 季 ' + one.why + '：這一種原因第 ' + (k + 1) + ' 次印，該是第 ' + (k % 2 + 1) + ' 版，實際第 ' + (one.i + 1) + ' 版');
   });
-  assert.equal(off.length, 0, report('每一種原因沒有自己輪著說（哪一季、哪一種、第幾次）', off));
+  assert.equal(off.length, 0, report('每一種原因沒有自己輪著印（哪一季、哪一種、第幾次）', off));
 });
 
 test('董事會那一句印不印，之後的亂數與整份狀態都一樣', async () => {

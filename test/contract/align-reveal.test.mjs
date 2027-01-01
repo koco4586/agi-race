@@ -163,7 +163,7 @@ describe('那一頁之前，結算句不印對齊的加減', () => {
     const txt = effect(decl)(state, {});
     assert.ok(state.align - before > 0.5, `對齊沒有動：${before} → ${state.align}`);
     assert.doesNotMatch(txt, ALIGN_CLAIM, `結算句還是印了對齊：${txt}`);
-    assert.match(txt, /公眾信任 \+5/, `同一句裡別的欄位被一起吃掉了：${txt}`);
+    assert.match(txt, /公眾信任 \+5/, `同一句裡別的欄位被一起刪掉了：${txt}`);
   });
 
   test('那一頁演完之後照原樣印', async () => {

@@ -235,7 +235,7 @@ describe('SF3 menuLines 的每一幀', () => {
   });
   test('SF3e 灰項滾的是名字接「✗ 理由」那一串，整串同一個灰、不加粗', () => {
     const plan = scrollPlan(opts, items, 4);
-    assert.ok(plan.white > 0, '測試用的灰項要放不下才滾得起來，scrollPlan 說游標那一列' + colText(plan.white));
+    assert.ok(plan.white > 0, '測試用的灰項要放不下才滾得起來，scrollPlan 回傳的是游標那一列' + colText(plan.white));
     const lines = T.menuLines(opts, items, 4, { white: plan.white, tags: [null] });
     const raw = lines[cursorAt(lines)];
     assert.ok(strip(raw).endsWith('沒人願意投'), '灰項滾到尾巴（第 ' + plan.white + ' 欄），游標那一列 ' + displayWidth(raw) +

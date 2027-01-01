@@ -426,7 +426,7 @@ describe('Χρησμός：三條發表路線的資金都要寫實話', () => {
     const cases = [
       ['名副其實', true, 1],
       ['留著那半句', false, 1],
-      ['只講能力', false, 2],
+      ['只寫能力', false, 2],
     ];
     for (const [name, earned, n] of cases) {
       const state = await leaderState(earned);

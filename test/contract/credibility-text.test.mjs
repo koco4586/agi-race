@@ -94,7 +94,7 @@ describe('說明要寫到公式真的在讀的東西', () => {
     /* 0 次的項不印；一次事故都沒有就只印第一行；這兩點是設計定的 */
     assert.equal((await credibilityLines(await makeState({ incidents: 0, openReports: 0 }))).length, 1, '沒有事故還印了第二行');
     for (const t of [messy, honest]) assert.ok(!/ 0 次/.test(t), '印了 0 次的項：' + t);
-    assert.ok(!messy.includes('其餘'), '只有沒公開的那一項還說「其餘」：' + messy);
+    assert.ok(!messy.includes('其餘'), '只有沒公開的那一項還寫「其餘」：' + messy);
   });
 
   test('第二行把出過幾次、公開幾次、里程碑帶來幾次分開印，三種各扣多少照公式印', async () => {

@@ -958,7 +958,7 @@ describe('H4 新字的寬度與折行', () => {
       swaps.push(...mine.map((one) => ({ ...one, origin })));
     }
     assert.equal(blind.length, 0,
-      report('前提沒成立：開源版或台北版換過的字在畫面上找不到位置，寬度與折行量不到（換字畫在哪裡由 H1 守）', blind));
+      report('前提沒成立：開源版或台北版換過的字在畫面上找不到位置，寬度與折行量不到（換字畫在哪裡由 H1 檢查）', blind));
     const w = displayWidth;
     for (const { site, key, orig, now, kind, origin } of swaps) {
       const at = origin + ' ' + site.where + ' ' + key + '：';
@@ -1425,7 +1425,7 @@ describe('H11 第二段不寫選舉', () => {
         if (shown[i] !== text && !tpOrig.has(text)) bad.push('台北 ' + name + ' 第 ' + (i + 1) + ' 個元素讀了別的版本：' + shown[i]);
       });
     });
-    assert.equal(bad.length, 0, report('第二段那幾則講了選舉或讀錯版本', bad));
+    assert.equal(bad.length, 0, report('第二段那幾則寫了選舉或讀錯版本', bad));
   });
 });
 
@@ -1500,7 +1500,7 @@ describe('H13 換過的字不帶陣營字', () => {
       }
     }
     assert.equal(blind.length, 0,
-      report('前提沒成立：開源版或台北版換過的字在畫面上找不到位置，陣營字查不到（換字畫在哪裡由 H1 守）', blind));
+      report('前提沒成立：開源版或台北版換過的字在畫面上找不到位置，陣營字查不到（換字畫在哪裡由 H1 檢查）', blind));
     assert.ok(counted[HZ] >= 46 + 27 + 30 + 13, '開源版只量了 ' + counted[HZ] + ' 個元素');
     assert.ok(counted.taipei >= 38 + 20, '台北版只量了 ' + counted.taipei + ' 個元素');
     assert.equal(bad.length, 0, report('換過的字帶了陣營字', bad));

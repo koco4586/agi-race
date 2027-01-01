@@ -108,7 +108,7 @@ describe('E2 回頭補不寫次數、情報第一次、says() 收函式的那一
     for (const i of spyHits) {
       assert.deepEqual(again[i].split('|'), ['這不是第一次。', '那份紀錄在某個人的抽屜裡，而他還沒有離職。']);
       const [first, second] = fresh[i].split('|');
-      assert.notEqual(first, '這不是第一次。', '還沒按過情報就說不是第一次');
+      assert.notEqual(first, '這不是第一次。', '還沒按過情報就寫不是第一次');
       assert.equal(second, '那份紀錄在某個人的抽屜裡，而他還沒有離職。');
     }
   });

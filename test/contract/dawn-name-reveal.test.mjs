@@ -62,6 +62,6 @@ test('簡報還沒演的那幾季照樣擲：效果、亂數、唸過的記號�
   assert.ok(hidden.state.dawn.atrocities > 0, '簡報還沒演的一局 60 季裡一擲都沒中（atrocities 是 0），探針量不到東西');
   assert.equal(hidden.state.dawn.atrocities, shown.state.dawn.atrocities,
     `那一擲的效果該照算：演過簡報的一局 atrocities ${shown.state.dawn.atrocities}，沒演的 ${hidden.state.dawn.atrocities}`);
-  assert.equal(hidden.next, shown.next, '擋掉名字的那幾季少抽或多抽了亂數：60 季之後的下一個亂數兩局不同');
-  assert.equal(hidden.seen, shown.seen, '擋掉名字的那幾季，抽到的那一句該照樣記成唸過（lineSeen），兩局記下的鍵不同');
+  assert.equal(hidden.next, shown.next, '不印名字的那幾季少抽或多抽了亂數：60 季之後的下一個亂數兩局不同');
+  assert.equal(hidden.seen, shown.seen, '不印名字的那幾季，抽到的那一句該照樣記成唸過（lineSeen），兩局記下的鍵不同');
 });

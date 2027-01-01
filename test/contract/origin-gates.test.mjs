@@ -127,7 +127,7 @@ const WHY_W = 61;
 /** 閘門說明每一層的字，照它掛的那一條進度條（saysOn 留下的 axis 與 tiers）由低到高。 */
 function layersOf(gate, key) {
   assert.ok(typeof gate === 'function' && typeof gate.axis === 'string' && Array.isArray(gate.tiers),
-    '閘門說明要掛 axis 與 tiers（saysOn 會掛），這裡才知道照哪一條進度條掃');
+    '閘門說明要掛 axis 與 tiers（saysOn 會掛），這裡才讀得到要照哪一條進度條掃');
   return [...gate.tiers].sort((a, b) => a - b).map((v) => {
     const state = opening(key);
     state[gate.axis] = v;
@@ -289,7 +289,7 @@ describe('閘門說明的形狀', () => {
   test('G3 至少兩層、最低層與最高層不同；每一層正好兩行、沒有空句子、不超寬', () => {
     const gate = gateOf();
     assert.ok(typeof gate.axis === 'string' && Array.isArray(gate.tiers),
-      '閘門說明要掛 axis 與 tiers（saysOn 會掛），這裡才知道照哪一條進度條掃');
+      '閘門說明要掛 axis 與 tiers（saysOn 會掛），這裡才讀得到要照哪一條進度條掃');
     const tiers = [...gate.tiers].sort((a, b) => a - b);
     assert.ok(tiers.length >= 2, `閘門說明只有 ${tiers.length} 層，不會隨階段換`);
     const layers = tiers.map((v) => {
@@ -367,7 +367,7 @@ describe('灰項說明照能力分層', () => {
       layers.forEach((lines, i) => {
         const at = where + ' 第 ' + (i + 1) + ' 層：';
         for (const line of lines) {
-          if (plain[i].includes(line)) bad.push(at + '抄了通用那一層：' + line);
+          if (plain[i].includes(line)) bad.push(at + '跟通用那一層同一句：' + line);
           if (seen.has(line) && seen.get(line) !== where) bad.push(at + '跟' + seen.get(line) + '同一句：' + line);
           seen.set(line, where);
         }

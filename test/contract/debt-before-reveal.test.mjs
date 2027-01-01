@@ -189,7 +189,7 @@ async function reveal(state, label) {
   const before = copyOf(state);
   const kicker = riskRevealPage(state).kicker;
   const { lines } = await drive(label + '：風險揭露頁', () => checkRiskReveal(state), () => '1');
-  assert.ok(lines.some((line) => line.includes(kicker)), label + '：造的局（能力 ' + state.cap + '）畫不出風險揭露頁，探針瞎了');
+  assert.ok(lines.some((line) => line.includes(kicker)), label + '：造的局（能力 ' + state.cap + '）畫不出風險揭露頁，這一條等於沒測');
   return diffKeys(before, copyOf(state));
 }
 
@@ -473,7 +473,7 @@ async function chainNote(debt) {
 
 test('DR23 安全鏈第一階：揭露前減了安全債，時間線那一筆最後接那一句', async () => {
   const { note, cut } = await chainNote(30);
-  assert.ok(cut >= 1, '安全鏈第一階這一局揭露前安全債只減了 ' + round1(cut) + '（不到 1，不接那一句），量不到東西：探針瞎了');
+  assert.ok(cut >= 1, '安全鏈第一階這一局揭露前安全債只減了 ' + round1(cut) + '（不到 1，不接那一句），量不到東西：這一條等於沒測');
   assert.ok(note.endsWith(FIRST) && hitsOf(note, FIRST) === 1,
     '安全鏈第一階的時間線：揭露前減了安全債 ' + round1(cut) + '，該以那一句結尾、只接一次，實際是「' + note + '」');
   const none = (await chainNote(0)).note;
@@ -545,7 +545,7 @@ test('DR29 揭露頁演過之前，儀表板上沒有「安全債」三個字', 
 const VACCINE = HISTORICS.find((one) => one.id === 'thirtyDays');
 
 test('DR38 疫苗那封信兩項的結算句：揭露前不帶安全債，揭露後只有第一行帶', async () => {
-  assert.ok(VACCINE, '金框裡找不到疫苗那封信（thirtyDays），探針瞎了');
+  assert.ok(VACCINE, '金框裡找不到疫苗那封信（thirtyDays），這一條等於沒測');
   const debt = FIELDS.debt.label;
   for (const revealed of [true, false]) {
     for (const i of [0, 1]) {
@@ -713,9 +713,9 @@ test('DR1 風險揭露之前，整場每一頁都讀不到安全債的數，行�
     for (const seed of [1, 2, 3, 4]) {
       const run = await oneRun(origin, seed, went);
       if (!run.state.riskSeen) {
-        blind.push(origin + ' 種子 ' + seed + '：沒走到風險揭露（停在第 ' + run.state.turn + ' 季），探針瞎了');
+        blind.push(origin + ' 種子 ' + seed + '：沒走到風險揭露（停在第 ' + run.state.turn + ' 季），這一條等於沒測');
       }
-      if (!run.menus) blind.push(origin + ' 種子 ' + seed + '：一份行動選單都沒抓到，探針瞎了');
+      if (!run.menus) blind.push(origin + ' 種子 ' + seed + '：一份行動選單都沒讀到，這一條等於沒測');
       bad.push(...new Set(run.hits));
       for (const one of run.went) went.add(one);
     }
@@ -724,7 +724,7 @@ test('DR1 風險揭露之前，整場每一頁都讀不到安全債的數，行�
     if (!went.has(one)) blind.push('十六場沒有一場按過「' + one + '」：探針走不到那一頁');
   }
   assert.equal(blind.length, 0,
-    report('前提沒成立：探針沒走到揭露、沒抓到選單，或有一項十六場都沒按到，揭露之前那幾頁沒量全', blind));
+    report('前提沒成立：探針沒走到揭露、沒讀到選單，或有一項十六場都沒按到，揭露之前那幾頁沒量全', blind));
   assert.equal(bad.length, 0, report('風險揭露之前讀得到安全債（開局、種子、第幾季、哪一種、那一行）', bad));
 });
 
@@ -765,7 +765,7 @@ test('DR2 列人物效果的頁（招募選單、名冊頁、主動來信、人�
   const hireOnState = await hireState();
   await reveal(hireOnState, '招募選單');
   const on = hirePage(hireOnState).items.find((item) => item.value === 'oyelaran');
-  if (!on) bad.push('招募選單：揭露後候選人裡沒有 oyelaran，探針瞎了');
+  if (!on) bad.push('招募選單：揭露後候選人裡沒有 oyelaran，這一條等於沒測');
   else if (!SHOWN.test(plainOf(on)) || !plainOf(on).includes(String(oyelaran.debtCut))) bad.push('招募選單 oyelaran：揭露後沒列帶數的安全債：' + plainOf(on));
   /* 名冊頁：研究員 weiss 與顧問 jdean */
   const staff = [{ ...ROSTER.find((one) => one.id === 'weiss') }, person('jdean')];
@@ -799,7 +799,7 @@ test('DR2 列人物效果的頁（招募選單、名冊頁、主動來信、人�
       const perk = perkOf(await makeState({ origin, money: 1e6 }), (alt && alt.fx) || legend.fx);
       const state = await makeState({ origin, money: 1e6 });
       const lines = await arrival(state, legend);
-      if (!state.legends[legend.id]) bad.push(who + '：按了收下卻沒有收下，探針瞎了');
+      if (!state.legends[legend.id]) bad.push(who + '：按了收下卻沒有收下，這一條等於沒測');
       for (const line of lines) if (NUMBERED.test(line) || line.includes('每季安全債')) bad.push(who + '：揭露前印了安全債：' + line.trim());
       if (!perk) continue;
       const cut = perk.replace(PERK_DEBT, '');
@@ -811,8 +811,8 @@ test('DR2 列人物效果的頁（招募選單、名冊頁、主動來信、人�
     }
   }
   /* 該走到的：每一個開局都有人的效果行帶每季安全債，也有用到另一版效果行的 */
-  for (const origin of ORIGINS) if (!perks.some((one) => one.origin === origin)) bad.push('人物到來 ' + origin + '：沒有一位的效果行帶每季安全債，探針瞎了');
-  if (!perks.some((one) => one.alt)) bad.push('人物到來：帶每季安全債的效果行沒有一行是另一版的，探針瞎了');
+  for (const origin of ORIGINS) if (!perks.some((one) => one.origin === origin)) bad.push('人物到來 ' + origin + '：沒有一位的效果行帶每季安全債，這一條等於沒測');
+  if (!perks.some((one) => one.alt)) bad.push('人物到來：帶每季安全債的效果行沒有一行是另一版的，這一條等於沒測');
   assert.equal(bad.length, 0, report('列人物效果的頁（哪一頁、哪一位、印了什麼）', bad));
 });
 
@@ -850,7 +850,7 @@ test('DR3 行動選單的說明，風險揭露之前不提安全債', async () =
     }
   }
   for (const id of ['train', 'align', 'redteam', 'deploy']) {
-    if (!shown.has(id)) bad.push('能力 25 的 ' + id + '：揭露後說明也沒提安全債，探針瞎了');
+    if (!shown.has(id)) bad.push('能力 25 的 ' + id + '：揭露後說明也沒提安全債，這一條等於沒測');
   }
   assert.equal(bad.length, 0, report('行動選單的說明（開局、能力、安全債、哪一項、印了什麼）', bad));
 });
@@ -882,11 +882,11 @@ test('DR4 取得對手技術情報的結算句（含事情曝光那一行），�
     branches.add(got.caught ? '曝光' : '沒曝光');
     for (const line of got.log) if (/安全債/.test(line)) bad.push('種子 ' + seed + '（' + (got.caught ? '曝光' : '沒曝光') + '）揭露前印了：' + line);
   }
-  for (const one of ['曝光', '沒曝光']) if (!branches.has(one)) bad.push('十二顆種子都沒走到「' + one + '」那一支，探針瞎了');
+  for (const one of ['曝光', '沒曝光']) if (!branches.has(one)) bad.push('十二顆種子都沒走到「' + one + '」那一支，這一條等於沒測');
   const post = await stealState();
   await reveal(post, '取得情報');
   const on = steal(post, 1);
-  if (!on.log.some((line) => SHOWN.test(line))) bad.push('揭露後沒印帶數的安全債，探針瞎了：' + on.log.join(' ／ '));
+  if (!on.log.some((line) => SHOWN.test(line))) bad.push('揭露後沒印帶數的安全債，這一條等於沒測：' + on.log.join(' ／ '));
   assert.equal(bad.length, 0, report('取得情報的結算句（種子、哪一支、印了什麼）', bad));
 });
 
@@ -949,12 +949,12 @@ test('DR5 自己畫頁的四處，揭露前減了 1 以上才接上不帶數的�
   const bad = [];
   for (const place of PLACES) {
     const seed = await firstSeed(place);
-    if (seed === null) { bad.push(place.where + '：八十顆種子都沒走進去，探針瞎了'); continue; }
+    if (seed === null) { bad.push(place.where + '：八十顆種子都沒走進去，這一條等於沒測'); continue; }
     const got = await both(place, seed);
     const off = got.false.text;
     const on = got.true.text;
     const at = place.where + '（種子 ' + seed + '）';
-    if (got.false.state.debt > 29) bad.push(at + '：這一筆沒減安全債（還是 ' + got.false.state.debt + '），探針瞎了');
+    if (got.false.state.debt > 29) bad.push(at + '：這一筆沒減安全債（還是 ' + got.false.state.debt + '），這一條等於沒測');
     /* 沒接的時候印揭露前那一份跟揭露後不同的行：結算句就在那幾行裡 */
     const onLines = new Set(on.split('\n'));
     const differ = off.split('\n').filter((one) => one.trim() && !onLines.has(one)).map((one) => one.trim());
@@ -971,12 +971,12 @@ test('DR5 自己畫頁的四處，揭露前減了 1 以上才接上不帶數的�
     const numbered = off.split('\n').find((one) => NUMBERED.test(one));
     if (numbered) bad.push(at + '：揭露前印了安全債的數：' + numbered.trim());
     if (quietIn(on)) bad.push(at + '：揭露後還接了不帶數的交代：' + quietIn(on));
-    if (!on.split('\n').some((one) => SHOWN.test(one))) bad.push(at + '：揭露後沒印帶數的安全債，探針瞎了');
+    if (!on.split('\n').some((one) => SHOWN.test(one))) bad.push(at + '：揭露後沒印帶數的安全債，這一條等於沒測');
     /* 減不到 1：揭露前也不接 */
     const tiny = { ...place, build: () => place.build(TINY) };
     const small = await both(tiny, await firstSeed(tiny) ?? seed);
     const left = small.false.state.debt;
-    if (!(left < TINY)) bad.push(at + '：安全債 ' + TINY + ' 的那一局這一筆沒減（還是 ' + left + '），探針瞎了');
+    if (!(left < TINY)) bad.push(at + '：安全債 ' + TINY + ' 的那一局這一筆沒減（還是 ' + left + '），這一條等於沒測');
     if (quietIn(small.false.text)) bad.push(at + '：安全債 ' + TINY + ' → ' + left + '（減不到 1），揭露前不該接那一句，實際接了「' + quietIn(small.false.text) + '」');
   }
   assert.equal(bad.length, 0, report('自己畫頁的結算句（哪一處、哪一樣不對）', bad));
@@ -1003,7 +1003,7 @@ test('DR6 不印的只有字：揭露頁演過與沒演過，同一顆種子跑�
   }
   for (const place of PLACES) {
     const seed = await firstSeed(place);
-    if (seed === null) { bad.push(place.where + '：八十顆種子都沒走進去，探針瞎了'); continue; }
+    if (seed === null) { bad.push(place.where + '：八十顆種子都沒走進去，這一條等於沒測'); continue; }
     const got = await both(place, seed);
     runs.push({ at: place.where + '（種子 ' + seed + '）', off: got.false.state, on: got.true.state, revealed: got.true.revealed, next: [got.false.next, got.true.next] });
   }
@@ -1180,8 +1180,8 @@ test('DR8 src/ 裡帶 state 記安全債那一筆的呼叫，都有人接那一�
     if (!used.has(one.file + ' ' + one.fn)) bad.push('AFTER 的 src/' + one.file + ' 的 ' + one.fn + '（' + one.why + '）沒有對到任何一處：函式改了名或那一處拿掉了，名單跟著改');
   }
   /* 探針：比對到的太少，多半是掃法壞了，或 debtQuietTail／debtQuiet 改了名字；沒比對到有人接的每一處照樣列出來 */
-  assert.ok(fx >= 20 && own >= 5, '寫在內容的 fx 裡的只認到 ' + fx + ' 處、自己接的 ' + own + ' 處（該各有 20、5 處以上）：'
-    + '掃法八成壞了，或 debtQuietTail、debtQuiet 改了名字。' + (bad.length ? NL + report('沒認到有人接的', bad) : ''));
+  assert.ok(fx >= 20 && own >= 5, '寫在內容的 fx 裡的只比對到 ' + fx + ' 處、自己接的 ' + own + ' 處（該各有 20、5 處以上）：'
+    + '掃法八成壞了，或 debtQuietTail、debtQuiet 改了名字。' + (bad.length ? NL + report('沒比對到有人接的', bad) : ''));
   assert.equal(bad.length, 0, report('會記一筆、卻沒人接那一句的呼叫（檔:行、哪一支、在哪一個函式裡）', bad));
 });
 
@@ -1231,14 +1231,14 @@ test('DR37 揭露之後才演的那幾筆揭露前叫了也不演，只加安全
     if (!one.later) {
       for (const key of ['1', '2']) {
         const got = await afterRun(who, fn, await build(PRE_CAP, false), key);
-        if (!got.stops) bad.push(who + '：能力 ' + PRE_CAP + ' 的局叫了卻沒演，探針瞎了');
+        if (!got.stops) bad.push(who + '：能力 ' + PRE_CAP + ' 的局叫了卻沒演，這一條等於沒測');
         if (got.cut > 0) bad.push(who + '：揭露之前按第 ' + key + ' 項，安全債 ' + got.debt + '，名單卻寫它只加安全債');
       }
       continue;
     }
     if (riskShown(await build(PRE_CAP, false))) {
       bad.push(who + '：能力 ' + PRE_CAP + '、揭露頁沒演過的局，riskShown 卻是真（揭露頁那一級改了，PRE_CAP 跟著改；或 riskShown 壞了）：'
-        + '量不到揭露之前，探針瞎了');
+        + '量不到揭露之前，這一條等於沒測');
       continue;
     }
     let shown = 0;
@@ -1253,7 +1253,7 @@ test('DR37 揭露之後才演的那幾筆揭露前叫了也不演，只加安全
       seedRng(seed);
       try { if ((await afterRun(who, fn, await build(60, true), '1')).stops) shown++; } finally { unseedRng(); }
     }
-    if (!shown) bad.push(who + '：能力 60、揭露過的局八顆種子都沒演，能力以外還有門檻關著，探針瞎了');
+    if (!shown) bad.push(who + '：能力 60、揭露過的局八顆種子都沒演，能力以外還有門檻關著，這一條等於沒測');
   }
   assert.equal(bad.length, 0, report('AFTER 那幾筆在揭露之前的局（哪一筆、能力與種子、演了什麼）', bad));
 });
@@ -1371,7 +1371,7 @@ test('DR20 內容池裡每一支手寫的效果，揭露前減了安全債：結
     if (quietIn(post.said + post.log)) bad.push(where + '：揭露之後還接那一句：' + flat(post.said));
     if (!SHOWN.test((post.said + NL + post.log).replace(PER_SEASON, ''))) bad.push(where + '：揭露之後安全債那一段沒印：' + flat(post.said));
   }
-  for (const [who, fx] of HAND_REACH) if (!cut.has(fx)) bad.push(who + '：揭露前跑了沒減安全債 1 以上，量不到它，探針瞎了');
+  for (const [who, fx] of HAND_REACH) if (!cut.has(fx)) bad.push(who + '：揭露前跑了沒減安全債 1 以上，量不到它，這一條等於沒測');
   assert.ok(hand >= 100 && cut.size >= 15, '手寫的效果只掃到 ' + hand + ' 支、揭露前減了安全債的 ' + cut.size + ' 支（該各有 100、15 以上），探針八成壞了');
   assert.equal(bad.length, 0, report('手寫效果揭露前後的結算句（左邊是內容池裡的位置）', bad));
 });

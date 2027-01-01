@@ -82,7 +82,7 @@ describe('內容模組的位置', () => {
       }
     }
     assert.deepEqual(bad, [],
-      '內容池要住在 events/ · historics/ · storylines/ · legends/ 其中一個資料夾裡：'
+      '內容池要放在 events/ · historics/ · storylines/ · legends/ 其中一個資料夾裡：'
       + LF + '  ' + bad.join(LF + '  '));
   });
 
@@ -100,7 +100,7 @@ describe('registry.mjs 的來源模組', () => {
 
   test('掃得到 registry 的 import —— 空掃證明不了任何事', () => {
     assert.ok(targets.length >= 20,
-      `registry.mjs 只掃到 ${targets.length} 行 import —— 掃描器瞎了，下面那條會恆真`);
+      `registry.mjs 只掃到 ${targets.length} 行 import —— 掃描器讀漏了，下面那條會恆真`);
   });
 
   test('每一個來源都在內容資料夾裡，或者是容器本人的擁有者', () => {

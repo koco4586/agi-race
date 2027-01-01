@@ -170,7 +170,7 @@ async function oldPhase2(state) {
     say(state, '▸ 你按住了第二期。公眾信任 +8、董事會信心 -8', C.Cyn);
     return;
   }
-  throw new Error('這一檔只按「停在第一期」，推進到兆元級那一支沒有抄');
+  throw new Error('這一檔只按「停在第一期」，推進到兆元級那一支沒有寫在這裡');
 }
 
 /* H2 那 14 處（傳奇、真人、里程碑、兒童腫瘤） */

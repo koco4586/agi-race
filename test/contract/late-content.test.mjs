@@ -110,7 +110,7 @@ describe('晚期金框', () => {
     const out = drug.fx(ledger);
     assert.equal(ledger.money, money, '抗藥株那一則動了資金');
     assert.equal(ledger.board, board - 9, '抗藥株那一則董事會信心沒有照扣 9');
-    assert.ok(!strip(out[0]).includes('資金'), '效果行還在講資金：' + strip(out[0]));
+    assert.ok(!strip(out[0]).includes('資金'), '效果行還在寫資金：' + strip(out[0]));
   });
 });
 

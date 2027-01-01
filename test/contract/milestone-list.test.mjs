@@ -113,7 +113,7 @@ describe('里程碑是一份完整的清單', () => {
       }
     }
     assert.deepEqual(bad, [],
-      '里程碑只住在 milestones.mjs。這幾份要併回去，不是接在 registry 裡：'
+      '里程碑只放在 milestones.mjs。這幾份要併回去，不是接在 registry 裡：'
       + LF + '  ' + bad.join(LF + '  '));
   });
 

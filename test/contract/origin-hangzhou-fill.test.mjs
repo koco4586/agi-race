@@ -511,7 +511,7 @@ describe('F6 這一格每一個灰項印自己的一句行內理由', () => {
     if (reason.includes('\n')) bad.push(where + '：不是一行：' + reason);
     if (displayWidth(reason) > WHY_W) bad.push(where + '：' + displayWidth(reason) + ' 欄，上限 ' + WHY_W + '：' + reason);
     for (const line of lines) {
-      if (reason === line || reason.includes(line)) bad.push(where + '：抄了說明：' + line);
+      if (reason === line || reason.includes(line)) bad.push(where + '：重複了說明的一行：' + line);
     }
   }
 

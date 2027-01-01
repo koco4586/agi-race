@@ -155,7 +155,7 @@ describe('選項名後面那一格', () => {
     }
     return '';
   };
-  const FULL = '十二個全形字剛好吃滿名字';     // 24 欄，96 欄時的名字欄寬
+  const FULL = '十二個全形字剛好佔滿名字';     // 24 欄，96 欄時的名字欄寬
   const ITEMS = [
     { label: FULL, value: 'a', hint: '$10M　對齊 +', tag: '說明' },
     { label: '短的', value: 'b', hint: '信任 −', tag: '說明' },

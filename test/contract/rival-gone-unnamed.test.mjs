@@ -86,21 +86,21 @@ test('每一項行動：結算句不寫解散的對手的名字，照樣寫留�
       const log = await pressed(one, gone);
       for (const key of gone) {
         const leak = log.filter((line) => line.includes(NAMES[key]));
-        if (leak.length) bad.push('「' + one.label + '」' + nameOf(gone) + ' 解散的局：結算句點名了 ' + NAMES[key] + ' ' + leak.length + ' 次，第一句：' + leak[0].trim());
+        if (leak.length) bad.push('「' + one.label + '」' + nameOf(gone) + ' 解散的局：結算句寫到 ' + NAMES[key] + ' ' + leak.length + ' 次，第一句：' + leak[0].trim());
       }
       /* 只有一家解散：兩家都在時只寫留下那一家名字的句子，這一局照樣出現 */
       if (gone.length !== 1) continue;
       const kept = Object.keys(NAMES).find((key) => key !== gone[0]);
       const alone = both.some((line) => line.includes(NAMES[kept]) && !line.includes(NAMES[gone[0]]));
       if (alone && !log.some((line) => line.includes(NAMES[kept]))) {
-        bad.push('「' + one.label + '」只有 ' + NAMES[gone[0]] + ' 解散的局：兩家都在時有只點名 ' + NAMES[kept] + ' 的句子，這一局一句都沒有（擋多了）');
+        bad.push('「' + one.label + '」只有 ' + NAMES[gone[0]] + ' 解散的局：兩家都在時有一句只寫 ' + NAMES[kept] + ' 的名字，這一局一句都沒有（不該拿掉的也拿掉了）');
       }
     }
   }
   for (const id of NAMING) {
-    if (!named.has(id)) bad.push('「' + act(id).label + '」兩家都在的局按 60 次，一次都沒點名對手：探針量不到東西');
+    if (!named.has(id)) bad.push('「' + act(id).label + '」兩家都在的局按 60 次，結算句一次都沒寫到對手的名字：探針量不到東西');
   }
-  assert.deepEqual(bad, [], '解散的對手被點名、或留下的那一家被多擋了（哪一項、哪一局、印了什麼）：\n  ' + bad.join('\n  '));
+  assert.deepEqual(bad, [], '結算句寫了解散的對手的名字，或留下的那一家該寫的沒有寫（哪一項、哪一局、印了什麼）：\n  ' + bad.join('\n  '));
 });
 
 test('對齊研究：有對手解散的局，那一池照樣一次印一句、亂數次數不變', async () => {

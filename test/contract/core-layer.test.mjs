@@ -49,7 +49,7 @@ describe('src/core/ 只准往下看', () => {
     assert.ok(FILES.length >= 3,
       `src/core/ 只有 ${FILES.length} 個 .mjs —— 最底層那一層不見了`);
     const n = FILES.reduce((a, f) => a + importPaths(f).length, 0);
-    assert.ok(n >= 3, `core/ 裡只掃到 ${n} 行 import —— 掃描器瞎了，下面那條會恆真`);
+    assert.ok(n >= 3, `core/ 裡只掃到 ${n} 行 import —— 掃描器讀漏了，下面那條會恆真`);
   });
 
   test('core/ 的檔案只准 import 同在 core/ 的東西（鎖 0）', () => {
@@ -64,7 +64,7 @@ describe('src/core/ 只准往下看', () => {
       }
     }
     assert.deepEqual(bad, [],
-      'core/ 是最底層，它往上抓東西就等於把規則層接回底下，循環會長回來：'
+      'core/ 是最底層，往上 import 就等於把規則層接回底下，循環會長回來：'
       + LF + '  ' + bad.join(LF + '  ')
       + LF + '要讀 state、或要呼叫規則層的東西，不屬於 core/。');
   });

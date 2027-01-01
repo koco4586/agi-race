@@ -62,16 +62,16 @@ describe('考據與本文對得上', () => {
     assert.ok(!tokamak.includes('點火'), `托卡馬克那一句還寫「點火」：${tokamak}`);
 
     const lie = await chainPage(0);
-    assert.ok(lie.includes('14,092'), '第 1 階那一頁沒抓到（找不到那個特徵的編號）');
+    assert.ok(lie.includes('14,092'), '第 1 階那一頁沒讀到（找不到那個特徵的編號）');
     assert.ok(!lie.includes('幻覺率'), '說謊燈那一頁還寫「幻覺率」');
 
     const weak = await chainPage(4);
-    assert.ok(weak.includes('監督者'), '第 5 階那一頁沒抓到');
+    assert.ok(weak.includes('監督者'), '第 5 階那一頁沒讀到');
     assert.ok(!weak.includes('九個'), '弱監督強那一頁還寫九個領域');
 
     const warned = await chainPage(5, { warned: true });
     const calm = await chainPage(5, { warned: false });
-    assert.ok(warned.includes('十四個月') && calm.includes('十四個月'), '第 6 階那一頁沒抓到');
+    assert.ok(warned.includes('十四個月') && calm.includes('十四個月'), '第 6 階那一頁沒讀到');
     assert.ok(warned.includes(NEAR_MISS), '演過近災的局，自我報告那一階沒有回到那一句');
     assert.ok(!calm.includes(NEAR_MISS), '沒演過近災的局，自我報告那一階提了那一句');
     for (const [page, which] of [[warned, '演過近災'], [calm, '沒演過近災']]) {

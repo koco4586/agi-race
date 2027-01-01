@@ -116,7 +116,7 @@ describe('同一件事寫在幾處，每一處寫得一樣', () => {
     const off = Object.entries(places)
       .filter(([, text]) => !text.includes('Alphabet 首席科學家') || text.includes('Google 首席科學家'))
       .map(([where]) => where);
-    assert.deepEqual(off, [], '這幾處說的跟別處不一樣：' + off.join('、'));
+    assert.deepEqual(off, [], '這幾處寫的跟別處不一樣：' + off.join('、'));
   });
 });
 

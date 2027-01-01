@@ -68,7 +68,7 @@ describe('says：說明隨能力改寫', () => {
     for (let turn = 1; turn <= 48; turn++) {
       const one = fn(st({ cap: 70, turn, marks: { cover: 6 } }));
       const two = fn(st({ cap: 70, turn, marks: { cover: 6 } }));
-      assert.deepEqual(one, two, `第 ${turn} 季問兩次答案不一樣`);
+      assert.deepEqual(one, two, `第 ${turn} 季呼叫兩次，回傳的字不一樣`);
     }
   });
 

@@ -41,10 +41,10 @@ const SKIP = process.env.AGI_MUTATING === '1' ? '突變中：from 已被換成 t
 test('tools/mutate.mjs 每一筆的 from 在它的 file 裡找得到', { skip: SKIP }, () => {
   const found = [...TOOL.matchAll(ENTRY)]
     .map((m) => ({ name: unquote(m[1]), file: unquote(m[2]), from: unquote(m[3]) }));
-  assert.ok(found.length > 0, 'tools/mutate.mjs 裡一筆突變都沒抓到');
+  assert.ok(found.length > 0, 'tools/mutate.mjs 裡一筆突變都沒讀到');
   for (const m of found) {
     const txt = fs.readFileSync(path.join(DIR, m.file), 'utf8');
     assert.ok(txt.split(m.from).length - 1 >= 1, m.name + '：' + m.file + ' 裡找不到 from（' + m.from + '）');
   }
-  assert.equal(found.length, (TOOL.match(/name:/g) || []).length, '抓到的筆數跟原始碼裡 name: 的個數對不上');
+  assert.equal(found.length, (TOOL.match(/name:/g) || []).length, '讀到的筆數跟原始碼裡 name: 的個數對不上');
 });

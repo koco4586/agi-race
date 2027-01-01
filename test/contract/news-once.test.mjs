@@ -177,7 +177,7 @@ describe('O4 抽字串一律走 pickFresh', () => {
         if (close > open && onlyStrings(code.slice(open + 1, close))) pools.add(m[1]);
       }
     }
-    assert.ok(pools.size >= 5, '掃到的字串常數不到五個（' + pools.size + '）：掃描器瞎了');
+    assert.ok(pools.size >= 5, '掃到的字串常數不到五個（' + pools.size + '）：掃描器讀漏了');
     const bad = [];
     let calls = 0;
     for (const { rel, src, code } of files) {
@@ -199,7 +199,7 @@ describe('O4 抽字串一律走 pickFresh', () => {
         if (literal || named) bad.push(rel + ':' + lineAt(src, m.index) + ' pick(' + (named ? arg : '[…]') + ')');
       }
     }
-    assert.ok(calls >= 10, 'pick( 掃到不到十處（' + calls + '）：掃描器瞎了');
+    assert.ok(calls >= 10, 'pick( 掃到不到十處（' + calls + '）：掃描器讀漏了');
     assert.deepEqual(bad, [], '抽句子用 pickFresh（帶 cycle），不要直接 pick 字串陣列' + NL + '  ' + bad.join(NL + '  '));
   });
 });

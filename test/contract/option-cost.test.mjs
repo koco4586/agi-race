@@ -85,7 +85,7 @@ describe('選項的 cost 等於它真正要花的錢', () => {
         bad.push(`${where}：fx 扣 ${spend}，cost 是 ${o.cost ?? '（沒寫）'}`);
       }
     }
-    assert.equal(bad.length, 0, report('cost 對不上 fx 扣的錢（對不上的話，選單的價碼與擋選的門檻都是錯的）', bad));
+    assert.equal(bad.length, 0, report('cost 對不上 fx 扣的錢（對不上的話，選單的價碼與能不能選的門檻都是錯的）', bad));
   });
 
   test('hint / tag 上寫的金額，要對得上 fx 實際動的那筆錢', async () => {

@@ -66,7 +66,7 @@ describe('家數', () => {
       const echo = state.news.map((line) => strip(line)).join('');
       const blow = strip(appealPage(state).items.find((item) => item.value === 'blow').tag);
       if (alive === 0) {
-        if (echo) bad.push('還在 0 家：事故揭露那一句還講了：' + echo);
+        if (echo) bad.push('還在 0 家：事故揭露那一句還印了：' + echo);
         if (!blow.includes('把你自己的內部評估報告')) bad.push('還在 0 家：全面揭露那一句不是只交自己的：' + blow);
       } else {
         if (!echo.includes('比對了' + WORD[alive + 1] + '家公司')) bad.push('還在 ' + alive + ' 家：比對的家數不對：' + echo);
@@ -249,7 +249,7 @@ describe('磐石那一頁', () => {
     const { state, text } = signed;
     assert.equal(state.patron, true, '探針壞了：選單上按了 1，磐石那一份沒有簽下去');
     const said = /現在([0-9.]+)次完整訓練/.exec(text);
-    assert.ok(said, '簽下去那一頁找不到講簽約金是現在幾次完整訓練的那一句');
+    assert.ok(said, '簽下去那一頁找不到寫簽約金是現在幾次完整訓練的那一句');
     const sign = patronSign(state);
     const now = (sign / trainCost(state)).toFixed(1);
     const before = (sign / trainCost({ ...state, compute: 10 })).toFixed(1);

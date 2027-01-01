@@ -44,7 +44,7 @@ describe('行動選單的顯示條件只有一份', () => {
   test('沒有人自己再過濾一次 ACTIONS', () => {
     const own = DRAWERS.filter((f) => /ACTIONS\s*\n?\s*\.?filter\(/.test(read(f)));
     assert.deepEqual(own, [],
-      '這些檔案自己抄了一份過濾條件：' + own.join('、'));
+      '這些檔案自己寫了一份過濾條件：' + own.join('、'));
   });
 
   /*

@@ -41,7 +41,7 @@ import { fixTerm, makeState, report, srcFiles, SRC_DIR } from '../helpers.mjs';
 const LF = String.fromCharCode(10);
 
 /* AR1 紅的時候接在「檔:行 句子」後面印的那一句 */
-const AR_MSG = '這一句講玩家做過的事：放進讀得到那件事的分支（echo／chose／did），或寫進白名單附理由';
+const AR_MSG = '這一句寫玩家做過的事：放進讀得到那件事的分支（echo／chose／did），或寫進白名單附理由';
 
 /* 詞彙表：[標籤, 正規表示式（只比字串內容）] */
 const VOCAB = [
@@ -107,7 +107,7 @@ const WHITELIST = [
   ['actions.mjs', '是它幫你潤過的', '行動說明：這一次呼籲自己的敘述'],
   ['actions.mjs', '你問過自己一次', '有條件：變體表 barred.taipei（只分開局）；開局設定，不是玩家的選擇'],
   ['economy.mjs', '有人替你擋了一次', '時間線標題與 kicker'],
-  ['economy.mjs', '是因為你之前做過的那些選擇', '有條件：graceSave 只在 state.graceShield 時演；泛指，不點名哪一件'],
+  ['economy.mjs', '是因為你之前做過的那些選擇', '有條件：graceSave 只在 state.graceShield 時演；泛指，不寫是哪一件'],
   ['endings.mjs', '在你之前跨過了那條線', '結局敘述'],
   ['endings.mjs', '不是你按下的那個按鈕', '結局標題'],
   ['endings.mjs', '你曾經有機會讓世界停下來聽你說話', '有條件：結局類型本身；泛指'],
@@ -117,12 +117,12 @@ const WHITELIST = [
   ['endings.mjs', '年你做了', '有條件：結局摘要讀 state.turn'],
   ['events/event-pack-1.mjs', '你沒見過的病名', '不是斷言'],
   ['events/event-pack-1.mjs', '公關長建議你拒絕', '建議，不是斷言'],
-  ['events/event-pack-1.mjs', '追到了你們兩年前的水準', '講能力，不是行為'],
+  ['events/event-pack-1.mjs', '追到了你們兩年前的水準', '寫的是能力，不是行為'],
   ['events/event-pack-1.mjs', '鎮長在議會上把用水報表投影出來', '用水報表是法定申報，不是玩家的選擇'],
   ['events/event-pack-1.mjs', '鎮長在鎮人代會上把用水報表投影出來', '杭州那一格的用水報表，跟通用版同判'],
   ['events/event-pack-1.mjs', '鎮長在鎮民代表會上把用水報表投影出來', '台北那一格的用水報表，跟通用版同判'],
   ['events/event-pack-1.mjs', '你們去年開放的那套偵測工具', '有條件：變體表 opsTools，呼叫端在 robocall 第一項的 echo 裡'],
-  ['events/event-pack-2.mjs', '一段你沒說過的話', '標題，講的是假影片'],
+  ['events/event-pack-2.mjs', '一段你沒說過的話', '標題，寫的是假影片'],
   ['events/event-pack-2.mjs', '你如果拒絕', '假設語氣'],
   ['events/event-pack-2.mjs', '其中一部分是你們自己的輸出', '世界前提'],
   ['events/event-pack-2.mjs', '你支持過一次', '有條件：變體表 vsFedEcho，呼叫端在 state_patchwork 第一項的 echo 裡'],
@@ -195,7 +195,7 @@ const WHITELIST = [
   ['storylines/secret.mjs', '那時候你半夜問它一些完全沒有用的問題', '創辦人個人的回憶，不是遊戲裡的決定'],
   ['storylines/stargate.mjs', '你拒絕了一座城市大小的機器', '有條件：拒絕之後的結果頁'],
   ['storylines/taipei.mjs', '你們超過了美國最好的那一個', '有條件：讀 state.taipeiAhead'],
-  ['storylines/takeoff.mjs', '你們沒有教過的表示法', '講模型'],
+  ['storylines/takeoff.mjs', '你們沒有教過的表示法', '寫的是模型'],
   ['storylines/takeoff.mjs', '你回信說，你們的名字響', '杭州那一格的這一句放進白名單是設計定的'],
 ];
 

@@ -73,7 +73,7 @@ describe('切點是讀回來的，不是另寫一份', () => {
     const ms = marks.filter((m) => m.key === 'ms');
     assert.equal(ms.length, MILESTONES.length);
     assert.deepEqual([...new Set(ms.map((m) => m.from))], ['milestones.mjs'],
-      '里程碑只住在一個檔案，這裡指到別的地方就是清單又被拆開了');
+      '里程碑只放在一個檔案，這裡指到別的地方就是清單又被拆開了');
   });
 
   test('等級每 10 點一級，11 級都在', () => {

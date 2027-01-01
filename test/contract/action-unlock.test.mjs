@@ -44,7 +44,7 @@ describe('每一個會整項消失的行動，都寫了 lockReason 與 unlockNew
   test('有 unlock 就要有 unlockNews —— 出現的那一刻畫面上要印一句', () => {
     const bad = LOCKED.filter((a) => typeof a.unlockNews !== 'string' || !a.unlockNews.trim());
     assert.deepEqual(bad.map((a) => a.id), [],
-      '這些行動會自己長出來，而且不會有任何人提到：' + bad.map((a) => a.label).join('、'));
+      '這些行動會自己長出來，畫面上卻一句都不會印：' + bad.map((a) => a.label).join('、'));
   });
 
   test('至少有兩個行動是會被鎖起來的 —— 不然上面兩條是空的', () => {
@@ -70,7 +70,7 @@ describe('unlockTick 的行為', () => {
       '第一次應該一項一條：' + state.news.map(strip).join(' / '));
     for (const a of LOCKED) {
       assert.ok(state.news.some((n) => strip(n).includes(a.label)),
-        `「${a.label}」解鎖了卻沒有人提到它`);
+        `「${a.label}」解鎖了，通知裡卻沒有它`);
     }
 
     state.news = [];

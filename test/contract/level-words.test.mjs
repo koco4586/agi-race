@@ -43,7 +43,7 @@ describe('能力等級與代數', () => {
   test('L2 Hassabis 到來那一頁不寫你們的模型已經證明能做研究', () => {
     const hassabis = REAL_LEGENDS.find((one) => one.id === 'hassabis');
     assert.ok(hassabis, '找不到 Hassabis');
-    assert.ok(!hassabis.body.join('').includes('已經證明了它可以做研究'), 'Hassabis 還說「你們已經證明了它可以做研究」');
+    assert.ok(!hassabis.body.join('').includes('已經證明了它可以做研究'), 'Hassabis 那一頁還寫「你們已經證明了它可以做研究」');
   });
 
   test('L2 里程碑 assistant 的標題不寫自己做研究，那是能力等級 L4 的事', () => {

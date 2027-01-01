@@ -88,8 +88,8 @@ describe('契約一：下手的對象是跑最快的那一家', () => {
       const line = state.log.join(LF);
       for (const rival of state.rivals) if (line.includes(rival.name)) named.add(rival.name);
     }
-    assert.equal(named.size, 1, '被點名的有 ' + [...named].join('、'));
-    assert.ok(named.has('長明智算'), '點到的不是能力最高的那一家');
+    assert.equal(named.size, 1, '結算句寫到的有 ' + [...named].join('、'));
+    assert.ok(named.has('長明智算'), '寫到的不是能力最高的那一家');
   });
 });
 

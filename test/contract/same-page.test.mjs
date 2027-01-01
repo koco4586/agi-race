@@ -96,7 +96,7 @@ test('S1 世界反應頁九級都不印等級表那一句；L3、L5、L8 那三�
       if (!SAME[lvl]) continue;
       const page = [LEVEL_REACTIONS[lvl].t, ...body].join('\n');
       for (const word of SAME[lvl]) {
-        if (countOf(page, word) > 1) bad.push(where + '：「' + word + '」這一頁講了 ' + countOf(page, word) + ' 次');
+        if (countOf(page, word) > 1) bad.push(where + '：「' + word + '」這一頁寫了 ' + countOf(page, word) + ' 次');
       }
     }
   }
@@ -107,8 +107,8 @@ test('S1 世界反應頁九級都不印等級表那一句；L3、L5、L8 那三�
 function claimsInto(bad, where, lines, except) {
   for (const one of sentencesOf(lines)) {
     if (except && except(one)) continue;
-    if (NOW_ALL.test(one)) bad.push(where + '：說成長率已經或完全不由你：' + one);
-    if (STEEP.test(one)) bad.push(where + '：說曲線垂直：' + one);
+    if (NOW_ALL.test(one)) bad.push(where + '：寫成長率已經或完全不由你：' + one);
+    if (STEEP.test(one)) bad.push(where + '：寫曲線垂直：' + one);
   }
 }
 
@@ -140,7 +140,7 @@ test('S2 寫到起飛的儀表板、起飛頁與 L7 世界反應，不比等級�
   for (const scared of [true, false]) {
     claimsInto(bad, 'L7 世界反應' + (scared ? '（怕）' : '（盼）'), [LEVEL_REACTIONS[7].t, ...levelBody(st, 7, scared)]);
   }
-  assert.equal(bad.length, 0, report('講到起飛的頁說得比等級表滿（哪一頁、說了什麼）', bad));
+  assert.equal(bad.length, 0, report('寫到起飛的頁寫得比等級表滿（哪一頁、寫了什麼）', bad));
 });
 
 test('S2b 起飛頁寫到 diff 的恰好一句，那一句不寫沒有人讀', async () => {
@@ -148,8 +148,8 @@ test('S2b 起飛頁寫到 diff 的恰好一句，那一句不寫沒有人讀', a
   const said = sentencesOf(await takeoffPage());
   const diff = said.filter((one) => one.includes('diff'));
   if (diff.length !== 1) bad.push('起飛頁：讀 diff 那一句不是恰好一句：' + diff.join(' / '));
-  if (diff.some((one) => one.includes('沒有人'))) bad.push('起飛頁：說沒有人讀那份 diff，同一頁又說審的人是抽樣在審：' + diff[0]);
-  assert.equal(bad.length, 0, report('起飛頁講 diff 那一句跟同一頁講的不一致', bad));
+  if (diff.some((one) => one.includes('沒有人'))) bad.push('起飛頁：寫 diff 的那一句寫了「沒有人」，同一頁卻寫審的人是抽樣在審：' + diff[0]);
+  assert.equal(bad.length, 0, report('起飛頁寫 diff 那一句跟同一頁寫的不一致', bad));
 });
 
 test('S2c 發表會：選項名用「」寫出的那個詞在講稿標題裡，時間線寫同一個詞', async () => {
@@ -165,12 +165,12 @@ test('S2c 發表會：選項名用「」寫出的那個詞在講稿標題裡，�
   const label = shown.find((line) => line.includes('站上台')) || '';
   const quoted = /「(.+?)」/.exec(label);
   if (!headline.includes('最聰明')) bad.push('發表會：沒有畫到講稿標題那一行（不是名副其實的那一局？）：' + headline);
-  if (!quoted) bad.push('發表會：站上台那一項沒有用「」說出是哪兩個字：' + label);
-  else if (!headline.includes(quoted[1])) bad.push('發表會：選項名說的「' + quoted[1] + '」不在講稿標題裡：' + headline);
+  if (!quoted) bad.push('發表會：站上台那一項沒有用「」寫出是哪兩個字：' + label);
+  else if (!headline.includes(quoted[1])) bad.push('發表會：選項名寫的「' + quoted[1] + '」不在講稿標題裡：' + headline);
   const entry = launch.timeline.find((one) => one.kind === 'historic' && one.text.startsWith(ORACLE + ' 發表'));
   if (!entry) bad.push('發表會：時間線沒有名副其實那一筆');
-  else if (quoted && !entry.text.includes(quoted[1])) bad.push('發表會：時間線沒有說同一個詞：' + entry.text);
-  assert.equal(bad.length, 0, report('發表會的選項名、講稿標題與時間線講的不是同一個詞', bad));
+  else if (quoted && !entry.text.includes(quoted[1])) bad.push('發表會：時間線沒有寫同一個詞：' + entry.text);
+  assert.equal(bad.length, 0, report('發表會的選項名、講稿標題與時間線寫的不是同一個詞', bad));
 });
 
 /* 一句話裡相連的兩個漢字（S3 的「詞」）；U+4E00～U+9FFF */
@@ -309,7 +309,7 @@ test('S4b 共管批准程序的進場頁不寫批准案過了，花了幾季照�
     if (/批准案(已經)?(過了|通過)/.test(page)) bad.push('進場頁：寫批准案已經過了');
     if (!page.includes('花了' + word + '季才寫出來')) bad.push('進場頁：隔 ' + gap + ' 季，「花了幾季」那一句不是' + word + '季');
   }
-  assert.equal(bad.length, 0, report('批准程序的進場頁講的跟造的局對不上', bad));
+  assert.equal(bad.length, 0, report('批准程序的進場頁寫的跟造的局對不上', bad));
 });
 
 /* 推共管停滯那一季的第二行（灰字那一句）：領先曙光計畫太多（勢均力敵那一項是 0），換種子直到推不動 */

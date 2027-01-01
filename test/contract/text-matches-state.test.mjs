@@ -248,7 +248,7 @@ describe('字寫的事 ＝ 遊戲存的狀態', () => {
     const below = await brings(9.99);
     assert.equal(below.deploy, false, '能力 9.99 選單上就有推出產品');
     assert.ok(!below.row.includes('推出產品') && !below.row.includes('部署') && below.row.includes('距 L1'),
-      '能力 9.99（選單上還沒有推出產品）「這帶來」那一行該只講距 L1、不提推出產品，實際是「' + below.row + '」');
+      '能力 9.99（選單上還沒有推出產品）「這帶來」那一行該只寫距 L1、不提推出產品，實際是「' + below.row + '」');
     const reached = await brings(10);
     assert.equal(reached.deploy, true, '能力 10 選單上沒有推出產品');
     /* 估算不含推出產品那一次的亂數（0.9～1.15），所以寫成約數 */

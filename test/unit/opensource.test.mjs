@@ -235,7 +235,7 @@ describe('完整開源寫進善行紀錄的那一句', () => {
     assert.equal(fullDeed(2, '第二強'), SECOND);
     assert.deepEqual(fourth.deeds.map((one) => one.deed), [fullDeed(4, '第四強')]);
     assert.notEqual(fullDeed(4, '第四強'), SECOND, '第四強還在念第二強那一句');
-    assert.ok(!fullDeed(4, '第四強').includes('第二強'), '第四強那一句講了第二強：' + fullDeed(4, '第四強'));
+    assert.ok(!fullDeed(4, '第四強').includes('第二強'), '第四強那一句寫了第二強：' + fullDeed(4, '第四強'));
 
     const g3 = GRACE_CHAIN.find((one) => one.key === 'g3');
     const a1 = { y: 2030, q: 1, deed: SECOND };

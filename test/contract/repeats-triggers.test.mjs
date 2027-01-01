@@ -166,7 +166,7 @@ describe('重播的頁換版本', () => {
     assert.equal(new Set(titles).size, 3, '前三次的標題有重複：' + titles.join(' / '));
     for (const [k, step] of shown.slice(0, 3).entries()) {
       assert.ok(step.page.includes('  ' + step.title), `第 ${k + 1} 次沒有畫頁`);
-      assert.deepEqual(step.said, [], `第 ${k + 1} 次畫了頁又多說了一行`);
+      assert.deepEqual(step.said, [], `第 ${k + 1} 次畫了頁又多印了一行`);
     }
     assert.deepEqual(shown[3].page, [], '第四次還畫了一頁');
     assert.equal(shown[3].said.length, 1, '第四次結算頁沒有多一行');

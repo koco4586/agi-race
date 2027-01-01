@@ -50,7 +50,7 @@ describe('結算句寫的數字，要等於 fx 實際改的量', () => {
         }
       }
     }
-    assert.ok(checked >= 2300, `只掃到 ${checked} 個宣稱，探針八成壞了`);
+    assert.ok(checked >= 2300, `只掃到 ${checked} 個「欄位 ±數字」，探針八成壞了`);
     assert.deepEqual(bad, [],
       '結算那一行是玩家唯一看得到的帳：\n  ' + bad.join('\n  '));
   });
@@ -82,7 +82,7 @@ describe('結算句寫的數字，要等於 fx 實際改的量', () => {
     for (const m of MILESTONES.filter((x) => x.flag)) {
       for (const k of ['good', 'bad']) {
         const { txt } = await runFx(m[k].fx);
-        if (!/解鎖/.test(txt)) bad.push(`里程碑 ${m.key}/${k} 翻了 ${m.flag}，卻沒有說`);
+        if (!/解鎖/.test(txt)) bad.push(`里程碑 ${m.key}/${k} 翻了 ${m.flag}，結算句卻沒有寫「解鎖」`);
       }
     }
     assert.deepEqual(bad, [], bad.join('\n  '));

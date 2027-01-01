@@ -126,7 +126,7 @@ describe('R3 心理評估', () => {
     assert.equal(typeof e.t, 'function');
     assert.equal(e.t(once), '紅隊那六個人的心理評估回來了');
     const alt = e.t(none);
-    assert.ok(alt && !alt.includes(RT), '另一個標題是空的或講了紅隊：' + alt);
+    assert.ok(alt && !alt.includes(RT), '另一個標題是空的或寫了紅隊：' + alt);
   });
 });
 
@@ -233,7 +233,7 @@ describe('R7 長明兩格', () => {
     assert.ok(a.includes(ASK) && a.includes(DEMO), '上一季做過的局沒有印原句');
     for (const [got, where] of [[b, '更早'], [c, '這一季']]) {
       assert.ok(got.includes(ASK), where + '做過的局沒有印表上那一句的原句');
-      assert.ok(!got.includes(DEMO), where + '做過的局還說「上一季」');
+      assert.ok(!got.includes(DEMO), where + '做過的局還寫「上一季」');
     }
     assert.deepEqual(b, c, '更早與這一季做過的兩局印的不一樣');
     assert.ok(!d.includes(ASK) && !d.includes(DEMO));
@@ -267,7 +267,7 @@ describe('R9 日內瓦', () => {
       assert.equal(genevaRt(await at(1), key), want[key]);
       const alt = genevaRt(await at(0), key);
       assert.notEqual(alt, want[key]);
-      assert.ok(alt && !alt.includes(RT), key + '：另一句是空的或講了紅隊');
+      assert.ok(alt && !alt.includes(RT), key + '：另一句是空的或寫了紅隊');
     }
   });
 });
@@ -292,7 +292,7 @@ describe('R11 按住發表會', () => {
       const once = heldLine(await at(1, { oracleHeld }));
       const none = heldLine(await at(0, { oracleHeld }));
       assert.ok(once.includes(RT), '第 ' + oracleHeld + ' 次：做過紅隊的那一句不是原句');
-      assert.ok(none && !none.includes(RT), '第 ' + oracleHeld + ' 次：另一句是空的或講了紅隊');
+      assert.ok(none && !none.includes(RT), '第 ' + oracleHeld + ' 次：另一句是空的或寫了紅隊');
       said.push(none);
     }
     assert.equal(new Set(said).size, 3);
@@ -329,8 +329,8 @@ describe('R12 結局', () => {
       const { noRt, body, said } = got[key];
       assert.ok(Array.isArray(noRt) && noRt.length === 2, key + ' 沒有 noRt');
       const orig = body[noRt[0]];
-      assert.ok(orig && orig.includes(RT), key + '：noRt 指到的那一段沒有講紅隊：' + orig);
-      assert.ok(noRt[1] && !noRt[1].includes(RT), key + '：另一句是空的或講了紅隊');
+      assert.ok(orig && orig.includes(RT), key + '：noRt 指到的那一段沒有寫紅隊：' + orig);
+      assert.ok(noRt[1] && !noRt[1].includes(RT), key + '：另一句是空的或寫了紅隊');
       const [none, once] = said.map(squash);
       assert.ok(once.includes(squash(orig)), key + '：做過紅隊的局沒有印原句');
       assert.ok(!none.includes(squash(orig)), key + '：沒做過紅隊的局還印原句');
@@ -455,7 +455,7 @@ describe('R15 開源那一對', () => {
       return flavorText(none, f);
     });
     alt.forEach((text, i) => {
-      assert.ok(text && text !== PAIR[i] && !text.includes(RT), '另一句是空的、照定稿或講了紅隊：' + text);
+      assert.ok(text && text !== PAIR[i] && !text.includes(RT), '另一句是空的、照定稿或寫了紅隊：' + text);
     });
     assert.notEqual(alt[0], alt[1], '兩側的另一句一樣');
     /* 要做過紅隊才抽得到的那幾則（零紅隊的局抽不到）跳過 */

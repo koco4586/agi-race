@@ -243,7 +243,7 @@ describe('結算句的安全債印實際減掉的量', () => {
 
   test('善意抵銷一次嚴重度 74 以上的事故（economy.mjs）：「回報 · 有人替你擋了一次」那一頁效果行第一行', async () => {
     const HEAD = '一場本來會重創你的事故被提前攔下。';
-    await threeRows(14, (debt) => firstSeed('善意擋下一次', async () => {
+    await threeRows(14, (debt) => firstSeed('善意抵銷一次嚴重度 74 以上的事故', async () => {
       const state = await makeState({ risk: 100, graceShield: true, debt });
       const lines = await capture(() => rollPlayerIncident(state));
       if (state.graceShield) return null;

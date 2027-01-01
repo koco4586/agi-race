@@ -315,7 +315,7 @@ describe('W2 開局選單的說明兩行', () => {
       await atCols(cols, () => {
         const { opts, items } = menu();
         assert.deepEqual(COMPANIES.filter((co) => co.hint).map((co) => co.key), [HZ, 'taipei', 'defense'],
-          '帶 hint 的格該是這一格、台北與國防部（國防部那一句講那一格還沒做完）');
+          '帶 hint 的格該是這一格、台北與國防部（國防部那一句寫那一格還沒做完）');
         COMPANIES.forEach((co, idx) => {
           const lines = T.menuLines(opts, items, idx);
           const at = lines.findIndex((line) => strip(line).includes('❯'));

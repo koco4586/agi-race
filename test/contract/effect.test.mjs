@@ -349,7 +349,7 @@ describe('欄位表的定義域跟 clampAll() 是同一份', () => {
       .filter((key) => FIELDS[key].min !== undefined || FIELDS[key].max !== undefined)
       .filter((key) => !(key in closed) && !NOT_IN_CLAMP_ALL.includes(key));
     assert.deepEqual(extra, [],
-      `這幾欄的上下界只有欄位表知道，clampAll 不收：${extra.join('、')}`);
+      `這幾欄的上下界只寫在欄位表，clampAll 不收：${extra.join('、')}`);
   });
 });
 

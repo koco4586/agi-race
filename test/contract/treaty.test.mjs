@@ -427,7 +427,7 @@ describe('T11 沒有家可以退出', () => {
       assert.equal(TREATY.can(state), false, '沒有家可以退出也照樣冷卻（' + who + '）');
       const line = lastLine(state);
       for (const rival of state.rivals) {
-        assert.ok(!line.includes(rival.name) && !line.includes(shortName(rival)), '點了名：' + line);
+        assert.ok(!line.includes(rival.name) && !line.includes(shortName(rival)), '寫了對手的名字：' + line);
       }
       assert.ok(!heads.some((head) => line.startsWith(head)), '沒有家可以退出卻印了梯子那一格：' + line);
     }
@@ -530,8 +530,8 @@ describe('T14 協定的字沒有佔位、放得下、各不相同', () => {
     for (const rival of alone.rivals) rival.alive = rival.key === 'helion';
     runSeeded(alone, SEED_LOSE);
     const nobody = lastLine(alone);
-    noPlaceholder(nobody, '不點名的破局句');
-    assert.ok(wide(nobody) <= LIMIT.said && !breaks.includes(nobody), '不點名的破局句：' + nobody);
+    noPlaceholder(nobody, '不寫名字的破局句');
+    assert.ok(wide(nobody) <= LIMIT.said && !breaks.includes(nobody), '不寫名字的破局句：' + nobody);
 
     const kept = await table({ treatySigned: true, treatyMembers: ['helion', 'changming', 'aurelian', 'covenant'] });
     runSeeded(kept, SEED_ALL4);

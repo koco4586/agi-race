@@ -95,7 +95,7 @@ describe('R2 揭露頁共管推不動那一行寫缺什麼', () => {
     const need = rows[0].slice(ACCORD.length);
     assert.ok(rows[0].startsWith(ACCORD) && need.length > 0, '缺能力的局沒有在行動名後面接缺什麼：' + rows[0]);
     assert.ok(!need.includes(STALLED), '缺能力的局印了原句：' + rows[0]);
-    assert.ok(!need.includes('公信力'), '缺能力的那一句講了公信力：' + rows[0]);
+    assert.ok(!need.includes('公信力'), '缺能力的那一句寫了公信力：' + rows[0]);
     assert.ok(!/[0-9０-９]/.test(need.split('L4').join('')), '缺能力的那一句印了能力等級以外的數字：' + rows[0]);
     for (const cap of [20, 30, 39.9]) {
       assert.deepEqual(accordRows(await revealed(cap, 76)), rows, `能力 ${cap}：同一種局印的不是同一句`);
@@ -222,7 +222,7 @@ describe('推動共管停滯那一季：情境句下面一行印出卡在哪一�
       }
       return out;
     });
-    assert.equal(said[0], tag('reg', 0), '探針沒挑到監管那一格（挑格由 R5 守）：第一次印的是 ' + said[0]);
+    assert.equal(said[0], tag('reg', 0), '探針沒挑到監管那一格（挑格由 R5 檢查）：第一次印的是 ' + said[0]);
     assert.deepEqual(said, [tag('reg', 0), tag('reg', 1), tag('reg', 0)], '監管那一格同一局連著印，不是兩版輪著：' + said.join('、'));
   });
 

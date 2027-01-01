@@ -62,15 +62,15 @@ describe('監管那兩句不可以每一季都印', () => {
   test('方向一直不變的時候，十二季最多印四次', async () => {
     const lines = await run(12, publicTick, { cap: 40, mood: 100, reg: 50 }, holdWorld(() => 100));
     const hits = lines.filter(isReg);
-    assert.ok(hits.length <= 4, `十二季講了 ${hits.length} 次：\n  ` + hits.join('\n  '));
-    assert.ok(hits.length >= 2, `十二季只講 ${hits.length} 次，冷卻壓過頭了`);
+    assert.ok(hits.length <= 4, `十二季印了 ${hits.length} 次：\n  ` + hits.join('\n  '));
+    assert.ok(hits.length >= 2, `十二季只印 ${hits.length} 次，冷卻壓過頭了`);
   });
 
   test('風向反轉的時候立刻印 —— 冷卻期間只有同一個方向不印', async () => {
     const lines = await run(12, publicTick, { cap: 40, mood: 100, reg: 50 },
       holdWorld((state) => (state.turn % 2 ? 100 : 5)));
     const hits = lines.filter(isReg);
-    assert.ok(hits.length >= 8, `方向每季都翻，卻只講了 ${hits.length} 次`);
+    assert.ok(hits.length >= 8, `方向每季都翻，卻只印了 ${hits.length} 次`);
   });
 });
 
@@ -276,7 +276,7 @@ describe('對手動態：每一家講自己的那一池', () => {
       }
     }
     unseedRng();
-    assert.deepEqual(bad, [], '第一級抽過的旗標擋到了第二層：\n  ' + bad.join('\n  '));
+    assert.deepEqual(bad, [], '第一級抽過的旗標影響了第二層，第二級沒有每一句各抽一次：\n  ' + bad.join('\n  '));
   });
 
   test('季度結算推出來的每一則，都在那一家那一級的池裡', async () => {
@@ -303,7 +303,7 @@ describe('對手動態：每一家講自己的那一池', () => {
     }
     unseedRng();
     assert.ok(hits >= 20, `六十季只推出 ${hits} 則對手動態，這條測不出東西`);
-    assert.deepEqual(bad, [], `${bad.length} 則講到別家或別級池子裡的話：\n  ` + bad.join('\n  '));
+    assert.deepEqual(bad, [], `${bad.length} 則寫到別家或別級池子裡的話：\n  ` + bad.join('\n  '));
   });
 });
 

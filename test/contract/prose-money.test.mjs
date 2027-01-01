@@ -68,12 +68,12 @@ describe('內文裡的金額跟著當期幣值走', () => {
     const inBody = shownIn(bodyOf(e.b, state, {}).join('\n'));
     const inHints = shownIn(optionItems(state, e).map((i) => i.hint).join(' '));
     assert.equal(inBody.length, 1,
-      '內文應該只講那一筆進帳，而且要印得出來（實際印到的：' + inBody.join('、') + '）');
+      '內文應該只寫那一筆進帳，而且要印得出來（實際印到的：' + inBody.join('、') + '）');
     assert.ok(inHints.includes(inBody[0]),
       '內文印 ' + inBody[0] + '，選項上寫的是 ' + inHints.join('、') +
       ' —— 兩個數字指的是同一筆錢');
     assert.ok(!inBody.includes('$18M'),
-      '印的是基準幣值 $18M，表示換算沒有吃到這一行');
+      '印的是基準幣值 $18M，表示這一行沒有換算');
   });
 
   test('open_weights_hearing：回頭提起那一筆，印的也是當期幣值', async () => {
@@ -98,7 +98,7 @@ describe('內文裡的金額跟著當期幣值走', () => {
     assert.ok(spent > 0, '這一則後續應該是扣錢的');
     const inBody = shownIn(bodyOf(f.b, state, {}).join('\n'));
     assert.deepEqual(inBody, [usd(spent)],
-      '內文說的罰款要等於帳上真的扣掉的 ' + usd(spent));
+      '內文寫的罰款要等於帳上真的扣掉的 ' + usd(spent));
   });
 });
 
@@ -169,7 +169,7 @@ describe('連鎖回呼印的是當年真正付的那一筆', () => {
       }
     }
     assert.deepEqual(bad, [],
-      '蓋章的金額對不上，回呼就會拿一個玩家沒付過的數字去講故事：\n  ' + bad.join('\n  '));
+      '蓋章的金額對不上，回呼印的就是一個玩家沒付過的數字：\n  ' + bad.join('\n  '));
   });
 
   test('七處回呼印出來的就是蓋在章上的那一筆', async () => {
@@ -391,7 +391,7 @@ describe('內容池裡不准再有寫死的中文金額', () => {
       '豁免名單上這幾條已經對不到任何一句了：\n  ' + stale.join('\n  '));
 
     assert.deepEqual([...hits.keys()].sort(), [],
-      '中文寫的金額永遠停在 2026 年的幣值，換算吃不到，而且沒有任何東西會變紅：\n  ' +
+      '中文寫的金額永遠停在 2026 年的幣值，換算時比對不到，而且沒有任何東西會變紅：\n  ' +
       [...hits.keys()].sort().join('\n  '));
   });
 });

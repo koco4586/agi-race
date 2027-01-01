@@ -75,7 +75,7 @@ describe('classify() 逐字元分類器', () => {
     const src = String.raw`const a = 'it\'s'; const b = 'x\\'; const c = 3;`;
     const { code, kind } = classify(src);
     assert.equal(marks(src, String.raw`it\'s`), 'sssss', '跳脫的引號提早結束了字串');
-    assert.equal(marks(src, String.raw`x\\`), 'sss', '跳脫的反斜線吃掉了結尾的引號');
+    assert.equal(marks(src, String.raw`x\\`), 'sss', '跳脫的反斜線後面那個引號，沒有算成字串的結尾');
     /* 分類沒走鐘的話，後面那一段還是程式碼 */
     assert.equal(kind.slice(-12), 'cccccccccccc');
     assert.ok(code.endsWith('const c = 3;'));
@@ -109,7 +109,7 @@ describe('classify() 逐字元分類器', () => {
     assert.equal(marks(src, '/[/]\\s+/g'), 'csssssscs');
     /* 反過來：a / b 前面是識別字，除號不會被當成 regex 開頭、把後面整行都算進 regex */
     assert.equal(marks(src, 'a / b / c;'), 'cccccccccc');
-    assert.ok(code.includes('const t = 1;'), 'regex 吃過頭，把後面的程式碼一起挖掉了');
+    assert.ok(code.includes('const t = 1;'), 'regex 的範圍算過頭，把後面的程式碼一起挖掉了');
   });
 
   test('中文敘事字串裡的 W、r1、C.r 是內容，不是識別字', () => {

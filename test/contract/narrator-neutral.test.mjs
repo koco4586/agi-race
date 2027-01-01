@@ -100,7 +100,7 @@ describe('照 state 讀的旁白', () => {
     assert.equal(signed.text, before.text, '簽約之後讀的不是揭露之前那一句');
     assert.notEqual(named.text, before.text, '揭露之後跟揭露之前同一句');
     for (const word of [...NAMED, before.name].filter(Boolean)) {
-      assert.ok(!before.text.includes(word), '揭露之前那一句點了名（' + word + '）：' + before.text);
+      assert.ok(!before.text.includes(word), '揭露之前那一句寫了名字（' + word + '）：' + before.text);
     }
     assert.ok(!COUNTED.test(before.text), '揭露之前那一句寫死了家數：' + before.text);
     for (const one of [before, named]) {
@@ -133,7 +133,7 @@ describe('照 state 讀的旁白', () => {
       stalled++;
       assert.equal(behind.log[back + 1], OLD_STALL, '落後那一支不是原句');
       assert.ok(lead.log[at + 1] && lead.log[at + 1] !== OLD_STALL, '領先那一支還是原句：' + lead.log[at + 1]);
-      assert.ok(lead.log[at + 1].includes(lead.name), '領先太多那一句沒有點名曙光計畫：' + lead.log[at + 1]);
+      assert.ok(lead.log[at + 1].includes(lead.name), '領先太多那一句沒有寫出曙光計畫的名字：' + lead.log[at + 1]);
       assert.ok(displayWidth(lead.log[at + 1]) <= 80, '種子 ' + seed + '：' + ACTION_ACCORD.id + ' 停滯、你領先那一句 '
         + displayWidth(lead.log[at + 1]) + ' 欄（上限 80）');
     }
@@ -199,10 +199,10 @@ describe('照 state 讀的旁白', () => {
     };
     const hidden = await allGot(false);
     const shown = await allGot(true);
-    assert.ok(shown.line.includes(shown.name), '揭露之後沒有點名：' + shown.line);
+    assert.ok(shown.line.includes(shown.name), '揭露之後沒有寫名字：' + shown.line);
     assert.ok(!shown.line.includes('不需要對任何人解釋'), '揭露之後還印揭露之前的代稱：' + shown.line);
     for (const word of [...NAMED, hidden.name]) {
-      assert.ok(!hidden.line.includes(word), '揭露之前那一句點了名（' + word + '）：' + hidden.line);
+      assert.ok(!hidden.line.includes(word), '揭露之前那一句寫了名字（' + word + '）：' + hidden.line);
     }
   });
 });

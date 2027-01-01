@@ -808,7 +808,7 @@ BANKRUPT          2.67       1.33      1.33      1.78      0~12
 對手的 `care` 不乘（`test/unit/rivals.test.mjs`）。這一局玩的是哪一個存在 `state.diff`
 （只存 key，用 `DIFFS[key]` 查回來），結局頁會印出來（`test/contract/difficulty.test.mjs`）；
 對手頁的步調那一句拿它把係數除回去再分檔，同一家在四個難度印同一句 —— 那一句寫的是那一家的性格，
-難度只在對手跑多快的數字上（`test/contract/rival-screen.test.mjs`「步調那一句不看難度」）。
+難度只在對手跑多快的數字上（`test/contract/rival-screen.test.mjs`「步調那一句除掉難度再挑，四個難度印同一句」那一組）。
 
 **驗收指標不是勝率。** 贏不了的遊戲不好玩，所以後面兩個難度要做的事是
 **壓力讓你選一些你平常不會選的選項，而且要讓你記得**。量得出來的形狀是「選擇分佈的分歧度」：

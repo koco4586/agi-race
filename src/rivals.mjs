@@ -305,7 +305,8 @@ const tierAt = (tiers, value) => tiers.reduce((hit, [at], i) => (value >= at ? i
  * agg / care 那一句：格子照通用表 AGG_WORDS / CARE_WORDS 的下限判；那一家在 RIVAL_WORDS 有表就印表裡同一格的句子，
  * 沒有表就印通用表的句子。agg 先除掉這一局難度的係數（newRivals 乘進去的 DIFFS[state.diff].agg）再判：
  * 那一句寫的是這一家跑多快、不是這一局多難，同一家在四個難度的開局印同一句。
- * care 不乘難度，照原值判。檢查它的是 test/contract/rival-screen.test.mjs 的「步調那一句不看難度」。
+ * care 不乘難度，照原值判。檢查它的是 test/contract/rival-screen.test.mjs 的
+ * 「步調那一句除掉難度再挑，四個難度印同一句」那一組。
  */
 function aggCareLine(state, rival) {
   const own = RIVAL_WORDS[rival.key];

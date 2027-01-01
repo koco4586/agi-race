@@ -1,6 +1,25 @@
 # AGENTS.md
 
-給來改這個倉庫的 coding agent。怎麼跑、模組怎麼分、每一道檢查擋什麼，在 `MAINTENANCE.md`；加內容（事件、行動、傳奇、考據、業界動態）在 `ADDING-CONTENT.md`。這一份只放兩樣：那兩份裡做哪一件事之前先翻哪裡，與做錯了也沒有檢查會紅的幾件事。
+給來改這個倉庫的 coding agent。怎麼跑、模組怎麼分、每一道檢查擋什麼，在 `MAINTENANCE.md`；加內容（事件、行動、傳奇、考據、業界動態）在 `ADDING-CONTENT.md`。這一份只放三樣：句子怎麼寫、那兩份裡做哪一件事之前先翻哪裡，與做錯了也沒有檢查會紅的幾件事。
+
+## 句子怎麼寫
+
+文件、註解、測試的名字、斷言與工具印的字：**不要讓沒有生命的東西當主詞去做只有人或動物會做的動作，寫回實際上發生了什麼。**
+測試、檢查、工具、函式、句子與頁面都沒有生命。例如「這一條測試守著兩邊一樣」寫成「這一條測試檢查兩邊一樣」，「沒有測試擋得住」寫成「測試照樣通過」，「訊息講是哪一行」寫成「訊息印出是哪一行」。
+為什麼：Clark et al. (2026) 在第 3.1 節寫道：
+
+> We count the instances of inanimate subjects used with active verbs that typically take only animate subjects.
+> Examples include “is_file() swallows that and returns False” and “Puzzle patterns where this asymmetry bites”.
+> Such sentences violate a selectional restriction (Chomsky, 1965) on which verbs typically take which subjects.
+> They can be understood as personification or metonymy (Lakoff and Johnson, 1980),
+> but readers use animacy as a cue during parsing (Trueswell et al., 1994),
+> and without additional context, a mismatch may elicit a P600 response
+> associated with reanalysis (Kim and Osterhout, 2005; Kuperberg, 2007).
+
+主詞沒有生命、動詞卻是生物才做的動作，兩邊對不上。
+沒有別的上下文時，讀的人可能要重新分析這一句的結構。
+每一個詞換成什麼，在 MAINTENANCE『句子怎麼寫』。
+出處：Clark, T. H., Martin, M. B., & Mahowald, K. (2026). Why is AI-generated language so hard to understand? arXiv. <https://arxiv.org/abs/2610.29162>
 
 ## 先讀哪裡
 

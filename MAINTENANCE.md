@@ -26,6 +26,7 @@
 | 一次性旗標、冷卻與排程 | 加一個要記住「發生過」的東西 |
 | 版面規則 | 動畫面、寬度、顏色 |
 | 已知的粗糙處 | 看到不對勁的東西，先確認是不是已知的 |
+| 句子怎麼寫 | 寫文件、註解、測試的名字、斷言與工具印的字之前 |
 | 用語表 | 測試紅了、工具或帶旗標跑印出來的字裡，碰到這份專案自己的詞（探針、金框、L3 這一類） |
 
 ---
@@ -355,7 +356,7 @@ ESLint 守得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config.mj
 | `tools/` | 零相依，不屬於遊戲本體：一鍵檢查 `check`、產文件區塊的 `doc-blocks`（README 那一幀第一季的畫面由它叫 `first-quarter` 畫）、診斷腳本（`balance`、`debut`、`check-echoes`、`check-legends`、`mutate`，讀法在『會擋你的東西』）、掃描器的底座 `classify` |
 | `玩遊戲.cmd` · `玩遊戲-相容模式.cmd` | Windows 啟動器（後者關掉 ANSI 與全形對齊）。會呼叫 `agi-race.mjs`，路徑不要改 |
 | `play.sh` | Linux / macOS / WSL2 啟動器。**純 POSIX sh，不是 bash** —— 有人會 `sh play.sh`，那時候 `${BASH_SOURCE[0]}` 直接吐 Bad substitution。它自己解析符號連結、檢查 node 版本、locale 不是 UTF-8 時提醒，然後原樣傳參數。改完要用 WSL2 或真的 Linux 跑過，Git Bash 不算數 |
-| `AGENTS.md` | 給來改這個倉庫的 coding agent：做哪一件事之前先翻這兩份維護文件的哪一節，與做錯了也沒有檢查會紅的幾件事 |
+| `AGENTS.md` | 給來改這個倉庫的 coding agent：句子怎麼寫、做哪一件事之前先翻這兩份維護文件的哪一節，與做錯了也沒有檢查會紅的幾件事 |
 | `CLAUDE.md` | 只有一行 `@AGENTS.md`：讀 `CLAUDE.md` 的工具也讀到 `AGENTS.md` 那一份 |
 | `package.json` | `type: module`、engines、scripts、`devDependencies`（維護用的套件，准哪幾個在『先知道這幾件事』的依賴那一列）。永遠不要有 dependencies |
 | `package-lock.json` · `eslint.config.mjs` · `eslint-suppressions.json` | 鎖住維護用的套件與它們帶進來的套件的版本（`npm ci` 照它裝）· ESLint 的規則 · ESLint 的記數檔，現在是空的（『會擋你的東西』的風格規則那一段） |
@@ -1045,6 +1046,38 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 |---|---|
 | `node --test` 在管線下走 spec reporter | 不輸出 TAP 的 `not ok`。要明細就指定 `--test-reporter=tap`，數量讀 `# fail N` |
 | Node 24 的 `node --test <目錄>` 不會遞迴 | 要給 glob，或什麼都不給讓它自己找 —— `package.json` 的 `test` 給的是三層的 glob（`test/unit`、`test/contract`、`test/regression` 各一個 `*.test.mjs`）；什麼都不給的話 `test/helpers.mjs` 也會被當成一條算進去 |
+
+---
+
+## 句子怎麼寫
+
+**不要讓沒有生命的東西當主詞去做只有人或動物會做的動作，寫回實際上發生了什麼。** 文件、註解、測試的名字、斷言與工具印的字都照這一條；`src/` 裡玩家讀得到的字照 ADDING-CONTENT『文風』。
+為什麼：Clark et al. (2026) 在第 3.1 節寫道：
+
+> We count the instances of inanimate subjects used with active verbs that typically take only animate subjects.
+> Examples include “is_file() swallows that and returns False” and “Puzzle patterns where this asymmetry bites”.
+> Such sentences violate a selectional restriction (Chomsky, 1965) on which verbs typically take which subjects.
+> They can be understood as personification or metonymy (Lakoff and Johnson, 1980),
+> but readers use animacy as a cue during parsing (Trueswell et al., 1994),
+> and without additional context, a mismatch may elicit a P600 response
+> associated with reanalysis (Kim and Osterhout, 2005; Kuperberg, 2007).
+
+主詞沒有生命、動詞卻是生物才做的動作，兩邊對不上。
+沒有別的上下文時，讀的人可能要重新分析這一句的結構。
+在這個倉庫裡還多一層：「擋」有時候是測試失敗，有時候是少印一行字，有時候是選單上不能選，讀的人要回頭讀程式才分得出是哪一種。
+
+| 不寫 | 改寫成 | 例 |
+|---|---|---|
+| 守、盯 | 檢查 | 「這一條守兩邊一樣」寫成「這一條檢查兩邊一樣」 |
+| 擋、抓、攔、放過 | 會失敗、照樣通過、列出、不印 | 「型別檢查抓不到」寫成「型別檢查照樣通過」 |
+| 講、說、宣稱、點名、叫你 | 寫、印、列、寫名字 | 「訊息叫你跑 `npm ci`」寫成「訊息寫著要跑 `npm ci`」 |
+| 認、懂、問、知道 | 比對得到、格式不對、呼叫、讀 | 「問幾次都同一個答案」寫成「呼叫幾次都回傳同一段字」 |
+| 吃、吞、咬、抄 | 傳給、刪掉、用到、不印出來、出錯、另寫一份 | 「eventScreen 吃的物件」寫成「傳給 eventScreen 的物件」 |
+| 管、負責、住在、記得、記著、瞎 | 只處理、影響、寫在、存、寫著、沒測到 | 「探針瞎了」寫成「這一條等於沒測」 |
+
+主詞是人的時候照寫。主詞是放字的地方也照寫：「名字只寫那一件事」。「看」當「讀」或「取決於」用，照寫；遊戲印出選單等玩家選，可以寫「問」。
+這一條沒有測試檢查，靠 code review 讀 diff。
+出處：Clark, T. H., Martin, M. B., & Mahowald, K. (2026). Why is AI-generated language so hard to understand? arXiv. <https://arxiv.org/abs/2610.29162>
 
 ---
 

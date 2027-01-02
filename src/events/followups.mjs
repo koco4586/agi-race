@@ -74,8 +74,8 @@ const followupWord = (state, key) => (FOLLOWUP_ORIGIN_WORDS[state.origin] || {})
  * 照開局換成 votesKicker、offshore_site 那一則換成 siteKicker（只有台北），查不到讀原字；其餘讀那一則自己的 kicker。只讀 state.origin。
  */
 export function followupKicker(state, entry) {
-  return (entry === CHAIN_FOLLOWUPS.town_votes_yes && followupWord(state, 'votesKicker'))
-    || (entry === CHAIN_FOLLOWUPS.offshore_site && followupWord(state, 'siteKicker')) || entry.kicker;
+  return (entry.id === 'town_votes_yes' && followupWord(state, 'votesKicker'))
+    || (entry.id === 'offshore_site' && followupWord(state, 'siteKicker')) || entry.kicker;
 }
 
 /**
@@ -737,6 +737,7 @@ export const CHAIN_FOLLOWUPS = {
 
   /* ── 來自 datacenter_town ─────────────────── */
   town_votes_yes: {
+    id: 'town_votes_yes',
     kicker: '連鎖事件 · 公投結果',
     color: 'green',
     t: (state, data) => followupWord(state, 'votesTitle') || '第二期通過了，61% 對 39%',
@@ -785,6 +786,7 @@ export const CHAIN_FOLLOWUPS = {
   },
 
   offshore_site: {
+    id: 'offshore_site',
     kicker: '連鎖事件 · 沒有人檢查的那個園區',
     color: 'yellow',
     t: (state, data) => '第二期蓋好了，而且沒有人來看過',

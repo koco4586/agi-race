@@ -1954,22 +1954,6 @@ export function flavorText(state, entry) {
  * CHAINS：起始場景，某些選項會排程 3~5 季之後的後續（後續在 followups.mjs 的 CHAIN_FOLLOWUPS）。
  */
 
-/** 時間感：寫出這件事是什麼時候種下的 */
-export const chainDate = (data) => (data && data.y ? data.y + ' 年 Q' + data.q : '那一季');
-/**
- * 離玩家做那個決定過了幾季，寫成「3 個季度以前」，最少寫 1。
- * data 是排程時存下來的資料（chainMark 蓋的時間戳）；裡面沒有 t0 就寫 4 個季度。
- */
-export const chainAgo = (state, data) => {
-  const turns = (data && typeof data.t0 === 'number') ? Math.max(1, state.turn - data.t0) : 4;
-  return turns + ' 個季度以前';
-};
-/**
- * 蓋在後續事件 data 上的時間戳。金額（paid）不在這裡 ——
- * 這一刻 money 還是基準幣值，要等 repriceRun 換算完才蓋得上去。
- */
-export const chainMark = (state) => ({ t0: state.turn, y: state.year, q: state.q });
-
 /**
  * 連鎖事件的第一頁，一則一個物件，欄位同 MINOR。有的選項會排程幾季之後的後續，後續那一頁在 CHAIN_FOLLOWUPS。
  * 兒童癌症聯盟與饋贈那幾則由 registry.mjs 接在後面；chainEvent 每季最多從這裡抽一則。

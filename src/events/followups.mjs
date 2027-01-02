@@ -1,9 +1,8 @@
 import { usd } from '../core/util.mjs';
 import { repriceTxt, smallSpendInflation } from '../derive.mjs';
-import { effect, followupWord } from '../events.mjs';
+import { chainAgo, chainDate, effect, followupWord } from '../events.mjs';
 import { measuredLedger } from '../events.mjs';
 import { did } from '../memory.mjs';
-import { chainAgo, chainDate } from './event-pack-1.mjs';
 
 /* ═══════════════ 後續事件 ═══════════════
  * 純內容：CHAIN_FOLLOWUPS 以 id 當 key，裝的是 later(state, turns, id, data) 排程

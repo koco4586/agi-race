@@ -22,9 +22,8 @@ import { makeState, SRC_DIR } from '../helpers.mjs';
  */
 const { C, chance, clamp, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
 const { BOUNDS, clampAll, gainDecay, nudgeAccord, repriceRun, say } = await import('../../src/derive.mjs');
-const { FIELDS, effect, later } = await import('../../src/events.mjs');
+const { FIELDS, chainMark, effect, later } = await import('../../src/events.mjs');
 const { grace } = await import('../../src/grace.mjs');
-const { chainMark } = await import('../../src/events/event-pack-1.mjs');
 const { marksOf } = await import('../../src/memory.mjs');
 
 /* 跟 fx-claims 用同一個探針，不是另外捏一個看起來很像的。

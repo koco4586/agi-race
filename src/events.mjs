@@ -5,7 +5,7 @@ import { statusStrip } from './dashboard.mjs';
 import { clampAll, giftInflation, repriceRun, repriceTxt, say, smallSpendInflation, trainCost } from './derive.mjs';
 import { alignDecay, alignShown, BARRED_WHY, debtDropText, debtShown, gainDecay, wageInflation } from './derive.mjs';
 import { BOUNDS, debtQuiet, nudgeAccord } from './derive.mjs';
-import { chainMark, CHAINS, MINOR } from './events/event-pack-1.mjs';
+import { CHAINS, MINOR } from './events/event-pack-1.mjs';
 import { CHAIN_FOLLOWUPS } from './events/followups.mjs';
 import { grace } from './grace.mjs';
 import { chose, marksOf, remember, snapshot, weighOutcome } from './memory.mjs';
@@ -137,6 +137,22 @@ export function optionItems(state, e) {
 export function later(state, turns, id, data) {
   state.pending.push({ at: state.turn + turns, id, data: data || {} });
 }
+
+/** 時間感：寫出這件事是什麼時候種下的 */
+export const chainDate = (data) => (data && data.y ? data.y + ' 年 Q' + data.q : '那一季');
+/**
+ * 離玩家做那個決定過了幾季，寫成「3 個季度以前」，最少寫 1。
+ * data 是排程時存下來的資料（chainMark 蓋的時間戳）；裡面沒有 t0 就寫 4 個季度。
+ */
+export const chainAgo = (state, data) => {
+  const turns = (data && typeof data.t0 === 'number') ? Math.max(1, state.turn - data.t0) : 4;
+  return turns + ' 個季度以前';
+};
+/**
+ * 蓋在後續事件 data 上的時間戳。金額（paid）不在這裡 ——
+ * 這一刻 money 還是基準幣值，要等 repriceRun 換算完才蓋得上去。
+ */
+export const chainMark = (state) => ({ t0: state.turn, y: state.year, q: state.q });
 
 /* ═══════════ 宣告式效果 ═══════════
  * 一個選項的效果可以寫成資料，不必寫成函式：

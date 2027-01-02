@@ -2,13 +2,11 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { Worker } from 'node:worker_threads';
 import { classify } from '../../tools/classify.mjs';
 import { SRC_DIR, SRC, enableAuto, load, report, srcFiles } from '../helpers.mjs';
 
 const LF = String.fromCharCode(10);
-const run = promisify(execFile);
 const FILES = srcFiles();
 const read = (f) => fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
 
@@ -35,37 +33,39 @@ for (const f of FILES) {
   )];
 }
 
-describe('模組載入順序（檢查 TDZ）', () => {
+describe('每個模組各當一次進入點', () => {
   /*
    * 有的錯只在某一種載入順序下才出現，從 agi-race.mjs 進來不一定碰得到，型別檢查也照樣通過
    * （它看名字與形狀，不看載入的先後）。例如一支模組的頂層要等別的模組先載入才不會 throw exception，
    * 或頂層讀到別的模組還沒有值的 const（TDZ）。
-   * 所以每個模組各當一次進入點，各開一個獨立的 node 行程，分批跑。
+   * 所以每個模組各當一次進入點：那一次載入的只有它自己 import 得到的那幾支。
    *
    * import 一個目標模組沒有匯出的名字，這一條也會失敗：ESM 在連結時就丟 SyntaxError。
+   *
+   * 一支模組開一個 worker，一批八個。載入過的模組與全域變數，worker 之間都不共用，所以讀不到別的模組先載入留下的東西。
+   * 三十秒還沒結束的也算失敗：頂層有跑不完的迴圈、開了計時器沒有關，或在等鍵盤輸入
+   * （stdin: true 讓 worker 的 process.stdin 開著）。
    */
-  const failures = [];
+  const loadAlone = (f) => new Promise((done) => {
+    let wrong = '';
+    const worker = new Worker(new URL(SRC + f), { stdin: true });
+    const clock = setTimeout(() => { wrong = '三十秒還沒結束'; worker.terminate(); }, 30000);
+    worker.on('error', (e) => {
+      /* stack 裡第一個 src/ 底下的檔與行號，例如 missed.mjs:28 */
+      const at = /^[\w./-]+:\d+/.exec(String(e && e.stack).split(SRC)[1]);
+      wrong = String(e) + (at ? '（' + at[0] + '）' : '');
+    });
+    worker.on('exit', (code) => {
+      clearTimeout(clock);
+      done(wrong || code ? [`${f}：${wrong || 'exit code ' + code}`] : []);
+    });
+  });
   test('每一個模組都能單獨當進入點載入', async () => {
-    const BATCH = 8;
-    for (let i = 0; i < FILES.length; i += BATCH) {
-      const slice = FILES.slice(i, i + BATCH);
-      const results = await Promise.all(slice.map(async (f) => {
-        try {
-          await run(process.execPath,
-            ['--input-type=module', '-e', `await import(${JSON.stringify(SRC + f)});`],
-            { timeout: 30000 });
-          return null;
-        } catch (e) {
-          const msg = String(e.stderr || e.message).split('\n')
-            .find((l) => /Error|error/.test(l)) || String(e.message).slice(0, 200);
-          return `${f} → ${msg.trim()}`;
-        }
-      }));
-      failures.push(...results.filter(Boolean));
+    const bad = [];
+    for (let i = 0; i < FILES.length; i += 8) {
+      bad.push(...(await Promise.all(FILES.slice(i, i + 8).map(loadAlone))).flat());
     }
-    assert.deepEqual(failures, [],
-      '這些模組單獨載入會 throw exception：\n  ' +
-      failures.join('\n  '));
+    assert.equal(bad.length, 0, report('這些模組單獨載入會出錯', bad));
   });
 });
 

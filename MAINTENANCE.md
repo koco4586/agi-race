@@ -38,7 +38,7 @@
 | 這是什麼 | 零相依的 Node ESM CLI 文字遊戲，繁體中文。每個資料夾有幾個檔，看這張表底下那一張 |
 | 入口 | `agi-race.mjs`（33 行，只解析 `ARGV`，分派到 `main` / `runAudit` / `runLevels` / `runPreview`） |
 | 真正的程式 | `src/` 底下的模組：幾個、怎麼分看底下那一張。分層表在『目錄』，模組檔頭不帶章節編號 |
-| 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:fs`、`node:path`、`node:url`、`node:child_process`、`node:util`、`node:crypto`。維護才要的在 `devDependencies`（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控），一鍵檢查用它們：`eslint` 掃寫錯的程式與風格；`eslint-plugin-simple-import-sort` 是 ESLint 的外掛，檢查 import 的順序；`typescript` 只拿來檢查型別，不產檔、不換語言；`knip` 找 `src/` 裡沒有人用的匯出與沒有人載入的模組。**永遠不要加 `dependencies`；`devDependencies` 只准有名單上的那幾個**（`test/contract/modules.test.mjs`「零相依」兩條檢查：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 恰好是那一支的 `ALLOWED`）。要多准一個：`npm install --save-dev --save-exact 名字@版本`，加進 `ALLOWED`，這一格寫它做什麼 |
+| 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:child_process`、`node:crypto`、`node:fs`、`node:module`、`node:os`、`node:path`、`node:readline`、`node:stream`、`node:url`、`node:util`、`node:worker_threads`。維護才要的在 `devDependencies`（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控），一鍵檢查用它們：`eslint` 掃寫錯的程式與風格；`eslint-plugin-simple-import-sort` 是 ESLint 的外掛，檢查 import 的順序；`typescript` 只拿來檢查型別，不產檔、不換語言；`knip` 找 `src/` 裡沒有人用的匯出與沒有人載入的模組。**永遠不要加 `dependencies`；`devDependencies` 只准有名單上的那幾個**（`test/contract/modules.test.mjs`「零相依」兩條檢查：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 恰好是那一支的 `ALLOWED`）。要多准一個：`npm install --save-dev --save-exact 名字@版本`，加進 `ALLOWED`，這一格寫它做什麼 |
 | 檢查 | 改完跑 `npm run check`：一鍵檢查，約 170 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 11 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint、型別檢查與沒有人用的匯出那三項要用；`npm test` 不必）。最慢的一項是測試，約 120 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
 | 版本控制 | git。動之前確認工作區乾淨。 |
 | 換行 | 一律 **LF**（`.cmd` 例外用 CRLF），`.gitattributes` 鎖住。寫檔案的工具很容易破壞它，見『已知的粗糙處』 |
@@ -115,7 +115,7 @@ npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是�
 ```bash
 npm test                 # 三層，約 105 秒
 npm run test:unit        # 約 10 秒
-npm run test:contract    # 約 75 秒（TDZ 那一檔單獨跑就要 34 秒）
+npm run test:contract    # 約 75 秒
 npm run test:regression  # 約 37 秒
 npm run lint             # 只跑 ESLint（eslint .），約 3 秒；npm test 不跑它，一鍵檢查的 ESLint 那一項跑的就是它
 node --test --test-reporter=tap test/contract/<檔>.test.mjs   # 單跑一支、看每一條紅的整則訊息
@@ -534,7 +534,7 @@ SAFE = true;           // ✗ TypeError：Assignment to constant variable
 |---|---|
 | 檢查循環的測試 | `test/contract/modules.test.mjs`「沒有 import 循環（鎖 0）」：有一個就紅，訊息依序印出是哪幾支模組；不只一個的時候只印一個，拆掉之後再跑一次。它讀的是 `import … from './x.mjs'`；只載入、不取名字的 `import './x.mjs'` 與動態 `import()` 它讀不到，所以這兩種寫法在 `src/` 一處都不准有，由同一支檔的「載入別的模組只寫 import … from 這一種（鎖 0）」檢查 |
 | 多一道 import 就繞成循環 | 名字只在函式裡用到也算，檢查的是 import，不是什麼時候呼叫。把兩邊都要用的那一支函式或那一張表，搬到兩邊都已經 import 的那一支模組，或搬進 `core/`；或由呼叫端當參數傳進去（`loop.mjs` 把 `measuredLedger` 傳給 `grace.mjs` 的 `checkGrace`） |
-| 頂層不讀併好的內容池 | `registry.mjs` 載入的時候才把擴充池併進 `MINOR`、`ACTIONS` 這些池子。要用併好的池子，寫在函式裡，遊戲開始之後才算。頂層就讀的話，那一支先載入就會 throw exception 的，由同一支檔的「每一個模組都能單獨當進入點載入」檢查；沒有 throw exception、只是讀到還沒併的池子的，**沒有**測試檢查 |
+| 頂層不讀併好的內容池 | `registry.mjs` 載入的時候才把擴充池併進 `MINOR`、`ACTIONS` 這些池子。要用併好的池子，寫在函式裡，遊戲開始之後才算。頂層就讀的話，讀到的是還沒併的池子：因此 throw exception 的，由同一支檔的「每一個模組都能單獨當進入點載入」檢查；沒有 throw exception、只是少了內容的，**沒有**測試檢查 |
 | 工廠函式 | 別的模組在頂層呼叫的（`says` / `saysOn` / `effect`）寫成 **function 宣告**，自己不讀模組層的 `const`：`effect()` 一個欄位表的鍵都不碰，讀表全部延到 fx 被跑的那一刻。function 宣告在模組執行之前就綁好，所以改到一半不小心繞成循環的時候，遊戲照跑，紅的是檢查循環的那一條，訊息寫著是哪幾支；寫成 `const`，內容檔比 `events.mjs` 先執行的那些測試會丟 ReferenceError，訊息沒有寫是繞成了循環 |
 
 ### (3) 註解與字串裡的名字不算依賴

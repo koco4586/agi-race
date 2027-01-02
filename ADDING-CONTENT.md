@@ -258,7 +258,7 @@ fx: effect({ money: -12, debt: -9, board: -3 })
 | 名額 | 開局抽籤（`histRoster`），**跟著池子大小走**（六成上下），所以加內容就自動放寬。池子幾個在 MAINTENANCE 的『目錄』內容層那一張產的表；一場實際開出約 9.5 個（`--sim 300` 的分佈表，在 MAINTENANCE 的『數值規則』）。仍然不要假設玩家一定看得到某一個 |
 | 標題最容易超寬 | `title` 走 `goldBox`，**不會折行**（`layout.test.mjs`「金框：最長的標題也放得下」） |
 | 要不要給 `grace` | 善意的第三階門檻是 8（`grace.mjs`），一場平均累積到的次數在門檻之下，第三階回報不到一半的場次拿得到（現在的數看 `node agi-race.mjs --sim 300` 印的「善意累積」那一行：平均幾次、各階幾場）；多一個穩定來源就會變成大多數場次都拿得到。四包小事件（`event-pack-1` ~ `event-pack-4`）裡**一個 `grace` 都沒有**，那是刻意的 —— 善意留給大場面抉擇與極少數金框；這一條沒有測試檢查 |
-| `fx` 裡排了 `later()` 就要有內文 | 排出去的 id 必須真的在 `CHAIN_FOLLOWUPS` 裡（金框走 `historics/historics-2.mjs` 的 `HIST2_FOLLOWUPS`，由 `registry.mjs` 併進去）。`runPending` 對查不到的 id 是**靜默跳過**：排了不會回來，畫面上也沒有徵兆。**沒有一條測試掃過全部的 `later()` id**：會紅的只有測試裡寫了 id 的那幾則（散在好幾支測試裡，有的排錯 id 也紅、有的只在內文被刪掉時紅）。新排的 id 沒有測試檢查，要自己打開 `CHAIN_FOLLOWUPS` 對 |
+| `fx` 裡排了 `later()` 就要有內文 | 排出去的 id 要是 `CHAIN_FOLLOWUPS` 的一個鍵（金框的後續寫在 `historics/historics-2.mjs` 的 `HIST2_FOLLOWUPS`，由 `registry.mjs` 併進去），而且照字面寫成一個字串。`later(state, 6, '…', data)` 與 `effect()` 的 `later: { in: 6, id: '…' }` 都一樣。id 打錯、內文還沒寫、或 id 是算出來的，`content-ids.test.mjs` 會失敗，印出是哪一支檔第幾行、哪一個 id。遊戲自己不報錯：`runPending` 查不到那一則就跳過，畫面上沒有徵兆 |
 
 ---
 

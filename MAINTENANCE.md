@@ -55,9 +55,9 @@
 | 測試 | 條數（tap 的 `# pass`） |
 |---|---:|
 | `test/unit/` | 270 |
-| `test/contract/` | 1308 |
+| `test/contract/` | 1309 |
 | `test/regression/` | 58 |
-| 合計（`npm test`） | 1636 |
+| 合計（`npm test`） | 1637 |
 <!-- /gen:tests -->
 
 兩張都是 `tools/doc-blocks.mjs` 產的：上面那張數 `.mjs`，加了或刪了檔就跑 `npm run check -- --fast --write`；這一張是一鍵檢查完整那一次跑三層時收的，加了或刪了測試就跑 `npm run check -- --write`。行數不寫：每一筆都會變，要看就跑 `find src -name '*.mjs' | xargs wc -l`。
@@ -1013,7 +1013,7 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 | **稀有 × 稀有的回聲鏈在模擬裡判不出方向** | 兩邊都只有個位數百分比的出場率，取樣打不到 | 兩百多條鏈裡，`check-echoes 300` 每跑一次有個位數到二十出頭條列在「掛零但判不出來」（量過七次，每次的條數都不一樣），而且每次換一批，要靠 `--order` 的中位數人眼看。`safety_lead_quits ↔ exit_book`、`the_letter ↔ model_refuses` 雙向都寫了，四個事件在同一次 `--order` 裡各只有 3%~8% 的場次出現，兩個方向都會掛零，同一次跑兩邊一起掛零也有。`science_gift ↔ wiki_pause`、`redteam_burnout ↔ union_drive` 也是雙向都寫了 |
 | **`board_seat` 要 `board <= 58`，模擬 AI 幾乎不會讓董事會掉到那裡** | 那是『模擬 AI 的偏誤』寫的那一件，不是內容壞了 | 經過它的回聲鏈也落在「判不出來」那一欄 |
 | **內容檔偏大**：`event-pack-1.mjs`、`storylines/accord.mjs`、`event-pack-2.mjs`、`-3`、`historics/historics-1.mjs` 各一千多到兩千多行 | 幾乎是純資料，還讀得動 | 新的小事件進 `events/event-pack-4.mjs`（『目錄』的內容層那一段） |
-| **排出去的後續查不到內文時沒有任何聲音** | `later()` 的 id 散在各池的 `fx` 裡，要把 `fx` 跑過才收得到 | `runPending` 對查不到的 id **靜默跳過** —— 排了不會回來，畫面上沒有徵兆；只少一則的話，`balance.test.mjs` 照樣通過。**沒有一條測試掃過全部的 `later()` id**，會紅的只有測試裡寫了 id 的那幾則（散在好幾支測試裡，有的排錯 id 也紅、有的只在內文被刪掉時紅）。其餘排出去的 id **沒有測試檢查** |
+| **排出去的後續查不到內文時，遊戲不報錯** | 寫錯的 id 由測試檢查：`content-ids.test.mjs` 列出 `src/` 用 `later()` 排出去的每一個 id，有一個在 `CHAIN_FOLLOWUPS` 查不到就失敗 | 測試還沒跑就開遊戲才會遇到：`runPending` 查不到那一則就跳過，那一則不會演，畫面上沒有徵兆 |
 | **一個循環群組，4 個模組** | `events` 與它的內容檔（`event-pack-1`、`followups`、`accord`）；內容檔在載入時就呼叫 `effect()`，靠它是 function 宣告撐著。這個群組變大，`modules.test.mjs` 的棘輪那一條就失敗 | 要在裡面任何一個檔案的**頂層**加 initializer，先看『ESM 的三個地雷』(2) |
 | **`memory.mjs` 的 `leaning()` docstring 是漂的** | 沒人修 | 寫回傳 `[{key, n, v}]`，實際是 `{key, n, d, v}` |
 | **`audit.mjs` 與 `preview.mjs` 的清單是手寫的** | 靜態池子沒有通用的列舉方式 | 十處列在『加一個內容池或畫面要動的手寫清單』；有測試檢查的只有業界動態的出處（`news-audit.test.mjs`）、對手格的回聲探針（`rival-pools.test.mjs`）、結算頁的段落（`aftermath.test.mjs`） |

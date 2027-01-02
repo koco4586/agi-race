@@ -366,7 +366,7 @@ ESLint 檢查得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config
 <!-- gen:origin-words -->
 | 數什麼 | 幾個 |
 |---|---|
-| `*_ORIGIN_WORDS` | 17 張：`actions` · `events/event-pack-1` · `events/event-pack-2` · `events/event-pack-3` · `events/event-pack-4` · `events/followups` · `events/incidents-extra` · `events/rival-covenant` · `grace` · `historics/historics-1` · `historics/historics-2` · `incidents` · `milestones` · `opinion` · `storylines/accord` · `storylines/dawn` · `storylines/secret` |
+| `*_ORIGIN_WORDS` | 17 張：`actions` · `events` · `events/event-pack-1` · `events/event-pack-2` · `events/event-pack-3` · `events/event-pack-4` · `events/incidents-extra` · `events/rival-covenant` · `grace` · `historics/historics-1` · `historics/historics-2` · `incidents` · `milestones` · `opinion` · `storylines/accord` · `storylines/dawn` · `storylines/secret` |
 | 帶 `tagBy` 的事件選項 | 14 個 |
 | 帶 `labelBy` 的事件選項 | 14 個 |
 <!-- /gen:origin-words -->

@@ -14,7 +14,7 @@ import { SRC_DIR, report, srcFiles } from '../helpers.mjs';
  *     互相覆蓋，state.ledger 裡那幾筆的 id 也是 undefined。數值不受影響，但是 chose(state, 'xxx') 查不到那幾則：
  *     ADDING-CONTENT 的『讀得到玩家做過什麼』那套 after / echo 的寫法，對那幾則完全失效。
  *   排出去的後續都要有內文
- *     內容用 later() 把一則後續排到幾季之後，到期時 events.mjs 的 runPending 用那個 id 查 CHAIN_FOLLOWUPS。
+ *     內容用 later() 把一則後續排到幾季之後，到期時 quarter-events.mjs 的 runPending 用那個 id 查 CHAIN_FOLLOWUPS。
  *     查不到就跳過：那一則不會演，畫面上沒有徵兆。
  *   id 不撞名
  *     state.seen 與 state.chose 都不分池子，兩個池子用了同一個 id，讀到的是另一則的紀錄。

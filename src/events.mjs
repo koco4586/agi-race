@@ -10,21 +10,20 @@ import { marksOf, remember, snapshot, weighOutcome } from './memory.mjs';
 import { bodyOf, eventLines, eventScreen, fictionRow } from './screens.mjs';
 import { tl } from './timeline.mjs';
 
-/* ═══════════ 小事件 / 連鎖事件驅動 ═══════════
- * events/ 底下那幾張資料表與畫面之間的那一層。一則事件的一生：
- *   inPool()        進不進池：這一場沒演過、when 成立、能力還沒到 until
- *   weighted()      從池子裡按權重抽一則（after 命中的那些權重乘五）
+/* ═══════════ 一則事件怎麼演 ═══════════
+ * 內容檔的資料表與畫面之間的那一層。每一季從哪一個池子抽哪一則、哪一則後續到期，在 quarter-events.mjs。
+ * 一則帶選項的事件走 choiceEvent()：畫成一頁抉擇，等玩家按鍵，再結算玩家選的那一項。它呼叫：
+ *   refOf()         考據照開局換字（讀 refBy）
  *   optionItems()   把選項上寫死的基準幣值換算成當期價碼，錢不夠的標成不可選；
  *                   開局閘掉的選項也標成不可選，說明換成閘門那一行；名字與說明照開局換字（labelBy／tagBy）
- *   choiceEvent()   畫成一頁抉擇，等玩家按鍵；考據照開局換字（refOf 讀 refBy）
+ *   remember()      記進選擇的記憶層
  *   repriceRun()    跑 fx，把它動到的金額一起換算
- *   remember / tl   記進選擇的記憶層與時間線
+ *   tl()            記進時間線
+ * 帶 decide 的金框與後續走 decideEvent()。
  * later(state, turns, id, data) 排程一個 turns 季之後回來找你的後續事件。
  *
- * 檔案後半是**宣告式效果**（FIELDS 與 effect()）—— 內容檔寫 fx 的那個詞彙表。
- * 它落在這裡而不是自己一個模組，是因為它要用的函式散在 derive / accord /
- * grace / event-pack-1 上，而 accord 與 event-pack-1 跟這裡同在一個
- * 4 個模組的循環群組裡；新開一個模組的話，內容檔 import 它就會把它一起捲進去。
+ * 檔案中段是**宣告式效果**（FIELDS 與 effect()）—— 內容檔寫 fx 的那個詞彙表。
+ * 內容檔 import 這一檔的 effect()，所以這一檔不 import 內容檔：兩邊互相 import 就是一個循環。
  */
 /** 色名 → 色碼；事件資料的 color 欄寫的就是這裡的色名。事件沒寫 color 就查不到，由呼叫的地方給預設色。 */
 export const EC = { red: C.Red, yellow: C.Yel, green: C.Grn, cyan: C.Cyn, gold: C.gold, gray: C.gray, magenta: C.Mag };
@@ -497,9 +496,10 @@ export function emergencyFloor(state, before) {
 }
 
 /**
- * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
- * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部，另有只有台北寫了的
- * siteKicker、siteOffshore。選項的說明換字不在這裡，在那一項的 tagBy（town_deal_leaks 第 1 項；只有開源那一格，台北讀通用版）。
+ * 後續跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
+ * （原字寫在 events/followups.mjs 那一則裡）。hangzhou 是開源那一格那一版、taipei 是台北那一版；
+ * taipei 的短鍵是 hangzhou 的全部，另有只有台北寫了的 siteKicker、siteOffshore。
+ * 選項的說明換字不在這裡，在那一項的 tagBy（town_deal_leaks 第 1 項；只有開源那一格，台北讀通用版）。
  *   returnsAsk     whistleblower_returns 內文（保密協議限制不了誰可以問什麼）
  *   allySaid       whistleblower_ally 內文（他對誰說那句話）
  *   votesCounties  town_votes_yes 內文（有幾個地方寄企劃書來）
@@ -543,7 +543,7 @@ export const FOLLOWUP_ORIGIN_WORDS = Object.assign(Object.create(null), {
 export const followupWord = (state, key) => (FOLLOWUP_ORIGIN_WORDS[state.origin] || {})[key];
 
 /**
- * 沒有選項的後續那一頁的 kicker（events.mjs 的 runPending 組頁時讀它，--audit 照同一個組法）：town_votes_yes 那一則
+ * 沒有選項的後續那一頁的 kicker（quarter-events.mjs 的 runPending 組頁時讀它，--audit 照同一個組法）：town_votes_yes 那一則
  * 照開局換成 votesKicker、offshore_site 那一則換成 siteKicker（只有台北），查不到讀原字；其餘讀那一則自己的 kicker。只讀 state.origin。
  */
 export function followupKicker(state, entry) {

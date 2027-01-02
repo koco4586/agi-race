@@ -178,7 +178,7 @@ const OLD2 = {
   H14: (state) => {
     state.dawn.base *= 0.68;
     state.cap += randFloat(0.9, 1.5); state.align += randFloat(10, 15);
-    state.accord = Math.max(state.accord, Math.min(96, state.accord + 12));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+    state.accord = Math.max(state.accord, Math.min(96, state.accord + 12));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 derive.mjs 的 nudgeAccord）
     state.trust += 8; state.reg += 4;
     return ['曙光計畫的推進速度下降約 32%、共管協議 +12',
             '能力與對齊同步提升；你第一次知道對面真正的數字'];
@@ -194,7 +194,7 @@ const OLD2 = {
             state.stargate ? '園區的每一個環節都被重新設計過一次' : '從配電到冷卻，每個環節都重新設計過一次'];
   },
   H16: (state) => {
-    state.accord = Math.max(state.accord, Math.min(96, state.accord + 10));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 accord.mjs 的 nudgeAccord）
+    state.accord = Math.max(state.accord, Math.min(96, state.accord + 10));   // 加分頂在 96：推到 100、決定簽不簽的是你（見 derive.mjs 的 nudgeAccord）
     state.reg += 6; state.trust += 10; state.mood += 5;
     return [accordPart(state, 10) + '公眾信任 +10、全球監管 +6',
             '公開呼籲的效果 +55%　—— 她知道那些房間裡該說什麼話'];

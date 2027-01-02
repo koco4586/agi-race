@@ -1,7 +1,7 @@
 /*
  * 小事件與連鎖事件的進池條件。
  *
- * minorEvent 與 chainEvent 照 events.mjs 的 inPool 濾池：這一場沒演過、when 成立、能力還沒到 until。
+ * minorEvent 與 chainEvent 照 quarter-events.mjs 的 inPool 濾池：這一場沒演過、when 成立、能力還沒到 until。
  *
  *   when    內文預設了一個世界狀態；金框把那個狀態改掉之後，那一則不再進池。
  *           datacenter_town 讀 ignition：小鎮那一則寫的是園區用郡裡電網的電，

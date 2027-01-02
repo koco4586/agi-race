@@ -22,7 +22,7 @@ const { checkEnd } = await import('../../src/endings.mjs');
 const { actionItems, actionMenu } = await import('../../src/loop.mjs');
 
 /*
- * 全球共管（storylines/accord.mjs），各組檢查的事：
+ * 全球共管（storylines/accord.mjs；進度條的加減在 derive.mjs 的 nudgeAccord），各組檢查的事：
  *
  *   進度條：加分頂在 96，最後那一筆永遠由你簽
  *     別人推的加分頂在 96，已經過 96 的不被加分壓回，扣分照扣到 0；96 與 99 的時候行動還在選單上。

@@ -14,7 +14,7 @@ import { C, clamp, displayWidth, padL, pick, round0, round1, rule, screenW, stri
  * 所以 wageInflation 回傳倍率、wage 回傳美元，是完全不同的兩件事。
  *
  * 其餘：進度曲線（gainDecay / GROWTH_PACE / trainBoost / tempoAt）、估值、就緒度與公信力、
- * 風險重算、名冊的加總與離職壓力，以及每一次改完狀態都要呼叫的 clampAll。
+ * 風險重算、名冊的加總與離職壓力、共管進度的加減（nudgeAccord），以及每一次改完狀態都要呼叫的 clampAll。
  */
 /** 落差：能力減對齊，對齊比較高時是負數。傳 state 或一家對手都可以；要印在畫面上的用 gapPrinted。 */
 export const gapOf = (state) => state.cap - state.align;
@@ -31,7 +31,7 @@ export const accordPart = (state, accordGain) => (state.dawn.revealed ? '共管�
  * 這四種要是各自寫 clamp(…, 0, 100)，一個傳奇科學家加入，
  * 簽不簽那一頁就在你沒按任何東西的時候彈出來。
  *
- * 扣分還是能扣到 0；accordSign() 是保險絲，不是正常路線。
+ * 扣分還是能扣到 0；storylines/accord.mjs 的 accordSign() 是保險絲，不是正常路線。
  */
 export const nudgeAccord = (state, accordShift) => {
   const accord = state.accord || 0;
@@ -429,7 +429,7 @@ function stampPaid(state, from, paid) {
  * 換算成當下的價碼，連同摘要字串一起改 —— 玩家看到的數字永遠是他真正付的那個。
  * 同一位教授，在 L2 和在 L8 開出來的數字不一樣。
  * 支出走哪一條看 mild：true 是 smallSpendInflation（事件選項、自動結算的後續）；
- * 'wage' 是 wageInflation（掛 wage: true 的事件選項與後續，events.mjs 的 optionCurve 與 runPending 給）；
+ * 'wage' 是 wageInflation（掛 wage: true 的事件選項與後續，events.mjs 的 optionCurve 與 quarter-events.mjs 的 runPending 給）；
  * 不帶的是沒有選項、直接結算的那幾條（金框、傳奇、輿論、安全鏈、隱藏事件），走 giftInflation ——
  * 玩家沒有機會拒絕的錢，扣的跟同一類事件送的是同一個量級。進帳一律走 giftInflation。
  * 里程碑在 milestones.mjs 照同一條自己換算。
@@ -491,7 +491,7 @@ export const hireCost = (state, candidate, mul) =>
   wage(state, candidate.cost * (mul || 1) * (state.deanSiphon ? 0.7 : 1));
 /**
  * smallSpendInflation：事件選項沒掛 wage 的那種花費 —— 罰款、禁令的損失、算力、電力、整間公司的事；
- * 自動結算的後續帳單（events.mjs 的 runPending，金框排出去的也是；掛 wage: true 的那幾則走 wageInflation）也走它。
+ * 自動結算的後續帳單（quarter-events.mjs 的 runPending，金框排出去的也是；掛 wage: true 的那幾則走 wageInflation）也走它。
  * 跟著漲，但漲得比物價慢：同一筆基準佔一次訓練的比例，時代越後面越小。
  * 開局（cap 5）是 1 倍、cap 50 約 42 倍、cap 96 約 1,930 倍。
  */

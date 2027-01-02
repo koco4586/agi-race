@@ -184,7 +184,7 @@ function keepBook(state, key, before) {
  * 在 state.relAt 記下那一刻的 turn / year / q。第三級只有玩家按的是那一格 accept 的那一項才推
  * （沒有 accept 的第三級格推不上去），seen 已經記了，不會再問；沒推上去的那一格帳照記。
  * 帳量的是 choiceEvent 前後的差，裡面的 clampAll 與 weighOutcome 都算在內；演之前就超出邊界的那一段不算。
- * RIVAL_FOLLOWUPS 由 events.mjs 的 runPending 演、不經過這裡，所以不進帳。
+ * RIVAL_FOLLOWUPS 由 quarter-events.mjs 的 runPending 演、不經過這裡，所以不進帳。
  */
 async function play(state, { e, key, up }) {
   state.seen[e.id] = true;

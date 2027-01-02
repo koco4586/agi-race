@@ -129,7 +129,7 @@ export async function checkGrace(state, measure) {
     state.graceDone = state.graceDone || {};
     state.graceDone[st.key] = true;
     /* measure 是 events.mjs 的 measuredLedger，loop.mjs 傳進來，三格的結算句都用它量帳。這一檔不 import events.mjs：
-       events.mjs 已經 import 這一檔（effect() 的 grace 動詞），反過來循環群組會多一個模組 */
+       events.mjs 已經 import 這一檔（effect() 的 grace 動詞），反過來 import 就是一個循環 */
     const fx = st.fx(state, measure);
     clampAll(state);
     tl(state, 'grace', st.title, '善意累積 ' + goodwill + '　→　' + strip(fx).split('　／　')[0]);

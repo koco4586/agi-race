@@ -1,7 +1,6 @@
 import { aff, C, ramp, randFloat, randInt, round1 } from '../core/util.mjs';
-import { accordPart, credibility, debtDropText, leader, pickDeanQuip } from '../derive.mjs';
+import { accordPart, credibility, debtDropText, leader, nudgeAccord, pickDeanQuip } from '../derive.mjs';
 import { EC, later, measuredLedger } from '../events.mjs';
-import { nudgeAccord } from '../storylines/accord.mjs';
 import { legendCap, personAsk, personPass } from './legends.mjs';
 
 /* ═══════════ 真實人物 ═══════════

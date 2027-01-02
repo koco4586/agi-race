@@ -1,33 +1,29 @@
 import { menuBodyH, paged, select } from './core/term.mjs';
-import { bodyRows, C, chance, rand, randFloat, randInt, refRows, round0 } from './core/util.mjs';
+import { bodyRows, C, rand, randFloat, randInt, refRows, round0 } from './core/util.mjs';
 import { round1, termRows, usd, usdUp } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
 import { clampAll, giftInflation, repriceRun, repriceTxt, say, smallSpendInflation, trainCost } from './derive.mjs';
 import { alignDecay, alignShown, BARRED_WHY, debtDropText, debtShown, gainDecay, wageInflation } from './derive.mjs';
-import { BOUNDS, debtQuiet } from './derive.mjs';
-import { chainMark, CHAINS, MINOR } from './events/event-pack-1.mjs';
-import { CHAIN_FOLLOWUPS, followupKicker } from './events/followups.mjs';
+import { BOUNDS, debtQuiet, nudgeAccord } from './derive.mjs';
 import { grace } from './grace.mjs';
-import { chose, marksOf, remember, snapshot, weighOutcome } from './memory.mjs';
+import { marksOf, remember, snapshot, weighOutcome } from './memory.mjs';
 import { bodyOf, eventLines, eventScreen, fictionRow } from './screens.mjs';
-import { nudgeAccord } from './storylines/accord.mjs';
 import { tl } from './timeline.mjs';
 
-/* ═══════════ 小事件 / 連鎖事件驅動 ═══════════
- * events/ 底下那幾張資料表與畫面之間的那一層。一則事件的一生：
- *   inPool()        進不進池：這一場沒演過、when 成立、能力還沒到 until
- *   weighted()      從池子裡按權重抽一則（after 命中的那些權重乘五）
+/* ═══════════ 一則事件怎麼演 ═══════════
+ * 內容檔的資料表與畫面之間的那一層。每一季從哪一個池子抽哪一則、哪一則後續到期，在 quarter-events.mjs。
+ * 一則帶選項的事件走 choiceEvent()：畫成一頁抉擇，等玩家按鍵，再結算玩家選的那一項。它呼叫：
+ *   refOf()         考據照開局換字（讀 refBy）
  *   optionItems()   把選項上寫死的基準幣值換算成當期價碼，錢不夠的標成不可選；
  *                   開局閘掉的選項也標成不可選，說明換成閘門那一行；名字與說明照開局換字（labelBy／tagBy）
- *   choiceEvent()   畫成一頁抉擇，等玩家按鍵；考據照開局換字（refOf 讀 refBy）
+ *   remember()      記進選擇的記憶層
  *   repriceRun()    跑 fx，把它動到的金額一起換算
- *   remember / tl   記進選擇的記憶層與時間線
+ *   tl()            記進時間線
+ * 帶 decide 的金框與後續走 decideEvent()。
  * later(state, turns, id, data) 排程一個 turns 季之後回來找你的後續事件。
  *
- * 檔案後半是**宣告式效果**（FIELDS 與 effect()）—— 內容檔寫 fx 的那個詞彙表。
- * 它落在這裡而不是自己一個模組，是因為它要用的函式散在 derive / accord /
- * grace / event-pack-1 上，而 accord 與 event-pack-1 跟這裡同在一個
- * 4 個模組的循環群組裡；新開一個模組的話，內容檔 import 它就會把它一起捲進去。
+ * 檔案中段是**宣告式效果**（FIELDS 與 effect()）—— 內容檔寫 fx 的那個詞彙表。
+ * 內容檔 import 這一檔的 effect()，所以這一檔不 import 內容檔：兩邊互相 import 就是一個循環，modules.test.mjs 會失敗。
  */
 /** 色名 → 色碼；事件資料的 color 欄寫的就是這裡的色名。事件沒寫 color 就查不到，由呼叫的地方給預設色。 */
 export const EC = { red: C.Red, yellow: C.Yel, green: C.Grn, cyan: C.Cyn, gold: C.gold, gray: C.gray, magenta: C.Mag };
@@ -53,18 +49,6 @@ export function weighted(pool, wf) {
   for (const e of pool) { remaining -= weightOf(e); if (remaining <= 0) return e; }
   return pool[pool.length - 1];
 }
-
-/*
- * 事件的 after: ['id', ...] 宣告「這一頁讀得到那幾個選擇」。
- * 只要其中任何一個真的發生過，這一頁的權重就乘 5。
- *
- * 為什麼需要這個：小事件池有一百多則，一場只抽得到十五則上下（minorEvent 每季 44%，
- * 抽中之後冷卻一季），所以兩個特定事件先後都出現的機率很低。
- * 沒有這個加權，寫在 b 裡面那些「你當初怎麼選」的段落等於白寫。
- */
-const afterBoost = (e, state) =>
-  (e.after && e.after.some((id) => chose(state, id) >= 0)) ? 5 : 1;
-const evWeight = (state) => (e) => (e.w || 1) * afterBoost(e, state);
 
 /*
  * 選項上寫的金額是基準幣值，要換成當期的價碼才是玩家真正付到或收到的數字。
@@ -139,6 +123,22 @@ export function later(state, turns, id, data) {
   state.pending.push({ at: state.turn + turns, id, data: data || {} });
 }
 
+/** 時間感：寫出這件事是什麼時候種下的 */
+export const chainDate = (data) => (data && data.y ? data.y + ' 年 Q' + data.q : '那一季');
+/**
+ * 離玩家做那個決定過了幾季，寫成「3 個季度以前」，最少寫 1。
+ * data 是排程時存下來的資料（chainMark 蓋的時間戳）；裡面沒有 t0 就寫 4 個季度。
+ */
+export const chainAgo = (state, data) => {
+  const turns = (data && typeof data.t0 === 'number') ? Math.max(1, state.turn - data.t0) : 4;
+  return turns + ' 個季度以前';
+};
+/**
+ * 蓋在後續事件 data 上的時間戳。金額（paid）不在這裡 ——
+ * 這一刻 money 還是基準幣值，要等 repriceRun 換算完才蓋得上去。
+ */
+export const chainMark = (state) => ({ t0: state.turn, y: state.year, q: state.q });
+
 /* ═══════════ 宣告式效果 ═══════════
  * 一個選項的效果可以寫成資料，不必寫成函式：
  *
@@ -163,12 +163,10 @@ export function later(state, turns, id, data) {
  * 敘事仍然手寫：`tail` 接在帳後面，`after` 是多出來的幾行，兩個都完全自由。
  * 真的需要條件或擲骰的那些走 `raw:`，繼續是一個函式。
  *
- * ── 為什麼這一段一定要是 function 宣告 ──
+ * ── effect() 自己一個欄位都不讀 ──
  *
- * 內容檔會在**頂層**呼叫 effect()（`fx: effect({…})` 寫在物件字面值裡），
- * 而內容檔跟這裡同在一個 4 個模組的循環群組中。const 綁定在模組求值之前是 TDZ，
- * function 宣告在實例化階段就綁好了。同一個理由，effect() 自己**一個欄位都不讀** ——
- * 讀表全部發生在 fx 真的被跑的那一刻，那時候所有模組都已經求值完畢。
+ * 內容檔會在**頂層**呼叫 effect()（`fx: effect({…})` 寫在物件字面值裡）。
+ * 讀欄位表、檢查打錯的鍵，都延到 fx 真的被跑的那一刻。
  */
 
 /**
@@ -204,7 +202,7 @@ export const FIELDS = {
 /*
  * 欄位以外還可以寫的鍵。宣告上出現別的東西一律是打錯字，要當場炸掉 ——
  * 安靜地跳過的話，`taelnt: -5` 會是一個沒有效果、也沒有摘要的選項。
- * 檢查在 fx 被跑的那一刻做（見上面關於 TDZ 的那一段），
+ * 檢查在 fx 被跑的那一刻做（見上面 effect() 自己一個欄位都不讀的那一段），
  * 而 fx-claims 那條契約會把每一個 fx 都跑一次，所以打錯字在 CI 上跑不掉。
  */
 const VERBS = ['set', 'grace', 'later', 'say', 'tail', 'after', 'raw'];
@@ -344,8 +342,7 @@ function ledgerOf(state, keys, before, decl) {
  *
  * keys 是要入帳的欄位，照印的順序，只收 FIELDS 上的；before 是施加之前的值（整份 { ...state } 也行）。
  * 回傳一行字，一段都沒有是空字串。資金印基準幣值，跟 effect() 一樣交給 repriceRun 換算。
- * 只讀 state、不抽亂數。function 宣告、自己不讀模組層的 const：events.mjs 在循環群組裡，
- * 它只在 fx 被跑的那一刻呼叫，那時候 FIELDS 早就求值完了。
+ * 只讀 state、不抽亂數。在 fx 被跑的那一刻呼叫，不在模組頂層呼叫。
  */
 export function measuredLedger(state, keys, before) {
   for (const key of keys) {
@@ -479,105 +476,12 @@ export async function choiceEvent(state, e, data, kind) {
 }
 
 /**
- * 小事件與連鎖起始頁進池的條件：這一場還沒演過、when 成立、能力還沒到 until。
- * until 是能力的上限，掛在小公司規模的故事上：能力 ≥ until 的那一季不進池；沒掛的沒有上限。
- * 跟 when 一樣每一季照當下的狀態判。
- */
-export const inPool = (state, e) => !state.seen[e.id] && (!e.when || e.when(state)) &&
-  (e.until === undefined || state.cap < e.until);
-
-/**
- * 小事件，每季呼叫一次。不在冷卻的時候有 44% 的機率，從 MINOR 抽一則進得了池的（inPool），畫成一頁抉擇；
- * 抽到之後冷卻一季。
- */
-export async function minorEvent(state) {
-  if (state.minorCd > 0) { state.minorCd--; return; }
-  if (!chance(0.44)) return;
-  const pool = MINOR.filter((event) => inPool(state, event));
-  if (!pool.length) return;
-  const e = weighted(pool, evWeight(state));
-  state.seen[e.id] = true;
-  state.minorCd = 1;
-  await choiceEvent(state, e, null, 'minor');
-}
-
-/** 有後續掛在上面的關鍵事件，不能因為機率抽不到就不演 */
-export async function forcedChains(state) {
-  const must = [{ id: 'paed_onc', at: 12, ok: () => state.cap >= 34 && state.stage >= 2 }];
-  for (const forced of must) {
-    if (state.seen[forced.id] || state.turn < forced.at || !forced.ok()) continue;
-    const e = CHAINS.find((event) => event.id === forced.id);
-    if (!e) continue;
-    state.seen[e.id] = true;
-    state.chainCd = 2;
-    await choiceEvent(state, e, null, 'chain');
-    return;
-  }
-}
-
-/**
- * 連鎖事件的第一頁，每季呼叫一次。不在冷卻的時候有 30% 的機率，從 CHAINS 抽一則進得了池的（inPool），畫成一頁抉擇；
- * 抽到之後冷卻兩季。
- */
-export async function chainEvent(state) {
-  if (state.chainCd > 0) { state.chainCd--; return; }
-  if (!chance(0.30)) return;
-  const pool = CHAINS.filter((event) => inPool(state, event));
-  if (!pool.length) return;
-  const e = weighted(pool, evWeight(state));
-  state.seen[e.id] = true;
-  state.chainCd = 2;
-  await choiceEvent(state, e, null, 'chain');
-}
-
-/** 到期的後續事件：你三年前的那個決定回來了 */
-export async function runPending(state) {
-  if (!state.pending.length) return;
-  const due = state.pending.filter((queued) => queued.at <= state.turn);
-  if (!due.length) return;
-  state.pending = state.pending.filter((queued) => queued.at > state.turn);
-  for (const queued of due) {
-    const f = CHAIN_FOLLOWUPS[queued.id];
-    if (!f) continue;
-    /* 決定型（帶 decide）的先演抉擇頁：第一項就是 f.fx 那一支，無人值守按它、不抽亂數 */
-    if (f.decide) { await decideEvent(state, f, queued.data, '後續'); continue; }
-    if (f.opts) { await choiceEvent(state, f, queued.data, 'chain'); continue; }
-    /* 帶 arrive 的（人物到來）先演抉擇頁：回 false 是婉拒，那一頁它自己演完了，這一筆就到這裡 */
-    if (f.arrive && !(await f.arrive(state, queued.data))) continue;
-    const title = typeof f.t === 'function' ? f.t(state, queued.data) : f.t;
-    const before = state.money;
-    /*
-     * 扣款跟事件選項同一條曲線：帶 wage: true 的後續（買的是人的價碼）走 wageInflation（第四個參數 'wage'），
-     * 其餘走 smallSpendInflation（true）；金框排出去的帳單也是
-     */
-    let fx = f.fx ? (repriceRun(state, () => f.fx(state, queued.data), '後續', f.wage ? 'wage' : true) || '') : '';
-    fx += emergencyFloor(state, before);
-    clampAll(state);
-    tl(state, 'chain', title, fx, !!f.real);
-    /*
-     * body 原封不動傳下去 —— 它可以是 (state, data) => 陣列，渲染層自己會解開；kicker 照開局換字（followupKicker）。
-     * 帶 arrive 的那一筆，抉擇頁已經演過 b，這一頁的內文是收下之後的 after
-     */
-    await eventScreen(state, {
-      kicker: followupKicker(state, f) || '連鎖事件',
-      gold: !!f.gold,
-      title, body: f.arrive ? f.after : f.b,
-      // 　／　是這個專案裡效果字串的分隔符，拆開來一行一句比較讀得下去
-      fx: fx ? fx.split('　／　') : [],
-      real: !!f.real,
-      ref: f.ref,
-      color: EC[f.color] || C.Yel,
-    }, queued.data);
-  }
-}
-
-/*
  * 後續結算之後的緊急融資：結算前在地板（負一次訓練的錢）之上、結算後掉到地板以下的，補到地板、
  * 董事會 -8，回傳接在效果字後面的那一段（沒補回空字串）。董事會那一段照量到的差印：本來就是 0 的局
  * 差是 0，那一段整段不印。不讓一則後續直接送走你 ——
  * 自動結算的後續（runPending）與決定型抉擇（decideApply）共用這一支。
  */
-function emergencyFloor(state, before) {
+export function emergencyFloor(state, before) {
   const floor = -trainCost(state);
   if (!(state.money < floor && before > floor)) return '';
   const gap = round0(floor - state.money);
@@ -586,6 +490,62 @@ function emergencyFloor(state, before) {
   state.board -= 8;
   const board = within(FIELDS.board, wasBoard) > 0 ? '，' + measuredLedger(state, ['board'], { board: wasBoard }) : '';
   return '　／　緊急融資補上 ' + usd(gap) + ' 缺口' + board;
+}
+
+/**
+ * 後續跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
+ * （原字寫在 events/followups.mjs 那一則裡）。hangzhou 是開源那一格那一版、taipei 是台北那一版；
+ * taipei 的短鍵是 hangzhou 的全部，另有只有台北寫了的 siteKicker、siteOffshore。
+ * 選項的說明換字不在這裡，在那一項的 tagBy（town_deal_leaks 第 1 項；只有開源那一格，台北讀通用版）。
+ *   returnsAsk     whistleblower_returns 內文（保密協議限制不了誰可以問什麼）
+ *   allySaid       whistleblower_ally 內文（他對誰說那句話）
+ *   votesCounties  town_votes_yes 內文（有幾個地方寄企劃書來）
+ *   votesKicker    town_votes_yes 的 kicker（followupKicker）
+ *   votesTitle     town_votes_yes 的標題
+ *   votesDay       town_votes_yes 內文（那一天鎮上的電費）
+ *   leaksMargin    town_deal_leaks 內文第 2 個元素（第二期是怎麼過的）
+ *   leaksColumn    town_deal_leaks 內文（試算表最後一欄的標題）
+ *   leaksVillages  town_deal_leaks 內文（哪兩個地方被標成黃色）
+ *   siteKicker    offshore_site 的 kicker（followupKicker 讀；只有台北）
+ *   siteOffshore  offshore_site 內文第 4 個元素（只有台北）
+ */
+export const FOLLOWUP_ORIGIN_WORDS = Object.assign(Object.create(null), {
+  hangzhou: {
+    returnsAsk: '管不住聽證會可以問什麼。',
+    allySaid: '他對代表們說：我們公司不是沒有犯過錯，',
+    votesCounties: '現在有六個縣主動寄企劃書給你們，',
+    votesKicker: '連鎖事件 · 環評結果',
+    votesTitle: '第二期的環評通過了',
+    votesDay: '聽證會那天，鎮上的電費比三年前低。',
+    leaksMargin: '環評通過了，聽證會上沒有人反對。',
+    leaksColumn: '最後一欄的標題是「反對者單價」。',
+    leaksVillages: '有兩個村的數字被標成黃色，備註寫著：',
+  },
+  taipei: {
+    returnsAsk: '管不住立委可以問什麼。',
+    siteKicker: '連鎖事件 · 沒有人檢查的那個機房',
+    siteOffshore: '機房提前四個月完工，成本低了三成。',
+    allySaid: '他對立委說：我們公司不是沒有犯過錯，',
+    votesCounties: '現在有六個縣市主動寄企劃書給你們，',
+    votesKicker: '連鎖事件 · 鎮長選舉',
+    votesTitle: '主張動工的那一位當選了，61% 對 39%',
+    votesDay: '開票那天，鎮上的電費比三年前低。',
+    leaksMargin: '主張動工的那一位當選了，票數只多了四個百分點。',
+    leaksColumn: '最後一欄只有兩個字：「票價」。',
+    leaksVillages: '有兩個里的數字被圈了起來，備註寫著：',
+  },
+});
+
+/** FOLLOWUP_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。只讀 state.origin。 */
+export const followupWord = (state, key) => (FOLLOWUP_ORIGIN_WORDS[state.origin] || {})[key];
+
+/**
+ * 沒有選項的後續那一頁的 kicker（quarter-events.mjs 的 runPending 組頁時讀它，--audit 照同一個組法）：town_votes_yes 那一則
+ * 照開局換成 votesKicker、offshore_site 那一則換成 siteKicker（只有台北），查不到讀原字；其餘讀那一則自己的 kicker。只讀 state.origin。
+ */
+export function followupKicker(state, entry) {
+  return (entry.id === 'town_votes_yes' && followupWord(state, 'votesKicker'))
+    || (entry.id === 'offshore_site' && followupWord(state, 'siteKicker')) || entry.kicker;
 }
 
 /* ═══════════ 決定型抉擇 ═══════════

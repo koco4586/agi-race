@@ -44,7 +44,7 @@ const { tickEconomy } = await import('../../src/economy.mjs');
 const { gameLoop } = await import('../../src/loop.mjs');
 const { SECRETS } = await import('../../src/storylines/secret.mjs');
 const { MINOR } = await import('../../src/events/event-pack-1.mjs');
-const { inPool } = await import('../../src/events.mjs');
+const { inPool } = await import('../../src/quarter-events.mjs');
 
 T.setNoPause(true);
 

@@ -1580,8 +1580,8 @@ export const MINOR = [
 function hangzhouOnly(state) { return state.origin === 'hangzhou'; }
 function hangzhouGood(state) { return hangzhouOnly(state) && state.mood >= 75 && readiness(state) >= 0.75; }
 function hangzhouBad(state) { return hangzhouOnly(state) && (state.mood <= 45 || readiness(state) <= 0.50); }
-/* 台北那一組讀的兩個條件：證明之前、證明之後（含拒絕過第一期）。證明之前跟 roster.mjs 的 taipeiPreProof 是同一個判斷 ——
-   這一檔在循環 import 那一組裡，不為一行判斷多拉一條 import；改那邊的定義要一起改這裡（origin-words.test.mjs 的 H14 檢查兩邊相同） */
+/* 台北那一組讀的兩個條件：證明之前、證明之後（含拒絕過第一期）。證明之前跟 roster.mjs 的 taipeiPreProof 是同一個判斷，
+   這裡另寫一份，不為一行判斷去 import roster.mjs；改那邊的定義要一起改這裡（origin-words.test.mjs 的 H14 檢查兩邊相同） */
 function taipeiBefore(state) { return state.origin === 'taipei' && !state.taipeiPhase && !state.taipeiDeclined; }
 function taipeiAfter(state) { return state.origin === 'taipei' && !taipeiBefore(state); }
 /* 兩家都還在：四家之間那四則業界動態的 when（寫的是現在式，任一家解散就不寫；長明不解散） */
@@ -1953,22 +1953,6 @@ export function flavorText(state, entry) {
  * 奇點競賽 · 連鎖事件
  * CHAINS：起始場景，某些選項會排程 3~5 季之後的後續（後續在 followups.mjs 的 CHAIN_FOLLOWUPS）。
  */
-
-/** 時間感：寫出這件事是什麼時候種下的 */
-export const chainDate = (data) => (data && data.y ? data.y + ' 年 Q' + data.q : '那一季');
-/**
- * 離玩家做那個決定過了幾季，寫成「3 個季度以前」，最少寫 1。
- * data 是排程時存下來的資料（chainMark 蓋的時間戳）；裡面沒有 t0 就寫 4 個季度。
- */
-export const chainAgo = (state, data) => {
-  const turns = (data && typeof data.t0 === 'number') ? Math.max(1, state.turn - data.t0) : 4;
-  return turns + ' 個季度以前';
-};
-/**
- * 蓋在後續事件 data 上的時間戳。金額（paid）不在這裡 ——
- * 這一刻 money 還是基準幣值，要等 repriceRun 換算完才蓋得上去。
- */
-export const chainMark = (state) => ({ t0: state.turn, y: state.year, q: state.q });
 
 /**
  * 連鎖事件的第一頁，一則一個物件，欄位同 MINOR。有的選項會排程幾季之後的後續，後續那一頁在 CHAIN_FOLLOWUPS。

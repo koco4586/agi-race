@@ -5,14 +5,13 @@ import { bodyRows, C, chance, clamp, maxBy, rand, randInt, round0, round1 } from
 import { usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { accordPart, clampAll, debtDropText, gainDecay, giftInflation, readiness, repriceRun } from '../derive.mjs';
-import { alignDecay } from '../derive.mjs';
+import { alignDecay, nudgeAccord } from '../derive.mjs';
 import { decideEvent, effect, later } from '../events.mjs';
 import { frameTl, measuredLedger } from '../events.mjs';
 import { grace } from '../grace.mjs';
 import { actCount, chose, echo, markCount, rtDone } from '../memory.mjs';
 import { fact } from '../refs.mjs';
 import { eventScreen } from '../screens.mjs';
-import { nudgeAccord } from '../storylines/accord.mjs';
 import { tl } from '../timeline.mjs';
 
 /* ═══════════ 歷史級事件擴充 ═══════════

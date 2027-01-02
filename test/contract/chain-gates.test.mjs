@@ -1,7 +1,7 @@
 /*
  * 小事件與連鎖事件的進池條件。
  *
- * minorEvent 與 chainEvent 照 events.mjs 的 inPool 濾池：這一場沒演過、when 成立、能力還沒到 until。
+ * minorEvent 與 chainEvent 照 quarter-events.mjs 的 inPool 濾池：這一場沒演過、when 成立、能力還沒到 until。
  *
  *   when    內文預設了一個世界狀態；金框把那個狀態改掉之後，那一則不再進池。
  *           datacenter_town 讀 ignition：小鎮那一則寫的是園區用郡裡電網的電，
@@ -20,7 +20,7 @@ import { enableAuto, makeState } from '../helpers.mjs';
 enableAuto();                                     // 抽到的那一則由 select() 自己選；要在任何東西載入 util.mjs 之前
 await import('../../src/registry.mjs');                       // 擴充包要先併進 MINOR、CHAINS、HISTORICS 與 CHAIN_FOLLOWUPS
 const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
-const { chainEvent, inPool, minorEvent } = await import('../../src/events.mjs');
+const { chainEvent, inPool, minorEvent } = await import('../../src/quarter-events.mjs');
 const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
 const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
 const { PACT_EVENTS, TALK_EVENTS } = await import('../../src/storylines/accord.mjs');

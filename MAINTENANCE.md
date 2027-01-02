@@ -38,7 +38,7 @@
 | 這是什麼 | 零相依的 Node ESM CLI 文字遊戲，繁體中文。每個資料夾有幾個檔，看這張表底下那一張 |
 | 入口 | `agi-race.mjs`（33 行，只解析 `ARGV`，分派到 `main` / `runAudit` / `runLevels` / `runPreview`） |
 | 真正的程式 | `src/` 底下的模組：幾個、怎麼分看底下那一張。分層表在『目錄』，模組檔頭不帶章節編號 |
-| 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:fs`、`node:path`、`node:url`、`node:child_process`、`node:util`、`node:crypto`。維護才要的在 `devDependencies`（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控），一鍵檢查用它們：`eslint` 掃寫錯的程式與風格；`eslint-plugin-simple-import-sort` 是 ESLint 的外掛，檢查 import 的順序；`typescript` 只拿來檢查型別，不產檔、不換語言；`knip` 找 `src/` 裡沒有人用的匯出與沒有人載入的模組。**永遠不要加 `dependencies`；`devDependencies` 只准有名單上的那幾個**（`test/contract/modules.test.mjs`「零相依」兩條檢查：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 恰好是那一支的 `ALLOWED`）。要多准一個：`npm install --save-dev --save-exact 名字@版本`，加進 `ALLOWED`，這一格寫它做什麼 |
+| 依賴 | **玩遊戲零相依**：`src/` 只 import `node:readline`，`agi-race.mjs` 只 import `src/`；`test/` 與 `tools/` 另外用 `node:test`、`node:assert/strict`、`node:child_process`、`node:crypto`、`node:fs`、`node:module`、`node:os`、`node:path`、`node:readline`、`node:stream`、`node:url`、`node:util`、`node:worker_threads`。維護才要的在 `devDependencies`（版本寫死、`package-lock.json` 鎖住；`npm ci` 裝進 `node_modules/`，不進版控），一鍵檢查用它們：`eslint` 掃寫錯的程式與風格；`eslint-plugin-simple-import-sort` 是 ESLint 的外掛，檢查 import 的順序；`typescript` 只拿來檢查型別，不產檔、不換語言；`knip` 找 `src/` 裡沒有人用的匯出與沒有人載入的模組。**永遠不要加 `dependencies`；`devDependencies` 只准有名單上的那幾個**（`test/contract/modules.test.mjs`「零相依」兩條檢查：`src/` 與進入點只准 import 相對路徑與 `node:`；`package.json` 沒有 `dependencies`、`devDependencies` 恰好是那一支的 `ALLOWED`）。要多准一個：`npm install --save-dev --save-exact 名字@版本`，加進 `ALLOWED`，這一格寫它做什麼 |
 | 檢查 | 改完跑 `npm run check`：一鍵檢查，約 170 秒，`.github/workflows/ci.yml` 跑的是同一支；`npm run check -- --fast` 只跑快的那一組，約 11 秒；加 `--write` 把文件裡產的區塊照樹寫回。clone 之後先 `npm ci` 一次（ESLint、型別檢查與沒有人用的匯出那三項要用；`npm test` 不必）。最慢的一項是測試，約 120 秒；三層各幾條在底下第二張表。這一份寫的秒數都是在一台 Intel Core Ultra 9 275HX 的筆電上量的 |
 | 版本控制 | git。動之前確認工作區乾淨。 |
 | 換行 | 一律 **LF**（`.cmd` 例外用 CRLF），`.gitattributes` 鎖住。寫檔案的工具很容易破壞它，見『已知的粗糙處』 |
@@ -46,7 +46,7 @@
 <!-- gen:tree -->
 | 資料夾 | 幾個 | 怎麼分 |
 |---|---:|---|
-| `src/` | 61 個模組 | 平放 28 · `core/` 5 · `events/` 11 · `historics/` 2 · `legends/` 3 · `storylines/` 12 |
+| `src/` | 62 個模組 | 平放 29 · `core/` 5 · `events/` 11 · `historics/` 2 · `legends/` 3 · `storylines/` 12 |
 | `test/` | 155 個檔 | 測試檔 `unit/` 17 · `contract/` 130 · `regression/` 5；其餘 `helpers.mjs`、`snapshots/picked-words.cells.mjs`、`snapshots/wage-places.cells.mjs` |
 | `tools/` | 11 支 | `balance` · `break-check` · `check` · `check-echoes` · `check-legends` · `classify` · `debut` · `doc-blocks` · `first-quarter` · `mutate` · `snapshot` |
 <!-- /gen:tree -->
@@ -54,8 +54,8 @@
 <!-- gen:tests -->
 | 測試 | 條數（tap 的 `# pass`） |
 |---|---:|
-| `test/unit/` | 270 |
-| `test/contract/` | 1308 |
+| `test/unit/` | 269 |
+| `test/contract/` | 1309 |
 | `test/regression/` | 58 |
 | 合計（`npm test`） | 1636 |
 <!-- /gen:tests -->
@@ -115,7 +115,7 @@ npm run check -- --fast --write  # 快的區塊照樹寫回；不帶 --fast 是�
 ```bash
 npm test                 # 三層，約 105 秒
 npm run test:unit        # 約 10 秒
-npm run test:contract    # 約 75 秒（TDZ 那一檔單獨跑就要 34 秒）
+npm run test:contract    # 約 75 秒
 npm run test:regression  # 約 37 秒
 npm run lint             # 只跑 ESLint（eslint .），約 3 秒；npm test 不跑它，一鍵檢查的 ESLint 那一項跑的就是它
 node --test --test-reporter=tap test/contract/<檔>.test.mjs   # 單跑一支、看每一條紅的整則訊息
@@ -130,7 +130,7 @@ node tools/snapshot.mjs                  # 快照：逐份比作者挑定的字�
 | 層 | 檢查什麼 | 例 |
 |---|---|---|
 | `test/unit/` | 純函式的性質 | `eraInflation` 單調不減、`fit()` 不切半個全形字、`wageInflation` 漲得比 `spendInflation` 慢、`nudgeAccord` 的 96 上限、四家的關係分數各讀各的欄位 |
-| `test/contract/` | 跨模組的結構、版面與詞彙；一條規矩的家；測試、工具與文件自己的規矩 | 每個模組單獨當進入點都載得起來（TDZ）、沒有兩個模組匯出同一個名字、行動說明不超過 66 欄、`core/` 不往上依賴、選單不提玩家還沒遇到的東西、風險揭露頁演過之前不印安全債、作者挑定的字逐字不變、測試的名字寫它檢查的那一件 |
+| `test/contract/` | 跨模組的結構、版面與詞彙；一條規矩的家；測試、工具與文件自己的規矩 | 沒有 import 循環、每個模組單獨當進入點都載得起來、沒有兩個模組匯出同一個名字、行動說明不超過 66 欄、`core/` 不往上依賴、選單不提玩家還沒遇到的東西、風險揭露頁演過之前不印安全債、作者挑定的字逐字不變、測試的名字寫它檢查的那一件 |
 | `test/regression/` | 一整場遊戲的湧現行為 | 同一顆種子跑出同一場、結局分布落在設計區間、公司地位階梯的節奏、沒有一場到 100 之後沒被問過簽不簽 |
 
 **一條規矩由哪一支測試檢查：**
@@ -227,7 +227,7 @@ node tools/snapshot.mjs                  # 快照：逐份比作者挑定的字�
 | | |
 |---|---|
 | 可重現性是地基 | `core/util.mjs` 的 `seedRng()` 是全遊戲唯一的亂數插座。繞過它直接用 `Math.random`，`test/regression/determinism.test.mjs` 會失敗 —— 它把 `Math.random` 換成會計數的版本跑完整一場 |
-| TDZ 那條補的是型別檢查的洞 | **TDZ**（暫時死區）＝模組頂層讀到循環另一端還沒初始化的 `const`。只在特定載入順序下才炸，所以 `test/contract/modules.test.mjs` 讓每個模組各開一個行程當進入點。判準在『ESM 的三個地雷』(2) |
+| 跟載入順序有關的錯，型別檢查照樣通過 | 一支模組的頂層要等別的模組先載入才不會 throw exception 的話，換一支當進入點就載不起來，從 `agi-race.mjs` 進來的那一種順序不一定碰得到。`test/contract/modules.test.mjs` 檢查兩件：`src/` 沒有 import 循環；每個模組各當一次進入點，只載入它自己 import 得到的那幾支，都載得起來。為什麼、怎麼改，在『ESM 的三個地雷』(2) |
 | 探針的覆蓋率是測試自己的盲點 | `test/helpers.mjs` 的 `allTagRows()` 帶哪幾組分支旗標去探行動說明，就決定了哪些畫面被掃過。加新的分支旗標時順手加一組探針。**這件事沒有測試檢查** |
 | 平衡區間寫的是設計意圖 | 區間開得比實測寬，所以「加一個事件」不會弄紅它、「把經濟曲線改壞」會。**區間只准收緊**：放寬一個界、少判一項，`balance.test.mjs` BB1 紅（要改哪裡在『數值規則』的平衡基準那一小節）；撞到就停下來，不是把線移開 |
 | 契約檢查形狀，量級用設計意圖區間 | 斷言方向、單調、順序、邊界，與同一個系統裡兩個常數的關係（押一季算兩點、季末警告跟破產同一條線）；門檻與季數在測試裡量出來再用。形狀檢查不到的量級才開區間，開在現值的約一半到兩倍，測試名寫設計意圖；現值不寫進註解（動到模擬就鏽，而且沒有東西會紅）：十個數字的現值在『數值規則』的平衡基準那一小節產的那一塊，其餘的看 `--sim 300` 印的表，或紅的時候訊息印的數。改常數落在區間內不用動契約；超出區間就是設計改了，同一個 commit 換區間並在測試名寫新的設計意圖，不是把線移開。每一段機制的係數或門檻在 `tools/mutate.mjs` 有一筆打掉它的突變 |
@@ -357,16 +357,16 @@ ESLint 檢查得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config
 |---|---|---|
 | 故事線、整頁的戲 | `storylines/` | 新檔登記進 `content-folders.test.mjs` 的 `HOME`（『加一個內容池或畫面要動的手寫清單』）；沒登記不會紅 |
 | 候選人池 | `roster.mjs`，跟 `ROSTER_EXTRA` 放一起；台北那三位是 `TAIPEI_ROSTER`，不併進 `ROSTER` | `ROSTER` 的人沒有測試；`TAIPEI_ROSTER` 的三位由 `taipei-recruit.test.mjs` 檢查形狀與讀法，名字、頭銜與那一句話逐字等於快照，由 `picked-words.test.mjs` 的 PW1 檢查 |
-| 業界動態、開局那幾拍這種成批的字 | `events/` 底下一個開局一檔，比照 `rival-*.mjs`：讀它的那一支直接 import，不走 `registry.mjs`；這一檔不 import `events.mjs` | 新檔登記進 `content-folders.test.mjs` 的 `HOME`。這一檔 import `events.mjs` 又被 `event-pack-1.mjs` 讀的話，它會捲進四個模組的那一團、在循環裡的模組變成 5 個，`modules.test.mjs` 紅 |
-| 以開局為鍵的表（沒有原型） | 放在被它改的那個東西旁邊：掛在行動、事件選項、事件、傳奇上的，跟那一項寫在一起；整段換掉的，跟它換掉的那一段放在同一個模組。有哪幾張：照這張表底下那一行 grep 開局的 key；`origin-gates.test.mjs` 的 G15 從匯出走、照鍵與它列的那一份名字（`KNOWN`）找出每一張。有固定讀法的幾種：行動與事件選項的 `barred`（台北的偷情報與出口管制、開源那一格的出口管制，說明照能力分層：`says`，跟通用那一條同一組切點）與 `barredWhy`（灰項那一列的行內理由，一行字；查不到印預設句 —— `derive.mjs` 的 `BARRED_WHY`，行動、事件選項與開源提案三處讀它）、事件選項的 `labelBy` 與 `tagBy`（選項名與說明換字，一行字；`events.mjs` 的 `optionItems` 讀，`choiceEvent` 的時間線、結算句與記憶讀同一個名字）、事件的 `refBy`（考據換字，一段字；`events.mjs` 的 `refOf` 讀，`choiceEvent` 與 `--audit` 的 `cellLines` 畫考據走它；`ref` 本身照舊是字串）。跟玩家在哪裡有關的字：一個模組一張 `*_ORIGIN_WORDS`（哪幾個模組、幾張，在這張表底下那一張產的表），值是 `{ 短鍵: 字 }`，原字留在原位、查不到讀原字。`hangzhou` 是開源那一格那一版；每一張都有 `taipei`，是台北自己那一版（自己的物件，短鍵是 `hangzhou` 的全部加上只有台北寫了的那幾個；讀通用版是有意的那一格寫 `core/tables.mjs` 的 `SAME`，值是 `null`，查表照舊接原字）。車庫與國防部讀通用版是規則：通用版就是照美國寫的。選項的 `labelBy`／`tagBy` 同理，值是一行字（各幾個也在底下那一張產的表）：有台北版的那幾項兩格各一行，其餘只有 `hangzhou`。查表都在畫的那一刻：事件的標題與內文寫成 `(state) => …`；業界動態 `t` 是字串的那一則帶 `word`（短鍵），抽完由 `flavorText` 換；行動選單的說明梯子回傳之後由 `actions.mjs` 的 `swapLines` 換；共管兩池與季末新聞抽完由 `phaseLine`、`setbackLine` 換；輿論的標題走 `publicTitle`、世界反應的內文走 `levelBody`、沒有選項的後續那一頁的 kicker 走 `followupKicker`。鍵都要在 `COMPANY_BY_KEY` 裡 | `origin-gates.test.mjs` 的 G15 收全部（`originTables()`：從 `src/` 每一個模組的匯出往下走陣列與一般物件，有一個鍵是開局 key 或只差一個字母的、或掛在 `KNOWN` 那一份名字底下的，就是一張；`KNOWN` 裡的名字走不到就紅）：表沒有原型、每一個鍵都在 `COMPANY_BY_KEY` 裡；新的一張只要匯出、或掛在匯出的東西上就收得到，不必加進 `KNOWN`。原始碼裡照 `Object.assign(Object.create(null), {…})` 寫了、卻沒匯出也沒掛在匯出的東西上的，G15 紅。`origin-words.test.mjs` 檢查那幾張表與選項換字畫出來的字（開源版與台北版）：每一處只換讀得到自己那一版的格、台北版是自己的物件而且短鍵恰好是開源版的全部加只有台北寫了的那幾個、不帶地域字與陣營字，第二段那幾則（開源那一格不寫選舉）的結構與效果跟車庫相同；通用版的原句當場從車庫那一格畫、不另寫一份，改通用版的字它不紅 |
-| 要被別的模組讀的開局資料 | 零 import 的檔，或 `core/` | 任何一檔讀的資料檔，只要經過一條 import 走回讀它的那一檔，就多一個循環，`modules.test.mjs` 紅。讀開局資料的模組裡，在循環群組裡的是 `event-pack-1.mjs`：它讀的資料檔只要經過任何一條 import 走進群組，群組就變大 |
+| 業界動態、開局那幾拍這種成批的字 | `events/` 底下一個開局一檔，比照 `rival-*.mjs`：讀它的那一支直接 import，不走 `registry.mjs` | 新檔登記進 `content-folders.test.mjs` 的 `HOME` |
+| 以開局為鍵的表（沒有原型） | 放在被它改的那個東西旁邊：掛在行動、事件選項、事件、傳奇上的，跟那一項寫在一起；整段換掉的，跟它換掉的那一段放在同一個模組。有哪幾張：照這張表底下那一行 grep 開局的 key；`origin-gates.test.mjs` 的 G15 從匯出走、照鍵與它列的那一份名字（`KNOWN`）找出每一張。有固定讀法的幾種：行動與事件選項的 `barred`（台北的偷情報與出口管制、開源那一格的出口管制，說明照能力分層：`says`，跟通用那一條同一組切點）與 `barredWhy`（灰項那一列的行內理由，一行字；查不到印預設句 —— `derive.mjs` 的 `BARRED_WHY`，行動、事件選項與開源提案三處讀它）、事件選項的 `labelBy` 與 `tagBy`（選項名與說明換字，一行字；`events.mjs` 的 `optionItems` 讀，`choiceEvent` 的時間線、結算句與記憶讀同一個名字）、事件的 `refBy`（考據換字，一段字；`events.mjs` 的 `refOf` 讀，`choiceEvent` 與 `--audit` 的 `cellLines` 畫考據走它；`ref` 本身照舊是字串）。跟玩家在哪裡有關的字：一個模組一張 `*_ORIGIN_WORDS`（哪幾個模組、幾張，在這張表底下那一張產的表；`events/followups.mjs` 的那一張放在 `events.mjs`），值是 `{ 短鍵: 字 }`，原字留在原位、查不到讀原字。`hangzhou` 是開源那一格那一版；每一張都有 `taipei`，是台北自己那一版（自己的物件，短鍵是 `hangzhou` 的全部加上只有台北寫了的那幾個；讀通用版是有意的那一格寫 `core/tables.mjs` 的 `SAME`，值是 `null`，查表照舊接原字）。車庫與國防部讀通用版是規則：通用版就是照美國寫的。選項的 `labelBy`／`tagBy` 同理，值是一行字（各幾個也在底下那一張產的表）：有台北版的那幾項兩格各一行，其餘只有 `hangzhou`。查表都在畫的那一刻：事件的標題與內文寫成 `(state) => …`；業界動態 `t` 是字串的那一則帶 `word`（短鍵），抽完由 `flavorText` 換；行動選單的說明梯子回傳之後由 `actions.mjs` 的 `swapLines` 換；共管兩池與季末新聞抽完由 `phaseLine`、`setbackLine` 換；輿論的標題走 `publicTitle`、世界反應的內文走 `levelBody`、沒有選項的後續那一頁的 kicker 走 `followupKicker`。鍵都要在 `COMPANY_BY_KEY` 裡 | `origin-gates.test.mjs` 的 G15 收全部（`originTables()`：從 `src/` 每一個模組的匯出往下走陣列與一般物件，有一個鍵是開局 key 或只差一個字母的、或掛在 `KNOWN` 那一份名字底下的，就是一張；`KNOWN` 裡的名字走不到就紅）：表沒有原型、每一個鍵都在 `COMPANY_BY_KEY` 裡；新的一張只要匯出、或掛在匯出的東西上就收得到，不必加進 `KNOWN`。原始碼裡照 `Object.assign(Object.create(null), {…})` 寫了、卻沒匯出也沒掛在匯出的東西上的，G15 紅。`origin-words.test.mjs` 檢查那幾張表與選項換字畫出來的字（開源版與台北版）：每一處只換讀得到自己那一版的格、台北版是自己的物件而且短鍵恰好是開源版的全部加只有台北寫了的那幾個、不帶地域字與陣營字，第二段那幾則（開源那一格不寫選舉）的結構與效果跟車庫相同；通用版的原句當場從車庫那一格畫、不另寫一份，改通用版的字它不紅 |
+| 要被別的模組讀的開局資料 | 零 import 的檔，或 `core/` | 資料檔直接或繞過別的模組 import 到讀它的那一檔，就是一個循環，`modules.test.mjs` 紅 |
 
 換字的表幾張、帶換字的選項幾個（載入 `src/` 數的）：
 
 <!-- gen:origin-words -->
 | 數什麼 | 幾個 |
 |---|---|
-| `*_ORIGIN_WORDS` | 17 張：`actions` · `events/event-pack-1` · `events/event-pack-2` · `events/event-pack-3` · `events/event-pack-4` · `events/followups` · `events/incidents-extra` · `events/rival-covenant` · `grace` · `historics/historics-1` · `historics/historics-2` · `incidents` · `milestones` · `opinion` · `storylines/accord` · `storylines/dawn` · `storylines/secret` |
+| `*_ORIGIN_WORDS` | 17 張：`actions` · `events` · `events/event-pack-1` · `events/event-pack-2` · `events/event-pack-3` · `events/event-pack-4` · `events/incidents-extra` · `events/rival-covenant` · `grace` · `historics/historics-1` · `historics/historics-2` · `incidents` · `milestones` · `opinion` · `storylines/accord` · `storylines/dawn` · `storylines/secret` |
 | 帶 `tagBy` 的事件選項 | 14 個 |
 | 帶 `labelBy` 的事件選項 | 14 個 |
 <!-- /gen:origin-words -->
@@ -392,16 +392,17 @@ ESLint 檢查得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config
 | 檔案 | 職責 |
 |---|---|
 | `state.mjs` | `DIFFS` 難度、`COMPANIES` 四個開局（`key` 是 `hangzhou` / `garage` / `taipei` / `defense`，寫進 `state.origin`；`tag` 是開局選單上的說明，一行的字串或兩行的陣列，開場那一頁只印第一行 `openingLine`；台北、開源那一格與國防部另有 `hint`（開局選單上名字右邊那一句；國防部那一句寫那一格還沒做完）與 `tone`（它的顏色，C 表的鍵名））與 `COMPANY_BY_KEY`、`newGame`（全部欄位唯一的定義處，開局的 `fx` 在這裡套；協定的成員 `treatyMembers` 與第一次簽成那一季的能力 `treatyCap` 也在這裡；共管進「查核附件」那一階（50）那一季的 `annexTurn`：`storylines/accord.mjs` 的 `accordStageEvent` 寫，批准程序進場頁「花了幾季」那一句讀，只給字讀）、`newRivals`（四家各有 `key`：`helion` / `changming` / `aurelian` / `covenant`，程式判斷是哪一家只看它；是四個開局共用的初值，台北局美國兩家 Heliacal、Signatory 的開局能力與對齊由台北那一格的 `fx` 再乘 `TAIPEI_US_HEAD`（1.7））。它只 import `storylines/dawn.mjs` |
-| `derive.mjs` | **所有衍生數值**：`gainDecay`/`GAIN_DECAY_KNEE`、對齊效率 `alignEff`／`alignDecay`／`cutAlignEff`／`ALIGN_EFF_FLOOR`／`ALIGN_EFF_LABEL`（長明的交易扣它；會遞減的對齊加法一律乘 `alignDecay`）、`GROWTH_PACE`/`trainBoost`/`tempoAt`（`tempoAt` 跨進 L2 那一段是斜坡：能力 16 → 26 從 1.36 一路降到 0.57，不在一個能力點上掉一截；`wage-legal.test.mjs` WL1 檢查）、`eraInflation`/`spendInflation`/`revenueInflation`/`smallSpendInflation`/`giftInflation`/`wageInflation`、`price`/`pay`/`wage`/`repriceRun`/`repriceTxt`（`repriceRun` 跑完 fx，那一筆手寫的結算句記了揭露前減的安全債就接 `debtQuiet` 那一句：陣列另起一行、字串接在最後）、`valuation`、`readiness`/`credibility`（事故分三種扣：公開過的一件 1.5、能力里程碑帶來的 `msIncidents` 一件 3、其餘沒公開的一件 4；`openReports` 不收里程碑那幾件；印給玩家看的那一行是 `actions.mjs` 的 `credibilityLines`）/`riskOf`/`recomputeRisk`（`riskOf` 現算這一刻的風險、不寫 state，紅隊演練判第 41 頁那一個發現、事件頁狀態條的風險字（`dashboard.mjs` 的 `statusStrip`）與風險揭露頁那一行的風險（`safety.mjs` 的 `riskRevealPage`）讀它；`recomputeRisk` 把它寫進 `state.risk`）、`riskShown`/`settleDebt`、`trainCost`、`trainPrice`（台北那一格的訓練折扣分兩段收：第 0～1 級七折、第 2 級 0.85（折扣收一半）、第 3 級起原價；訓練的價、儀表板與第 41 條轉了而通報是真的那一頁讀它，`trainCost` 照舊是有沒有錢的尺）、`taipeiEarly`（台北那一格第 0～1 級：訓練七折與訓練、募資讀台北那兩層說明是同一個判斷）、`taipeiPhaseOf`（台北接受到第幾期，別的開局 0）、`acct`、`leader`、`loopClosed`（自己的模型在 L7 以上、起飛已經開始；儀表板「迴圈閉合了」與季度小結那一句讀它）、`sum`/`staffCap`/`staffAlign`/`strainParts`/`strainOf`（名冊的加總與離職壓力，顧問照算；`strainParts` 是爭議決策、掩蓋、heat、就緒度、風險五項，就緒度那一項 L1 起才算（`readinessShown` 為假時是 0），`strainOf` 是它們照這個順序的和）、`researchers`/`advisors`（名冊分成研究員與顧問，畫面讀）、儀表板「Dean 說」的語錄 `DEAN_QUOTES`／`pickDeanQuip`（他公開說過的話，一句一筆帶出處；那一行放不下整句加出處的那一季不印）、`say`、`debtDropText`（結算句的安全債那一段：扣之前減扣之後，不到 1 回傳空字串，1 以上取一位小數；傳了 `state` 而風險揭露頁還沒演過（`debtShown`）也回傳空字串，減了 1 以上就記一筆給 `repriceRun`；手寫的結算句、`effect()` 的帳、公約的 `landedLine` 都接它）、揭露頁演過之前那一句 `DEBT_QUIET`／`debtQuiet`（減了 1 以上的那一筆接在結算句後面，不帶數、不寫「安全債」；兩句照印過幾次輪著印、不抽亂數；`effect()` 的帳、對齊研究、紅隊演練與 `repriceRun` 接它；自己畫頁、不經 `repriceRun` 的四處手寫結算句（`economy.mjs` 的 `graceSave`、`storylines/accord.mjs` 的 `stopSelf`、`storylines/opensource.mjs` 開源提案的全部開源與分級開放）走 `debtQuietTail`，接法同 `repriceRun`）、儀表板「安全債」三個字的顏色 `debtTint`（門檻是結局判定的 30／50／70：綠、黃、橙、紅）、`accordPart`（效果行裡共管那一段：曙光計畫揭露之前整段不印、進度照加；揭露前加得到共管的四個來源 —— Bengio、Yoon、全球算力普查、隱藏事件那一通電話 —— 接它）、欄位上下界的正本 `BOUNDS`（`events.mjs` 的 `FIELDS`、`clampAll`、`economy.mjs` 那一次監管的夾與 `accord.mjs` 公約履約的夾都讀它，`dash-bounds.test.mjs` B4）、`clampAll` |
+| `derive.mjs` | **所有衍生數值**：`gainDecay`/`GAIN_DECAY_KNEE`、對齊效率 `alignEff`／`alignDecay`／`cutAlignEff`／`ALIGN_EFF_FLOOR`／`ALIGN_EFF_LABEL`（長明的交易扣它；會遞減的對齊加法一律乘 `alignDecay`）、`GROWTH_PACE`/`trainBoost`/`tempoAt`（`tempoAt` 跨進 L2 那一段是斜坡：能力 16 → 26 從 1.36 一路降到 0.57，不在一個能力點上掉一截；`wage-legal.test.mjs` WL1 檢查）、`eraInflation`/`spendInflation`/`revenueInflation`/`smallSpendInflation`/`giftInflation`/`wageInflation`、`price`/`pay`/`wage`/`repriceRun`/`repriceTxt`（`repriceRun` 跑完 fx，那一筆手寫的結算句記了揭露前減的安全債就接 `debtQuiet` 那一句：陣列另起一行、字串接在最後）、`valuation`、`readiness`/`credibility`（事故分三種扣：公開過的一件 1.5、能力里程碑帶來的 `msIncidents` 一件 3、其餘沒公開的一件 4；`openReports` 不收里程碑那幾件；印給玩家看的那一行是 `actions.mjs` 的 `credibilityLines`）/`riskOf`/`recomputeRisk`（`riskOf` 現算這一刻的風險、不寫 state，紅隊演練判第 41 頁那一個發現、事件頁狀態條的風險字（`dashboard.mjs` 的 `statusStrip`）與風險揭露頁那一行的風險（`safety.mjs` 的 `riskRevealPage`）讀它；`recomputeRisk` 把它寫進 `state.risk`）、`riskShown`/`settleDebt`、`trainCost`、`trainPrice`（台北那一格的訓練折扣分兩段收：第 0～1 級七折、第 2 級 0.85（折扣收一半）、第 3 級起原價；訓練的價、儀表板與第 41 條轉了而通報是真的那一頁讀它，`trainCost` 照舊是有沒有錢的尺）、`taipeiEarly`（台北那一格第 0～1 級：訓練七折與訓練、募資讀台北那兩層說明是同一個判斷）、`taipeiPhaseOf`（台北接受到第幾期，別的開局 0）、`acct`、`leader`、`loopClosed`（自己的模型在 L7 以上、起飛已經開始；儀表板「迴圈閉合了」與季度小結那一句讀它）、`sum`/`staffCap`/`staffAlign`/`strainParts`/`strainOf`（名冊的加總與離職壓力，顧問照算；`strainParts` 是爭議決策、掩蓋、heat、就緒度、風險五項，就緒度那一項 L1 起才算（`readinessShown` 為假時是 0），`strainOf` 是它們照這個順序的和）、`researchers`/`advisors`（名冊分成研究員與顧問，畫面讀）、儀表板「Dean 說」的語錄 `DEAN_QUOTES`／`pickDeanQuip`（他公開說過的話，一句一筆帶出處；那一行放不下整句加出處的那一季不印）、`say`、`debtDropText`（結算句的安全債那一段：扣之前減扣之後，不到 1 回傳空字串，1 以上取一位小數；傳了 `state` 而風險揭露頁還沒演過（`debtShown`）也回傳空字串，減了 1 以上就記一筆給 `repriceRun`；手寫的結算句、`effect()` 的帳、公約的 `landedLine` 都接它）、揭露頁演過之前那一句 `DEBT_QUIET`／`debtQuiet`（減了 1 以上的那一筆接在結算句後面，不帶數、不寫「安全債」；兩句照印過幾次輪著印、不抽亂數；`effect()` 的帳、對齊研究、紅隊演練與 `repriceRun` 接它；自己畫頁、不經 `repriceRun` 的四處手寫結算句（`economy.mjs` 的 `graceSave`、`storylines/accord.mjs` 的 `stopSelf`、`storylines/opensource.mjs` 開源提案的全部開源與分級開放）走 `debtQuietTail`，接法同 `repriceRun`）、儀表板「安全債」三個字的顏色 `debtTint`（門檻是結局判定的 30／50／70：綠、黃、橙、紅）、`accordPart`（效果行裡共管那一段：曙光計畫揭露之前整段不印、進度照加；揭露前加得到共管的四個來源 —— Bengio、Yoon、全球算力普查、隱藏事件那一通電話 —— 接它）、`nudgeAccord`（共管進度加減一筆：加分最多推到 96，扣分最多扣到 0）、欄位上下界的正本 `BOUNDS`（`events.mjs` 的 `FIELDS`、`clampAll`、`economy.mjs` 那一次監管的夾與 `accord.mjs` 公約履約的夾都讀它，`dash-bounds.test.mjs` B4）、`clampAll` |
 | `memory.mjs` | 選擇的記憶層：`remember`/`rememberAction`/`marksOf`/`chose`/`markCount`/`actCount`/`echo`、玩家做過的事 `DID`／`did`（一件事一個鍵、一行讀 state；查不到的鍵丟錯；寫「你做過什麼」的句子讀它）、`agoOf`／`agoIn`（回聲裡的時間詞照那一次選擇實際離現在多久印）、`leaning`、`rtDone`（紅隊演練做過幾次以上，寫到你們紅隊的字照它換句）、說明梯子的工廠 `says`/`saysOn`（`MARK_FLOOR`；`says` 的側寫可以帶第四格條件，次數到了而且條件成立才算；側寫的字可以是收 `(state, 次數)` 的函式）、`weighOutcome`、魯莽旗標 `RECKLESS_FROM`／`recomputeReckless`、`memoryScreen` |
-| `events.mjs` | `choiceEvent`、`minorEvent`／`chainEvent`／`forcedChains`、`inPool`（小事件與連鎖起始頁進池的條件：沒演過、`when` 成立、能力 < `until`）、`weighted`（含 `afterBoost`）、`optionItems`（選項名與說明照開局換字，讀那一項的 `labelBy`／`tagBy`）、`refOf`（事件的考據照開局換字，讀那一則的 `refBy`；`choiceEvent` 與 `--audit` 畫頁那一刻叫）、`optionCurve`（選項扣款走哪一條曲線，就是 `repriceRun` 的第四個參數：掛 `wage: true` 的是 `'wage'`，其餘 `true`）、`later`／`runPending`（自動結算的後續也可以帶 `wage: true`：扣款走 `'wage'`，其餘 `true`）、決定型抉擇 `decideEvent`（抉擇頁、選單、結果頁是 `decideStory`／`decideItems`／`decideApply`，`--audit` 也走這三支）、宣告式效果 `FIELDS` / `effect()`、手寫 fx 的結算句 `measuredLedger`（跟 `effect()` 同一套帳：夾過上下界的實際差，到頂、到底印 `LEDGER_ZERO`） |
+| `events.mjs` | 一則事件怎麼演：`choiceEvent`（一頁抉擇，等玩家按鍵再結算）、`weighted`（從一個池子照權重抽一則）、`optionItems`（選項名與說明照開局換字，讀那一項的 `labelBy`／`tagBy`）、`refOf`（事件的考據照開局換字，讀那一則的 `refBy`；`choiceEvent` 與 `--audit` 畫頁那一刻叫）、`optionCurve`（選項扣款走哪一條曲線，就是 `repriceRun` 的第四個參數：掛 `wage: true` 的是 `'wage'`，其餘 `true`）、`later`（排一則幾季之後的後續）、`chainMark`（蓋在後續 `data` 上的時間戳）／`chainDate`／`chainAgo`（後續的內文照時間戳寫是哪一季、過了幾季）、`events/followups.mjs` 那幾則後續照開局換的字 `FOLLOWUP_ORIGIN_WORDS`／`followupWord`／`followupKicker`（沒有選項的後續與決定型的後續那一頁的 kicker，`runPending`、`decideEvent` 與 `--audit` 讀）、`emergencyFloor`（後續結算之後，錢掉到負一次訓練的錢以下就補到那裡）、決定型抉擇 `decideEvent`（抉擇頁、選單、結果頁是 `decideStory`／`decideItems`／`decideApply`，`--audit` 也走這三支）、宣告式效果 `FIELDS` / `effect()`、手寫 fx 的結算句 `measuredLedger`（跟 `effect()` 同一套帳：夾過上下界的實際差，到頂、到底印 `LEDGER_ZERO`）。內容檔 import 它的 `effect()`，它不 import 內容檔 |
+| `quarter-events.mjs` | 每一季的事件，`loop.mjs` 的 `gameLoop` 依序呼叫這四支：`minorEvent`（抽一則小事件）、`forcedChains`（演指定的關鍵事件，不靠機率）、`chainEvent`（抽一則連鎖起始頁）、`runPending`（演這一季到期的後續；自動結算的那幾則，扣款走哪一條曲線照那一則的 `wage`，值同 `optionCurve`）。`inPool` 是小事件與連鎖起始頁進池的條件：沒演過、`when` 成立、能力 < `until`；`afterBoost` 是抽的時候另外乘的權重：`after` 列的事件有一則發生過就乘 5 |
 | `actions.mjs` | `ACTIONS` 玩家行動（`registry.mjs` 再併進出口管制與共管兩項）、`ACT_TAG_ROWS`、`visibleActions`／`shapeOf`、訓練那一支記下訓練之前的能力 `state.lastGenCap`（上一代照實記：`state.mjs` 的 `lastGenOf` 讀、夾到現在的能力，開源提案與 Antecessor 的交易讀它）、情報與業界安全協定的算式（每一家願意簽的機率照 care：`signOdds`，0.4 + 0.3 × care 夾在 0.4～0.9，帶敵意的 0.35、關係第三級必簽；協定簽成記下簽的家 `state.treatyMembers` 與那一季的能力 `state.treatyCap`；續簽分續簽與新加入兩段印（續簽那一行列這一次之前的全部成員，沒再簽的接 `TREATY_SKIP`）、破局先從成員挑退出的家）、失敗句梯子 `TREATY_BREAKS`、公開呼籲的子選單（`appealPage` 組那一份選單，作證與白皮書的結算句 `testifyLine`／`paperLine`，三支 `--audit` 也用；第一次作證那一季，作證結算句前面多印憲章頁後來引的那一行，台北與開源那一格讀 `testifyQuote`）、`ACTION_ORIGIN_WORDS`（遊說與公開呼籲那幾句的開局版；說明梯子那兩行回傳之後由不匯出的 `swapLines` 換）、招募研究員的說明 `hireLadders`（台北證明之前讀 `HIRE_TAIPEI`）、推出產品的說明 `deployLadders`（`state.acts.deploy` 是 0 的局每一級讀沒推過那一層 `DEPLOY_NEVER`，按過一次起讀能力梯子）、擴建算力叢集台北那四條 `COMPUTE_TP`（`taipeiLadderOf` 照兩期挑）、訓練與募資台北第 0～1 級那兩層（`taipeiEarlyLadders`）、招募的短說明台北證明之前那一句（`hint` 可以是讀狀態的函式，`actionHint` 收）；訓練、對齊研究、紅隊演練、推出產品四項的說明裡安全債那一段，與取得對手技術情報結算句裡安全債的數，風險揭露頁演過（`debtShown`）才印（`debt-before-reveal.test.mjs#DR3`、`#DR4`） |
 | `economy.mjs` | `tickEconomy`/`tickRivals`/`rivalEcho`、一家對手這一刻的風險 `rivalRiskOf`（`tickRivals` 每季記進那一家的 `risk`；`endings.mjs` 的 `checkEnd` 判它到終點是哪一個結局時現算）、對手出事故那一池 `RIVAL_INCIDENTS`（同一季已經推過的那一句不挑，`news-once.test.mjs#O6`）、Dean 在的時候的人才虹吸（不匯出的 `runSiphon`，`tickEconomy` 叫；抽人的池排除玩家婉拒過主動來信的那幾位 `state.declined`，`declined-staff.test.mjs` DS2）、董事會掉得多的那一季印原因（`boardLine`，`settleBoard` 加完叫：從選單那一刻算掉 `BOARD_SAY_DROP` 點以上，照掉得最多的那種原因印 `BOARD_WHY` 那一格，兩版照 `state.boardSaid` 輪、不抽亂數）、對手動態 `rivalNews`（一層念完一輪才重來）／`GONE_NEWS`／`osReplyNews`、開源那一格三拍與社群回饋的新聞版 `osBeatNews`、`rollPlayerIncident`、陸續交貨那一句 `BUILD_NEWS`、台北第二期之後錢為負那一句 `TAIPEI_BROKE_WARN` |
 | `rivals.mjs` | **四家對手的關係軌**：分數 `relScore`（純函式；`MED`/`PT`/`CAPN` 把側寫換成點數、`THRESH` 門檻、`VAL_AT`/`VAL_PTS` 估值階、`HOSTILE_PTS` 帶 hostile 的扣分（全面揭露與第 41 條轉了鑰匙寫）；Signatory 另讀對齊研究按過的次數，長明讀這一刻的領先 `events/rival-changming.mjs` 的 `cmLeadNow`、現算不記）、等級 `relLevel`、查看資訊選單「對手」那一項接的 `alliedTag`、驅動器 `rivalEvent`（遊戲裡唯一寫 `state.rel` 的地方，自己不抽亂數；拜訪上限 `VISIT_MAX`；每演一格把 `state.relPlays` 那一家加一，結算頁演過幾格那一項讀它，`playsWith`）；**查看資訊的「對手」頁** `rivalPages`／`rivalScreen`（只讀不寫、不抽亂數，標題底下一行圖例，每家一塊：等級、能力、簽約中的聯合監測、好感對下一級門檻（長明的標籤是 `CM_LABEL`，Signatory 底下多一行 `SIG_NOTE`，長明在對齊效率扣過之後多一行（`cmEffRows`、`CM_EFF_NOTE`））、motto 兩行、`agg`／`care` 各翻成一句（`aggCareLine`：`agg` 先除掉這一局難度的係數再分檔，四個難度同一家印同一句；`care` 照原值，長明在最高那一檔、落差 5 以上印 `CM_DEEP_LINE`）；分頁照最高那一塊算） |
 | `endings.mjs` | `ENDINGS` 結局的文本（`registry.mjs` 再併進 `UNITED` 與 `AUTHORITARIAN`；`UNEASY` 與 `DOOM_SELF` 帶 `noRt`：一次紅隊演練都沒做過的局，本文寫到紅隊報告的那一段換掉，`showEnding` 讀；二級文明在 2045 年沒有任何一方抵達 AGI 的局，`showEnding` 讀 `waitBody`）、`checkEnd` 判定、`showEnding`、`advance` |
 | `aftermath.mjs` | 結局頁之後的**結算頁**：`ENDING_TIER` 把每一個結局分成獨特／一般／沒抵達／不出頁四層；`aftermathLines`（只讀不寫、不抽亂數）與 `aftermathScreen`（跟結局頁同一種 `paged`）。每一家一個帶名字的標頭（那一家的名字畫成一條標題線，家與家之間就是下一家的這一條）；走到第三級的每一家各一段、各接「你們之間」的帳（標題是一行灰字，錢的正數帶 +），照走到第三級的先後（`relAt[key][3].turn`）排，停在第二級的每一家一段短段；段落是 `events/rival-events.mjs` 的 `RIVAL_AFTERMATH` |
 | `opinion.mjs` | 公眾輿論 `publicTick` 與 `PUBLIC_EVENTS`（`t` 是字串，畫的標題走 `publicTitle`）、`OPINION_ORIGIN_WORDS`（輿論三則與 L1 世界反應那一句的開局版；第 1 則那一句只有台北）、公司地位 `statureOf`／`STAGE_EVENTS`（效果四個開局共用）／`STAGE_BODY`（按開局換的升階頁內文）／`STAGE_SEASON`／`stageBody`（升階頁裡讀季的那幾句照 state.q 換）／`stagePage`（升階那一頁的 kicker、標題、內文，`--audit` 與 `--preview` 也用）／`checkStage`、跨級的反應 `LEVEL_REACTIONS`／`levelBody`（那一頁的內文：等級名接反應那幾句，不重印等級表那一句；照開局換字；第 9 級盼的那一版，公開反對過那一次地球工程的局換 `L9_OPPOSED`；`--audit` 也用）／`checkLevelUp` |
-| `dashboard.mjs` | `header`（優先序裁切，每一行是一支不匯出的 `⋯Row`（`rivalRows` 也是）；落差讀夾過的對齊算的 `gapPrinted`、能力讀 `capPrinted`，狀態條同；風險揭露頁演過（`debtShown`）之後風險那一行接「安全債」三個字，只印字、照 `debtTint` 上色、不印數）、`REV_LABEL`（第二行營收那一欄的名字「近四季平均營收」；印的數是 `revQ` 本身，即最近四季的平均、一季的量，`REV_TIMES` 1）、`statusStrip`（風險那一個字讀 `derive.mjs` 的 `riskOf`，畫的那一刻現算）、團隊道德壓力的分檔 `strainTier`（1.6、3 兩個切點分三檔：團隊那一行第 1 檔起印警告、第 2 檔印名冊頁最高那一檔的字；`roster.mjs` 的名冊頁評語與 `checkDefection` 讀同一支。放在這一檔是因為 `roster.mjs` 本來就 import 它，反過來會多一個循環群組；`defection.test.mjs` DF7）、`rivalGauge`／`dawnGauge`（儀表板與對手頁共用的能力條；`rivalGauge` 收 `state`，對手那幾行跟你自己那一格同一套閘：對齊等 `alignShown`、落差等 `riskShown`，擠成一行的清單落差上畫面之前名字不上色）、`dawnCell`（曙光計畫在聯合監測裡的那一格：`dawnGauge` 的第二個參數，有字就換掉「不受國際監管拘束」）、`monitorCell`（簽約中活著的對手那一格聯合監測：印風險等級的字、字帶等級的顏色，不印數字；儀表板的完整對手清單與對手頁共用） |
+| `dashboard.mjs` | `header`（優先序裁切，每一行是一支不匯出的 `⋯Row`（`rivalRows` 也是）；落差讀夾過的對齊算的 `gapPrinted`、能力讀 `capPrinted`，狀態條同；風險揭露頁演過（`debtShown`）之後風險那一行接「安全債」三個字，只印字、照 `debtTint` 上色、不印數）、`REV_LABEL`（第二行營收那一欄的名字「近四季平均營收」；印的數是 `revQ` 本身，即最近四季的平均、一季的量，`REV_TIMES` 1）、`statusStrip`（風險那一個字讀 `derive.mjs` 的 `riskOf`，畫的那一刻現算）、團隊道德壓力的分檔 `strainTier`（1.6、3 兩個切點分三檔：團隊那一行第 1 檔起印警告、第 2 檔印名冊頁最高那一檔的字；`roster.mjs` 的名冊頁評語與 `checkDefection` 讀同一支。放在這一檔是因為 `roster.mjs` 本來就 import 它，反過來 import 就是一個循環；`defection.test.mjs` DF7）、`rivalGauge`／`dawnGauge`（儀表板與對手頁共用的能力條；`rivalGauge` 收 `state`，對手那幾行跟你自己那一格同一套閘：對齊等 `alignShown`、落差等 `riskShown`，擠成一行的清單落差上畫面之前名字不上色）、`dawnCell`（曙光計畫在聯合監測裡的那一格：`dawnGauge` 的第二個參數，有字就換掉「不受國際監管拘束」）、`monitorCell`（簽約中活著的對手那一格聯合監測：印風險等級的字、字帶等級的顏色，不印數字；儀表板的完整對手清單與對手頁共用） |
 | `incidents.mjs` | `INCIDENTS` 三級事故（`registry.mjs` 再併進 `events/incidents-extra.mjs` 的三級）、`fireIncident`／`respondToIncident`（每問一次「你要怎麼處理？」`state.disclosureOffers` 加一，只給字讀：結局頁 Boateng 沒走到的那一行報有得選幾次、公開過幾份）、`rollLeak` 與它那一頁 `leakPage`（`--audit` 也用）、`INCIDENT_ORIGIN_WORDS`（外洩那一頁的開局版） |
 | `milestones.mjs` | `MILESTONES` 能力里程碑，一份完整的清單（`test/contract/milestone-list.test.mjs`）；`milestonePage`（這一次畫的標題與內文：again 與開局換字，swarm 那一格內文的 `{N}` 換成懸了幾年（遊戲年減 1934 的中文數字），推出產品沒按過的局再照 `NEVER_DEPLOYED` 換句，`--audit` 也用）、`MILESTONE_ORIGIN_WORDS`、`MILESTONE_GAP_FLOOR`（`checkMilestones` 判好壞的落差地板，用到它的只有開頭三格；`test/contract/milestone-floor.test.mjs`）；`checkMilestones` 量 fx 前後的事故差，壞的那一版自帶的事故記進 `state.msIncidents`（公信力照里程碑的權重扣、不算沒公開，`openReports` 不動；`test/contract/milestone-floor.test.mjs` F4，權重由 `credibility-text.test.mjs` 檢查）；好的那一版演過記 `state.seen['<key>:good']`（只給字讀：金框 `ignition` 讀 `mars` 那一格換版） |
 | `screens.mjs` | `eventLines`／`eventScreen`（`real: true` 的頁在考據行上面印白字聲明）、`fictionRow`（聲明那一行，預設白字：名冊頁、離職頁、結局頁與 `choiceEvent` 也印它）、`reportScreen`（業界動態裡有帶 `real` 的新聞 —— `economy.mjs` 推的 String 物件 —— 第一則帶 `real` 的那一則前面印一行灰字聲明；起飛前那一句（`economy.mjs` 的 `markLevelAndWarn` 推、`state.takeoffWarnAt` 記它是第幾則）印之前把就緒度換成印出來那一刻的，跟同一頁狀態條的「就緒」同一個數）、`bodyOf`、`newsRows`、`logRows`、人物到來的抉擇頁 `askPage`（照 `jointHaltEvent` 的版面：狀態列接內文，放不下先翻內文，選單上方只留 kicker 與框；放不放得下把說明文字的行數算進去）與它的選項 `askItems`（說明文字照 `screenW - 8` 折成多行、整句印出來，最後補一個空字串讓 `menuLines` 的粗體落在空行上；`--audit` 與 `--preview` 畫人物抉擇頁的選單也走它） |
@@ -436,7 +437,7 @@ ESLint 檢查得了的交給 ESLint：規則在倉庫根目錄的 `eslint.config
 | | `event-pack-2.mjs` | `MINOR_EXTRA2`、`PACK2_ORIGIN_WORDS` |
 | | `event-pack-3.mjs` | `MINOR_EXTRA3`、`PACK3_ORIGIN_WORDS`、`PACK3_SEASON`（杭州與台北兩格自動電話那一則的四季版） |
 | | `event-pack-4.mjs` | `MINOR_EXTRA4`，新的小事件進這一包；`PACK4_ORIGIN_WORDS` |
-| | `followups.mjs` | `CHAIN_FOLLOWUPS`、`FOLLOWUP_ORIGIN_WORDS`、`followupKicker`（沒有選項的後續與決定型的後續那一頁的 kicker，`events.mjs` 的 `runPending`、`decideEvent` 與 `--audit` 讀） |
+| | `followups.mjs` | `CHAIN_FOLLOWUPS`（照開局換的字在 `events.mjs` 的 `FOLLOWUP_ORIGIN_WORDS`） |
 | | `incidents-extra.mjs` | `INCIDENTS_EXTRA`（三級）、`INCIDENT_EXTRA_ORIGIN_WORDS` |
 | | `rival-events.mjs` | **只組裝，不放字**：把下面四家的檔接成 `RIVAL_EVENTS` 十二格升級（四家 × 三級）、`RIVAL_VISITS` 八格拜訪（四家 × 兩次）、`RIVAL_FOLLOWUPS`（現在是空表）、`RIVAL_NEWS` 對手動態四層、`RIVAL_GONE3` 第三級解散句、`RIVAL_OS_REPLY` 完整開源那一季的回應、`RIVAL_AFTERMATH` 結算頁段落、`RIVAL_WORDS` 對手頁按家客製的 agg／care 句子（現在只有 Antecessor 帶）。只有 `RIVAL_FOLLOWUPS` 經過 `registry.mjs`，其餘由 `rivals.mjs`、`economy.mjs`、`aftermath.mjs` 直接讀 |
 | | `rival-helion.mjs` | Heliacal 的字：升級格與拜訪格選項的交易（檔裡的 `deal`）與說明（`hint`、第三級第一項的結盟字；fx 動到信任、對齊、安全債、人才、資金而 `hint` 不提的那幾欄，寫進那一項的 `silent`）、`HELION_EVENTS` 三格升級、`HELION_VISITS` 兩格拜訪、`HELION_FOLLOWUPS`、`HELION_NEWS` 四層、`HELION_GONE3`、`HELION_AFTERMATH`（第三級四段、第二級三段；一段可以是讀 state 的函式，照局面分支，`aftermath.mjs` 照那一局解） |
@@ -524,22 +525,20 @@ SAFE = true;           // ✗ TypeError：Assignment to constant variable
 
 ### (2) 模組頂層的 initializer 會在載入時執行
 
-A 的**頂層**運算式讀了 B 的 `const`，而 B 透過任何一條路又 import 了 A，就 TDZ 爆掉
-（`ReferenceError: Cannot access 'C' before initialization`）。現存一個循環群組：
-
-```
-(4) events events/event-pack-1 events/followups storylines/accord
-```
+一支模組 import 的每一支都執行完了，才輪到它自己執行，所以頂層讀得到 import 進來的 `const`。
+兩支模組互相 import（直接，或繞過別的模組）就是一個循環，排不出這個先後：先執行的那一支在**頂層**讀另一支的 `const`，
+會丟 `ReferenceError: Cannot access 'C' before initialization`（TDZ），哪一支先執行又要看從哪一支進來。
+所以 `src/` 一個循環都不准有。
 
 | | |
 |---|---|
-| 棘輪 | `test/contract/modules.test.mjs` 量**最大的群組 ≤ 4**、**在循環裡的模組總共 ≤ 4**，兩個都只准往下。量的是這兩個、不是群組數 —— 一個大群組裂成兩個小的是變好，群組數卻多了一個 |
-| 判準 | 函式裡面怎麼互相呼叫都沒關係（那是執行期，模組都載完了），**頂層 initializer 只能讀不會經過任何 import 繞回自己的模組**。`core/` 永遠安全（`core-layer.test.mjs` 鎖著它不往上依賴）；同一個循環群組裡的兩個模組互讀頂層的 `const`，就看載入順序會不會炸 |
-| 工廠函式 | 被頂層呼叫的（`says` / `saysOn` / `effect`）要寫成 **function 宣告** —— function 在模組實例化階段就綁好，`const` 在模組求值前處於 TDZ。同一個理由，這種工廠**自己也不能讀模組層的 `const`**：`effect()` 一個欄位表的鍵都不碰，讀表全部延到 fx 被跑的那一刻 |
+| 檢查循環的測試 | `test/contract/modules.test.mjs`「沒有 import 循環（鎖 0）」：有一個就紅，訊息依序印出是哪幾支模組；不只一個的時候只印一個，拆掉之後再跑一次。它讀的是 `import … from './x.mjs'`；只載入、不取名字的 `import './x.mjs'` 與動態 `import()` 它讀不到，所以這兩種寫法在 `src/` 一處都不准有，由同一支檔的「載入別的模組只寫 import … from 這一種（鎖 0）」檢查 |
+| 多一道 import 就繞成循環 | 名字只在函式裡用到也算，檢查的是 import，不是什麼時候呼叫。把兩邊都要用的那一支函式或那一張表，搬到兩邊都已經 import 的那一支模組，或搬進 `core/`；或由呼叫端當參數傳進去（`loop.mjs` 把 `measuredLedger` 傳給 `grace.mjs` 的 `checkGrace`） |
+| 頂層不讀併好的內容池 | `registry.mjs` 載入的時候才把擴充池併進 `MINOR`、`ACTIONS` 這些池子。要用併好的池子，寫在函式裡，遊戲開始之後才算。頂層就讀的話，讀到的是還沒併的池子：因此 throw exception 的，由同一支檔的「每一個模組都能單獨當進入點載入」檢查；沒有 throw exception、只是少了內容的，**沒有**測試檢查 |
 
 ### (3) 註解與字串裡的名字不算依賴
 
-不要因為註解提到某個名字就去 import 它 —— 那會憑空長出模組循環。
+不要因為註解提到某個名字就去 import 它：程式沒有用到的 import，ESLint 會報，也可能繞成循環。
 掃描原始碼的測試都先把註解與字串挖空再判（見『檢查與測試』的「掃描器的底座」）。
 
 ---
@@ -1013,8 +1012,7 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 | **稀有 × 稀有的回聲鏈在模擬裡判不出方向** | 兩邊都只有個位數百分比的出場率，取樣打不到 | 兩百多條鏈裡，`check-echoes 300` 每跑一次有個位數到二十出頭條列在「掛零但判不出來」（量過七次，每次的條數都不一樣），而且每次換一批，要靠 `--order` 的中位數人眼看。`safety_lead_quits ↔ exit_book`、`the_letter ↔ model_refuses` 雙向都寫了，四個事件在同一次 `--order` 裡各只有 3%~8% 的場次出現，兩個方向都會掛零，同一次跑兩邊一起掛零也有。`science_gift ↔ wiki_pause`、`redteam_burnout ↔ union_drive` 也是雙向都寫了 |
 | **`board_seat` 要 `board <= 58`，模擬 AI 幾乎不會讓董事會掉到那裡** | 那是『模擬 AI 的偏誤』寫的那一件，不是內容壞了 | 經過它的回聲鏈也落在「判不出來」那一欄 |
 | **內容檔偏大**：`event-pack-1.mjs`、`storylines/accord.mjs`、`event-pack-2.mjs`、`-3`、`historics/historics-1.mjs` 各一千多到兩千多行 | 幾乎是純資料，還讀得動 | 新的小事件進 `events/event-pack-4.mjs`（『目錄』的內容層那一段） |
-| **排出去的後續查不到內文時沒有任何聲音** | `later()` 的 id 散在各池的 `fx` 裡，要把 `fx` 跑過才收得到 | `runPending` 對查不到的 id **靜默跳過** —— 排了不會回來，畫面上沒有徵兆；只少一則的話，`balance.test.mjs` 照樣通過。**沒有一條測試掃過全部的 `later()` id**，會紅的只有測試裡寫了 id 的那幾則（散在好幾支測試裡，有的排錯 id 也紅、有的只在內文被刪掉時紅）。其餘排出去的 id **沒有測試檢查** |
-| **一個循環群組，4 個模組** | `events` 與它的內容檔（`event-pack-1`、`followups`、`accord`）；內容檔在載入時就呼叫 `effect()`，靠它是 function 宣告撐著。這個群組變大，`modules.test.mjs` 的棘輪那一條就失敗 | 要在裡面任何一個檔案的**頂層**加 initializer，先看『ESM 的三個地雷』(2) |
+| **排出去的後續查不到內文時，遊戲不報錯** | 寫錯的 id 由測試檢查：`content-ids.test.mjs` 列出 `src/` 用 `later()` 排出去的每一個 id，有一個在 `CHAIN_FOLLOWUPS` 查不到就失敗 | 測試還沒跑就開遊戲才會遇到：`runPending` 查不到那一則就跳過，那一則不會演，畫面上沒有徵兆 |
 | **`memory.mjs` 的 `leaning()` docstring 是漂的** | 沒人修 | 寫回傳 `[{key, n, v}]`，實際是 `{key, n, d, v}` |
 | **`audit.mjs` 與 `preview.mjs` 的清單是手寫的** | 靜態池子沒有通用的列舉方式 | 十處列在『加一個內容池或畫面要動的手寫清單』；有測試檢查的只有業界動態的出處（`news-audit.test.mjs`）、對手格的回聲探針（`rival-pools.test.mjs`）、結算頁的段落（`aftermath.test.mjs`） |
 | **`refs.mjs` 的版面邏輯在 `audit.mjs` 裡有第二份** | 還沒收 | 兩邊必須一模一樣才量得準，但沒有測試檢查它們一致。`screens.mjs` 的 `newsRows()` 是同一個問題的正確解法（兩邊叫同一支） |
@@ -1083,7 +1081,7 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 | 說明梯子 | 行動選單上一項的說明照現在的能力一層一層換，每一層從一個能力門檻起；玩家過去的選擇累積夠了，那一層可能換成寫他是哪一種人的那一句 | `src/memory.mjs` 的 `says`；ADDING-CONTENT『行動與說明梯子』；`--levels` 的「梯子」那一欄寫「梯」接數字，是第幾層從那一個能力起 |
 | 側寫 | 這一局的玩家是哪一種人：每一個選擇照它實際動了哪些數推成幾種傾向，一種記一個次數（不是照選項的文案） | `src/memory.mjs` 的 `marksOf` 與 `state.marks`；ADDING-CONTENT『讀得到玩家做過什麼』；`--sim` 印的「選擇側寫」 |
 | 回聲 | 因為玩家之前的某一個選擇才印出來的那一段字 | `src/memory.mjs` 的 `echo`；ADDING-CONTENT『讀得到玩家做過什麼』 |
-| 回聲鏈 | 一對事件：後演的那一則讀得到先演的那一則怎麼選；先演的那一則選過，後演的那一則比較容易抽到 | 後演那一則的 `after`、`src/events.mjs` 的 `afterBoost`；`node tools/check-echoes.mjs` 量鏈在模擬裡觸發得到 |
+| 回聲鏈 | 一對事件：後演的那一則讀得到先演的那一則怎麼選；先演的那一則選過，後演的那一則比較容易抽到 | 後演那一則的 `after`、`src/quarter-events.mjs` 的 `afterBoost`；`node tools/check-echoes.mjs` 量鏈在模擬裡觸發得到 |
 | 換字 | 同一處的字照這一局的開局換成那一個開局的版本，查不到就讀原字；表是一個模組一張的 `*_ORIGIN_WORDS`（開局 → 短鍵 → 字），事件選項另有 `labelBy`、`tagBy` | 『目錄』的開局的內容放哪裡那一小節（以開局為鍵的表那一列與底下那張產的表） |
 | 地域字 | 只有照美國寫的那一版才說得通的字（國會、聯邦這一類）：開源版與台北版畫出來的字裡不准有 | 『目錄』的開局的內容放哪裡那一小節，以開局為鍵的表那一列：清單在「檢查它的」那一欄列的測試裡 |
 | 陣營字 | 把政治分成兩邊的說法（兩黨、朝野這一類）：開源版與台北版的新字裡不准有 | 同上 |
@@ -1093,10 +1091,9 @@ if (ls.length > rows) ls = ls.slice(ls.length - rows);   // core/term.mjs
 | Δ | 同一行的 Δ：上一季整季的能力變化（`state.deltaQ.cap`）。那一行印在這一季寫 `deltaQ` 之前，讀到的還是上一季的 | 同上 |
 | 探針 | 為了畫某一頁、掃某一種說明而特地造的一份遊戲狀態，測試與 `--audit` 都用 | `test/helpers.mjs` 的 `makeState` 與 `allTagRows()`；`src/audit.mjs`；『檢查與測試』的測試那一段（探針的覆蓋率那一列） |
 | 骨架 | 原始碼的字串內容與註解換成空白之後剩下的程式碼，行號與欄位對得上原始碼；風格規則那幾條判在它上面 | `tools/classify.mjs` 回傳的 `code`；『檢查與測試』的掃描器的底座那一段 |
-| TDZ | 暫時死區：模組頂層讀到循環另一端還沒初始化的 `const`，只在某一種載入順序下才丟 ReferenceError | 『檢查與測試』的測試那一段（TDZ 那一列） |
+| TDZ | 暫時死區：宣告 `const` 的那一行執行之前去讀它，會丟 ReferenceError。讀到別的模組還沒有值的 `const`，只有 import 繞成循環的時候才會，而且要看從哪一支模組進來 | 『ESM 的三個地雷』(2) |
 | 鎖 0 | 這一種一處都不准有，有一處就紅 | 測試名括號裡寫的；『檢查與測試』的風格規則那一段、詞彙表那一段 |
 | 鎖格式 | 只准照規定的那一種寫法，寫錯一處就紅（`TODO` 那一條） | `test/contract/style.test.mjs` 的測試名括號裡寫的；『檢查與測試』的風格規則那一段 |
-| 棘輪 | 把現在的數寫成上限的那一種檢查：多了就紅，上限只准往下改 | `test/contract/modules.test.mjs` 檢查循環 import 群組的那一條；『ESM 的三個地雷』(2) |
 | 記下來的界 | 平衡的區間每一項上一次判的下界與上界；區間只准收緊，這一次判的比它寬就紅 | `test/regression/balance-bands.json`；『數值規則』的平衡基準那一小節 |
 | 家 | 專門檢查一條規矩的那一支測試檔；家與別處也檢查它的測試檔，檔頭各寫一行「規矩」，「哪一支在檢查」那一張表照那一行產 | `tools/doc-blocks.mjs`；『檢查與測試』的測試那一段（寫一條新測試那張表寫家的那一列、「規矩」那一行的寫法） |
 | 機械關 | 寫測試的人交一份清單：改壞哪一處、哪幾條該紅；工具在副本照著改壞、只跑清單列的檔，核對該紅的紅了沒有 | `tools/break-check.mjs`；『檢查與測試』的測試那一段（送出改動之前跑兩樣、機械關那張表） |

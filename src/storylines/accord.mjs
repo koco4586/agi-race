@@ -8,7 +8,7 @@ import { refRows, round0, round1, termRows, usd } from '../core/util.mjs';
 import { statusStrip } from '../dashboard.mjs';
 import { alignDecay, clampAll, credibility, dawnRisk, dawnWatched, gapOf, pay, price, say } from '../derive.mjs';
 import { debtDropText, debtQuietTail, repriceTxt, smallSpendInflation, trainPrice } from '../derive.mjs';
-import { periodic, pickFresh } from '../derive.mjs';
+import { nudgeAccord, periodic, pickFresh } from '../derive.mjs';
 import { BOUNDS } from '../derive.mjs';
 import { choiceEvent, effect, measuredLedger, weighted } from '../events.mjs';
 import { saysOn } from '../memory.mjs';
@@ -67,7 +67,7 @@ function stallLine(state, why) {
 /*
  * 協議那一項說明梯第一層的第二行：推過協議的局（state.acts.accord，同 memory.mjs 的 actCount）照梯子那一句，
  * 還沒推過的局換成 first（第一次看到那一層，不寫談了幾個月）。包過的函式照樣掛 axis、tiers。只讀 state、不抽亂數。
- * ACTION_ACCORD 在模組頂層呼叫它，所以是 function 宣告，而且建的時候不讀模組層的 const（這一檔在循環 import 裡）。
+ * ACTION_ACCORD 在模組頂層呼叫它，所以是 function 宣告，而且建的時候不讀模組層的 const。
  */
 function firstSeat(ladder, first) {
   const fn = (state) => {
@@ -608,23 +608,6 @@ export async function accordSign(state) {
    */
   await accordAsk(state);
 }
-
-/**
- * 加分最多推到 96：推到 100 的那一下留給「推動全球共管協議」成功的那一擲。
- *
- * 呼叫這一支的有四種：談判桌上的事件（events.mjs 的 FIELDS.accord）、行動停滯的那 +3、
- * 傳奇科學家（+12 / +10 / +10）與歷史級金框（+7 / +8 / +4）。
- * 這四種要是各自寫 clamp(…, 0, 100)，一個傳奇科學家加入，
- * 簽不簽那一頁就在你沒按任何東西的時候彈出來。
- *
- * 扣分還是能扣到 0；accordSign() 是保險絲，不是正常路線。
- */
-export const nudgeAccord = (state, accordShift) => {
-  const accord = state.accord || 0;
-  state.accord = accordShift > 0 ? Math.max(accord, Math.min(96, accord + accordShift))
-    : clamp(accord + accordShift, 0, 100);
-  return state.accord;
-};
 
 /**
  * ── 談判桌上的事件：進度條自己的戲 ─────────────────────────

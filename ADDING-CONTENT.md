@@ -158,7 +158,7 @@
 | 規則 | 檢查它的測試 |
 |---|---|
 | `id` 跟小事件、連鎖、後續、對手升級、對手拜訪五池都不撞名（`state.seen` 不分池子）；帶 `opts` 的內容一定要有 `id` | `content-ids.test.mjs` |
-| **`until` 是能力的上限：能力到這個數字的那一季起不進池**（`events.mjs` 的 `inPool`；只有小事件與連鎖起始頁讀它）。只掛在小公司規模的故事上，寫在 `when` 底下，值是能力；現在掛的那幾則（幾則在這張表底下那一張產的表）與門檻 40 是 `chain-gates.test.mjs` 的 `GATE`／`UNTIL`，新加一則要掛就加進那張表。掛之前先量那一則閘之後在 900 場裡還出現幾次：出現時能力多半已經過了門檻的，掛上去就讀不到了 | `chain-gates.test.mjs`（掛的恰好是那張表、別的池子沒有 `until`、能力到門檻那一季不進池、兩個池子真的照它抽）；哪一則該掛**沒有**測試檢查，照這一列判 |
+| **`until` 是能力的上限：能力到這個數字的那一季起不進池**（`quarter-events.mjs` 的 `inPool`；只有小事件與連鎖起始頁讀它）。只掛在小公司規模的故事上，寫在 `when` 底下，值是能力；現在掛的那幾則（幾則在這張表底下那一張產的表）與門檻 40 是 `chain-gates.test.mjs` 的 `GATE`／`UNTIL`，新加一則要掛就加進那張表。掛之前先量那一則閘之後在 900 場裡還出現幾次：出現時能力多半已經過了門檻的，掛上去就讀不到了 | `chain-gates.test.mjs`（掛的恰好是那張表、別的池子沒有 `until`、能力到門檻那一季不進池、兩個池子真的照它抽）；哪一則該掛**沒有**測試檢查，照這一列判 |
 | `fx` 會扣錢就一定要有 `cost`，而且等於實扣的數字；`hint` / `tag` 上的金額要對得上 `fx` 真正動的那筆錢 | `option-cost.test.mjs` |
 | **測試全過、`--audit` 與 `--preview` 沒印錯，不代表這一則有人讀得到。** 付不起的選項會灰掉，整頁都付不起才解開；接在那一項底下的後續跟著少演，沒有任何訊息。加完用 `test/helpers.mjs` 的 `playBatch(300, 1)` 跑一批（先 `enableAuto()`；每一場的狀態是 `games` 那一筆的 `s`），數幾場的 `state.seen` 有這個 `id`、`state.chose` 記的是第幾項（0 起算） | **沒有** |
 | **買的是人的時間、少數幾個人、一件固定的東西，與律師費、和解金、違約金、判決賠償那一類人與法律的錢 → 掛 `wage: true`；算力、電力、罰款、禁令的損失、整間公司的薪資或營收 → 不掛。** 掛在選項物件上、接在 `label` 後面，不放進 `effect({…})`（`effect()` 沒有這個鍵，跑到就丟錯）；只掛在有 `cost` 的選項上，值只寫 `true`。掛了的選項，選單的價、付不起的門檻、結算扣的錢一起走 `wageInflation`（跟招募同一條）；不掛的走 `smallSpendInflation`。現在掛的是哪幾項，記在名單快照 `test/snapshots/wage-places.tsv`（一項一行，鍵是「事件 id 第 N 項」）：新加一項要掛，掛完跑 `node tools/snapshot.mjs --accept "<事件 id> 第 N 項"` 把那一項收進名單，拿掉一項也一樣點名收下（人與法律那一類的八則另列在 `wage-legal.test.mjs` 的 `LEGAL_OPTS`）。自動結算的後續（`CHAIN_FOLLOWUPS` 那一型，不帶 `opts`）照同一條判，掛在那一則物件上，`runPending` 照它走 `wageInflation`；現在掛的是 `salary_spiral` 與 `lawsuit_verdict`、`report_backup`、`client_sues` 四則，列在 `wage-legal.test.mjs` 的 WL3（後三則另列在同一支的 `LEGAL_FOLLOWUPS`） | `option-cost.test.mjs`（掛的恰好是名單上那幾項、只掛在有 `cost` 的選項上、選單結算與回聲同一條曲線）；`wage-legal.test.mjs` WL3（後續掛的恰好是那張表、都是自動結算的那一種）；`claimed-numbers.test.mjs` 的「自動結算的後續」那一條（帶 wage 的扣的是基準 × `wageInflation`、不帶的照舊）；`wage-legal.test.mjs` WL2（人與法律那十一則掛了、扣的是基準 × `wageInflation`）、WL5（名單以外字裡帶律師、和解、訴訟而且會扣錢的，掛不掛照 `OTHERS` 那張表）；哪一則該掛**沒有**測試檢查，照這一列判 |
@@ -171,7 +171,7 @@
 | 敘事不能有任何一行超過版面寬度 | `layout.test.mjs` |
 | `b` / `body` 寫成函式，每一個渲染點都畫得出來：解開它的只有 `screens.mjs` 的 `bodyOf()`，沒有呼叫端先把函式呼叫掉再傳下去（直傳資料表欄位的渲染點現在 11 個） | `event-body.test.mjs` |
 | 選項的 `barred`：以開局（`state.origin`）為鍵、沒有原型的表（`Object.assign(Object.create(null), {…})`），值是 `(state) => 一行`。查得到的那個開局，這一項是灰項、說明換成那一行。**只准一行**：事件頁的分頁算式假設每項說明一行。每個被閘的開局至少留一項沒被閘的選項；一頁全部灰的時候 `optionItems` 整批解開，只解開因為錢不夠而灰的，閘掉的那一項永遠是灰的 | `origin-gates.test.mjs` |
-| **跟玩家在哪裡有關的字都掛起源旗標**：把玩家放進某一個國家的字（那一國的機構、職稱、政黨、州名、報紙）不寫死。原字留在原位、查不到讀原字；那個開局的版本寫進那個模組的 `*_ORIGIN_WORDS`（以開局為鍵、沒有原型，值是 `{ 短鍵: 字 }`，上一行註解列每一個短鍵換的是哪一句），內文與標題寫成 `(state) => …` 在畫的那一刻查表；選項的名字與說明走那一項的 `labelBy`／`tagBy`（形狀同 `barredWhy`，值是一行字，選單、時間線、結算句與記憶讀同一個名字）。不能寫成函式的那幾種在抽到或畫出來之後照原字換：`t` 要留字串的業界動態帶 `word`（`flavorText`）、行動選單的說明梯子包一層 `swapLines`、抽句的池子走 `phaseLine`／`setbackLine`。每一格各寫自己那一版：`hangzhou` 是開源那一格的，`taipei` 是台北自己的物件、短鍵是 `hangzhou` 的短鍵裡有台北版的那幾個（只有開源那一格換的那一句台北讀原字），不指到別格。新的一張 `*_ORIGIN_WORDS` 要匯出：`origin-gates.test.mjs` 的 G15 從 `src/` 的匯出走，不必在那一條另外列 | `origin-gates.test.mjs` G15 · `origin-words.test.mjs` |
+| **跟玩家在哪裡有關的字都掛起源旗標**：把玩家放進某一個國家的字（那一國的機構、職稱、政黨、州名、報紙）不寫死。原字留在原位、查不到讀原字；那個開局的版本寫進那個模組的 `*_ORIGIN_WORDS`（`events/followups.mjs` 的寫進 `events.mjs` 的 `FOLLOWUP_ORIGIN_WORDS`；以開局為鍵、沒有原型，值是 `{ 短鍵: 字 }`，上一行註解列每一個短鍵換的是哪一句），內文與標題寫成 `(state) => …` 在畫的那一刻查表；選項的名字與說明走那一項的 `labelBy`／`tagBy`（形狀同 `barredWhy`，值是一行字，選單、時間線、結算句與記憶讀同一個名字）。不能寫成函式的那幾種在抽到或畫出來之後照原字換：`t` 要留字串的業界動態帶 `word`（`flavorText`）、行動選單的說明梯子包一層 `swapLines`、抽句的池子走 `phaseLine`／`setbackLine`。每一格各寫自己那一版：`hangzhou` 是開源那一格的，`taipei` 是台北自己的物件、短鍵是 `hangzhou` 的短鍵裡有台北版的那幾個（只有開源那一格換的那一句台北讀原字），不指到別格。新的一張 `*_ORIGIN_WORDS` 要匯出：`origin-gates.test.mjs` 的 G15 從 `src/` 的匯出走，不必在那一條另外列 | `origin-gates.test.mjs` G15 · `origin-words.test.mjs` |
 | **`label` 不能超過 24 欄。** `labelWidth()` 是 `max(12, min(24, screenW - 38))`，所以這是所有終端寬度都一樣的硬上限（12 個全形字），超過被無聲截成 `…`。`--audit` 不會列出來（截斷之後不算超寬）。小事件（併完的整個 `MINOR`）有測試量；連鎖、後續、金框與對手那幾池的選項沒有一條通用的，寫在那幾池的要自己量 `displayWidth(label)` | `late-content.test.mjs`「選項的 label 不超過 24 欄 —— 超過會被無聲截斷」（小事件）；其餘池子**沒有**通用的一條 |
 | **選項順序會影響平衡統計** —— 第一個選項會被模擬 AI 選中 81%，見 MAINTENANCE 的『模擬 AI 的偏誤』 | **沒有** |
 | **`fx` 裡寫死的金額是基準幣值**，執行時換算成當下的價碼（走 `repriceRun`：事件選項與自動結算的後續，支出乘 `smallSpendInflation(state)`，選項與後續掛 `wage: true` 的乘 `wageInflation(state)`；輿論、金框本身、傳奇、安全鏈、隱藏事件的支出也乘 `giftInflation(state)`（跟收入同一條）；收入一律乘 `giftInflation(state)`），連同 `hint` / `tag` 裡的 `$NNM` 一起改。不要自己先乘一個係數 | **沒有** |
@@ -230,7 +230,7 @@ fx: effect({ money: -12, debt: -9, board: -3 })
 | 三件要知道的 | |
 |---|---|
 | 打錯的鍵不會被安靜跳過 | 會在 fx 被跑的那一刻丟例外 —— `fx-claims` 會把每個 fx 跑一次 |
-| `effect()` 放在 `events.mjs`，不要搬出去 | 它要用的函式散在 `derive`（`gainDecay`、`alignDecay`、`say`、`alignShown`）、`storylines/accord`（`nudgeAccord`）、`grace`、`events/event-pack-1`（`chainMark`）上；`accord` 與 `event-pack-1` 跟 `events` 同在那個 4 模組的循環群組裡，新開一個模組只會把內容檔一起捲進去 |
+| `effect()` 放在 `events.mjs` | 它用到的函式在 `derive`（`gainDecay`、`alignDecay`、`say`、`alignShown`、`debtShown`、`debtDropText`、`debtQuiet`、`nudgeAccord`）、`grace`（`grace`）與 `events.mjs` 自己（`later`、`chainMark`）。內容檔 import `events.mjs` 的 `effect()`，所以 `events.mjs` 不 import 內容檔：兩邊互相 import 就是一個循環，`modules.test.mjs` 會失敗 |
 | `marksOf()` 先讀宣告 | 側寫本來是掃 `fx` 原始碼推出來的，而 `effect()` 回傳的是一支通用施加器 —— 掃它會全空，而且不會有錯誤訊息。`memory.mjs` 的 `marksOf()` 有 `fx.decl` 就讀宣告，沒有才退回掃原始碼（`raw:` 與手寫的走那一條）。九條推導規則兩邊共用 |
 
 ---
@@ -258,7 +258,7 @@ fx: effect({ money: -12, debt: -9, board: -3 })
 | 名額 | 開局抽籤（`histRoster`），**跟著池子大小走**（六成上下），所以加內容就自動放寬。池子幾個在 MAINTENANCE 的『目錄』內容層那一張產的表；一場實際開出約 9.5 個（`--sim 300` 的分佈表，在 MAINTENANCE 的『數值規則』）。仍然不要假設玩家一定看得到某一個 |
 | 標題最容易超寬 | `title` 走 `goldBox`，**不會折行**（`layout.test.mjs`「金框：最長的標題也放得下」） |
 | 要不要給 `grace` | 善意的第三階門檻是 8（`grace.mjs`），一場平均累積到的次數在門檻之下，第三階回報不到一半的場次拿得到（現在的數看 `node agi-race.mjs --sim 300` 印的「善意累積」那一行：平均幾次、各階幾場）；多一個穩定來源就會變成大多數場次都拿得到。四包小事件（`event-pack-1` ~ `event-pack-4`）裡**一個 `grace` 都沒有**，那是刻意的 —— 善意留給大場面抉擇與極少數金框；這一條沒有測試檢查 |
-| `fx` 裡排了 `later()` 就要有內文 | 排出去的 id 必須真的在 `CHAIN_FOLLOWUPS` 裡（金框走 `historics/historics-2.mjs` 的 `HIST2_FOLLOWUPS`，由 `registry.mjs` 併進去）。`runPending` 對查不到的 id 是**靜默跳過**：排了不會回來，畫面上也沒有徵兆。**沒有一條測試掃過全部的 `later()` id**：會紅的只有測試裡寫了 id 的那幾則（散在好幾支測試裡，有的排錯 id 也紅、有的只在內文被刪掉時紅）。新排的 id 沒有測試檢查，要自己打開 `CHAIN_FOLLOWUPS` 對 |
+| `fx` 裡排了 `later()` 就要有內文 | 排出去的 id 要是 `CHAIN_FOLLOWUPS` 的一個鍵（金框的後續寫在 `historics/historics-2.mjs` 的 `HIST2_FOLLOWUPS`，由 `registry.mjs` 併進去），而且照字面寫成一個字串。`later(state, 6, '…', data)` 與 `effect()` 的 `later: { in: 6, id: '…' }` 都一樣。id 打錯、內文還沒寫、或 id 是算出來的，`content-ids.test.mjs` 會失敗，印出是哪一支檔第幾行、哪一個 id。遊戲自己不報錯：`runPending` 查不到那一則就跳過，畫面上沒有徵兆 |
 
 ---
 
@@ -283,7 +283,7 @@ fx: effect({ money: -12, debt: -9, board: -3 })
 | | |
 |---|---|
 | 簽後事件動什麼 | `state.pact`（履約度 0~100），它影響兩件事：公約撐不撐得住（掉到 8 就實質失效），與第 41 條的通報用過之後、嚴重的對手被自動停下的機率。第 41 條的通報一場只送一次，鑰匙在玩家這一邊（`storylines/accord.mjs` 的 `jointHaltEvent`）；談判那一則國防豁免（`talkDefense`）必出，頂回去的局簽約之後曙光計畫也在聯合監測裡，那一份通報也送得到它。紅隊報告第 41 頁那一句印出來的那一季，對方會照第 41 條送一份給你（一場一次，`selfHaltEvent`）。兩種通報排好之後、同一季稍後公約失效的，那一季不演、不算送過。演練（`pactDrill`）選了明年再談，那一份通報落在值班席的空窗裡。簽約之後每一季有一成機率，一家對手的激進度被推回一點（`pushRival`） |
-| 談判事件動什麼 | `state.accord`，而且**一律走 `nudgeAccord(state, accordShift)`，不要自己 `clamp`**：加分頂在 96、扣分能扣到 0，只有行動本身能把進度條推到 100，`accordSign()` 是保險絲（`test/unit/accord.test.mjs` 四組全檢查） |
+| 談判事件動什麼 | `state.accord`，而且**一律走 `derive.mjs` 的 `nudgeAccord(state, accordShift)`，不要自己 `clamp`**：加分頂在 96、扣分能扣到 0，只有行動本身能把進度條推到 100，`accordSign()` 是保險絲（`test/unit/accord.test.mjs` 四組全檢查） |
 | 加成不要給大 | 100 是一個門檻，末端每一點的邊際值都被放大 —— 推進是行動的工作，事件的題目是守不守得住。量到的數字在 MAINTENANCE 的『數值規則』 |
 
 ---
@@ -317,7 +317,7 @@ b: (state) => [
 | | |
 |---|---|
 | 不補的代價 | 小事件池一百多個、一場只跑得到 15 個上下（`playBatch` 三段各 300 場），**指定的兩則「先 a 後 b」都出現的機率平均約 0.7%** |
-| 補了之後 | 裡面任何一個 id 真的發生過，這一頁的權重就乘 5（`events.mjs` 的 `afterBoost`）。現在幾條鏈、從幾則的 `after` 推出來，在這張表底下那一張產的表；`node tools/check-echoes.mjs 300`：**幾乎每一場都至少觸發一條，平均每場十幾條** |
+| 補了之後 | 裡面任何一個 id 真的發生過，這一頁的權重就乘 5（`quarter-events.mjs` 的 `afterBoost`）。現在幾條鏈、從幾則的 `after` 推出來，在這張表底下那一張產的表；`node tools/check-echoes.mjs 300`：**幾乎每一場都至少觸發一條，平均每場十幾條** |
 | 掛哪個錨點最好 | `after` 列的 id 裡出現率最高的那幾個（種子 1~300）：`paed_onc` 99%、`gift_dataset` 89%、`poach_war` 67%、`quirk` 67%、`grid_curtail` 50% |
 | 方向要量，不要讀 `when` | `the_letter` 要 `cap >= 45`、`model_refuses` 只要 34，所以「`model_refuses` 讀 `the_letter`」幾乎觸發不了（`check-echoes 300 --all` 量得到）。但反過來也不成立：`first_uncertain` 只要 `cap >= 22`、`the_letter` 要 45，`--order` 量到的首次出現中位數卻只差幾季 —— 池子裡一百多個事件在搶，`w` 小的可以晚很多季才輪到。用 `node tools/check-echoes.mjs 300 --order` |
 

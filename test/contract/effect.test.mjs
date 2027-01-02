@@ -21,11 +21,9 @@ import { makeState, SRC_DIR } from '../helpers.mjs';
  * 「兩邊都會產生某種字串」。
  */
 const { C, chance, clamp, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
-const { BOUNDS, clampAll, gainDecay, repriceRun, say } = await import('../../src/derive.mjs');
-const { FIELDS, effect, later } = await import('../../src/events.mjs');
-const { nudgeAccord } = await import('../../src/storylines/accord.mjs');
+const { BOUNDS, clampAll, gainDecay, nudgeAccord, repriceRun, say } = await import('../../src/derive.mjs');
+const { FIELDS, chainMark, effect, later } = await import('../../src/events.mjs');
 const { grace } = await import('../../src/grace.mjs');
-const { chainMark } = await import('../../src/events/event-pack-1.mjs');
 const { marksOf } = await import('../../src/memory.mjs');
 
 /* 跟 fx-claims 用同一個探針，不是另外捏一個看起來很像的。
@@ -410,14 +408,7 @@ describe('repriceRun 對兩種寫法產出同樣的金額與字串', () => {
   });
 });
 
-describe('effect() 是 function 宣告', () => {
-  test('不是 const 箭頭函式 —— 19 個內容檔會在頂層呼叫它', () => {
-    /* 內容檔跟 events.mjs 同在一個 4 個模組的循環群組裡。const 綁定在模組
-       求值之前是 TDZ，function 宣告在實例化階段就綁好了。 */
-    assert.equal(typeof effect, 'function');
-    assert.match(effect.toString(), /^function\s/);
-  });
-
+describe('effect() 回傳的 fx', () => {
   test('回傳的是函式，而且宣告掛在它身上', () => {
     const decl = { money: -12 };
     const fn = effect(decl);

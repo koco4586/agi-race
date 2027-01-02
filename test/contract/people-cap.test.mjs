@@ -32,7 +32,7 @@ await import('../../src/registry.mjs');
 const { LEGENDS, checkOtherLegends, grantLegend, legendCap, legendReady } = await import('../../src/legends/legends.mjs');
 const { DEAN_FOLLOWUPS, REAL_LEGENDS } = await import('../../src/legends/real-people.mjs');
 const { REID, checkLegend, reidReady } = await import('../../src/storylines/reid.mjs');
-const { runPending } = await import('../../src/events.mjs');
+const { runPending } = await import('../../src/quarter-events.mjs');
 
 T.setNoPause(true);
 

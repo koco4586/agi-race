@@ -8,7 +8,7 @@ import { actionHint, BARRED_WHY, clampAll, costOf, gameDate, RISK_LEVEL } from '
 import { pickDeanQuip, readiness, recomputeRisk, researchers, settleDebt, strainOf, trainCost } from './derive.mjs';
 import { rollPlayerIncident, tickEconomy, tickRivals } from './economy.mjs';
 import { advance, checkEnd } from './endings.mjs';
-import { chainEvent, forcedChains, measuredLedger, minorEvent, runPending } from './events.mjs';
+import { measuredLedger } from './events.mjs';
 import { checkGrace } from './grace.mjs';
 import { checkHistorics, dawnContactEvent, opaquePlanEvent } from './historics/historics-1.mjs';
 import { rollLeak } from './incidents.mjs';
@@ -16,6 +16,7 @@ import { checkOtherLegends } from './legends/legends.mjs';
 import { memoryScreen, recomputeReckless, rememberAction } from './memory.mjs';
 import { checkMilestones } from './milestones.mjs';
 import { checkLevelUp, checkStage, publicEvent, publicTick } from './opinion.mjs';
+import { chainEvent, forcedChains, minorEvent, runPending } from './quarter-events.mjs';
 import { refsScreen } from './refs.mjs';
 import { alliedTag, rivalEvent, rivalScreen } from './rivals.mjs';
 import { checkDefection, recruitOffer, rosterScreen } from './roster.mjs';

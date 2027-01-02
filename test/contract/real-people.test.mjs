@@ -28,7 +28,7 @@ const { eventLines } = await import('../../src/screens.mjs');
 await import('../../src/registry.mjs');
 const { REAL_LEGENDS, REF_PEOPLE, DEAN_FOLLOWUPS } = await import('../../src/legends/real-people.mjs');
 const { grantLegend } = await import('../../src/legends/legends.mjs');
-const { runPending } = await import('../../src/events.mjs');
+const { runPending } = await import('../../src/quarter-events.mjs');
 
 T.setNoPause(true);
 

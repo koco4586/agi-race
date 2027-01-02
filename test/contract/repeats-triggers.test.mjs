@@ -258,7 +258,7 @@ describe('重播的頁換版本', () => {
     const back = [];
     for (const [first, second] of [[lawsuit, artists], [artists, lawsuit]]) {
       const where = first.id + ' 先、' + second.id + ' 後';
-      /* 抽到那一則的那一刻記成演過（events.mjs 的 chainEvent、minorEvent），再畫它的內文 */
+      /* 抽到那一則的那一刻記成演過（quarter-events.mjs 的 chainEvent、minorEvent），再畫它的內文 */
       const state = await makeState();
       state.seen[first.id] = true;
       const early = rowsOf(first, state);

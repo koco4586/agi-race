@@ -7,7 +7,8 @@ import { enableAuto, makeState } from '../helpers.mjs';
 enableAuto();
 
 const { ACCORD_PHASES, accordPhase } = await import('../../src/core/tables.mjs');
-const { nudgeAccord, ACCORD_STAGES, TALK_EVENTS, ACTION_ACCORD } = await import('../../src/storylines/accord.mjs');
+const { nudgeAccord } = await import('../../src/derive.mjs');
+const { ACCORD_STAGES, TALK_EVENTS, ACTION_ACCORD } = await import('../../src/storylines/accord.mjs');
 /* 共管那一項是 registry 推進 ACTIONS 的，不先接線就掃不到它 */
 await import('../../src/registry.mjs');
 const { visibleActions } = await import('../../src/actions.mjs');
@@ -21,7 +22,7 @@ const { checkEnd } = await import('../../src/endings.mjs');
 const { actionItems, actionMenu } = await import('../../src/loop.mjs');
 
 /*
- * 全球共管（storylines/accord.mjs），各組檢查的事：
+ * 全球共管（storylines/accord.mjs；進度條的加減在 derive.mjs 的 nudgeAccord），各組檢查的事：
  *
  *   進度條：加分頂在 96，最後那一筆永遠由你簽
  *     別人推的加分頂在 96，已經過 96 的不被加分壓回，扣分照扣到 0；96 與 99 的時候行動還在選單上。

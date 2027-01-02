@@ -1,9 +1,8 @@
 import { usd } from '../core/util.mjs';
 import { repriceTxt, smallSpendInflation } from '../derive.mjs';
-import { effect } from '../events.mjs';
+import { chainAgo, chainDate, effect, followupWord } from '../events.mjs';
 import { measuredLedger } from '../events.mjs';
 import { did } from '../memory.mjs';
-import { chainAgo, chainDate } from './event-pack-1.mjs';
 
 /* ═══════════════ 後續事件 ═══════════════
  * 純內容：CHAIN_FOLLOWUPS 以 id 當 key，裝的是 later(state, turns, id, data) 排程
@@ -22,61 +21,6 @@ import { chainAgo, chainDate } from './event-pack-1.mjs';
  * 寫法（--audit 與 --preview 一律傳 {}，所以那條路天天走得到）。
  */
 const paidOf = (data) => (data && data.paid > 0 ? usd(data.paid) : '');
-
-/**
- * 這一檔跟玩家在哪裡有關的字，鍵是 state.origin（沒有原型）：查得到的開局讀這裡那一句，查不到讀原字
- * （原字留在原位）。hangzhou 是開源那一格那一版、taipei 是台北那一版；taipei 的短鍵是 hangzhou 的全部，另有只有台北寫了的
- * siteKicker、siteOffshore。選項的說明換字不在這裡，在那一項的 tagBy（town_deal_leaks 第 1 項；只有開源那一格，台北讀通用版）。
- *   returnsAsk     whistleblower_returns 內文（保密協議限制不了誰可以問什麼）
- *   allySaid       whistleblower_ally 內文（他對誰說那句話）
- *   votesCounties  town_votes_yes 內文（有幾個地方寄企劃書來）
- *   votesKicker    town_votes_yes 的 kicker（followupKicker）
- *   votesTitle     town_votes_yes 的標題
- *   votesDay       town_votes_yes 內文（那一天鎮上的電費）
- *   leaksMargin    town_deal_leaks 內文第 2 個元素（第二期是怎麼過的）
- *   leaksColumn    town_deal_leaks 內文（試算表最後一欄的標題）
- *   leaksVillages  town_deal_leaks 內文（哪兩個地方被標成黃色）
- *   siteKicker    offshore_site 的 kicker（followupKicker 讀；只有台北）
- *   siteOffshore  offshore_site 內文第 4 個元素（只有台北）
- */
-export const FOLLOWUP_ORIGIN_WORDS = Object.assign(Object.create(null), {
-  hangzhou: {
-    returnsAsk: '管不住聽證會可以問什麼。',
-    allySaid: '他對代表們說：我們公司不是沒有犯過錯，',
-    votesCounties: '現在有六個縣主動寄企劃書給你們，',
-    votesKicker: '連鎖事件 · 環評結果',
-    votesTitle: '第二期的環評通過了',
-    votesDay: '聽證會那天，鎮上的電費比三年前低。',
-    leaksMargin: '環評通過了，聽證會上沒有人反對。',
-    leaksColumn: '最後一欄的標題是「反對者單價」。',
-    leaksVillages: '有兩個村的數字被標成黃色，備註寫著：',
-  },
-  taipei: {
-    returnsAsk: '管不住立委可以問什麼。',
-    siteKicker: '連鎖事件 · 沒有人檢查的那個機房',
-    siteOffshore: '機房提前四個月完工，成本低了三成。',
-    allySaid: '他對立委說：我們公司不是沒有犯過錯，',
-    votesCounties: '現在有六個縣市主動寄企劃書給你們，',
-    votesKicker: '連鎖事件 · 鎮長選舉',
-    votesTitle: '主張動工的那一位當選了，61% 對 39%',
-    votesDay: '開票那天，鎮上的電費比三年前低。',
-    leaksMargin: '主張動工的那一位當選了，票數只多了四個百分點。',
-    leaksColumn: '最後一欄只有兩個字：「票價」。',
-    leaksVillages: '有兩個里的數字被圈了起來，備註寫著：',
-  },
-});
-
-/* FOLLOWUP_ORIGIN_WORDS 裡這一格 key 那一句；查不到回 undefined，呼叫端接原字。只讀 state.origin。 */
-const followupWord = (state, key) => (FOLLOWUP_ORIGIN_WORDS[state.origin] || {})[key];
-
-/**
- * 沒有選項的後續那一頁的 kicker（events.mjs 的 runPending 組頁時讀它，--audit 照同一個組法）：town_votes_yes 那一則
- * 照開局換成 votesKicker、offshore_site 那一則換成 siteKicker（只有台北），查不到讀原字；其餘讀那一則自己的 kicker。只讀 state.origin。
- */
-export function followupKicker(state, entry) {
-  return (entry === CHAIN_FOLLOWUPS.town_votes_yes && followupWord(state, 'votesKicker'))
-    || (entry === CHAIN_FOLLOWUPS.offshore_site && followupWord(state, 'siteKicker')) || entry.kicker;
-}
 
 /**
  * 到期的後續要演的那一頁，鍵是排程時給的 id，runPending 用它查；查不到的 id 不演，也不報錯。
@@ -737,6 +681,7 @@ export const CHAIN_FOLLOWUPS = {
 
   /* ── 來自 datacenter_town ─────────────────── */
   town_votes_yes: {
+    id: 'town_votes_yes',
     kicker: '連鎖事件 · 公投結果',
     color: 'green',
     t: (state, data) => followupWord(state, 'votesTitle') || '第二期通過了，61% 對 39%',
@@ -785,6 +730,7 @@ export const CHAIN_FOLLOWUPS = {
   },
 
   offshore_site: {
+    id: 'offshore_site',
     kicker: '連鎖事件 · 沒有人檢查的那個園區',
     color: 'yellow',
     t: (state, data) => '第二期蓋好了，而且沒有人來看過',

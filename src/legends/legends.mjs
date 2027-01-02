@@ -1,8 +1,7 @@
 import { aff, C, chance, clamp, ramp, rand, randFloat, randInt, usd } from '../core/util.mjs';
-import { accordPart, clampAll, credibility, debtShown, repriceRun, staffIncome } from '../derive.mjs';
+import { accordPart, clampAll, credibility, debtShown, nudgeAccord, repriceRun, staffIncome } from '../derive.mjs';
 import { measuredLedger } from '../events.mjs';
 import { askPage, eventScreen } from '../screens.mjs';
-import { nudgeAccord } from '../storylines/accord.mjs';
 import { tl } from '../timeline.mjs';
 
 /* ═══════════ 其他傳奇：不同的打法，會召來不同的人 ═══════════

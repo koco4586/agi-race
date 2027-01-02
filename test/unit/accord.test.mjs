@@ -7,7 +7,8 @@ import { enableAuto, makeState } from '../helpers.mjs';
 enableAuto();
 
 const { ACCORD_PHASES, accordPhase } = await import('../../src/core/tables.mjs');
-const { nudgeAccord, ACCORD_STAGES, TALK_EVENTS, ACTION_ACCORD } = await import('../../src/storylines/accord.mjs');
+const { nudgeAccord } = await import('../../src/derive.mjs');
+const { ACCORD_STAGES, TALK_EVENTS, ACTION_ACCORD } = await import('../../src/storylines/accord.mjs');
 /* 共管那一項是 registry 推進 ACTIONS 的，不先接線就掃不到它 */
 await import('../../src/registry.mjs');
 const { visibleActions } = await import('../../src/actions.mjs');

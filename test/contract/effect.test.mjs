@@ -21,9 +21,8 @@ import { makeState, SRC_DIR } from '../helpers.mjs';
  * 「兩邊都會產生某種字串」。
  */
 const { C, chance, clamp, seedRng, strip, unseedRng } = await import('../../src/core/util.mjs');
-const { BOUNDS, clampAll, gainDecay, repriceRun, say } = await import('../../src/derive.mjs');
+const { BOUNDS, clampAll, gainDecay, nudgeAccord, repriceRun, say } = await import('../../src/derive.mjs');
 const { FIELDS, effect, later } = await import('../../src/events.mjs');
-const { nudgeAccord } = await import('../../src/storylines/accord.mjs');
 const { grace } = await import('../../src/grace.mjs');
 const { chainMark } = await import('../../src/events/event-pack-1.mjs');
 const { marksOf } = await import('../../src/memory.mjs');

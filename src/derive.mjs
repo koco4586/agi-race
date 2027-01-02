@@ -24,6 +24,22 @@ export const gapOf = (state) => state.cap - state.align;
  */
 export const accordPart = (state, accordGain) => (state.dawn.revealed ? '共管協議 +' + accordGain + '、' : '');
 /**
+ * 加分最多推到 96：推到 100 的那一下留給「推動全球共管協議」成功的那一擲。
+ *
+ * 呼叫這一支的有四種：談判桌上的事件（events.mjs 的 FIELDS.accord）、行動停滯的那 +3、
+ * 傳奇科學家（+12 / +10 / +10）與歷史級金框（+7 / +8 / +4）。
+ * 這四種要是各自寫 clamp(…, 0, 100)，一個傳奇科學家加入，
+ * 簽不簽那一頁就在你沒按任何東西的時候彈出來。
+ *
+ * 扣分還是能扣到 0；accordSign() 是保險絲，不是正常路線。
+ */
+export const nudgeAccord = (state, accordShift) => {
+  const accord = state.accord || 0;
+  state.accord = accordShift > 0 ? Math.max(accord, Math.min(96, accord + accordShift))
+    : clamp(accord + accordShift, 0, 100);
+  return state.accord;
+};
+/**
  * 畫面上印的對齊、落差與能力，一個數一支（儀表板、狀態條、結局頁、風險揭露頁都讀這三支）：
  *   alignPrinted  對齊夾在 100 以下
  *   gapPrinted    能力減夾過的對齊、夾在 0 以上：同一頁上「能力 102.2、對齊 100」，落差就是 2.2

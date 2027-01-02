@@ -4,13 +4,12 @@ import { round1, termRows, usd, usdUp } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
 import { clampAll, giftInflation, repriceRun, repriceTxt, say, smallSpendInflation, trainCost } from './derive.mjs';
 import { alignDecay, alignShown, BARRED_WHY, debtDropText, debtShown, gainDecay, wageInflation } from './derive.mjs';
-import { BOUNDS, debtQuiet } from './derive.mjs';
+import { BOUNDS, debtQuiet, nudgeAccord } from './derive.mjs';
 import { chainMark, CHAINS, MINOR } from './events/event-pack-1.mjs';
 import { CHAIN_FOLLOWUPS } from './events/followups.mjs';
 import { grace } from './grace.mjs';
 import { chose, marksOf, remember, snapshot, weighOutcome } from './memory.mjs';
 import { bodyOf, eventLines, eventScreen, fictionRow } from './screens.mjs';
-import { nudgeAccord } from './storylines/accord.mjs';
 import { tl } from './timeline.mjs';
 
 /* ═══════════ 小事件 / 連鎖事件驅動 ═══════════

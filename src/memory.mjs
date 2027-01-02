@@ -215,11 +215,6 @@ export function weighOutcome(state, opt, prof, before) {
  * 寬度：選單裡走 fit(tag, screenW - 8)，實測 66 欄 ≈ 33 個全形字。
  * 超過會被無聲切掉 —— 寫完跑 --audit 看「行動選單」那幾項。
  */
-/*
- * 刻意寫成 function 宣告，不是 const 箭頭函式：actions.mjs 與 takeoff.mjs 在**頂層**就呼叫 says() 去建梯子，
- * 而 function 宣告在這一檔執行之前就綁好。理由在 MAINTENANCE 的『ESM 的三個地雷』(2)「工廠函式」那一列，
- * test/unit/memory.test.mjs 檢查這個寫法。
- */
 /**
  * 側寫要蓋掉能力分層之前的地板：太早的時候次數還沒累積，每個人看起來都一樣。
  * 整個專案在 cap 軸上的七個切點之一（`--levels` 印得出來）。
@@ -299,8 +294,6 @@ export function says(tiers, marks) {
  * → 批准程序），所以線要接在進度條上。掛在 state.cap 上的話，玩家連續推了
  * 十幾季協議、進度條從 0 爬到 100，選單上那兩行字一個都不會變 ——
  * 因為他的能力在那段時間裡沒有跨過任何一個門檻。
- *
- * 一樣是 function 宣告，理由同 says()。
  */
 export function saysOn(key, tiers) {
   const fn = (state) => {

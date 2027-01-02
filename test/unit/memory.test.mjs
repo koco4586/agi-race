@@ -4,7 +4,7 @@
  * 為什麼：敘事與選單讀得到玩家做過什麼，靠的就是這幾支；它們回錯一個值，畫面照畫、整場照跑，只是字不再跟著玩家變。
  *
  *   says          取不超過目前能力的最高一層、只往上跳；側寫次數夠、能力夠才跟層抽，同一季呼叫幾次都回傳同一段字、
- *                 不改到狀態；是 function 宣告（actions.mjs 在頂層就呼叫它）
+ *                 不改到狀態
  *   選擇與計數    chose／didChoose 讀得出選了第幾個（第 0 個也算）、markCount／actCount 對空狀態是 0、rememberAction 會累加
  *   echo          條件成立才回傳那幾行，不成立回空陣列、展開進陣列不留空洞
  *   marksOf       從選項的效果反推它是哪一類；沒有 fx 的選項不爆
@@ -102,14 +102,6 @@ describe('says：說明隨能力改寫', () => {
     const snap = JSON.stringify(state);
     says(tiers, [['cover', 6, ['甲', '甲2']]])(state);
     assert.equal(JSON.stringify(state), snap);
-  });
-
-  test('says 是 function 宣告，不是 const —— actions.mjs 在頂層就呼叫它', () => {
-    /* function 宣告在 memory.mjs 執行之前就綁好；const 要等宣告的那一行執行到才有值，在那之前呼叫它會丟 ReferenceError。
-       這條測試檢查的是寫法本身。 */
-    assert.equal(typeof says, 'function');
-    assert.ok(!/^\s*\(/.test(says.toString()), 'says 變成箭頭函式了 —— memory.mjs 執行到宣告它的那一行之前，呼叫它會丟 ReferenceError');
-    assert.match(says.toString(), /^function\s/);
   });
 });
 

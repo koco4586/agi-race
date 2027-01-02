@@ -163,11 +163,10 @@ export const chainMark = (state) => ({ t0: state.turn, y: state.year, q: state.q
  * 敘事仍然手寫：`tail` 接在帳後面，`after` 是多出來的幾行，兩個都完全自由。
  * 真的需要條件或擲骰的那些走 `raw:`，繼續是一個函式。
  *
- * ── effect() 是 function 宣告，自己一個欄位都不讀 ──
+ * ── effect() 自己一個欄位都不讀 ──
  *
  * 內容檔會在**頂層**呼叫 effect()（`fx: effect({…})` 寫在物件字面值裡）。
- * function 宣告在這一檔執行之前就綁好；讀欄位表延到 fx 真的被跑的那一刻，那時候所有模組都執行完了。
- * 理由在 MAINTENANCE 的『ESM 的三個地雷』(2)「工廠函式」那一列；effect.test.mjs 檢查它是 function 宣告。
+ * 讀欄位表、檢查打錯的鍵，都延到 fx 真的被跑的那一刻。
  */
 
 /**

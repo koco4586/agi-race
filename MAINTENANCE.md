@@ -54,10 +54,10 @@
 <!-- gen:tests -->
 | 測試 | 條數（tap 的 `# pass`） |
 |---|---:|
-| `test/unit/` | 270 |
-| `test/contract/` | 1310 |
+| `test/unit/` | 269 |
+| `test/contract/` | 1309 |
 | `test/regression/` | 58 |
-| 合計（`npm test`） | 1638 |
+| 合計（`npm test`） | 1636 |
 <!-- /gen:tests -->
 
 兩張都是 `tools/doc-blocks.mjs` 產的：上面那張數 `.mjs`，加了或刪了檔就跑 `npm run check -- --fast --write`；這一張是一鍵檢查完整那一次跑三層時收的，加了或刪了測試就跑 `npm run check -- --write`。行數不寫：每一筆都會變，要看就跑 `find src -name '*.mjs' | xargs wc -l`。
@@ -535,7 +535,6 @@ SAFE = true;           // ✗ TypeError：Assignment to constant variable
 | 檢查循環的測試 | `test/contract/modules.test.mjs`「沒有 import 循環（鎖 0）」：有一個就紅，訊息依序印出是哪幾支模組；不只一個的時候只印一個，拆掉之後再跑一次。它讀的是 `import … from './x.mjs'`；只載入、不取名字的 `import './x.mjs'` 與動態 `import()` 它讀不到，所以這兩種寫法在 `src/` 一處都不准有，由同一支檔的「載入別的模組只寫 import … from 這一種（鎖 0）」檢查 |
 | 多一道 import 就繞成循環 | 名字只在函式裡用到也算，檢查的是 import，不是什麼時候呼叫。把兩邊都要用的那一支函式或那一張表，搬到兩邊都已經 import 的那一支模組，或搬進 `core/`；或由呼叫端當參數傳進去（`loop.mjs` 把 `measuredLedger` 傳給 `grace.mjs` 的 `checkGrace`） |
 | 頂層不讀併好的內容池 | `registry.mjs` 載入的時候才把擴充池併進 `MINOR`、`ACTIONS` 這些池子。要用併好的池子，寫在函式裡，遊戲開始之後才算。頂層就讀的話，讀到的是還沒併的池子：因此 throw exception 的，由同一支檔的「每一個模組都能單獨當進入點載入」檢查；沒有 throw exception、只是少了內容的，**沒有**測試檢查 |
-| 工廠函式 | 別的模組在頂層呼叫的（`says` / `saysOn` / `effect`）寫成 **function 宣告**，自己不讀模組層的 `const`：`effect()` 一個欄位表的鍵都不碰，讀表全部延到 fx 被跑的那一刻。function 宣告在模組執行之前就綁好，所以改到一半不小心繞成循環的時候，遊戲照跑，紅的是檢查循環的那一條，訊息寫著是哪幾支；寫成 `const`，內容檔比 `events.mjs` 先執行的那些測試會丟 ReferenceError，訊息沒有寫是繞成了循環 |
 
 ### (3) 註解與字串裡的名字不算依賴
 

@@ -46,7 +46,7 @@
 <!-- gen:tree -->
 | 資料夾 | 幾個 | 怎麼分 |
 |---|---:|---|
-| `src/` | 61 個模組 | 平放 28 · `core/` 5 · `events/` 11 · `historics/` 2 · `legends/` 3 · `storylines/` 12 |
+| `src/` | 62 個模組 | 平放 29 · `core/` 5 · `events/` 11 · `historics/` 2 · `legends/` 3 · `storylines/` 12 |
 | `test/` | 155 個檔 | 測試檔 `unit/` 17 · `contract/` 130 · `regression/` 5；其餘 `helpers.mjs`、`snapshots/picked-words.cells.mjs`、`snapshots/wage-places.cells.mjs` |
 | `tools/` | 11 支 | `balance` · `break-check` · `check` · `check-echoes` · `check-legends` · `classify` · `debut` · `doc-blocks` · `first-quarter` · `mutate` · `snapshot` |
 <!-- /gen:tree -->

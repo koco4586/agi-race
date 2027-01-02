@@ -61,7 +61,8 @@ const { gameLoop } = await import('../../src/loop.mjs');
 const { tickEconomy } = await import('../../src/economy.mjs');
 const { MINOR } = await import('../../src/events/event-pack-1.mjs');
 const { bodyOf, newsRows, reportScreen } = await import('../../src/screens.mjs');
-const { choiceEvent, runPending } = await import('../../src/events.mjs');
+const { choiceEvent } = await import('../../src/events.mjs');
+const { runPending } = await import('../../src/quarter-events.mjs');
 const { missedLines } = await import('../../src/missed.mjs');
 const { tlEntryLines, tlPageLines, tlPaginate, tlRowH } = await import('../../src/timeline.mjs');
 

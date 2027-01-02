@@ -98,7 +98,8 @@ const { MILESTONES, MILESTONE_ORIGIN_WORDS, milestonePage } = await import('../.
 const { OPINION_ORIGIN_WORDS, PUBLIC_EVENTS, STAGE_BODY, checkStage, levelBody, publicEvent, publicTitle, stagePage } =
   await import('../../src/opinion.mjs');
 const { OS_EXTRA, OS_PAGES, openSourceEvent, openSourcePage } = await import('../../src/storylines/opensource.mjs');
-const { choiceEvent, decideItems, optionItems, runPending } = await import('../../src/events.mjs');
+const { choiceEvent, decideItems, optionItems } = await import('../../src/events.mjs');
+const { runPending } = await import('../../src/quarter-events.mjs');
 const { bodyOf, logRows, newsRows } = await import('../../src/screens.mjs');
 const { header, statusStrip } = await import('../../src/dashboard.mjs');
 const { actionMenu } = await import('../../src/loop.mjs');

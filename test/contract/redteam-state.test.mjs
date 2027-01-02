@@ -39,7 +39,7 @@ const { rand, seedRng, strip, unseedRng } = U;
 await import('../../src/registry.mjs');
 const { ACTIONS } = await import('../../src/actions.mjs');
 const { MARK_FLOOR, rtDone } = await import('../../src/memory.mjs');
-const { inPool } = await import('../../src/events.mjs');
+const { inPool } = await import('../../src/quarter-events.mjs');
 const { CHAINS, FLAVOR, MINOR, flavorText } = await import('../../src/events/event-pack-1.mjs');
 const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
 const { HISTORICS, genevaRt } = await import('../../src/historics/historics-1.mjs');

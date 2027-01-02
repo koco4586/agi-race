@@ -20,7 +20,7 @@ import { enableAuto, makeState } from '../helpers.mjs';
 enableAuto();                                     // 抽到的那一則由 select() 自己選；要在任何東西載入 util.mjs 之前
 await import('../../src/registry.mjs');                       // 擴充包要先併進 MINOR、CHAINS、HISTORICS 與 CHAIN_FOLLOWUPS
 const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
-const { chainEvent, inPool, minorEvent } = await import('../../src/events.mjs');
+const { chainEvent, inPool, minorEvent } = await import('../../src/quarter-events.mjs');
 const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
 const { HISTORICS } = await import('../../src/historics/historics-1.mjs');
 const { PACT_EVENTS, TALK_EVENTS } = await import('../../src/storylines/accord.mjs');

@@ -33,7 +33,8 @@ const { CHAINS, MINOR } = await import('../../src/events/event-pack-1.mjs');
 const { CHAIN_FOLLOWUPS } = await import('../../src/events/followups.mjs');
 const { RIVAL_EVENTS, RIVAL_VISITS } = await import('../../src/events/rival-events.mjs');
 const { repriceRun, tempoAt, wageInflation } = await import('../../src/derive.mjs');
-const { optionCurve, optionItems, runPending } = await import('../../src/events.mjs');
+const { optionCurve, optionItems } = await import('../../src/events.mjs');
+const { runPending } = await import('../../src/quarter-events.mjs');
 const { bodyOf } = await import('../../src/screens.mjs');
 const { usd } = U;
 

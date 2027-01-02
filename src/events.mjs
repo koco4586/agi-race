@@ -1,14 +1,12 @@
 import { menuBodyH, paged, select } from './core/term.mjs';
-import { bodyRows, C, chance, rand, randFloat, randInt, refRows, round0 } from './core/util.mjs';
+import { bodyRows, C, rand, randFloat, randInt, refRows, round0 } from './core/util.mjs';
 import { round1, termRows, usd, usdUp } from './core/util.mjs';
 import { statusStrip } from './dashboard.mjs';
 import { clampAll, giftInflation, repriceRun, repriceTxt, say, smallSpendInflation, trainCost } from './derive.mjs';
 import { alignDecay, alignShown, BARRED_WHY, debtDropText, debtShown, gainDecay, wageInflation } from './derive.mjs';
 import { BOUNDS, debtQuiet, nudgeAccord } from './derive.mjs';
-import { CHAINS, MINOR } from './events/event-pack-1.mjs';
-import { CHAIN_FOLLOWUPS } from './events/followups.mjs';
 import { grace } from './grace.mjs';
-import { chose, marksOf, remember, snapshot, weighOutcome } from './memory.mjs';
+import { marksOf, remember, snapshot, weighOutcome } from './memory.mjs';
 import { bodyOf, eventLines, eventScreen, fictionRow } from './screens.mjs';
 import { tl } from './timeline.mjs';
 
@@ -52,18 +50,6 @@ export function weighted(pool, wf) {
   for (const e of pool) { remaining -= weightOf(e); if (remaining <= 0) return e; }
   return pool[pool.length - 1];
 }
-
-/*
- * 事件的 after: ['id', ...] 宣告「這一頁讀得到那幾個選擇」。
- * 只要其中任何一個真的發生過，這一頁的權重就乘 5。
- *
- * 為什麼需要這個：小事件池有一百多則，一場只抽得到十五則上下（minorEvent 每季 44%，
- * 抽中之後冷卻一季），所以兩個特定事件先後都出現的機率很低。
- * 沒有這個加權，寫在 b 裡面那些「你當初怎麼選」的段落等於白寫。
- */
-const afterBoost = (e, state) =>
-  (e.after && e.after.some((id) => chose(state, id) >= 0)) ? 5 : 1;
-const evWeight = (state) => (e) => (e.w || 1) * afterBoost(e, state);
 
 /*
  * 選項上寫的金額是基準幣值，要換成當期的價碼才是玩家真正付到或收到的數字。
@@ -494,105 +480,12 @@ export async function choiceEvent(state, e, data, kind) {
 }
 
 /**
- * 小事件與連鎖起始頁進池的條件：這一場還沒演過、when 成立、能力還沒到 until。
- * until 是能力的上限，掛在小公司規模的故事上：能力 ≥ until 的那一季不進池；沒掛的沒有上限。
- * 跟 when 一樣每一季照當下的狀態判。
- */
-export const inPool = (state, e) => !state.seen[e.id] && (!e.when || e.when(state)) &&
-  (e.until === undefined || state.cap < e.until);
-
-/**
- * 小事件，每季呼叫一次。不在冷卻的時候有 44% 的機率，從 MINOR 抽一則進得了池的（inPool），畫成一頁抉擇；
- * 抽到之後冷卻一季。
- */
-export async function minorEvent(state) {
-  if (state.minorCd > 0) { state.minorCd--; return; }
-  if (!chance(0.44)) return;
-  const pool = MINOR.filter((event) => inPool(state, event));
-  if (!pool.length) return;
-  const e = weighted(pool, evWeight(state));
-  state.seen[e.id] = true;
-  state.minorCd = 1;
-  await choiceEvent(state, e, null, 'minor');
-}
-
-/** 有後續掛在上面的關鍵事件，不能因為機率抽不到就不演 */
-export async function forcedChains(state) {
-  const must = [{ id: 'paed_onc', at: 12, ok: () => state.cap >= 34 && state.stage >= 2 }];
-  for (const forced of must) {
-    if (state.seen[forced.id] || state.turn < forced.at || !forced.ok()) continue;
-    const e = CHAINS.find((event) => event.id === forced.id);
-    if (!e) continue;
-    state.seen[e.id] = true;
-    state.chainCd = 2;
-    await choiceEvent(state, e, null, 'chain');
-    return;
-  }
-}
-
-/**
- * 連鎖事件的第一頁，每季呼叫一次。不在冷卻的時候有 30% 的機率，從 CHAINS 抽一則進得了池的（inPool），畫成一頁抉擇；
- * 抽到之後冷卻兩季。
- */
-export async function chainEvent(state) {
-  if (state.chainCd > 0) { state.chainCd--; return; }
-  if (!chance(0.30)) return;
-  const pool = CHAINS.filter((event) => inPool(state, event));
-  if (!pool.length) return;
-  const e = weighted(pool, evWeight(state));
-  state.seen[e.id] = true;
-  state.chainCd = 2;
-  await choiceEvent(state, e, null, 'chain');
-}
-
-/** 到期的後續事件：你三年前的那個決定回來了 */
-export async function runPending(state) {
-  if (!state.pending.length) return;
-  const due = state.pending.filter((queued) => queued.at <= state.turn);
-  if (!due.length) return;
-  state.pending = state.pending.filter((queued) => queued.at > state.turn);
-  for (const queued of due) {
-    const f = CHAIN_FOLLOWUPS[queued.id];
-    if (!f) continue;
-    /* 決定型（帶 decide）的先演抉擇頁：第一項就是 f.fx 那一支，無人值守按它、不抽亂數 */
-    if (f.decide) { await decideEvent(state, f, queued.data, '後續'); continue; }
-    if (f.opts) { await choiceEvent(state, f, queued.data, 'chain'); continue; }
-    /* 帶 arrive 的（人物到來）先演抉擇頁：回 false 是婉拒，那一頁它自己演完了，這一筆就到這裡 */
-    if (f.arrive && !(await f.arrive(state, queued.data))) continue;
-    const title = typeof f.t === 'function' ? f.t(state, queued.data) : f.t;
-    const before = state.money;
-    /*
-     * 扣款跟事件選項同一條曲線：帶 wage: true 的後續（買的是人的價碼）走 wageInflation（第四個參數 'wage'），
-     * 其餘走 smallSpendInflation（true）；金框排出去的帳單也是
-     */
-    let fx = f.fx ? (repriceRun(state, () => f.fx(state, queued.data), '後續', f.wage ? 'wage' : true) || '') : '';
-    fx += emergencyFloor(state, before);
-    clampAll(state);
-    tl(state, 'chain', title, fx, !!f.real);
-    /*
-     * body 原封不動傳下去 —— 它可以是 (state, data) => 陣列，渲染層自己會解開；kicker 照開局換字（followupKicker）。
-     * 帶 arrive 的那一筆，抉擇頁已經演過 b，這一頁的內文是收下之後的 after
-     */
-    await eventScreen(state, {
-      kicker: followupKicker(state, f) || '連鎖事件',
-      gold: !!f.gold,
-      title, body: f.arrive ? f.after : f.b,
-      // 　／　是這個專案裡效果字串的分隔符，拆開來一行一句比較讀得下去
-      fx: fx ? fx.split('　／　') : [],
-      real: !!f.real,
-      ref: f.ref,
-      color: EC[f.color] || C.Yel,
-    }, queued.data);
-  }
-}
-
-/*
  * 後續結算之後的緊急融資：結算前在地板（負一次訓練的錢）之上、結算後掉到地板以下的，補到地板、
  * 董事會 -8，回傳接在效果字後面的那一段（沒補回空字串）。董事會那一段照量到的差印：本來就是 0 的局
  * 差是 0，那一段整段不印。不讓一則後續直接送走你 ——
  * 自動結算的後續（runPending）與決定型抉擇（decideApply）共用這一支。
  */
-function emergencyFloor(state, before) {
+export function emergencyFloor(state, before) {
   const floor = -trainCost(state);
   if (!(state.money < floor && before > floor)) return '';
   const gap = round0(floor - state.money);

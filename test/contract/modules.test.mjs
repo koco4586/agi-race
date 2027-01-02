@@ -4,8 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { SRC_DIR, SRC, enableAuto, load, srcFiles } from '../helpers.mjs';
+import { classify } from '../../tools/classify.mjs';
+import { SRC_DIR, SRC, enableAuto, load, report, srcFiles } from '../helpers.mjs';
 
+const LF = String.fromCharCode(10);
 const run = promisify(execFile);
 const FILES = srcFiles();
 const read = (f) => fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
@@ -17,7 +19,10 @@ const read = (f) => fs.readFileSync(path.join(SRC_DIR, f), 'utf8');
  * import 目標要先相對於**寫下它的那個檔案**解析：core/term.mjs 寫的 './util.mjs'
  * 指的是 core/util.mjs，平層的 dashboard.mjs 寫的 './core/util.mjs' 指的是同一個。
  * 只比對 './name.mjs' 的話，子資料夾裡的邊會整條消失 —— 而消失的邊不會讓任何
- * 一條測試變紅，只會讓循環群組跟「從入口到得了」兩條安靜地少檢查幾個模組。
+ * 一條測試變紅，只會讓檢查循環與「從進入點到得了」的兩條安靜地少檢查幾個模組。
+ *
+ * 讀的是 import … from './x.mjs' 這一種寫法，export … from 也算。
+ * deps 讀不到的那幾種寫法，src/ 一處都不准有，由下面「載入別的模組只寫 import … from 這一種」那一條檢查。
  */
 const resolveDep = (from, spec) => {
   const dir = from.includes('/') ? from.slice(0, from.lastIndexOf('/') + 1) : '';
@@ -26,22 +31,18 @@ const resolveDep = (from, spec) => {
 const deps = {};
 for (const f of FILES) {
   deps[f] = [...new Set(
-    [...read(f).matchAll(/from\s+'(\.[\w./-]+\.mjs)'/g)].map((m) => resolveDep(f, m[1])),
+    [...read(f).matchAll(/from\s+'(\.[^'\n]+)'/g)].map((m) => resolveDep(f, m[1])),
   )];
 }
 
 describe('模組載入順序（檢查 TDZ）', () => {
   /*
-   * 這個專案有一個循環 import 群組（4 個模組）。ESM 的 live binding 讓它能跑，
-   * 但只要有人在「頂層」去讀另一個還沒初始化完的模組的匯出，就會是 TDZ ReferenceError。
-   * 而且它只在特定的載入順序下才會炸 —— 從 agi-race.mjs 進來不會，
-   * 從中間某個模組進來才會。
+   * 有的錯只在某一種載入順序下才出現，從 agi-race.mjs 進來不一定碰得到，型別檢查也照樣通過
+   * （它看名字與形狀，不看載入的先後）。例如一支模組的頂層要等別的模組先載入才不會 throw exception，
+   * 或頂層讀到別的模組還沒有值的 const（TDZ）。
+   * 所以每個模組各當一次進入點，各開一個獨立的 node 行程，分批跑。
    *
-   * 這一種錯，型別檢查照樣通過（它看名字與形狀，不看載入的先後）。
-   * 唯一能真正換一個載入順序的方法，是讓每個模組各自當一次進入點 ——
-   * 所以這裡每個模組開一個獨立的 node 行程，分批跑。
-   *
-   * 同一條也檢查幽靈 import：import 一個目標模組沒有匯出的名字，在 ESM 的連結期就是 SyntaxError。
+   * import 一個目標模組沒有匯出的名字，這一條也會失敗：ESM 在連結時就丟 SyntaxError。
    */
   const failures = [];
   test('每一個模組都能單獨當進入點載入', async () => {
@@ -63,12 +64,33 @@ describe('模組載入順序（檢查 TDZ）', () => {
       failures.push(...results.filter(Boolean));
     }
     assert.deepEqual(failures, [],
-      '這些模組單獨載入會炸 —— 通常是頂層初始化去讀了循環另一端還沒準備好的匯出：\n  ' +
+      '這些模組單獨載入會 throw exception：\n  ' +
       failures.join('\n  '));
   });
 });
 
 describe('相依結構', () => {
+  /*
+   * 下面這幾種寫法也載入得到別的模組，上面的 deps 卻讀不到：兩支模組用它們互相載入，
+   * 檢查循環的那一條照樣通過。所以 src/ 載入別的模組只准寫 import … from './x.mjs'。
+   * from 後面多空幾格的，deps 讀得到，也一起不准：classify() 把註解換成空白，分不出是多空幾格，還是夾了一段註解。
+   */
+  const UNREAD = [
+    [/\bimport\s*['"]/g, "只載入、不取名字（import './x.mjs'）"],
+    [/\bimport\s*\(/g, "動態 import（await import('./x.mjs')）"],
+    [/\bfrom(?! ')\s*['"]/g, "from 後面不是一個空格加單引號（該寫成 from './x.mjs'）"],
+  ];
+  test('載入別的模組只寫 import … from 這一種（鎖 0）', () => {
+    const bad = [];
+    for (const f of FILES) {
+      const { code } = classify(read(f));
+      for (const [shape, what] of UNREAD) {
+        for (const m of code.matchAll(shape)) bad.push(`${f}:${code.slice(0, m.index).split(LF).length}：${what}`);
+      }
+    }
+    assert.equal(bad.length, 0, report("src/ 載入別的模組只准寫 import … from './x.mjs'，檢查循環的那一條才讀得到", bad));
+  });
+
   test('沒有模組 import 自己', () => {
     for (const f of FILES) assert.ok(!deps[f].includes(f), `${f} import 了自己`);
   });
@@ -94,37 +116,23 @@ describe('相依結構', () => {
     assert.deepEqual(orphans, [], `這些模組沒有人用：${orphans.join(', ')}`);
   });
 
-  test('循環群組沒有長大（棘輪：最大 4 個模組、總共 4 個，不准更多）', () => {
+  test('沒有 import 循環（鎖 0）', () => {
     /*
-     * Tarjan 強連通分量。循環本身是既有的技術債，這條測試不是要求歸零，
-     * 是要求它不再擴散 —— 每多一個模組捲進來，TDZ 的風險面就多一塊。
-     *
-     * 量的是兩個數字，不是「只准有一個群組」：一個 15 個模組的群組裂成
-     * 7 + 4 是變好，但「群組數 <= 1」會把那一次判成變壞。所以改成量
-     * **最大的群組**與**總共有幾個模組在循環裡**，兩個都只准往下走。
+     * 從每一支模組順著 import 一路往下走，走回這一路上已經走過的那一支，就是一個循環。
+     * 為什麼一個都不准有，與多一道 import 就繞成循環的時候怎麼改：MAINTENANCE 的『ESM 的三個地雷』(2)。
      */
-    let idx = 0;
-    const I = {}, L = {}, on = {}, st = [], sccs = [];
-    const sc = (v) => {
-      I[v] = L[v] = idx++; st.push(v); on[v] = 1;
-      for (const w of deps[v] || []) {
-        if (I[w] === undefined) { sc(w); L[v] = Math.min(L[v], L[w]); }
-        else if (on[w]) L[v] = Math.min(L[v], I[w]);
-      }
-      if (L[v] === I[v]) {
-        const c = []; let w;
-        do { w = st.pop(); on[w] = 0; c.push(w); } while (w !== v);
-        if (c.length > 1) sccs.push(c);
-      }
+    const loops = [];
+    const done = new Set();
+    const walk = (f, trail) => {
+      if (trail.includes(f)) { loops.push([...trail.slice(trail.indexOf(f)), f]); return; }
+      if (done.has(f)) return;
+      for (const d of deps[f] || []) walk(d, [...trail, f]);
+      done.add(f);
     };
-    for (const f of FILES) if (I[f] === undefined) sc(f);
-    const biggest = sccs.reduce((a, b) => (b.length > a.length ? b : a), []);
-    const total = sccs.reduce((a, c) => a + c.length, 0);
-    assert.ok(biggest.length <= 4,
-      `最大的循環群組長到 ${biggest.length} 個模組了：\n  ${biggest.sort().join(' ')}`);
-    assert.ok(total <= 4,
-      `捲進循環的模組變成 ${total} 個了：\n  `
-      + sccs.map((c) => `(${c.length}) ${c.sort().join(' ')}`).join('\n  '));
+    for (const f of FILES) walk(f, []);
+    const [shortest = []] = loops.sort((a, b) => a.length - b.length);
+    assert.equal(loops.length, 0, 'src/ 有 import 循環：' + shortest.join(' → ')
+      + '（箭頭左邊的 import 右邊的；不只一個的時候只印一個）');
   });
 });
 

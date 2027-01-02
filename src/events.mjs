@@ -23,7 +23,7 @@ import { tl } from './timeline.mjs';
  * later(state, turns, id, data) 排程一個 turns 季之後回來找你的後續事件。
  *
  * 檔案中段是**宣告式效果**（FIELDS 與 effect()）—— 內容檔寫 fx 的那個詞彙表。
- * 內容檔 import 這一檔的 effect()，所以這一檔不 import 內容檔：兩邊互相 import 就是一個循環。
+ * 內容檔 import 這一檔的 effect()，所以這一檔不 import 內容檔：兩邊互相 import 就是一個循環，modules.test.mjs 會失敗。
  */
 /** 色名 → 色碼；事件資料的 color 欄寫的就是這裡的色名。事件沒寫 color 就查不到，由呼叫的地方給預設色。 */
 export const EC = { red: C.Red, yellow: C.Yel, green: C.Grn, cyan: C.Cyn, gold: C.gold, gray: C.gray, magenta: C.Mag };
@@ -163,12 +163,11 @@ export const chainMark = (state) => ({ t0: state.turn, y: state.year, q: state.q
  * 敘事仍然手寫：`tail` 接在帳後面，`after` 是多出來的幾行，兩個都完全自由。
  * 真的需要條件或擲骰的那些走 `raw:`，繼續是一個函式。
  *
- * ── 為什麼這一段一定要是 function 宣告 ──
+ * ── effect() 是 function 宣告，自己一個欄位都不讀 ──
  *
- * 內容檔會在**頂層**呼叫 effect()（`fx: effect({…})` 寫在物件字面值裡），
- * 而內容檔跟這裡同在一個 4 個模組的循環群組中。const 綁定在模組求值之前是 TDZ，
- * function 宣告在實例化階段就綁好了。同一個理由，effect() 自己**一個欄位都不讀** ——
- * 讀表全部發生在 fx 真的被跑的那一刻，那時候所有模組都已經求值完畢。
+ * 內容檔會在**頂層**呼叫 effect()（`fx: effect({…})` 寫在物件字面值裡）。
+ * function 宣告在這一檔執行之前就綁好；讀欄位表延到 fx 真的被跑的那一刻，那時候所有模組都執行完了。
+ * 理由在 MAINTENANCE 的『ESM 的三個地雷』(2)「工廠函式」那一列；effect.test.mjs 檢查它是 function 宣告。
  */
 
 /**
@@ -204,7 +203,7 @@ export const FIELDS = {
 /*
  * 欄位以外還可以寫的鍵。宣告上出現別的東西一律是打錯字，要當場炸掉 ——
  * 安靜地跳過的話，`taelnt: -5` 會是一個沒有效果、也沒有摘要的選項。
- * 檢查在 fx 被跑的那一刻做（見上面關於 TDZ 的那一段），
+ * 檢查在 fx 被跑的那一刻做（見上面 effect() 自己一個欄位都不讀的那一段），
  * 而 fx-claims 那條契約會把每一個 fx 都跑一次，所以打錯字在 CI 上跑不掉。
  */
 const VERBS = ['set', 'grace', 'later', 'say', 'tail', 'after', 'raw'];
@@ -344,8 +343,7 @@ function ledgerOf(state, keys, before, decl) {
  *
  * keys 是要入帳的欄位，照印的順序，只收 FIELDS 上的；before 是施加之前的值（整份 { ...state } 也行）。
  * 回傳一行字，一段都沒有是空字串。資金印基準幣值，跟 effect() 一樣交給 repriceRun 換算。
- * 只讀 state、不抽亂數。function 宣告、自己不讀模組層的 const：events.mjs 在循環群組裡，
- * 它只在 fx 被跑的那一刻呼叫，那時候 FIELDS 早就求值完了。
+ * 只讀 state、不抽亂數。在 fx 被跑的那一刻呼叫，不在模組頂層呼叫。
  */
 export function measuredLedger(state, keys, before) {
   for (const key of keys) {

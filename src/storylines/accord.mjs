@@ -67,7 +67,7 @@ function stallLine(state, why) {
 /*
  * 協議那一項說明梯第一層的第二行：推過協議的局（state.acts.accord，同 memory.mjs 的 actCount）照梯子那一句，
  * 還沒推過的局換成 first（第一次看到那一層，不寫談了幾個月）。包過的函式照樣掛 axis、tiers。只讀 state、不抽亂數。
- * ACTION_ACCORD 在模組頂層呼叫它，所以是 function 宣告，而且建的時候不讀模組層的 const（這一檔在循環 import 裡）。
+ * ACTION_ACCORD 在模組頂層呼叫它，所以是 function 宣告，而且建的時候不讀模組層的 const。
  */
 function firstSeat(ladder, first) {
   const fn = (state) => {

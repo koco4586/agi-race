@@ -1580,8 +1580,8 @@ export const MINOR = [
 function hangzhouOnly(state) { return state.origin === 'hangzhou'; }
 function hangzhouGood(state) { return hangzhouOnly(state) && state.mood >= 75 && readiness(state) >= 0.75; }
 function hangzhouBad(state) { return hangzhouOnly(state) && (state.mood <= 45 || readiness(state) <= 0.50); }
-/* 台北那一組讀的兩個條件：證明之前、證明之後（含拒絕過第一期）。證明之前跟 roster.mjs 的 taipeiPreProof 是同一個判斷 ——
-   這一檔在循環 import 那一組裡，不為一行判斷多拉一條 import；改那邊的定義要一起改這裡（origin-words.test.mjs 的 H14 檢查兩邊相同） */
+/* 台北那一組讀的兩個條件：證明之前、證明之後（含拒絕過第一期）。證明之前跟 roster.mjs 的 taipeiPreProof 是同一個判斷，
+   這裡另寫一份，不為一行判斷去 import roster.mjs；改那邊的定義要一起改這裡（origin-words.test.mjs 的 H14 檢查兩邊相同） */
 function taipeiBefore(state) { return state.origin === 'taipei' && !state.taipeiPhase && !state.taipeiDeclined; }
 function taipeiAfter(state) { return state.origin === 'taipei' && !taipeiBefore(state); }
 /* 兩家都還在：四家之間那四則業界動態的 when（寫的是現在式，任一家解散就不寫；長明不解散） */

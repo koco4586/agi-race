@@ -70,8 +70,8 @@ export const aff = (...parts) => clamp(parts.reduce((total, part) => total + par
  * 而要把它變成可以斷言的回歸測試，前提是同一顆種子跑出同一場遊戲。
  *
  * sfc32：四個 32 位元狀態字，週期夠長、分布夠好，十行寫得完，維持零相依。
- * 用 rand() 這個間接層而不是直接匯出函式本身，是因為這個專案有
- * 循環 import —— 間接呼叫在 live binding 下永遠拿到最新的那個。
+ * 匯出的是 rand() 這個間接層，不是 _rand 本身：seedRng() 會把 _rand 換掉，
+ * 把 rand 存成別的名字、或當參數傳下去的地方，叫到的也是換過的那一支。
  */
 let _rand = Math.random;
 /** 0 以上、不到 1 的亂數。遊戲裡抽亂數全部經過這一支；seedRng() 定了種子之後，每次重跑抽到的順序都一樣。 */

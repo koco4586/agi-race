@@ -409,9 +409,8 @@ describe('repriceRun 對兩種寫法產出同樣的金額與字串', () => {
 });
 
 describe('effect() 是 function 宣告', () => {
-  test('不是 const 箭頭函式 —— 19 個內容檔會在頂層呼叫它', () => {
-    /* 內容檔跟 events.mjs 同在一個 4 個模組的循環群組裡。const 綁定在模組
-       求值之前是 TDZ，function 宣告在實例化階段就綁好了。 */
+  test('不是 const 箭頭函式 —— 內容檔會在頂層呼叫它', () => {
+    /* function 宣告在 events.mjs 執行之前就綁好；const 要等宣告的那一行執行到才有值，在那之前呼叫它會丟 ReferenceError。 */
     assert.equal(typeof effect, 'function');
     assert.match(effect.toString(), /^function\s/);
   });

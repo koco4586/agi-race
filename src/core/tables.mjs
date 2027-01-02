@@ -8,11 +8,7 @@ import { C } from './util.mjs';
  *
  * 表要放在這裡，是因為 dashboard.mjs 被一大批模組 import，它是底層：
  * 它要的 AGI / stageName / moodWord / accordPhase 跟 derive.mjs 要的 TL_STYLE
- * 全都只是一張表，留在規則層的話底層就得反過來 import 上層 ——
- * 那幾條邊正是循環群組的骨架。
- *
- * 頂層會被查的東西一律寫成函式宣告，不寫 const 箭頭函式 ——
- * 循環 import 的模組在求值前 const 還在 TDZ，函式宣告在實例化階段就綁好了。
+ * 全都只是一張表，留在規則層的話底層就得反過來 import 上層，那就是一個循環。
  */
 
 /** 能力的終點。跨過這個數字就結束了，剩下的只是用什麼姿勢跨過去。 */

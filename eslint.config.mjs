@@ -98,8 +98,8 @@ export default [
       /* R12 一個函式的判斷點不超過 40：ESLint 從 1 起算，所以 max 是 41；巢狀的函式各算各的 */
       complexity: ['error', { max: 41 }],
       /* R18 import 的路徑與大括號內的名字都照字母排、不分大小寫，node: 與 src/ 的模組之間空一行。用外掛的預設、
-         不給選項；順序錯了跑 npm run lint -- --fix。排序不只是整齊：ESM 的模組照 import 的書寫順序求值，而 src/ 有一個
-         循環群組，自己排的順序等於一個沒有人記得的約定。求值順序會不會炸，由 modules.test.mjs 的
+         不給選項；順序錯了跑 npm run lint -- --fix。排序不只是整齊：ESM 的模組照 import 的書寫順序執行，
+         自己排的順序等於一個沒有人記得的約定。有沒有模組要等別的模組先執行，由 modules.test.mjs 的
          「每一個模組都能單獨當進入點載入」檢查 */
       'simple-import-sort/imports': 'error',
       /* R21 用 === 與 !==：== null 也會報，要「null 或 undefined」就寫 ?? */

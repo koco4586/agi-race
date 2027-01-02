@@ -216,15 +216,9 @@ export function weighOutcome(state, opt, prof, before) {
  * 超過會被無聲切掉 —— 寫完跑 --audit 看「行動選單」那幾項。
  */
 /*
- * 刻意寫成 function 宣告，不是 const 箭頭函式。
- *
- * actions.mjs / takeoff.mjs / accord.mjs 都在**頂層**呼叫 says() 去建梯子。
- * const 綁定在模組求值之前處於 TDZ，所以只要載入順序讓 actions.mjs 先跑，
- * 就會是 ReferenceError: Cannot access 'says' before initialization。
- * 從 agi-race.mjs 進來的順序剛好躲過，從 memory.mjs 自己進來就會炸 ——
- * test/contract/modules.test.mjs 的「單獨當進入點」那條就是在檢查這件事。
- *
- * function 宣告在模組「實例化」階段就綁好了，早於任何模組本體執行，所以免疫。
+ * 刻意寫成 function 宣告，不是 const 箭頭函式：actions.mjs 與 takeoff.mjs 在**頂層**就呼叫 says() 去建梯子，
+ * 而 function 宣告在這一檔執行之前就綁好。理由在 MAINTENANCE 的『ESM 的三個地雷』(2)「工廠函式」那一列，
+ * test/unit/memory.test.mjs 檢查這個寫法。
  */
 /**
  * 側寫要蓋掉能力分層之前的地板：太早的時候次數還沒累積，每個人看起來都一樣。

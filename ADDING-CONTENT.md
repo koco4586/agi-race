@@ -230,7 +230,7 @@ fx: effect({ money: -12, debt: -9, board: -3 })
 | 三件要知道的 | |
 |---|---|
 | 打錯的鍵不會被安靜跳過 | 會在 fx 被跑的那一刻丟例外 —— `fx-claims` 會把每個 fx 跑一次 |
-| `effect()` 放在 `events.mjs` | 它用到的函式在 `derive`（`gainDecay`、`alignDecay`、`say`、`alignShown`、`debtShown`、`debtDropText`、`debtQuiet`、`nudgeAccord`）、`grace`（`grace`）與 `events.mjs` 自己（`later`、`chainMark`）。內容檔 import `events.mjs` 的 `effect()`，所以 `events.mjs` 不 import 內容檔：兩邊互相 import 就是一個循環 |
+| `effect()` 放在 `events.mjs` | 它用到的函式在 `derive`（`gainDecay`、`alignDecay`、`say`、`alignShown`、`debtShown`、`debtDropText`、`debtQuiet`、`nudgeAccord`）、`grace`（`grace`）與 `events.mjs` 自己（`later`、`chainMark`）。內容檔 import `events.mjs` 的 `effect()`，所以 `events.mjs` 不 import 內容檔：兩邊互相 import 就是一個循環，`modules.test.mjs` 會失敗 |
 | `marksOf()` 先讀宣告 | 側寫本來是掃 `fx` 原始碼推出來的，而 `effect()` 回傳的是一支通用施加器 —— 掃它會全空，而且不會有錯誤訊息。`memory.mjs` 的 `marksOf()` 有 `fx.decl` 就讀宣告，沒有才退回掃原始碼（`raw:` 與手寫的走那一條）。九條推導規則兩邊共用 |
 
 ---
